@@ -18,7 +18,7 @@ namespace PractRand {
 
 		class Coup32 : public TestBaseclass {
 		protected:
-			typedef uint64_t BitmapWord;//must be either 64 bit or 32 bit
+			using BitmapWord = uint64_t;//must be either 64 bit or 32 bit
 			enum {
 				BITMAP_WORD_BITS_L2 = sizeof(BitmapWord) == sizeof(uint64_t) ? 6 : (sizeof(BitmapWord) == sizeof(uint32_t) ? 5 : -1),
 				COUPON_BITS = 32, // hardwired to 32, don't change

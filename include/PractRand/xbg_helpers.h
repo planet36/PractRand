@@ -38,7 +38,7 @@ namespace PractRand {
 						deriving "characteristic polynomials" of Xor-Based Generators can be done with a BitMatrix - which can be used to skip forwards/backwards more efficiently
 				*/
 			public:
-				typedef uint64_t Word;
+				using Word = uint64_t;
 			private:
 				std::vector<Word> data;
 				long w, h, ww;

@@ -224,8 +224,8 @@ namespace PractRand {
 				};*/
 
 				class Discard16to8 : public Transform8 {
-					typedef uint16_t InWord;
-					typedef uint8_t OutWord;
+					using InWord = uint16_t;
+					using OutWord = uint8_t;
 					enum { INPUT_BITS = sizeof(InWord)* 8 };
 					InWord *buffer;
 					int index;
@@ -236,8 +236,8 @@ namespace PractRand {
 					std::string get_name() const;
 				};
 				class Discard32to8 : public Transform8 {
-					typedef uint32_t InWord;
-					typedef uint8_t OutWord;
+					using InWord = uint32_t;
+					using OutWord = uint8_t;
 					enum { INPUT_BITS = sizeof(InWord)* 8 };
 					InWord *buffer;
 					int index;
@@ -248,8 +248,8 @@ namespace PractRand {
 					std::string get_name() const;
 				};
 				class Discard64to8 : public Transform8 {
-					typedef uint64_t InWord;
-					typedef uint8_t OutWord;
+					using InWord = uint64_t;
+					using OutWord = uint8_t;
 					enum { INPUT_BITS = sizeof(InWord)* 8 };
 					InWord *buffer;
 					int index;
@@ -260,8 +260,8 @@ namespace PractRand {
 					std::string get_name() const;
 				};
 				class Discard32to16 : public Transform16 {
-					typedef uint32_t InWord;
-					typedef uint16_t OutWord;
+					using InWord = uint32_t;
+					using OutWord = uint16_t;
 					enum { INPUT_BITS = sizeof(InWord)* 8 };
 					InWord *buffer;
 					int index;
@@ -272,8 +272,8 @@ namespace PractRand {
 					std::string get_name() const;
 				};
 				class Discard64to16 : public Transform16 {
-					typedef uint64_t InWord;
-					typedef uint16_t OutWord;
+					using InWord = uint64_t;
+					using OutWord = uint16_t;
 					enum { INPUT_BITS = sizeof(InWord)* 8 };
 					InWord *buffer;
 					int index;
@@ -284,8 +284,8 @@ namespace PractRand {
 					std::string get_name() const;
 				};
 				class Discard64to32 : public Transform32 {
-					typedef uint64_t InWord;
-					typedef uint32_t OutWord;
+					using InWord = uint64_t;
+					using OutWord = uint32_t;
 					enum { INPUT_BITS = sizeof(InWord)* 8 };
 					InWord *buffer;
 					int index;

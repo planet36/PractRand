@@ -649,7 +649,7 @@ namespace PractRand {
 				SIGNED_IF_CONVERSION = 1 // converts int64_t->double instead of uint64_t->double, slightly better resolution and, on my test computer, significantly better performance
 				// ought to have an extra option to switch at least the fast path to entirely integer / fixed point math, but not feeling up to it atm
 			};
-			typedef double FP_type;
+			using FP_type = double;
 //#define ENABLE_TRAPEZOIDISM
 //#define ERROR_CHECK_TRAPEZOIDISM // SLOW, disable when not debugging trapezoidism
 //#define GENERATE_ZIGGURAT_STUFF

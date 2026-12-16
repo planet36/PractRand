@@ -63,7 +63,7 @@ namespace PractRand {
 		}
 		namespace LightWeight {
 			namespace NotRecommended {
-				typedef PractRand::RNGs::Adaptors::RAW_TO_LIGHT_WEIGHT_RNG<PractRand::RNGs::Raw::NotRecommended::mt19937 > mt19937;
+				using mt19937 = PractRand::RNGs::Adaptors::RAW_TO_LIGHT_WEIGHT_RNG<PractRand::RNGs::Raw::NotRecommended::mt19937 >;
 			}
 		}
 	}

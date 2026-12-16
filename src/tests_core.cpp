@@ -4952,8 +4952,8 @@ void PractRand::Tests::Transforms::classify128to8::test_blocks(TestBlock *data, 
 
 	const long units_in = 2;
 	const long units_out = 1;
-	typedef uint64_t IN_TYPE;
-	typedef uint8_t OUT_TYPE;
+	using IN_TYPE = uint64_t;
+	using OUT_TYPE = uint8_t;
 	long total_classifications = numblocks * (TestBlock::SIZE / sizeof(IN_TYPE) / units_in);
 
 	OUT_TYPE *dest_ptr;

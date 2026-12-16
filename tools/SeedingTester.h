@@ -219,7 +219,7 @@ public:
 	//uint64_t seed_mask_low, seed_mask_high;
 	int seed_bits;
 
-	typedef uint16_t HashType;
+	using HashType = uint16_t;
 	enum {
 		HISTORY_SIZE_L2 = 6,
 		HISTORY_SIZE = 1 << HISTORY_SIZE_L2,
@@ -407,7 +407,7 @@ public:
 
 class EntropyPool_MetaRNG : public PractRand::RNGs::vRNG64 {
 public:
-	typedef uint64_t Transform;
+	using Transform = uint64_t;
 	PractRand::RNGs::Polymorphic::hc256 known_good;
 	PractRand::RNGs::vRNG *base_entropy_pool;
 	unsigned int min_length, max_length;

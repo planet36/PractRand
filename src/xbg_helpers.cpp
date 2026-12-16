@@ -77,7 +77,7 @@ namespace PractRand {
 				}
 
 				void mulmod64x(long length, const uint64_t* mod, const uint64_t* a, const uint64_t* b, uint64_t* result) {
-					typedef uint64_t Word;
+					using Word = uint64_t;
 					enum { WORDSIZE = 8 * sizeof(Word) };
 					if (length <= 0) return;
 					int highest_word = length - 1;
@@ -121,7 +121,7 @@ namespace PractRand {
 					}
 				}
 				void mulmod32x(long length, const uint32_t* mod, const uint32_t* a, const uint32_t* b, uint32_t* result) {
-					typedef uint32_t Word;
+					using Word = uint32_t;
 					enum { WORDSIZE = 8 * sizeof(Word) };
 					if (length <= 0) return;
 					int highest_word = length - 1;
@@ -165,7 +165,7 @@ namespace PractRand {
 					}
 				}
 				void mulmod16x(long length, const uint16_t* mod, const uint16_t* a, const uint16_t* b, uint16_t* result) {
-					typedef uint16_t Word;
+					using Word = uint16_t;
 					enum { WORDSIZE = 8 * sizeof(Word) };
 					if (length <= 0) return;
 					int highest_word = length - 1;
@@ -210,7 +210,7 @@ namespace PractRand {
 				}
 
 				void expmod64x(long length, const uint64_t* mod, const uint64_t* base, uint64_t* result, uint64_t exponent_low, uint64_t exponent_high) {
-					typedef uint64_t Word;
+					using Word = uint64_t;
 					if (true) {
 						std::vector<Word> _scratchpad; _scratchpad.resize(length * 2, 0);
 						Word* t = &_scratchpad[length * 0];
@@ -294,7 +294,7 @@ namespace PractRand {
 					}
 				}
 				void expmod32x(long length, const uint32_t* mod, const uint32_t* base, uint32_t* result, uint64_t exponent_low, uint64_t exponent_high) {
-					typedef uint32_t Word;
+					using Word = uint32_t;
 					if (true) {
 						std::vector<Word> _scratchpad; _scratchpad.resize(length * 2, 0);
 						Word* t = &_scratchpad[length * 0];
@@ -378,7 +378,7 @@ namespace PractRand {
 					}
 				}
 				void expmod16x(long length, const uint16_t* mod, const uint16_t* base, uint16_t* result, uint64_t exponent_low, uint64_t exponent_high) {
-					typedef uint16_t Word;
+					using Word = uint16_t;
 					if (true) {
 						std::vector<Word> _scratchpad; _scratchpad.resize(length * 2, 0);
 						Word* t = &_scratchpad[length * 0];
@@ -1116,7 +1116,7 @@ namespace PractRand {
 			}
 			void BitMatrix::multiply_by_vector(unsigned int length_in_bits, uint64_t *in, uint64_t *out) const {
 				if (length_in_bits > w || length_in_bits > h) issue_error();
-				typedef uint64_t OutWord;
+				using OutWord = uint64_t;
 				enum {
 					INTERFACE_WORD_BITS = sizeof(OutWord)* 8,
 					INTERFACE_WORD_BITS_L2 = 6
@@ -1132,7 +1132,7 @@ namespace PractRand {
 			}
 			void BitMatrix::multiply_by_vector(unsigned int length_in_bits, uint32_t *in, uint32_t *out) const {
 				if (length_in_bits > w || length_in_bits > h) issue_error();
-				typedef uint32_t OutWord;
+				using OutWord = uint32_t;
 				enum {
 					INTERFACE_WORD_BITS = sizeof(OutWord)* 8,
 					INTERFACE_WORD_BITS_L2 = 5
@@ -1148,7 +1148,7 @@ namespace PractRand {
 			}
 			void BitMatrix::multiply_by_vector(unsigned int length_in_bits, uint16_t *in, uint16_t *out) const {
 				if (length_in_bits > w || length_in_bits > h) issue_error();
-				typedef uint16_t OutWord;
+				using OutWord = uint16_t;
 				enum {
 					INTERFACE_WORD_BITS = sizeof(OutWord)* 8,
 					INTERFACE_WORD_BITS_L2 = 4

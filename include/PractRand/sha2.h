@@ -5,7 +5,7 @@
 namespace PractRand {
 	namespace Crypto {
 		class SHA2_512 {
-			typedef uint64_t Word;
+			using Word = uint64_t;
 			Word state[8];
 			uint64_t length;
 			union InputBlock {

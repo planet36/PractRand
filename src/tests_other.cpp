@@ -4658,7 +4658,7 @@ int PractRand::Tests::NearSeq::core_to_index(const Word *core) const {
 	}
 }
 int  PractRand::Tests::NearSeq::get_core_distance(const Word *core, int bucket_index) const {
-	typedef int(*CBFUNC)(Word);
+	using CBFUNC = int(*)(Word);
 	CBFUNC _count_ones = (WORD_BITS == 64) ? (CBFUNC)count_ones64 : ((WORD_BITS == 32) ? (CBFUNC)count_ones32 : ((WORD_BITS == 16) ? (CBFUNC)count_ones16 : NULL));// ((WORD_BITS == 8) ? counts_bits8 : NULL)));
 	int bits_left = CORE_SEQUENCE_BITS;
 	int core_distance = 0;
@@ -4676,7 +4676,7 @@ int  PractRand::Tests::NearSeq::get_core_distance(const Word *core, int bucket_i
 	return core_distance;
 }
 int  PractRand::Tests::NearSeq::get_extra_distance(const Word *core, int bucket_index) const {
-	typedef int(*CBFUNC)(Word);
+	using CBFUNC = int(*)(Word);
 	CBFUNC _count_ones = (WORD_BITS == 64) ? (CBFUNC)count_ones64 : ((WORD_BITS == 32) ? (CBFUNC)count_ones32 : ((WORD_BITS == 16) ? (CBFUNC)count_ones16 : NULL));// ((WORD_BITS == 8) ? counts_bits8 : NULL)));
 	int bits_left = CORE_SEQUENCE_BITS;
 	int extra_distance = 0;

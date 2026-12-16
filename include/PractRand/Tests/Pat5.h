@@ -12,7 +12,7 @@ namespace PractRand {
 			virtual void test_blocks(TestBlock *data, int numblocks);
 
 		protected:
-			typedef uint32_t Word;
+			using Word = uint32_t;
 			enum {
 				WORD_BITS = sizeof(Word) * 8,
 				ZERO_FILTER_BITS = 20,//should not exceed WORD_BITS - PATTERN_INDEX_BITS - (1 << PRIMARY_WORD_DISTANCE_BITS) + 1

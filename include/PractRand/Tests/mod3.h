@@ -10,7 +10,7 @@ namespace PractRand {
 
 			virtual void test_blocks(TestBlock *data, int numblocks);
 		protected:
-			typedef uint32_t Word;
+			using Word = uint32_t;
 			enum {
 				WORD_BITS = 8 * sizeof(Word),
 				EXP = 11,//the number of words used in an overlapping sample; 9 matches what gjrand does, but I think 10 is good given cache sizes

@@ -194,7 +194,7 @@ later:
 		class BirthdayLambda1 : public TestBaseclass {
 		protected:
 			//optimized for lambda=1, few runs, as described in "On the performance of birthday spacings tests with certain families of random number generators" (L'ecuyer & Simard, 2001)
-			typedef BirthdayHelpers::i128 i128;
+			using i128 = BirthdayHelpers::i128;
 			enum {
 				SORT_HELPER_BITS = BirthdayHelpers::SORT_HELPER_BITS,
 				DO_LARGEST_SPACING = 1,
@@ -266,7 +266,7 @@ later:
 			//as for BirthdayLambda1, but:
 			// keep all bits regardless of buffer size, just count an adjusting range of near deltas as if they were exact matches (or score them based upon how exact they are?)
 			// try filtering the initial samples range, as if it was a small part of a larger sort buffer
-			typedef BirthdayHelpers::i128 i128;
+			using i128 = BirthdayHelpers::i128;
 			enum {
 				SORT_HELPER_BITS = BirthdayHelpers::SORT_HELPER_BITS,
 				//FILTER_BITS = 0,

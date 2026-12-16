@@ -18,7 +18,7 @@ namespace PractRand {
 				template<class base_rng> class ADAPT_SEEDING<true, base_rng> : public base_rng {
 				public:
 					enum { FLAGS = (base_rng::FLAGS & ~RNGs::FLAG::NEEDS_GENERIC_SEEDING) };
-					typedef base_rng base_rng_type;
+					using base_rng_type = base_rng;
 					void seed(uint64_t seed_low, uint64_t seed_high) {StateWalkingObject *walker = Internals::int_to_rng_seeder(seed_low, seed_high); this->walk_state(walker); delete walker;}
 					void seed(vRNG *seeder){ StateWalkingObject *walker = Internals::vrng_to_rng_seeder(seeder); this->walk_state(walker); delete walker; }
 					void autoseed()        { StateWalkingObject *walker = Internals::get_autoseeder(this); this->walk_state(walker); delete walker; }
@@ -26,7 +26,7 @@ namespace PractRand {
 				template<class base_rng> class ADAPT_SEEDING<false, base_rng> : public base_rng {
 				public:
 					enum { FLAGS = (base_rng::FLAGS & ~RNGs::FLAG::NEEDS_GENERIC_SEEDING) };
-					typedef base_rng base_rng_type;
+					using base_rng_type = base_rng;
 					using base_rng_type::seed;
 					void seed(vRNG *seeder){ StateWalkingObject *walker = Internals::vrng_to_rng_seeder(seeder); this->walk_state(walker); delete walker; }
 					void autoseed()        { StateWalkingObject *walker = Internals::get_autoseeder(this); this->walk_state(walker); delete walker; }
@@ -35,7 +35,7 @@ namespace PractRand {
 				template<class base_rng> class ADAPT_OUTPUT_1_TO_ALL<8, base_rng> : public base_rng {
 				public:
 					enum {OUTPUT_TYPE = OUTPUT_TYPES::NORMAL_ALL};
-					typedef base_rng base_rng_type;
+					using base_rng_type = base_rng;
 					uint16_t raw16() {return this->raw8()  + (((uint16_t) this->raw8()) <<  8);}
 					uint32_t raw32() {return raw16() + (((uint32_t)raw16()) << 16);}
 					uint64_t raw64() {return raw32() + (((uint64_t)raw32()) << 32);}
@@ -43,7 +43,7 @@ namespace PractRand {
 				template<class base_rng> class ADAPT_OUTPUT_1_TO_ALL<16, base_rng> : public base_rng {
 				public:
 					enum {OUTPUT_TYPE = OUTPUT_TYPES::NORMAL_ALL};
-					typedef base_rng base_rng_type;
+					using base_rng_type = base_rng;
 					uint8_t  raw8()  {return (uint8_t)this->raw16();}
 					uint32_t raw32() {return this->raw16() + (((uint32_t)this->raw16()) << 16);}
 					uint64_t raw64() {return raw32() + (((uint64_t)raw32()) << 32);}
@@ -51,7 +51,7 @@ namespace PractRand {
 				template<class base_rng> class ADAPT_OUTPUT_1_TO_ALL<32, base_rng> : public base_rng{
 				public:
 					enum {OUTPUT_TYPE = OUTPUT_TYPES::NORMAL_ALL};
-					typedef base_rng base_rng_type;
+					using base_rng_type = base_rng;
 					uint8_t  raw8()  {return (uint8_t)this->raw32();}
 					uint16_t raw16() {return (uint16_t)this->raw32();}
 					uint64_t raw64() {return this->raw32() + (((uint64_t)this->raw32()) << 32);}
@@ -59,17 +59,17 @@ namespace PractRand {
 				template<class base_rng> class ADAPT_OUTPUT_1_TO_ALL<64, base_rng> : public base_rng{
 				public:
 					enum {OUTPUT_TYPE = OUTPUT_TYPES::NORMAL_ALL};
-					typedef base_rng base_rng_type;
+					using base_rng_type = base_rng;
 					uint8_t  raw8()  {return (uint8_t)this->raw64();}
 					uint16_t raw16() {return (uint16_t)this->raw64();}
 					uint32_t raw32() {return (uint32_t)this->raw64();}
 				};
 
 				template<int output_bits, class base_rng> class NORMALIZE_OUTPUT<OUTPUT_TYPES::NORMAL_1, output_bits, base_rng> {
-					public:typedef ADAPT_OUTPUT_1_TO_ALL<output_bits, base_rng> t;
+					public:using t = ADAPT_OUTPUT_1_TO_ALL<output_bits, base_rng>;
 				};
 				template<int output_bits, class base_rng> class NORMALIZE_OUTPUT<OUTPUT_TYPES::NORMAL_ALL, output_bits, base_rng> {
-					public:typedef base_rng t;
+					public:using t = base_rng;
 				};
 
 				template<class base_rng> class ADD_DISTRIBUTIONS : public base_rng {
@@ -120,11 +120,11 @@ namespace PractRand {
 
 				template<class base_rng> class NORMALIZE_ALL {
 				public:
-					typedef ADAPT_SEEDING< (base_rng::FLAGS & PractRand::RNGs::FLAG::NEEDS_GENERIC_SEEDING),
+					using t = ADAPT_SEEDING< (base_rng::FLAGS & PractRand::RNGs::FLAG::NEEDS_GENERIC_SEEDING),
 						ADD_DISTRIBUTIONS<
 							typename NORMALIZE_OUTPUT<base_rng::OUTPUT_TYPE, base_rng::OUTPUT_BITS, base_rng>::t
 						>
-					> t;
+					>;
 				};
 
 //*/

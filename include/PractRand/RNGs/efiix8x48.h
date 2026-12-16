@@ -11,7 +11,7 @@ namespace PractRand {
 					FLAGS = FLAG::USES_SPECIFIED | FLAG::USES_INDIRECTION | FLAG::USES_CYCLIC_BUFFER | FLAG::ENDIAN_SAFE
 				};
 			protected:
-				typedef uint8_t Word;
+				using Word = uint8_t;
 				enum {
 					ITERATION_SIZE_L2 = 5,
 					ITERATION_SIZE = 1 << ITERATION_SIZE_L2,

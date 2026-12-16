@@ -118,20 +118,20 @@ namespace PractRand {
 							return value / one_less_than_modulus;
 						}
 					};
-					typedef NearP2LCG<10, 3, 177, uint32_t, uint32_t> np2lcg_10;
-					typedef NearP2LCG<11, 9, 913, uint32_t, uint32_t> np2lcg_11;
-					typedef NearP2LCG<13, 1, 2185, uint32_t, uint32_t> np2lcg_13;
-					typedef NearP2LCG<17, 1, 8485, uint32_t, uint32_t> np2lcg_17;
-					typedef NearP2LCG<19, 1, 5601, uint32_t, uint32_t> np2lcg_19;
-					typedef NearP2LCG<22, 3, 916, uint32_t, uint32_t> np2lcg_22;
-					typedef NearP2LCG<24, 3, 17880, uint32_t, uint64_t> np2lcg_24;
-					typedef NearP2LCG<26, 5, 14791, uint32_t, uint64_t> np2lcg_26;
-					typedef NearP2LCG<29, 3, 78944, uint32_t, uint64_t> np2lcg_29;
-					typedef NearP2LCG<31, 1, 16807, uint32_t, uint64_t> np2lcg_31;
-					typedef NearP2LCG<33, 9, 10349, uint64_t, uint64_t> np2lcg_33;
-					typedef NearP2LCG<36, 5, 2027339, uint64_t, uint64_t> np2lcg_36;
-					typedef NearP2LCG<39, 7, 42017, uint64_t, uint64_t> np2lcg_39;
-					typedef NearP2LCG<44, 17, 89164, uint64_t, uint64_t> np2lcg_44;
+					using np2lcg_10 = NearP2LCG<10, 3, 177, uint32_t, uint32_t>;
+					using np2lcg_11 = NearP2LCG<11, 9, 913, uint32_t, uint32_t>;
+					using np2lcg_13 = NearP2LCG<13, 1, 2185, uint32_t, uint32_t>;
+					using np2lcg_17 = NearP2LCG<17, 1, 8485, uint32_t, uint32_t>;
+					using np2lcg_19 = NearP2LCG<19, 1, 5601, uint32_t, uint32_t>;
+					using np2lcg_22 = NearP2LCG<22, 3, 916, uint32_t, uint32_t>;
+					using np2lcg_24 = NearP2LCG<24, 3, 17880, uint32_t, uint64_t>;
+					using np2lcg_26 = NearP2LCG<26, 5, 14791, uint32_t, uint64_t>;
+					using np2lcg_29 = NearP2LCG<29, 3, 78944, uint32_t, uint64_t>;
+					using np2lcg_31 = NearP2LCG<31, 1, 16807, uint32_t, uint64_t>;
+					using np2lcg_33 = NearP2LCG<33, 9, 10349, uint64_t, uint64_t>;
+					using np2lcg_36 = NearP2LCG<36, 5, 2027339, uint64_t, uint64_t>;
+					using np2lcg_39 = NearP2LCG<39, 7, 42017, uint64_t, uint64_t>;
+					using np2lcg_44 = NearP2LCG<44, 17, 89164, uint64_t, uint64_t>;
 				}// 10, 11, 13, 17, 19, 22, 24, 26, 29, 31, 33, 36, 39, 44,
 				/*
 					45: 55

@@ -4,7 +4,7 @@ namespace PractRand {
 	namespace Tests {
 		class NearSeq : public TestBaseclass {
 		protected:
-			typedef uint64_t Word;
+			using Word = uint64_t;
 			enum {
 				/*
 					parameterizations of interest:
@@ -72,7 +72,7 @@ namespace PractRand {
 
 		class NearSeq2 : public TestBaseclass {
 		protected:
-			typedef uint64_t Word;
+			using Word = uint64_t;
 			enum {
 				/*
 				parameterizations of interest:
@@ -218,7 +218,7 @@ namespace PractRand {
 						could also look at the number of cores meeting the tightest threshold too?
 
 					*/
-			typedef uint64_t Word;
+			using Word = uint64_t;
 
 			enum {
 				BITS_PER_WORD = sizeof(Word) * 8,
@@ -309,9 +309,9 @@ namespace PractRand {
 		};*/
 
 		class LHWSCN : public TestBaseclass {//low-hamming-weight sequence correlation, N-level
-			typedef uint64_t Word;//do not change, it's kinda hardwired to 64 bits words
-			typedef uint16_t Classification;
-			typedef uint16_t Index;
+			using Word = uint64_t;//do not change, it's kinda hardwired to 64 bits words
+			using Classification = uint16_t;
+			using Index = uint16_t;
 			//enum { WINDOW_SIZE = 32768, WORDS_PER_BLOCK_L2 = 1, NUM_CATS = 3 + sizeof(Word)+WORDS_PER_BLOCK_L2 + 0 };
 			enum {
 				WORD_BITS_L2 = 6,//do not change

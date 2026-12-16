@@ -91,7 +91,7 @@ For #3, sfc_alternative looks better than the current sfc.
 #define POLYMORPHIC_CANDIDATE(rng, bits) \
 class polymorphic_ ## rng ## bits : public PractRand::RNGs::vRNG ## bits {\
 public:\
-	typedef raw_ ## rng ## bits ImplementationType;\
+	using ImplementationType = raw_ ## rng ## bits;\
 	enum {OUTPUT_BITS = ImplementationType ::OUTPUT_BITS,FLAGS = ImplementationType ::FLAGS};\
 	polymorphic_ ## rng ## bits (PractRand::SEED_NONE_TYPE) {}\
 	polymorphic_ ## rng ## bits (PractRand::SEED_AUTO_TYPE) {autoseed();}\
@@ -104,7 +104,7 @@ public:\
 #define SEEDED_POLYMORPHIC_CANDIDATE(rng, bits) \
 class polymorphic_ ## rng ## bits : public PractRand::RNGs::vRNG ## bits {\
 public:\
-	typedef raw_ ## rng ## bits ImplementationType;\
+	using ImplementationType = raw_ ## rng ## bits;\
 	enum {OUTPUT_BITS = ImplementationType ::OUTPUT_BITS,FLAGS = ImplementationType ::FLAGS};\
 	ImplementationType implementation; \
 	polymorphic_ ## rng ## bits(PractRand::SEED_NONE_TYPE) {}\
@@ -882,7 +882,7 @@ POLYMORPHIC_CANDIDATE(mcx, 32)
 
 class raw_siphash {
 public:
-	typedef uint64_t Word;
+	using Word = uint64_t;
 	enum {
 		OUTPUT_TYPE = PractRand::RNGs::OUTPUT_TYPES::NORMAL_1,
 		OUTPUT_BITS = sizeof(Word)* 8,
@@ -1024,7 +1024,7 @@ public:
 };
 class polymorphic_siphash : public PractRand::RNGs::vRNG64 {
 public:
-	typedef raw_siphash ImplementationType;
+	using ImplementationType = raw_siphash;
 	enum { OUTPUT_BITS = ImplementationType::OUTPUT_BITS, FLAGS = ImplementationType::FLAGS };
 	polymorphic_siphash(PractRand::SEED_NONE_TYPE) {}
 	polymorphic_siphash(PractRand::SEED_AUTO_TYPE) { autoseed(); }
