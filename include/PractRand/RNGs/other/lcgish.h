@@ -1,3 +1,4 @@
+#pragma once
 
 /*
 RNGs in the other directory (and the NotRecommended namespace) are not intended for real world use,

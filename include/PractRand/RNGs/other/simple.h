@@ -1,3 +1,4 @@
+#pragma once
 
 /*
 RNGs in the this directory are not intended for real world use

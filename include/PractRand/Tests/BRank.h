@@ -1,3 +1,5 @@
+#pragma once
+
 namespace PractRand {
 	namespace Internals { namespace XBG_helpers { class BitMatrix; } }
 	namespace Tests {

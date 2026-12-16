@@ -1,3 +1,4 @@
+#pragma once
 
 #include "jsf32.h"
 #include "jsf64.h"

@@ -1,3 +1,5 @@
+#pragma once
+
 /*
 A minimal RNG implementation, just enough to make it usable.
 	PractRand requires three methods from PRNGs:

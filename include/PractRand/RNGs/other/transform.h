@@ -1,3 +1,4 @@
+#pragma once
 
 #include <deque>
 //these RNGs are not actually RNGs, but instead transformations to be performed on RNGs

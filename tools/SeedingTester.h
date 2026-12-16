@@ -1,3 +1,5 @@
+#pragma once
+
 /*class Seeder_MetaRNG : public PractRand::RNGs::vRNG64 {
 public:
 	PractRand::RNGs::Polymorphic::hc256 known_good;
