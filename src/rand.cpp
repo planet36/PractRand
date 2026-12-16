@@ -613,6 +613,7 @@ namespace PractRand {
 	bool initialize_PractRand() {
 		if (!AutoSeeder::initialized)
 			AutoSeeder::initialize();
+#if 0
 		union {
 			Uint64 as64[1];
 			Uint32 as32[2];
@@ -620,13 +621,10 @@ namespace PractRand {
 			Uint8   as8[8];
 		};
 		as64[0] = 0x0123456789ABCDEFull;
-#if defined PRACTRAND_TARGET_IS_LITTLE_ENDIAN
 		if (as8[7] != 0x01) {
-#elif defined PRACTRAND_TARGET_IS_BIG_ENDIAN
-		if (as8[0] != 0x01) {
-#endif
 			issue_error("PractRand - endianness configured incorrectly");
 		}
+#endif
 		return AutoSeeder::enough_entropy_found;
 	}
 }

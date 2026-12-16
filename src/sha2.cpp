@@ -12,11 +12,7 @@ namespace PractRand {
 			enum { INPUT_WORDS = 16 };
 			enum { OUTPUT_WORDS = 8 };
 			enum { INPUT_SIZE = INPUT_WORDS * sizeof(Word) };
-#ifdef PRACTRAND_TARGET_IS_LITTLE_ENDIAN
-			enum { REVERSE_ENDIANNESS = 1 };
-#else
-			enum { REVERSE_ENDIANNESS = 0 };
-#endif
+			enum { REVERSE_ENDIANNESS = std::endian::native == std::endian::little };
 			enum {WORD_BITS = 8 * sizeof(Word)};
 			static const Uint64 round_constants[ROUNDS];
 			static const Uint64 initial_values[8];

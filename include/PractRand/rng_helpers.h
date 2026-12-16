@@ -91,15 +91,8 @@ namespace PractRand {
 		void handle(unsigned __int128 &v) {
 			Uint64 *ptr = reinterpret_cast<Uint64*>(&v);
 			// first low, then high
-#if defined PRACTRAND_TARGET_IS_LITTLE_ENDIAN
 			handle(ptr[0]);
 			handle(ptr[1]);
-#elif defined PRACTRAND_TARGET_IS_BIG_ENDIAN
-			handle(ptr[1]);
-			handle(ptr[0]);
-#else
-#error unknown endianness
-#endif
 		}
 		void handle(signed __int128 &v) { handle((unsigned __int128&)v); }
 		StateWalkingObject &operator<<(unsigned __int128 &v) { handle(v); return *this; }

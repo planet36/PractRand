@@ -58,11 +58,7 @@ namespace PractRand {
 			//virtual void raw_N(Uint8 *, size_t length) = 0;
 #if defined __SIZEOF_INT128__
 			// if 128 bit integers are supported, then this might be a convenient wrapper for raw64:
-#if defined PRACTRAND_TARGET_IS_LITTLE_ENDIAN
 			unsigned __int128 raw128() { Uint64 low = raw64(); Uint64 high = raw64(); return (static_cast<unsigned __int128>(high) << 64) | low; }
-#elif defined PRACTRAND_TARGET_IS_BIG_ENDIAN
-			unsigned __int128 raw128() { Uint64 low = raw64(); Uint64 high = raw64(); return (static_cast<unsigned __int128>(low) << 64) | high; }
-#endif
 #endif
 
 		//uniform distributions
@@ -111,11 +107,7 @@ namespace PractRand {
 			//  as "add_entropy_N(&byte_buffer[0], 7);add_entropy_N(&byte_buffer[7], 6);"
 			virtual void add_entropy_N(const void *, size_t length);//beware of endianness issues
 #if defined __SIZEOF_INT128__
-#if defined PRACTRAND_TARGET_IS_LITTLE_ENDIAN
 			void add_entropy128(unsigned __int128 data) { Uint64 low = Uint64(data); Uint64 high = Uint64(data >> 64); add_entropy64(low); add_entropy64(high); }
-#elif defined PRACTRAND_TARGET_IS_BIG_ENDIAN
-			void add_entropy128(unsigned __int128 data) { Uint64 low = Uint64(data); Uint64 high = Uint64(data >> 64); add_entropy64(high); add_entropy64(low); }
-#endif
 #endif
 
 			//add_entropy_automatically returns true if a good amount (>= 128 bits) of entropy was added

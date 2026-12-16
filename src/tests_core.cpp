@@ -4602,11 +4602,7 @@ void PractRand::Tests::BirthdaySystematic2::test_blocks(TestBlock *data, int num
 			numblocks -= skip;
 			continue;
 		}
-#if PRACTRAND_TARGET_IS_LITTLE_ENDIAN
 		enum { LOW = 0, HIGH = 1 };
-#elif PRACTRAND_TARGET_IS_BIG_ENDIAN
-		enum { LOW = 1, HIGH = 0 };
-#endif
 		if (!total_flushes) {//still in warmup period
 			for (long i = 0; i < 2 * VALUES_PER_BLOCK; i += 2) {
 				Uint64 low = data[0].as64[i + LOW];
