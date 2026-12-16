@@ -566,7 +566,7 @@ public:
 	static PractRand::RNGs::vRNG *_factory(std::vector<std::string> &params) {
 		if (params.size() != 3) { params.push_back("wrong number of parameters - should be EntropyPoolingTester(rng,minlength,maxlength)"); return NULL; }
 		int minlength = std::atoi(params[1].c_str());
-		int maxlength = std::atoi(params[1].c_str());
+		int maxlength = std::atoi(params[2].c_str());
 		if (minlength < 1 || maxlength < 1 || minlength > maxlength || maxlength > 500) { params.push_back("EntropyPoolingTester parameters out of range - 0 < minlength <= maxlength < 500"); return NULL; }
 		PractRand::RNGs::vRNG *rng = RNG_Factories::create_rng(params[0]);
 		if (!rng) return NULL;
