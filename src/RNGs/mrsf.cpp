@@ -1,7 +1,4 @@
 #include <string>
-#if defined _MSC_VER
-#include <intrin.h> // todo: remove
-#endif
 #include "PractRand/config.h"
 #include "PractRand/rng_basics.h"
 #include "PractRand/rng_helpers.h"

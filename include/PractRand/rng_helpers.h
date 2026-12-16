@@ -5,18 +5,11 @@
 namespace PractRand {
 	namespace Internals {
 		//inline
-#if defined _MSC_VER && !defined PRACTRAND_NO_INTRINSICS
-		static inline Uint8  rotate8(Uint8  value, int bits) { return _rotl8(value, bits); }
-		static inline Uint16 rotate16(Uint16 value, int bits) { return _rotl16(value, bits); }
-		static inline Uint32 rotate32(Uint32 value, int bits) { return _rotl(value, bits); }
-		static inline Uint64 rotate64(Uint64 value, int bits) { return _rotl64(value, bits); }
-#else
 		// compilers are smart enough to recognize this for fixed shifts, but reports suggest they tend to add unnecessary bitmasking for variable shifts
 		static inline Uint8  rotate8(Uint8  value, int bits) { return (value << bits) | (value >> (8 - bits)); }
 		static inline Uint16 rotate16(Uint16 value, int bits) { return (value << bits) | (value >> (16 - bits)); }
 		static inline Uint32 rotate32(Uint32 value, int bits) { return (value << bits) | (value >> (32 - bits)); }
 		static inline Uint64 rotate64(Uint64 value, int bits) { return (value << bits) | (value >> (64 - bits)); }
-#endif
 		static inline Uint8  rotate(Uint8  value, int bits) { return rotate8(value, bits); }
 		static inline Uint16 rotate(Uint16 value, int bits) { return rotate16(value, bits); }
 		static inline Uint32 rotate(Uint32 value, int bits) { return rotate32(value, bits); }

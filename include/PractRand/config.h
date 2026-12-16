@@ -4,7 +4,7 @@ Things to configure in this file:
 1.  Endianness (usually CPU dependent)
 2.  Thread-local-storage aka TLS (usually compiler dependent)
 3.  Integer types (compiler and CPU dependent)
-4.  Options to disable some exotic things (use of SIMD, and use of intrinsics)
+4.  Options to disable some exotic things (use of intrinsics)
 */
 
 /*
@@ -38,9 +38,7 @@ that is not compatible with PractRand then you can leave this one
 undefined.  PractRand autoseeding will not work as well in multithreaded
 programs, but it will still work.
 */
-#if defined _MSC_VER
-#define PRACTRAND_THREAD_LOCAL_STORAGE __declspec(thread)
-#elif __GNUC__
+#if __GNUC__
 #define PRACTRAND_THREAD_LOCAL_STORAGE __thread
 #else
 
@@ -97,16 +95,8 @@ be handled incorrectly resulting in compile errors, or for some
 reason be undesirable in some cases.  So here are options to
 forcefully disable those code paths.
 
-There are currently two options here, one for disabling use of SIMD,
-the other for disabling use of bitwise intrinsics.
-
-Disabling the SIMD code is currently recommended - while disabled SIMD
-slows down the ChaCha implementation significantly, it's still a good
-idea because I haven't come up with a clean way to force a properly
-aligned malloc to be used when appropriate.  I may have to have the
-Raw::ChaCha class contain pointers at memory blocks instead of memory
-blocks themselves, there doesn't seem to be any other way to allow a
-sane interface.
+There are currently two options here.  One disables use of bitwise
+intrinsics, and the other enables misaligned reads.
 
 Disabling use of intrinsics is not recommended - so far as I know,
 the code will avoid them any time it is appropriate to do so.
@@ -122,12 +112,7 @@ and may again at some point in the future.
 
 */
 
-#define PRACTRAND_NO_SIMD
-
 //#define PRACTRAND_NO_INTRINSICS
 
 //#define PRACTRAND_ALLOW_MISALIGNED_READS
 
-#if defined _MSC_VER
-#define PRACTRAND_ALIGN_128 __declspec(align(16))
-#endif//defined _MSC_VER && _M_IX86_FP > 0

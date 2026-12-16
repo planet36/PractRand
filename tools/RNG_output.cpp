@@ -13,10 +13,6 @@
 //#include <map>
 #include <signal.h>     /* signal, sig_atomic_t */
 
-#ifdef WIN32 // needed to allow binary stdout on windows
-#include <fcntl.h>
-#include <io.h>
-#endif
 
 //master header, includes everything in PractRand for both
 //  practical usage and research...
@@ -99,9 +95,6 @@ const char *get_exec_name(const char *argv0) {
 }
 
 int main(int argc, char **argv) {
-#ifdef WIN32
-	_setmode( _fileno(stdout), _O_BINARY); // needed to allow binary stdout on windows
-#endif
 	if (argc <= 1) {
 		print_usage(argv[0]);
 	}

@@ -2,13 +2,8 @@
 
 //the interface:
 
-#if defined WIN32
-#define THREADFUNC_CALLING_CONVENTION __stdcall
-#define THREADFUNC_RETURN_TYPE unsigned long
-#else
 #define THREADFUNC_CALLING_CONVENTION
 #define THREADFUNC_RETURN_TYPE void *
-#endif
 namespace Threading {
 	void create_thread( THREADFUNC_RETURN_TYPE (THREADFUNC_CALLING_CONVENTION *threadfunc)(void*), void *param );
 	void sleep(int milliseconds);
@@ -38,65 +33,6 @@ namespace Threading {
 
 //the implementation details:
 
-#if defined WIN32
-#include <Windows.h>
-namespace Threading {
-	//compile time assert that Lock is big enough:
-	typedef char compile_time_assertion[(sizeof(Lock) >= sizeof(CRITICAL_SECTION)) ? 1 : -1];
-	static void _issue_win32_error(int number, const char *msg) {
-		enum { BUFSIZE = 256 };
-		TCHAR buf[BUFSIZE];
-		FormatMessage(
-			FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS, NULL,
-			number,
-			MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),// languageid
-			buf, BUFSIZE, NULL
-		);
-		std::fprintf(stderr, "GetLastError() = %d: %s", number, buf);
-		issue_error(msg);
-	}
-	void sleep(int milliseconds) {
-		::Sleep(milliseconds);
-	}
-	void create_thread( unsigned long (THREADFUNC_CALLING_CONVENTION *func)(void*), void *param ) {
-	//void create_thread( THREADFUNC_RETURN_TYPE (*func)(THREADFUNC_CALLING_CONVENTION *), void *param ) {
-		HANDLE h = CreateThread( NULL, 32768, func, param, 0, NULL);
-		//if (!h) issue_error("create_thread: CreateThread faild", )
-		if (!h) {
-			std::fprintf(stderr, "failed to create thread");
-			std::exit(1);
-		}
-		if (!CloseHandle(h)) {
-			std::fprintf(stderr, "failed to close thread handle");
-			std::exit(1);
-		}
-	}
-	Lock::Lock() {
-		InitializeCriticalSectionAndSpinCount((CRITICAL_SECTION*)&impl_data, 2000);
-	}
-	Lock::~Lock() {
-		DeleteCriticalSection((CRITICAL_SECTION*)&impl_data);
-	}
-	void Lock::enter() {
-		EnterCriticalSection((CRITICAL_SECTION*)&impl_data);
-	}
-	void Lock::leave() {
-		LeaveCriticalSection((CRITICAL_SECTION*)&impl_data);
-	}
-	bool Lock::try_enter() {
-		return TryEnterCriticalSection((CRITICAL_SECTION*)&impl_data) ? true : false;
-	}
-	void Lock::_assert_is_held() {
-#ifdef _DEBUG
-		CRITICAL_SECTION * cs = (CRITICAL_SECTION*)&impl_data;
-		if (DWORD(cs->OwningThread) != GetCurrentThreadId()) {
-			std::fprintf(stderr, "lock not held");
-			std::exit(1);
-		}
-#endif
-	}
-}
-#else //unix????
 #include <unistd.h>
 #include <pthread.h>
 #include <time.h>
@@ -166,4 +102,3 @@ namespace Threading {
 #endif
 	}*/
 }
-#endif

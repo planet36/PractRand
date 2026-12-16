@@ -18,9 +18,6 @@
 #include "PractRand/xbg_helpers.h"
 //#include "PractRand/RNGs/efiix64x48.h"
 
-#if defined _MSC_VER && _MSC_VER >= 1400
-#include <intrin.h>
-#endif
 
 
 namespace PractRand {

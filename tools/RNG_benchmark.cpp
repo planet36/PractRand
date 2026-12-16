@@ -32,11 +32,7 @@
 //#include "PractRand/RNGs/rarns64.h"
 #include "PractRand/RNGs/other/mt19937.h"
 
-#ifdef _MSC_VER
-#include <intrin.h>
-#else
 #include <x86intrin.h>
-#endif
 using namespace PractRand;
 #include "Candidate_RNGs.h"
 #include "dummy_rng.h"

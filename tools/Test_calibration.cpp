@@ -11,9 +11,6 @@
 #include <algorithm>
 //#include <map>
 
-#if defined _MSC_VER && _MSC_VER >= 1800
-#include <intrin.h>
-#endif
 
 //master header, includes everything in PractRand for both
 //  practical usage and research...

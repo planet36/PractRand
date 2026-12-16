@@ -4,11 +4,7 @@ namespace PractRand {
 	namespace RNGs {
 		namespace Raw {
 			//implemented in RNGs/chacha.cpp
-#if defined PRACTRAND_ALIGN_128 && !defined PRACTRAND_NO_SIMD
-			class __declspec(align(16)) chacha {
-#else
 			class chacha {
-#endif
 			public:
 				enum {
 					OUTPUT_TYPE = OUTPUT_TYPES::NORMAL_1,

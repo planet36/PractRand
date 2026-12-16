@@ -15,9 +15,6 @@
 #include "PractRand/test_helpers.h"
 #include "PractRand/RNGs/efiix64x48.h"
 
-#if defined _MSC_VER && _MSC_VER >= 1400
-#include <intrin.h>
-#endif
 
 
 namespace PractRand {
@@ -188,33 +185,7 @@ namespace PractRand {
 			7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7,//14
 			7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7,//15
 		};
-#if defined _MSC_VER && _MSC_VER >= 1400 && defined _M_X64 && !defined PRACTRAND_NO_INTRINSICS
-		int count_ones8(Uint8 a) {
-			return __popcnt16(a);//there is no 8-bit variant
-		}
-		int count_ones16(Uint16 a) {
-			return __popcnt16(a);
-		}
-		int count_ones32(Uint32 a) {
-			return __popcnt(a);//the 32-bit variant doesn't have the size in the name
-		}
-		int count_ones64(Uint64 a) {
-			return __popcnt64(a);
-		}
-#elif defined _MSC_VER && _MSC_VER >= 1400 && defined _M_IX86 && !defined PRACTRAND_NO_INTRINSICS
-		int count_ones8(Uint8 a) {
-			return __popcnt16(a);//there is no 8-bit variant
-		}
-		int count_ones16(Uint16 a) {
-			return __popcnt16(a);
-		}
-		int count_ones32(Uint32 a) {
-			return __popcnt(a);//the 32-bit variant doesn't have the size in the name
-		}
-		int count_ones64(Uint64 a) {
-			return __popcnt(a) + __popcnt(a >> 32);
-		}
-#elif defined __GNUC__ && !defined PRACTRAND_NO_INTRINSICS
+#if defined __GNUC__ && !defined PRACTRAND_NO_INTRINSICS
 		int count_ones8(Uint8 a) {
 			return __builtin_popcount(a);
 		}
@@ -279,73 +250,7 @@ namespace PractRand {
 		}
 #endif
 
-#if defined _MSC_VER && _MSC_VER >= 1400 && (defined _M_X64 || defined _M_ARM64) && !defined PRACTRAND_NO_INTRINSICS
-		// is this actually a good idea?  I'm not sure this helps performance any
-		unsigned long count_low_zeroes32(Uint32 value) {
-			unsigned long rv;
-			if (!_BitScanForward(&rv, value)) rv = 32;
-			return rv;
-		}
-		unsigned long count_low_zeroes64(Uint64 value) {
-			unsigned long rv;
-			if (!_BitScanForward64(&rv, value)) rv = 64;
-			return rv;
-		}
-		unsigned long count_high_zeroes32(Uint32 value) {
-			unsigned long tmp;
-			if (_BitScanReverse(&tmp, value)) return 31 ^ tmp;
-			else return 32;
-		}
-		unsigned long count_high_zeroes64(Uint64 value) {
-			unsigned long tmp;
-			if (_BitScanReverse64(&tmp, value)) return 63 ^ tmp;
-			else return 64;
-		}
-		long ilog2_32(Uint32 value) {
-			unsigned long tmp;
-			if (_BitScanReverse(&tmp, value)) return tmp;
-			return -1;
-		}
-		long ilog2_64(Uint64 value) {
-			unsigned long tmp;
-			if (_BitScanReverse64(&tmp, value)) return tmp;
-			return -1;
-		}
-#elif defined _MSC_VER && _MSC_VER >= 1400 && (defined _M_IX86 || defined _M_ARM) && !defined PRACTRAND_NO_INTRINSICS
-		unsigned long count_low_zeroes32(Uint32 value) {
-			unsigned long rv;
-			if (!_BitScanForward(&rv, value)) rv = 32;
-			return rv;
-		}
-		unsigned long count_low_zeroes64(Uint64 value) {
-			unsigned long rv;
-			if (_BitScanForward(&rv, Uint32(value))) return rv;
-			if (_BitScanForward(&rv, Uint32(value >> 32))) return rv + 32;
-			return 64;
-		}
-		unsigned long count_high_zeroes32(Uint32 value) {
-			unsigned long tmp;
-			if (_BitScanReverse(&tmp, value)) return 31 - tmp;
-			else return 32;
-		}
-		unsigned long count_high_zeroes64(Uint64 value) {
-			unsigned long tmp;
-			if (_BitScanReverse(&tmp, Uint32(value >> 32))) return 31 - tmp;
-			if (_BitScanReverse(&tmp, Uint32(value))) return 63 - tmp;
-			return 64;
-		}
-		long ilog2_32(Uint32 value) {
-			unsigned long tmp;
-			if (_BitScanReverse(&tmp, value)) return tmp;
-			return -1;
-		}
-		long ilog2_64(Uint64 value) {
-			unsigned long tmp;
-			if (_BitScanReverse(&tmp, Uint32(value >> 32))) return tmp + 32;
-			if (_BitScanReverse(&tmp, Uint32(value))) return tmp;
-			return -1;
-		}
-#elif defined __GNUC__ && !defined PRACTRAND_NO_INTRINSICS
+#if defined __GNUC__ && !defined PRACTRAND_NO_INTRINSICS
 		//todo: add a version number requirement
 		unsigned long count_low_zeroes32(Uint32 value) {
 			if (!value) return 32;

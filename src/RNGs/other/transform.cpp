@@ -260,9 +260,6 @@ namespace PractRand {
 
 					Uint8 final_carry = carry;
 					for (int sri = 1; sri < source_rngs.size(); sri++) {
-#if 0 // defined _MSC_VER && !defined PRACTRAND_NO_INTRINSICS
-						// todo: implement with _addcarry_u64 or whatever
-#else
 						Uint8 old_carry = 0;
 						for (int i = 0; i < PractRand::Tests::TestBlock::SIZE / 8; i++) {
 							Uint64 tmp = source_rngs[sri]->raw64() + old_carry;
@@ -273,7 +270,6 @@ namespace PractRand {
 							old_carry = new_carry;
 						}
 						final_carry += old_carry;
-#endif
 					}
 					carry = final_carry;
 				}

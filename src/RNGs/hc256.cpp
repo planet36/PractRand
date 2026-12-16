@@ -19,12 +19,7 @@ void PractRand::RNGs::Polymorphic::hc256::seed(vRNG *seeder_rng) { implementatio
 
 //raw:
 PractRand::RNGs::Raw::hc256::~hc256() {std::memset(this, 0, sizeof(*this));}
-#ifndef _MSC_VER
 #define rotr(x,n) (((x)>>(n))|((x)<<(32-(n))))
-#else
-#include <stdlib.h>
-#define rotr(x,n) _lrotr(x,n)
-#endif
 
 #define h1(x,y) { \
 	Uint8 a,b,c,d; \

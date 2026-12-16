@@ -33,10 +33,6 @@
 #include "PractRand/RNGs/other/indirection.h"
 #include "PractRand/RNGs/other/special.h"
 
-#ifdef WIN32 // needed to allow binary stdin on windows
-#include <fcntl.h>
-#include <io.h>
-#endif
 
 using namespace PractRand;
 
@@ -731,9 +727,6 @@ int main(int argc, char **argv) {
 	PractRand::initialize_PractRand();
 	const char *name = get_exec_name(argv[0]);
 	std::printf("%s using PractRand version %s\n", name, PractRand::version_str);
-#ifdef WIN32 // needed to allow binary stdin on windows
-	_setmode( _fileno(stdin), _O_BINARY);
-#endif
 	using std::strcmp;
 	if (argc <= 1) {
 		std::printf("usage: %s RNG_name [options]   (runs tests on RNG_name)\n", name);
