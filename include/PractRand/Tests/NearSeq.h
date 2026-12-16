@@ -5,7 +5,6 @@ namespace PractRand {
 		class NearSeq : public TestBaseclass {
 		protected:
 			using Word = uint64_t;
-			enum {
 				/*
 					parameterizations of interest:
 						blocks*bits=core		thresholds				evaluation
@@ -20,27 +19,26 @@ namespace PractRand {
 					32	8x4=32		64			0/1		43, 17 M
 				*/
 
-				WORD_BITS = sizeof(Word)* 8,
-				WORD_BITS_L2 = (WORD_BITS == 8) ? 3 : ((WORD_BITS == 16) ? 4 : ((WORD_BITS == 32) ? 5 : ((WORD_BITS == 64) ? 6 : -1))),
-				NUM_BUCKETS_L2 = 9,
-				NUM_BUCKETS = 1 << NUM_BUCKETS_L2,
-				BITS_PER_BLOCK = 7,
-				BLOCKS_PER_CORE = NUM_BUCKETS_L2,
-				CORE_SEQUENCE_BITS = BLOCKS_PER_CORE * BITS_PER_BLOCK,
+			static constexpr int WORD_BITS = sizeof(Word)* 8;
+			static constexpr int WORD_BITS_L2 = (WORD_BITS == 8) ? 3 : ((WORD_BITS == 16) ? 4 : ((WORD_BITS == 32) ? 5 : ((WORD_BITS == 64) ? 6 : -1)));
+			static constexpr int NUM_BUCKETS_L2 = 9;
+			static constexpr int NUM_BUCKETS = 1 << NUM_BUCKETS_L2;
+			static constexpr int BITS_PER_BLOCK = 7;
+			static constexpr int BLOCKS_PER_CORE = NUM_BUCKETS_L2;
+			static constexpr int CORE_SEQUENCE_BITS = BLOCKS_PER_CORE * BITS_PER_BLOCK;
 
-				CORE_WORDS = (CORE_SEQUENCE_BITS + WORD_BITS - 1) / WORD_BITS,
-				EXTRA_WORDS = 2,
-				SEQUENCE_WORDS = CORE_WORDS + EXTRA_WORDS,
-				SEQUENCE_BITS = SEQUENCE_WORDS * WORD_BITS,
-				SEQUENCE_WORD_OFFSET = (EXTRA_WORDS + 1) / 2,
-				MAX_ERRORS_PER_BLOCK = 2,
-				GOOD_ERRORS_PER_BLOCK = 1,
+			static constexpr int CORE_WORDS = (CORE_SEQUENCE_BITS + WORD_BITS - 1) / WORD_BITS;
+			static constexpr int EXTRA_WORDS = 2;
+			static constexpr int SEQUENCE_WORDS = CORE_WORDS + EXTRA_WORDS;
+			static constexpr int SEQUENCE_BITS = SEQUENCE_WORDS * WORD_BITS;
+			static constexpr int SEQUENCE_WORD_OFFSET = (EXTRA_WORDS + 1) / 2;
+			static constexpr int MAX_ERRORS_PER_BLOCK = 2;
+			static constexpr int GOOD_ERRORS_PER_BLOCK = 1;
 
-				MAX_CORE_DISTANCES = CORE_SEQUENCE_BITS / 2,//distances of this much or higher get combined with (one less than this)
-				//MAX_CORE_DISTANCES = MAX_ERRORS_PER_BLOCK * BLOCKS_PER_CORE,//distances of this much or higher get combined with (one less than this)
-				//RARES_THRESHOLD = 8,//core distances less than or equal to this are required for rares
-				//RARES_SIZE_L2 = 16,
-			};
+			static constexpr int MAX_CORE_DISTANCES = CORE_SEQUENCE_BITS / 2;//distances of this much or higher get combined with (one less than this)
+			//static constexpr int MAX_CORE_DISTANCES = MAX_ERRORS_PER_BLOCK * BLOCKS_PER_CORE; //distances of this much or higher get combined with (one less than this)
+			//static constexpr int RARES_THRESHOLD = 8; //core distances less than or equal to this are required for rares
+			//static constexpr int RARES_SIZE_L2 = 16;
 			struct Bucket {
 				uint64_t sequence[SEQUENCE_WORDS];
 			};
@@ -73,7 +71,6 @@ namespace PractRand {
 		class NearSeq2 : public TestBaseclass {
 		protected:
 			using Word = uint64_t;
-			enum {
 				/*
 				parameterizations of interest:
 				blocks*bits=core		thresholds				evaluation
@@ -94,34 +91,33 @@ namespace PractRand {
 
 				*/
 
-				// stride is one Word
-				WORD_BITS = 8*sizeof(Word),
-				WORD_BITS_L2 = (WORD_BITS == 8) ? 3 : ((WORD_BITS == 16) ? 4 : ((WORD_BITS == 32) ? 5 : ((WORD_BITS == 64) ? 6 : -1))),
-				NUM_BUCKETS_L2 = 4,
-				NUM_BUCKETS = 1 << NUM_BUCKETS_L2,
-				BITS_PER_BLOCK = 64,
+			// stride is one Word
+			static constexpr int WORD_BITS = 8*sizeof(Word);
+			static constexpr int WORD_BITS_L2 = (WORD_BITS == 8) ? 3 : ((WORD_BITS == 16) ? 4 : ((WORD_BITS == 32) ? 5 : ((WORD_BITS == 64) ? 6 : -1)));
+			static constexpr int NUM_BUCKETS_L2 = 4;
+			static constexpr int NUM_BUCKETS = 1 << NUM_BUCKETS_L2;
+			static constexpr int BITS_PER_BLOCK = 64;
 
-				BLOCKS_PER_CORE = NUM_BUCKETS_L2,
-				CORE_SEQUENCE_BITS = BLOCKS_PER_CORE * BITS_PER_BLOCK,
+			static constexpr int BLOCKS_PER_CORE = NUM_BUCKETS_L2;
+			static constexpr int CORE_SEQUENCE_BITS = BLOCKS_PER_CORE * BITS_PER_BLOCK;
 
-				CORE_WORDS = (CORE_SEQUENCE_BITS + WORD_BITS - 1) / WORD_BITS,
-				EXTRA1_FULL_WORDS = 2,//should be an even number, otherwise call it an invalid parameterization
-				EXTRA2_FULL_WORDS = 2,//should be an even number, otherwise call it an invalid parameterization
-				EXTRA1_PARTIAL_WORD_BITS = CORE_WORDS * WORD_BITS - CORE_SEQUENCE_BITS, //should be less than 1 word, otherwise call it an invalid parameterization
-				EXTRA1_BITS = EXTRA1_FULL_WORDS * WORD_BITS + EXTRA1_PARTIAL_WORD_BITS,
-				//EXTRA2_BYTES = EXTRA_FULL_WORDS *
-				SEQUENCE_WORDS = CORE_WORDS + EXTRA1_FULL_WORDS,
-				SEQUENCE_BITS = SEQUENCE_WORDS * WORD_BITS,
-				SEQUENCE_WORD_OFFSET = EXTRA1_FULL_WORDS / 2,
-				MAX_HDIST_PER_BLOCK = 27,
-				MAX_TOTAL_HDIST = MAX_HDIST_PER_BLOCK * BLOCKS_PER_CORE,
-				//MAX_CONCEIVABLE_HDIST = BLOCKS_PER_CORE * (BITS_PER_BLOCK / 2),
-				HDIST_BINS = 16,
-				HDIST_BIN_SHIFT = 2,
+			static constexpr int CORE_WORDS = (CORE_SEQUENCE_BITS + WORD_BITS - 1) / WORD_BITS;
+			static constexpr int EXTRA1_FULL_WORDS = 2;//should be an even number, otherwise call it an invalid parameterization
+			static constexpr int EXTRA2_FULL_WORDS = 2;//should be an even number, otherwise call it an invalid parameterization
+			static constexpr int EXTRA1_PARTIAL_WORD_BITS = CORE_WORDS * WORD_BITS - CORE_SEQUENCE_BITS; //should be less than 1 word, otherwise call it an invalid parameterization
+			static constexpr int EXTRA1_BITS = EXTRA1_FULL_WORDS * WORD_BITS + EXTRA1_PARTIAL_WORD_BITS;
+			//static constexpr int EXTRA2_BYTES = EXTRA_FULL_WORDS *;
+			static constexpr int SEQUENCE_WORDS = CORE_WORDS + EXTRA1_FULL_WORDS;
+			static constexpr int SEQUENCE_BITS = SEQUENCE_WORDS * WORD_BITS;
+			static constexpr int SEQUENCE_WORD_OFFSET = EXTRA1_FULL_WORDS / 2;
+			static constexpr int MAX_HDIST_PER_BLOCK = 27;
+			static constexpr int MAX_TOTAL_HDIST = MAX_HDIST_PER_BLOCK * BLOCKS_PER_CORE;
+			//MAX_CONCEIVABLE_HDIST = BLOCKS_PER_CORE * (BITS_PER_BLOCK / 2),
+			static constexpr int HDIST_BINS = 16;
+			static constexpr int HDIST_BIN_SHIFT = 2;
 
-				MAX_LOOKUP_L2 = 12,//otherwise the tables get too big
-				CHECK_VALIDITY_EARLY = 0,//if true, checks for a bad core after each block for the first word, then once per word thereafter
-			};
+			static constexpr int MAX_LOOKUP_L2 = 12;//otherwise the tables get too big
+			static constexpr int CHECK_VALIDITY_EARLY = 0;//if true, checks for a bad core after each block for the first word, then once per word thereafter
 			struct Bucket {
 				//Word ideal_sequence[SEQUENCE_WORDS];
 				uint64_t core_hdist[MAX_TOTAL_HDIST + 1];
@@ -220,13 +216,11 @@ namespace PractRand {
 					*/
 			using Word = uint64_t;
 
-			enum {
-				BITS_PER_WORD = sizeof(Word) * 8,
-				NUM_SIZES = 7,
-				BUNCH_SIZE = 2048,
-				DUMP_ALL_ON_THRESHOLD_CHANGE = 0,
-				THRESHOLD_TIGHTENING_FRACTION = 500,//out of 1,000
-			};
+			static constexpr int BITS_PER_WORD = sizeof(Word) * 8;
+			static constexpr int NUM_SIZES = 7;
+			static constexpr int BUNCH_SIZE = 2048;
+			static constexpr int DUMP_ALL_ON_THRESHOLD_CHANGE = 0;
+			static constexpr int THRESHOLD_TIGHTENING_FRACTION = 500;//out of 1,000
 			//uint32_t current_thresholds[NUM_SIZES];
 			//uint32_t partial_counts[NUM_SIZES];
 			struct ScoringData {
@@ -287,7 +281,9 @@ namespace PractRand {
 			typedef uint64_t Word;
 			typedef uint8_t Category;
 			typedef uint16_t Position;
-			enum { WINDOW_SIZE = 32768, WORDS_PER_BLOCK_L2 = 1, NUM_CATS = 3 + sizeof(Word)+WORDS_PER_BLOCK_L2 + 0 };
+			static constexpr int WINDOW_SIZE = 32768;
+			static constexpr int WORDS_PER_BLOCK_L2 = 1;
+			static constexpr int NUM_CATS = 3 + sizeof(Word)+WORDS_PER_BLOCK_L2 + 0;
 			long warmup;
 			//Word history_window[WINDOW_SIZE];
 			Category history_cats[WINDOW_SIZE * ];
@@ -312,14 +308,14 @@ namespace PractRand {
 			using Word = uint64_t;//do not change, it's kinda hardwired to 64 bits words
 			using Classification = uint16_t;
 			using Index = uint16_t;
-			//enum { WINDOW_SIZE = 32768, WORDS_PER_BLOCK_L2 = 1, NUM_CATS = 3 + sizeof(Word)+WORDS_PER_BLOCK_L2 + 0 };
-			enum {
-				WORD_BITS_L2 = 6,//do not change
-				BLOCK_BITS_L2 = TestBlock::SIZE_L2 + 3,
-				SAMPLES_KEPT = 1024,
-				MAX_MINIMUM_LEVEL = BLOCK_BITS_L2 - WORD_BITS_L2,// 1 KB
-				MAX_LEVELS = 8 + MAX_MINIMUM_LEVEL
-			};
+			//static constexpr int WINDOW_SIZE = 32768;
+			//static constexpr int WORDS_PER_BLOCK_L2 = 1;
+			//static constexpr int NUM_CATS = 3 + sizeof(Word)+WORDS_PER_BLOCK_L2 + 0;
+			static constexpr int WORD_BITS_L2 = 6;//do not change
+			static constexpr int BLOCK_BITS_L2 = TestBlock::SIZE_L2 + 3;
+			static constexpr int SAMPLES_KEPT = 1024;
+			static constexpr int MAX_MINIMUM_LEVEL = BLOCK_BITS_L2 - WORD_BITS_L2;// 1 KB
+			static constexpr int MAX_LEVELS = 8 + MAX_MINIMUM_LEVEL;
 			PractRand::RNGs::LightWeight::arbee internal_rng; // round corner-cases randomly to preserve distribution
 			//int lowest_level;
 			struct LevelData {

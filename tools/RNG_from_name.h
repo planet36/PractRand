@@ -25,7 +25,7 @@ namespace Special_RNGs {
 			std::fprintf(stderr, "error reading standard input\n");
 			std::exit(0);
 		}
-		enum { BUFF_SIZE = 4096 / sizeof(Word) };
+		static constexpr int BUFF_SIZE = 4096 / sizeof(Word);
 		Word *pos, *end;
 		bool ended;
 		Word buffer[BUFF_SIZE];
@@ -46,7 +46,7 @@ namespace Special_RNGs {
 			std::fprintf(stderr, "error reading from file\n");
 			std::exit(0);
 		}
-		enum { BUFF_SIZE = 4096 / sizeof(Word) };
+		static constexpr int BUFF_SIZE = 4096 / sizeof(Word);
 		std::FILE *file;
 		Word *pos, *end;
 		bool ended;

@@ -3305,7 +3305,8 @@ void PractRand::Tests::FPF::test_blocks(TestBlock *data, int numblocks) {
 				start = 1;
 			}
 			const unsigned long inv_sig_bits = 32 - sig_bits;
-			if (stride_bits == 16) {enum {STRIDE_BITS=16};
+			if (stride_bits == 16) {
+				constexpr int STRIDE_BITS = 16;
 				for (long i = start; i < max32; i += 1) {
 					uint32_t word = data->as32[i];
 
@@ -3353,7 +3354,8 @@ void PractRand::Tests::FPF::test_blocks(TestBlock *data, int numblocks) {
 					}
 				}
 			}
-			else if (stride_bits == 8) {enum {STRIDE_BITS=8};
+			else if (stride_bits == 8) {
+				constexpr int STRIDE_BITS = 8;
 				for (long i = start; i < max32; i += 1) {
 					uint32_t word = data->as32[i];
 					for (unsigned long sub_word = 0; sub_word < 32/STRIDE_BITS; sub_word++) {
@@ -3381,7 +3383,8 @@ void PractRand::Tests::FPF::test_blocks(TestBlock *data, int numblocks) {
 					}
 				}
 			}
-			else if (stride_bits == 4) {enum {STRIDE_BITS=4};
+			else if (stride_bits == 4) {
+				constexpr int STRIDE_BITS = 4;
 				for (long i = start; i < max32; i += 1) {
 					uint32_t word = data->as32[i];
 					for (unsigned long sub_word = 0; sub_word < 32/STRIDE_BITS; sub_word++) {
@@ -3755,7 +3758,7 @@ void PractRand::Tests::BRank::get_results(std::vector<TestResult> &results) {
 	if (total_count < 1) return;
 	//std::printf("\ncurrent size: %d\n", current_size);
 	if (false) {// chi-squared test
-		enum { REDUCED_SIZE = 6 };
+		constexpr int REDUCED_SIZE = 6;
 		double probs2[REDUCED_SIZE];
 		uint64_t counts2[REDUCED_SIZE];
 		for (int i = 0; i < REDUCED_SIZE; i++) {
@@ -4602,7 +4605,8 @@ void PractRand::Tests::BirthdaySystematic2::test_blocks(TestBlock *data, int num
 			numblocks -= skip;
 			continue;
 		}
-		enum { LOW = 0, HIGH = 1 };
+		constexpr int LOW = 0;
+		constexpr int HIGH = 1;
 		if (!total_flushes) {//still in warmup period
 			for (long i = 0; i < 2 * VALUES_PER_BLOCK; i += 2) {
 				uint64_t low = data[0].as64[i + LOW];
@@ -4795,7 +4799,7 @@ void PractRand::Tests::Transforms::lowbits::init( RNGs::vRNG *known_good ) {
 	}
 }
 void PractRand::Tests::Transforms::lowbits::test_blocks(TestBlock *data, int numblocks) {
-	enum {MAX_BLOCKS_AT_ONCE = 16384};
+	constexpr int MAX_BLOCKS_AT_ONCE = 16384;
 	while (numblocks > MAX_BLOCKS_AT_ONCE) {
 		test_blocks(data, MAX_BLOCKS_AT_ONCE);
 		data += MAX_BLOCKS_AT_ONCE;
@@ -4943,7 +4947,7 @@ void PractRand::Tests::Transforms::classify128to8::init(RNGs::vRNG *known_good) 
 	Transform_Baseclass::init(known_good);
 }
 void PractRand::Tests::Transforms::classify128to8::test_blocks(TestBlock *data, int numblocks) {
-	enum { MAX_BLOCKS_AT_ONCE = 16384 };
+	constexpr int MAX_BLOCKS_AT_ONCE = 16384;
 	while (numblocks > MAX_BLOCKS_AT_ONCE) {
 		test_blocks(data, MAX_BLOCKS_AT_ONCE);
 		data += MAX_BLOCKS_AT_ONCE;

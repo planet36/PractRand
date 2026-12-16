@@ -371,7 +371,8 @@ namespace PractRand {
 				}
 
 				uint32_t flea0::raw32() {
-					enum { SHIFT1 = 15, SHIFT2 = 27 };
+					constexpr int SHIFT1 = 15;
+					constexpr int SHIFT2 = 27;
 					uint32_t e = a[d % SIZE];
 					a[d % SIZE] = ((b << SHIFT1) | (b >> (32 - SHIFT1)));
 					b = c + ((d << SHIFT2) | (d >> (32 - SHIFT2)));
@@ -464,7 +465,7 @@ namespace PractRand {
 				uint16_t sfc_v1_16::raw16() {
 					uint16_t tmp = a ^ counter++;
 					a = b + (b << 2);
-					enum { BARREL_SHIFT = 5 };
+					constexpr int BARREL_SHIFT = 5;
 					b = ((b << BARREL_SHIFT) | (b >> (16 - BARREL_SHIFT))) + tmp;
 					return a;
 				}
@@ -477,7 +478,7 @@ namespace PractRand {
 				uint32_t sfc_v1_32::raw32() {
 					uint32_t tmp = a ^ counter++;
 					a = b + (b << 5);
-					enum { BARREL_SHIFT = 12 };
+					constexpr int BARREL_SHIFT = 12;
 					b = ((b << BARREL_SHIFT) | (b >> (32 - BARREL_SHIFT))) + tmp;
 					return a;
 				}
@@ -490,7 +491,7 @@ namespace PractRand {
 				uint16_t sfc_v2_16::raw16() {
 					uint16_t tmp = a ^ b;
 					a = b + (b << 2);
-					enum { BARREL_SHIFT = 5 };
+					constexpr int BARREL_SHIFT = 5;
 					b = ((b << BARREL_SHIFT) | (b >> (16 - BARREL_SHIFT))) + tmp + counter++;
 					return tmp;
 				}
@@ -503,7 +504,7 @@ namespace PractRand {
 				uint32_t sfc_v2_32::raw32() {
 					uint32_t tmp = a ^ b;
 					a = b + (b << 5);
-					enum { BARREL_SHIFT = 12 };
+					constexpr int BARREL_SHIFT = 12;
 					b = ((b << BARREL_SHIFT) | (b >> (32 - BARREL_SHIFT))) + tmp + counter++;
 					return tmp;
 				}
@@ -516,7 +517,7 @@ namespace PractRand {
 				uint16_t sfc_v3_16::raw16() {
 					uint16_t tmp = a + b + counter++;
 					a = b ^ (b >> 2);
-					enum { BARREL_SHIFT = 5 };
+					constexpr int BARREL_SHIFT = 5;
 					b = ((b << BARREL_SHIFT) | (b >> (16 - BARREL_SHIFT))) + tmp;
 					return tmp;
 				}
@@ -529,7 +530,7 @@ namespace PractRand {
 				uint32_t sfc_v3_32::raw32() {
 					uint32_t tmp = a + b + counter++;
 					a = b ^ (b >> 5);
-					enum { BARREL_SHIFT = 12 };
+					constexpr int BARREL_SHIFT = 12;
 					b = ((b << BARREL_SHIFT) | (b >> (32 - BARREL_SHIFT))) + tmp;
 					return tmp;
 				}
@@ -620,7 +621,7 @@ namespace PractRand {
 				}
 
 				uint32_t simpleA::raw32() {
-					enum { BARREL_SHIFT1 = 19 };
+					constexpr int BARREL_SHIFT1 = 19;
 					uint32_t tmp = b ^ ((a << BARREL_SHIFT1) | (a >> (32 - BARREL_SHIFT1)));
 					a = ~b + c;
 					b = c;
@@ -634,7 +635,8 @@ namespace PractRand {
 					walker->handle(c);
 				}
 				uint16_t simpleB::raw16() {
-					enum { BARREL_SHIFT1 = 3, BARREL_SHIFT2 = 5 };
+					constexpr int BARREL_SHIFT1 = 3;
+					constexpr int BARREL_SHIFT2 = 5;
 					uint16_t tmp = ((a << BARREL_SHIFT1) | (a >> (16 - BARREL_SHIFT1))) ^ ~b;
 					a = b + c;
 					b = c;
@@ -648,7 +650,8 @@ namespace PractRand {
 					walker->handle(c);
 				}
 				uint16_t simpleC::raw16() {
-					enum { BARREL_SHIFT1 = 3, BARREL_SHIFT2 = 5 };
+					constexpr int BARREL_SHIFT1 = 3;
+					constexpr int BARREL_SHIFT2 = 5;
 					uint16_t tmp = ((a << BARREL_SHIFT1) | (a >> (16 - BARREL_SHIFT1))) ^ ~b;
 					a = b + ((c << BARREL_SHIFT2) | (c >> (16 - BARREL_SHIFT2)));
 					b = c ^ (c >> 2);
@@ -662,7 +665,7 @@ namespace PractRand {
 					walker->handle(c);
 				}
 				uint32_t simpleD::raw32() {
-					enum { BARREL_SHIFT1 = 19 };
+					constexpr int BARREL_SHIFT1 = 19;
 					uint32_t old = a;
 					uint32_t tmp = b ^ ((a << BARREL_SHIFT1) | (a >> (32 - BARREL_SHIFT1)));
 					a = b + c;

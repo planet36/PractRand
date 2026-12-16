@@ -182,7 +182,8 @@ namespace PractRand {
 				uint32_t cbuf_2accum_small::raw32() {
 					uint32_t tmp = cbuf[--index] + accum2;
 					accum2 += accum1;
-					enum { SHIFT = 11 };// 3,11 for small, 12,11 for medium
+					// 3,11 for small, 12,11 for medium
+					constexpr int SHIFT = 11;
 					accum1 = ((accum1 << SHIFT) | (accum1 >> (32-SHIFT))) ^ tmp;
 					//		1	2	3	4	5	6	7	8	9	10	11	12	13	14	15	16	17	18	19	20	21	22	23	24	25	26	27	28	29	30	31
 					//	3	22	27	28	28	29	30	31	37	43	42	39	43	37	37	37	16	36				42			37	31	30	29	28	28	26	23
@@ -679,11 +680,9 @@ namespace PractRand {
 				uint16_t fibmulmix16::raw16() {
 					if (position < LAG1) return buffer[position++];
 					uint16_t prev = buffer[LAG1 - 1];
-					enum {
-						SH1  = 0
-						,SH2 = 0
-						,SH3 = 5
-					};
+					constexpr int SH1 = 0;
+					constexpr int SH2 = 0;
+					constexpr int SH3 = 5;
 					for (unsigned long i = 0; i < LAG2; i++) {
 						uint16_t a = buffer[i + LAG1 - LAG1];
 						uint16_t b = buffer[i + LAG1 - LAG2];
@@ -716,11 +715,9 @@ namespace PractRand {
 				uint32_t fibmulmix32::raw32() {
 					if (position < LAG1) return buffer[position++];
 					uint32_t prev = buffer[LAG1 - 1];
-					enum {
-						SH1 = 3
-						, SH2 = 5
-						, SH3 = 19
-					};
+					constexpr int SH1 = 3;
+					constexpr int SH2 = 5;
+					constexpr int SH3 = 19;
 					for (unsigned long i = 0; i < LAG2; i++) {
 						uint32_t a = buffer[i + LAG1 - LAG1];
 						uint32_t b = buffer[i + LAG1 - LAG2];

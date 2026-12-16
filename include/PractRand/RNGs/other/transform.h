@@ -226,7 +226,7 @@ namespace PractRand {
 				class Discard16to8 : public Transform8 {
 					using InWord = uint16_t;
 					using OutWord = uint8_t;
-					enum { INPUT_BITS = sizeof(InWord)* 8 };
+					static constexpr int INPUT_BITS = sizeof(InWord)* 8;
 					InWord *buffer;
 					int index;
 					void refill();
@@ -238,7 +238,7 @@ namespace PractRand {
 				class Discard32to8 : public Transform8 {
 					using InWord = uint32_t;
 					using OutWord = uint8_t;
-					enum { INPUT_BITS = sizeof(InWord)* 8 };
+					static constexpr int INPUT_BITS = sizeof(InWord)* 8;
 					InWord *buffer;
 					int index;
 					void refill();
@@ -250,7 +250,7 @@ namespace PractRand {
 				class Discard64to8 : public Transform8 {
 					using InWord = uint64_t;
 					using OutWord = uint8_t;
-					enum { INPUT_BITS = sizeof(InWord)* 8 };
+					static constexpr int INPUT_BITS = sizeof(InWord)* 8;
 					InWord *buffer;
 					int index;
 					void refill();
@@ -262,7 +262,7 @@ namespace PractRand {
 				class Discard32to16 : public Transform16 {
 					using InWord = uint32_t;
 					using OutWord = uint16_t;
-					enum { INPUT_BITS = sizeof(InWord)* 8 };
+					static constexpr int INPUT_BITS = sizeof(InWord)* 8;
 					InWord *buffer;
 					int index;
 					void refill();
@@ -274,7 +274,7 @@ namespace PractRand {
 				class Discard64to16 : public Transform16 {
 					using InWord = uint64_t;
 					using OutWord = uint16_t;
-					enum { INPUT_BITS = sizeof(InWord)* 8 };
+					static constexpr int INPUT_BITS = sizeof(InWord)* 8;
 					InWord *buffer;
 					int index;
 					void refill();
@@ -286,7 +286,7 @@ namespace PractRand {
 				class Discard64to32 : public Transform32 {
 					using InWord = uint64_t;
 					using OutWord = uint32_t;
-					enum { INPUT_BITS = sizeof(InWord)* 8 };
+					static constexpr int INPUT_BITS = sizeof(InWord)* 8;
 					InWord *buffer;
 					int index;
 					void refill();

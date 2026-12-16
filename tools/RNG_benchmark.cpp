@@ -45,7 +45,7 @@ double benchmark_seeding(/*PractRand::RNGs::vRNG *rng*/) {
 	//no real point to benchmarking non-polymorphic RNGs - seeding is sufficiently slow that the overhead will be insignificant
 	RNG _rng(PractRand::SEED_AUTO);
 	PractRand::RNGs::vRNG *rng = &_rng;
-	enum {NUM_CLOCKS_TO_TEST = 1 + int(CLOCKS_PER_SEC * 0.3 + 0.5)};
+	constexpr int NUM_CLOCKS_TO_TEST = 1 + int(CLOCKS_PER_SEC * 0.3 + 0.5);
 	PractRand::RNGs::LightWeight::sfc64 known_fast(13);
 	int clock0 = clock();
 	int clock1, clock2;
@@ -70,7 +70,7 @@ double benchmark_seeding(/*PractRand::RNGs::vRNG *rng*/) {
 }
 
 void benchmark_RNG_speeds() {
-	enum { DURATION_IN_CLOCK_TICKS = int(CLOCKS_PER_SEC * 0.9) + 1 };
+	constexpr int DURATION_IN_CLOCK_TICKS = int(CLOCKS_PER_SEC * 0.9) + 1;
 //#define PERF(RNG) printf("  %5.3f GB/s  :  %5.3f GB/s  :  %s\n", measure_RNG_performance< PractRand::RNGs::LightWeight:: RNG >()/1024, measure_RNG_performance<PractRand::RNGs::Polymorphic:: RNG >()/1024, #RNG );
 #define PERF(RNG) printf(" %6.3f GB/s  :  %5.3f GB/s  :%7.0f KHz  :  %s\n", measure_RNG_performance< PractRand::RNGs::LightWeight:: RNG >(DURATION_IN_CLOCK_TICKS)/1024, measure_RNG_performance<PractRand::RNGs::Polymorphic:: RNG >(DURATION_IN_CLOCK_TICKS)/1024, benchmark_seeding<PractRand::RNGs::Polymorphic:: RNG >()/1000, #RNG );
 //#define PERF_POLYMORPHIC_ONLY(RNG) printf("  ----- GB/s  :  %5.3f GB/s  :  %s\n", measure_RNG_performance<PractRand::RNGs::Polymorphic:: RNG >()/1024, #RNG );
@@ -148,17 +148,15 @@ void benchmark_RNG_speeds() {
 #undef PERF_POLYMORPHIC_ONLY
 }
 union DataBlock {
-	enum {
-		SIZE_L2 = 10,
-		SIZE = 1<<SIZE_L2
-	};
+	static constexpr int SIZE_L2 = 10;
+	static constexpr int SIZE = 1<<SIZE_L2;
 	uint8_t  as8 [SIZE  ];
 	uint16_t as16[SIZE/2];
 	uint32_t as32[SIZE/4];
 	uint64_t as64[SIZE/8];
 };
 #define DECLARE_EP_BENCH_FUNC(bits) double benchmark_entropy_pool_ ## bits (PractRand::RNGs::vRNG &entropy_pool, DataBlock *data) {\
-	enum {NUM_CLOCKS_TO_TEST = int(CLOCKS_PER_SEC * .15) + 1};\
+	constexpr int NUM_CLOCKS_TO_TEST = int(CLOCKS_PER_SEC * .15) + 1;\
 	int clock0 = clock();\
 	int clock1, clock2;\
 	while ((clock1 = clock()) == clock0) ;\
@@ -180,7 +178,7 @@ DECLARE_EP_BENCH_FUNC(16)
 DECLARE_EP_BENCH_FUNC(32)
 DECLARE_EP_BENCH_FUNC(64)
 double benchmark_entropy_pool_N (PractRand::RNGs::vRNG &entropy_pool, DataBlock *data) {\
-	enum {NUM_CLOCKS_TO_TEST = int(CLOCKS_PER_SEC * .15) + 1};
+	constexpr int NUM_CLOCKS_TO_TEST = int(CLOCKS_PER_SEC * .15) + 1;
 	int clock0 = clock();
 	int clock1, clock2;
 	while ((clock1 = clock()) == clock0) ;
@@ -198,7 +196,7 @@ double benchmark_entropy_pool_N (PractRand::RNGs::vRNG &entropy_pool, DataBlock 
 	return rate;
 }
 void benchmark_random_access_rngs() {
-	enum {NUM_CLOCKS_TO_TEST = int(CLOCKS_PER_SEC * .15) + 1};
+	//constexpr int NUM_CLOCKS_TO_TEST = int(CLOCKS_PER_SEC * .15) + 1;
 	RNGs::Polymorphic::isaac64x256 rng(PractRand::SEED_AUTO);
 	DataBlock data;
 	for (unsigned int i = 0; i < DataBlock::SIZE / sizeof(uint64_t); i++) data.as64[i] = rng.raw64();
@@ -209,7 +207,7 @@ void benchmark_random_access_rngs() {
 	POLYPERF(sha2_based)
 }
 void benchmark_entropy_pool_input() {
-	enum {NUM_CLOCKS_TO_TEST = int(CLOCKS_PER_SEC * .15) + 1};
+	//constexpr int NUM_CLOCKS_TO_TEST = int(CLOCKS_PER_SEC * .15) + 1;
 	RNGs::Polymorphic::isaac64x256 rng(PractRand::SEED_AUTO);
 	DataBlock data;
 	for (unsigned int i = 0; i < DataBlock::SIZE / sizeof(uint64_t); i++) data.as64[i] = rng.raw64();

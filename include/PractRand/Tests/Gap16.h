@@ -12,14 +12,12 @@ namespace PractRand {
 
 			virtual void test_blocks(TestBlock *data, int numblocks);
 		protected:
-			enum {
-				SIZE1 = 1<<9, //handles very short lags, tracks sets of (1 << SET1_SHIFT) gaps
-				SIZE2 = 1<<14, //handles medium lags, tracks each set of (1 << SET2_SHIFT) gaps
-				SIZE3 = 1<<14, //handles very long, very rare lags, tracks each set of (1 << SET3_SHIFT) gaps (VERY rare cases go to extreme_lags instead)
-				SET1_SHIFT = 0,//prior to v0.95, settings were: {18:1,17:2,17:3,uint8_t} ; now considering {8:0,16:3,16:5,uint8_t} and {8:0,14:5,14:6,uint16_t}
-				SET2_SHIFT = 5,
-				SET3_SHIFT = 7
-			};
+			static constexpr int SIZE1 = 1<<9; //handles very short lags, tracks sets of (1 << SET1_SHIFT) gaps
+			static constexpr int SIZE2 = 1<<14; //handles medium lags, tracks each set of (1 << SET2_SHIFT) gaps
+			static constexpr int SIZE3 = 1<<14; //handles very long, very rare lags, tracks each set of (1 << SET3_SHIFT) gaps (VERY rare cases go to extreme_lags instead)
+			static constexpr int SET1_SHIFT = 0;//prior to v0.95, settings were: {18:1,17:2,17:3,uint8_t} ; now considering {8:0,16:3,16:5,uint8_t} and {8:0,14:5,14:6,uint16_t}
+			static constexpr int SET2_SHIFT = 5;
+			static constexpr int SET3_SHIFT = 7;
 			/*
 				idea: replace those three piecewise linear gap distance counts with a pseudo floating point gap count
 					9 bits of significand and 4 bits of biased exponent means 1<<13 table size, which is *very* reasonable
@@ -48,19 +46,17 @@ namespace PractRand {
 
 			virtual void test_blocks(TestBlock *data, int numblocks);
 		protected:
-			enum {
-				TOTAL_BITS = 64,//don't change
-				TOTAL_BITS_L2 = 6,//log2 of the above
-				ZERO_BITS = 4,
-				INDEX_BITS = 8, //may not exceed 32 - and even that would take a ton of memory
-				CHECK_BITS = TOTAL_BITS - ZERO_BITS - INDEX_BITS,
-				CHECK_COUNT_SHIFT = 2,
-				MAX_MATCH_LEVEL = CHECK_BITS >> CHECK_COUNT_SHIFT,
-				MATCH_LEVELS_L2 = TOTAL_BITS_L2 - CHECK_COUNT_SHIFT,
-				MATCH_LEVELS = 1 << MATCH_LEVELS_L2,
-				NUM_DISTANCE_BUCKETS = 64,//don't change
-				SIZE = 1 << INDEX_BITS,
-			};
+			static constexpr int TOTAL_BITS = 64;//don't change
+			static constexpr int TOTAL_BITS_L2 = 6;//log2 of the above
+			static constexpr int ZERO_BITS = 4;
+			static constexpr int INDEX_BITS = 8; //may not exceed 32 - and even that would take a ton of memory
+			static constexpr int CHECK_BITS = TOTAL_BITS - ZERO_BITS - INDEX_BITS;
+			static constexpr int CHECK_COUNT_SHIFT = 2;
+			static constexpr int MAX_MATCH_LEVEL = CHECK_BITS >> CHECK_COUNT_SHIFT;
+			static constexpr int MATCH_LEVELS_L2 = TOTAL_BITS_L2 - CHECK_COUNT_SHIFT;
+			static constexpr int MATCH_LEVELS = 1 << MATCH_LEVELS_L2;
+			static constexpr int NUM_DISTANCE_BUCKETS = 64;//don't change
+			static constexpr int SIZE = 1 << INDEX_BITS;
 			struct Entry {
 				uint64_t value;
 				uint64_t position;
@@ -114,13 +110,11 @@ namespace PractRand {
 
 			virtual void test_blocks(TestBlock *data, int numblocks);
 		protected:
-			enum {
-				MINIMUM_ZEROES = 4,
-				MAX_EXP = 16,
-				SIGNIFICAND_BITS = 8,
-				NUM_DISTANCE_BUCKETS = 256,
-				MATCH_LEVELS = 32
-			};
+			static constexpr int MINIMUM_ZEROES = 4;
+			static constexpr int MAX_EXP = 16;
+			static constexpr int SIGNIFICAND_BITS = 8;
+			static constexpr int NUM_DISTANCE_BUCKETS = 256;
+			static constexpr int MATCH_LEVELS = 32;
 			struct Entry {
 				uint64_t check;
 				uint64_t position;
@@ -159,7 +153,7 @@ namespace PractRand {
 			static const double expected_log_gap;
 			static const double gap_log2_variance;
 			uint64_t last[65536];
-			enum {WARMUP = 10 * 65536};
+			static constexpr int WARMUP = 10 * 65536;
 			double log_gap_sum;
 			uint64_t num_gaps;
 			long warmup;
@@ -223,7 +217,7 @@ namespace PractRand {
 
 			virtual void test_blocks(TestBlock *data, int numblocks);
 		protected:
-			enum { DUMMY_VALUE32 = 0xFFffFFfful };
+			static constexpr uint32_t DUMMY_VALUE32 = 0xFFffFFfful;
 			static const double expected_inverse;
 			static const double gap_log2_variance;
 			uint32_t last[65536];
@@ -249,8 +243,8 @@ namespace PractRand {
 
 			virtual void test_blocks(TestBlock *data, int numblocks);
 		protected:
-			enum { DUMMY_VALUE32 = 0xFFffFFfful };
-			enum { LOW_BITS = 8 };
+			static constexpr uint32_t DUMMY_VALUE32 = 0xFFffFFfful;
+			static constexpr int LOW_BITS = 8;
 			uint32_t last[65536];
 			struct LBI {
 				double gap_product;

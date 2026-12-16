@@ -329,7 +329,7 @@ namespace PractRand {
 					NP2LCG_Helpers::np2lcg_44 np2lcg;
 					int outshift;
 				public:
-					enum { NP2LCG_BITS = 44 };
+					static constexpr int NP2LCG_BITS = 44;
 					clcg8of108_varqual(int p2mlcg_discard_bits) : outshift(p2mlcg_discard_bits) {}
 					uint8_t raw8();
 					std::string get_name() const;
@@ -340,7 +340,7 @@ namespace PractRand {
 					NP2LCG_Helpers::np2lcg_44 np2lcg;
 					int outshift;
 				public:
-					enum { NP2LCG_BITS = 44 };
+					static constexpr int NP2LCG_BITS = 44;
 					clcg16of108_varqual(int p2mlcg_discard_bits) : outshift(p2mlcg_discard_bits) {}
 					uint16_t raw16();
 					std::string get_name() const;
@@ -351,7 +351,7 @@ namespace PractRand {
 					NP2LCG_Helpers::np2lcg_44 np2lcg;
 					int outshift;
 				public:
-					enum { NP2LCG_BITS = 44 };
+					static constexpr int NP2LCG_BITS = 44;
 					clcg32of108_varqual(int p2mlcg_discard_bits) : outshift(p2mlcg_discard_bits) {}
 					uint32_t raw32();
 					std::string get_name() const;
@@ -449,7 +449,7 @@ namespace PractRand {
 
 				//large-state LCGs with very poor constants
 				class bigbadlcg64X : public vRNG64 {
-					enum { MAX_N = 16 };
+					static constexpr int MAX_N = 16;
 					uint64_t state[MAX_N];
 					int n;
 				public:

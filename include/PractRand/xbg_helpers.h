@@ -43,11 +43,9 @@ namespace PractRand {
 				std::vector<Word> data;
 				long w, h, ww;
 			public:
-				enum {
-					WORD_BITS = sizeof(Word)* 8,
-					WORD_BITS_MASK = WORD_BITS - 1,
-					WORD_BITS_L2 = WORD_BITS == 64 ? 6 : (WORD_BITS == 32 ? 5 : (WORD_BITS == 16 ? 4 : (WORD_BITS == 8 ? 3 : -1)))
-				};
+				static constexpr int WORD_BITS = sizeof(Word)* 8;
+				static constexpr int WORD_BITS_MASK = WORD_BITS - 1;
+				static constexpr int WORD_BITS_L2 = WORD_BITS == 64 ? 6 : (WORD_BITS == 32 ? 5 : (WORD_BITS == 16 ? 4 : (WORD_BITS == 8 ? 3 : -1)));
 				BitMatrix(long w_, long h_);
 				void clear_to_zeroes();
 				void clear_to_identity();//all zeroes except a diagonal of 1s - contrary to the name, this IS legal to use on non-square matrices
@@ -114,11 +112,9 @@ namespace PractRand {
 			typedef uint64_t Word;
 			Word *packed_data;
 			uint64_t length;
-			enum {
-			WORD_BITS = sizeof(Word)* 8,
-			WORD_BITS_MASK = WORD_BITS - 1,
-			WORD_BITS_L2 = WORD_BITS == 64 ? 6 : (WORD_BITS == 32 ? 5 : (WORD_BITS == 16 ? 4 : (WORD_BITS == 8 ? 3 : -1)))
-			};
+			static constexpr int WORD_BITS = sizeof(Word)* 8;
+			static constexpr int WORD_BITS_MASK = WORD_BITS - 1;
+			static constexpr int WORD_BITS_L2 = WORD_BITS == 64 ? 6 : (WORD_BITS == 32 ? 5 : (WORD_BITS == 16 ? 4 : (WORD_BITS == 8 ? 3 : -1)));
 			public:
 			PackedBits(uint64_t length_);//does not zero
 			void zero_all();

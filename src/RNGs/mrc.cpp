@@ -26,7 +26,8 @@ std::string PractRand::RNGs::Polymorphic::mrc64::get_name() const { return "mrc6
 //raw:
 uint64_t PractRand::RNGs::Raw::mrc64::raw64() {
 	uint64_t old;
-	enum { SHIFT = 21 };// 21
+	// 21
+	constexpr int SHIFT = 21;
 	const uint64_t K = 0x9e3779b97f4a7c15ull;
 
 	//*
@@ -90,7 +91,7 @@ void PractRand::RNGs::Raw::mrc64::walk_state(StateWalkingObject *walker) {
 
 uint32_t PractRand::RNGs::Raw::mrc32::raw32() {
 	uint32_t old;
-	enum { SHIFT = 19 };
+	constexpr int SHIFT = 19;
 	const uint32_t K = 0x7f4a7c15;
 
 	old = a * K; // this one is currently the official mrc32 algorithm
@@ -144,7 +145,7 @@ void PractRand::RNGs::Raw::mrc32::walk_state(StateWalkingObject *walker) {
 
 uint16_t PractRand::RNGs::Raw::mrc16::raw16() {
 	uint16_t old;
-	enum { SHIFT = 10 };
+	constexpr int SHIFT = 10;
 	const uint16_t K = 0xA965ull; // 0xA965ull; // aka 1010100101100101
 	//const uint16_t K = 0xB4CDull; // 1011010011001101
 

@@ -53,7 +53,9 @@ namespace PractRand {
 				};
 
 				class lfsr_medium : public vRNG8 {
-					enum {SIZE=55, LAG=25};//0 < LAG < SIZE-2
+					//0 < LAG < SIZE-2
+					static constexpr int SIZE = 55;
+					static constexpr int LAG = 25;
 					uint8_t cbuf[55];
 					uint8_t table1[256], table2[256];
 					uint8_t used;
@@ -78,7 +80,7 @@ namespace PractRand {
 				//class cwsb4288;
 
 				class cbuf_accum : public vRNG32 {
-					enum {L = 32};
+					static constexpr int L = 32;
 					uint32_t cbuf[L], accum;
 					uint8_t index;
 				public:
@@ -87,7 +89,7 @@ namespace PractRand {
 					void walk_state(StateWalkingObject *);
 				};
 				class cbuf_accum_big : public vRNG32 {
-					enum { L = 128 };
+					static constexpr int L = 128;
 					uint32_t cbuf[L], accum;
 					uint32_t index;
 				public:
@@ -96,7 +98,7 @@ namespace PractRand {
 					void walk_state(StateWalkingObject *);
 				};
 				class cbuf_2accum_small : public vRNG32 {
-					enum { L = 3 };
+					static constexpr int L = 3;
 					uint32_t cbuf[L], accum1, accum2;
 					uint8_t index;
 				public:
@@ -105,7 +107,7 @@ namespace PractRand {
 					void walk_state(StateWalkingObject *);
 				};
 				class cbuf_2accum : public vRNG32 {
-					enum { L = 12 };
+					static constexpr int L = 12;
 					uint32_t cbuf[L], accum1, accum2;
 					uint8_t index;
 				public:
@@ -114,7 +116,8 @@ namespace PractRand {
 					void walk_state(StateWalkingObject *);
 				};
 				class dual_cbuf_small : public vRNG32 {
-					enum { L1 = 3, L2 = 5 };
+					static constexpr int L1 = 3;
+					static constexpr int L2 = 5;
 					uint32_t cbuf1[L1], cbuf2[L2];
 					uint8_t index1, index2;
 				public:
@@ -123,7 +126,8 @@ namespace PractRand {
 					void walk_state(StateWalkingObject *);
 				};
 				class dual_cbuf : public vRNG32 {
-					enum { L1 = 13, L2 = 19 };
+					static constexpr int L1 = 13;
+					static constexpr int L2 = 19;
 					uint32_t cbuf1[L1], cbuf2[L2];
 					uint8_t index1, index2;
 				public:
@@ -132,7 +136,8 @@ namespace PractRand {
 					void walk_state(StateWalkingObject *);
 				};
 				class dual_cbuf_big : public vRNG32 {
-					enum { L1 = 43, L2 = 97 };
+					static constexpr int L1 = 43;
+					static constexpr int L2 = 97;
 					uint32_t cbuf1[L1], cbuf2[L2];
 					uint8_t index1, index2;
 				public:
@@ -141,7 +146,8 @@ namespace PractRand {
 					void walk_state(StateWalkingObject *);
 				};
 				class dual_cbufa_small : public vRNG32 {
-					enum { L1 = 4, L2 = 5 };
+					static constexpr int L1 = 4;
+					static constexpr int L2 = 5;
 					uint32_t cbuf1[L1], cbuf2[L2], accum;
 					uint8_t index1, index2;
 				public:
@@ -150,7 +156,8 @@ namespace PractRand {
 					void walk_state(StateWalkingObject *);
 				};
 				class dual_cbuf_accum : public vRNG32 {
-					enum { L1 = 13, L2 = 19 };
+					static constexpr int L1 = 13;
+					static constexpr int L2 = 19;
 					uint32_t cbuf1[L1], cbuf2[L2], accum;
 					uint8_t index1, index2;
 				public:
@@ -159,10 +166,8 @@ namespace PractRand {
 					void walk_state(StateWalkingObject *);
 				};
 				class cbuf3tap_small : public vRNG16 {
-					enum {
-						LENGTH_L2 = 2,
-						LENGTH = 1 << LENGTH_L2
-					};
+					static constexpr int LENGTH_L2 = 2;
+					static constexpr int LENGTH = 1 << LENGTH_L2;
 					uint16_t cbuf[LENGTH];
 					uint8_t index;
 				public:
@@ -171,10 +176,8 @@ namespace PractRand {
 					void walk_state(StateWalkingObject *);
 				};
 				class cbuf3tap : public vRNG16 {
-					enum {
-						LENGTH_L2 = 4,
-						LENGTH = 1 << LENGTH_L2
-					};
+					static constexpr int LENGTH_L2 = 4;
+					static constexpr int LENGTH = 1 << LENGTH_L2;
 					uint16_t cbuf[LENGTH];
 					uint8_t index;
 				public:
@@ -183,10 +186,8 @@ namespace PractRand {
 					void walk_state(StateWalkingObject *);
 				};
 				class cbuf3tap_big : public vRNG16 {
-					enum {
-						LENGTH_L2 = 6,
-						LENGTH = 1 << LENGTH_L2
-					};
+					static constexpr int LENGTH_L2 = 6;
+					static constexpr int LENGTH = 1 << LENGTH_L2;
 					uint16_t cbuf[LENGTH];
 					uint8_t index;
 				public:
@@ -195,10 +196,8 @@ namespace PractRand {
 					void walk_state(StateWalkingObject *);
 				};
 				class cbufa2tap_small : public vRNG16 {
-					enum {
-						LENGTH_L2 = 2,
-						LENGTH = 1 << LENGTH_L2
-					};
+					static constexpr int LENGTH_L2 = 2;
+					static constexpr int LENGTH = 1 << LENGTH_L2;
 					uint16_t cbuf[LENGTH], accum;
 					uint8_t index;
 				public:
@@ -207,10 +206,8 @@ namespace PractRand {
 					void walk_state(StateWalkingObject *);
 				};
 				class cbufa2tap : public vRNG16 {
-					enum {
-						LENGTH_L2 = 4,
-						LENGTH = 1 << LENGTH_L2
-					};
+					static constexpr int LENGTH_L2 = 4;
+					static constexpr int LENGTH = 1 << LENGTH_L2;
 					uint16_t cbuf[LENGTH], accum;
 					uint8_t index;
 				public:
@@ -219,10 +216,8 @@ namespace PractRand {
 					void walk_state(StateWalkingObject *);
 				};
 				class cbufa2tap_big : public vRNG16 {
-					enum {
-						LENGTH_L2 = 6,
-						LENGTH = 1 << LENGTH_L2
-					};
+					static constexpr int LENGTH_L2 = 6;
+					static constexpr int LENGTH = 1 << LENGTH_L2;
 					uint16_t cbuf[LENGTH], accum;
 					uint8_t index;
 				public:
@@ -231,7 +226,10 @@ namespace PractRand {
 					void walk_state(StateWalkingObject *);
 				};
 				class ranrot32small : public vRNG32 {
-					enum { LAG1 = 7, LAG2 = 3, ROT1 = 9, ROT2 = 13 };
+					static constexpr int LAG1 = 7;
+					static constexpr int LAG2 = 3;
+					static constexpr int ROT1 = 9;
+					static constexpr int ROT2 = 13;
 					uint32_t buffer[LAG1]; // LAG1 > LAG2 > 0
 					uint8_t position;
 				public:
@@ -240,7 +238,10 @@ namespace PractRand {
 					void walk_state(StateWalkingObject *);
 				};
 				class ranrot32 : public vRNG32 {
-					enum { LAG1 = 17, LAG2 = 9, ROT1 = 9, ROT2 = 13 };
+					static constexpr int LAG1 = 17;
+					static constexpr int LAG2 = 9;
+					static constexpr int ROT1 = 9;
+					static constexpr int ROT2 = 13;
 					uint32_t buffer[LAG1]; // LAG1 > LAG2 > 0
 					uint8_t position;
 				public:
@@ -249,7 +250,10 @@ namespace PractRand {
 					void walk_state(StateWalkingObject *);
 				};
 				class ranrot32big : public vRNG32 {
-					enum { LAG1 = 57, LAG2 = 13, ROT1 = 9, ROT2 = 13 };
+					static constexpr int LAG1 = 57;
+					static constexpr int LAG2 = 13;
+					static constexpr int ROT1 = 9;
+					static constexpr int ROT2 = 13;
 					uint32_t buffer[LAG1]; // LAG1 > LAG2 > 0
 					uint8_t position;
 				public:
@@ -258,7 +262,13 @@ namespace PractRand {
 					void walk_state(StateWalkingObject *);
 				};
 				class ranrot3tap32small : public vRNG32 {
-					enum { LAG1 = 7, LAG2 = 3, LAG3 = 1, ROT1 = 3, ROT2 = 17, ROT3 = 9 };//7,3:29, 9,4:33, 11,5:34, 13,6:34, 15,7:35, 17,9:38
+					//7,3:29, 9,4:33, 11,5:34, 13,6:34, 15,7:35, 17,9:38
+					static constexpr int LAG1 = 7;
+					static constexpr int LAG2 = 3;
+					static constexpr int LAG3 = 1;
+					static constexpr int ROT1 = 3;
+					static constexpr int ROT2 = 17;
+					static constexpr int ROT3 = 9;
 					uint32_t buffer[LAG1]; // LAG1 > LAG2 > LAG3, LAG3 = 1
 					uint8_t position;
 					static uint32_t func(uint32_t a, uint32_t b, uint32_t c);
@@ -268,7 +278,13 @@ namespace PractRand {
 					void walk_state(StateWalkingObject *);
 				};
 				class ranrot3tap32 : public vRNG32 {
-					enum { LAG1 = 17, LAG2 = 9, LAG3 = 1, ROT1 = 3, ROT2 = 17, ROT3 = 9 };//7,3:29, 9,4:33, 11,5:34, 13,6:34, 15,7:35, 17,9:38
+					//7,3:29, 9,4:33, 11,5:34, 13,6:34, 15,7:35, 17,9:38
+					static constexpr int LAG1 = 17;
+					static constexpr int LAG2 = 9;
+					static constexpr int LAG3 = 1;
+					static constexpr int ROT1 = 3;
+					static constexpr int ROT2 = 17;
+					static constexpr int ROT3 = 9;
 					uint32_t buffer[LAG1]; // LAG1 > LAG2 > LAG3, LAG3 = 1
 					uint8_t position;
 					static uint32_t func(uint32_t a, uint32_t b, uint32_t c);
@@ -278,7 +294,13 @@ namespace PractRand {
 					void walk_state(StateWalkingObject *);
 				};
 				class ranrot3tap32big : public vRNG32 {
-					enum { LAG1 = 57, LAG2 = 13, LAG3 = 1, ROT1 = 3, ROT2 = 17, ROT3 = 9 };//7,3:29, 9,4:33, 11,5:34, 13,6:34, 15,7:35, 17,9:38
+					//7,3:29, 9,4:33, 11,5:34, 13,6:34, 15,7:35, 17,9:38
+					static constexpr int LAG1 = 57;
+					static constexpr int LAG2 = 13;
+					static constexpr int LAG3 = 1;
+					static constexpr int ROT1 = 3;
+					static constexpr int ROT2 = 17;
+					static constexpr int ROT3 = 9;
 					uint32_t buffer[LAG1]; // LAG1 > LAG2 > LAG3, LAG3 = 1
 					uint8_t position;
 					static uint32_t func(uint32_t a, uint32_t b, uint32_t c);
@@ -288,7 +310,13 @@ namespace PractRand {
 					void walk_state(StateWalkingObject *);
 				};
 				class ranrot32hetsmall : public vRNG32 {
-					enum { LAG1 = 7, LAG2 = 4, LAG3 = 1, ROT1 = 3, ROT2 = 17, ROT3 = 9 };//7,3:32, 9,4:36, 11,5:37, 13,6:38-, 15,6:38, 17,9:40?
+					//7,3:32, 9,4:36, 11,5:37, 13,6:38-, 15,6:38, 17,9:40?
+					static constexpr int LAG1 = 7;
+					static constexpr int LAG2 = 4;
+					static constexpr int LAG3 = 1;
+					static constexpr int ROT1 = 3;
+					static constexpr int ROT2 = 17;
+					static constexpr int ROT3 = 9;
 					uint32_t buffer[LAG1]; // LAG1 > LAG2 > LAG3, LAG3 = 1
 					uint8_t position;
 					static uint32_t func(uint32_t a, uint32_t b, uint32_t c);
@@ -298,7 +326,13 @@ namespace PractRand {
 					void walk_state(StateWalkingObject *);
 				};
 				class ranrot32het : public vRNG32 {
-					enum { LAG1 = 17, LAG2 = 9, LAG3 = 1, ROT1 = 3, ROT2 = 17, ROT3 = 9 };//7,3:32, 9,4:36, 11,5:37, 13,6:38-, 15,6:38, 17,9:40?
+					//7,3:32, 9,4:36, 11,5:37, 13,6:38-, 15,6:38, 17,9:40?
+					static constexpr int LAG1 = 17;
+					static constexpr int LAG2 = 9;
+					static constexpr int LAG3 = 1;
+					static constexpr int ROT1 = 3;
+					static constexpr int ROT2 = 17;
+					static constexpr int ROT3 = 9;
 					uint32_t buffer[LAG1]; // LAG1 > LAG2 > LAG3, LAG3 = 1
 					uint8_t position;
 					static uint32_t func(uint32_t a, uint32_t b, uint32_t c);
@@ -308,7 +342,13 @@ namespace PractRand {
 					void walk_state(StateWalkingObject *);
 				};
 				class ranrot32hetbig : public vRNG32 {
-					enum { LAG1 = 57, LAG2 = 13, LAG3 = 1, ROT1 = 3, ROT2 = 17, ROT3 = 9 };//7,3:32, 9,4:36, 11,5:37, 13,6:38-, 15,6:38, 17,9:40?
+					//7,3:32, 9,4:36, 11,5:37, 13,6:38-, 15,6:38, 17,9:40?
+					static constexpr int LAG1 = 57;
+					static constexpr int LAG2 = 13;
+					static constexpr int LAG3 = 1;
+					static constexpr int ROT1 = 3;
+					static constexpr int ROT2 = 17;
+					static constexpr int ROT3 = 9;
 					uint32_t buffer[LAG1]; // LAG1 > LAG2 > LAG3, LAG3 = 1
 					uint8_t position;
 					static uint32_t func(uint32_t a, uint32_t b, uint32_t c);
@@ -318,7 +358,8 @@ namespace PractRand {
 					void walk_state(StateWalkingObject *);
 				};
 				class fibmul16of32 : public vRNG16 {// 31 @ 17/9
-					enum { LAG1 = 17, LAG2 = 5 };
+					static constexpr int LAG1 = 17;
+					static constexpr int LAG2 = 5;
 					uint32_t buffer[LAG1]; // LAG1 > LAG2 > 0
 					uint8_t position;
 				public:
@@ -327,7 +368,8 @@ namespace PractRand {
 					void walk_state(StateWalkingObject *);
 				};
 				class fibmul32of64 : public vRNG32 {// 35 @ 3/2, 39 @ 7/5
-					enum {LAG1 = 7, LAG2 = 5};
+					static constexpr int LAG1 = 7;
+					static constexpr int LAG2 = 5;
 					uint64_t buffer[LAG1]; // LAG1 > LAG2 > 0
 					uint8_t position;
 				public:
@@ -336,7 +378,8 @@ namespace PractRand {
 					void walk_state(StateWalkingObject *);
 				};
 				class fibmulmix16 : public vRNG16 {
-					enum { LAG1 = 7, LAG2 = 3 };
+					static constexpr int LAG1 = 7;
+					static constexpr int LAG2 = 3;
 					uint16_t buffer[LAG1]; // LAG1 > LAG2 > 0
 					uint8_t position;
 				public:
@@ -345,7 +388,8 @@ namespace PractRand {
 					void walk_state(StateWalkingObject *);
 				};
 				class fibmulmix32 : public vRNG32 {
-					enum { LAG1 = 7, LAG2 = 3 };
+					static constexpr int LAG1 = 7;
+					static constexpr int LAG2 = 3;
 					uint32_t buffer[LAG1]; // LAG1 > LAG2 > 0
 					uint8_t position;
 				public:

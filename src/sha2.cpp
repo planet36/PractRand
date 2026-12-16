@@ -8,49 +8,49 @@ namespace PractRand {
 		class SHA2_512_constants {
 		public:
 			using Word = uint64_t;
-			enum { ROUNDS = 80 };
-			enum { INPUT_WORDS = 16 };
-			enum { OUTPUT_WORDS = 8 };
-			enum { INPUT_SIZE = INPUT_WORDS * sizeof(Word) };
-			enum { REVERSE_ENDIANNESS = std::endian::native == std::endian::little };
-			enum {WORD_BITS = 8 * sizeof(Word)};
+			static constexpr int ROUNDS = 80;
+			static constexpr int INPUT_WORDS = 16;
+			static constexpr int OUTPUT_WORDS = 8;
+			static constexpr int INPUT_SIZE = INPUT_WORDS * sizeof(Word);
+			static constexpr int REVERSE_ENDIANNESS = std::endian::native == std::endian::little;
+			static constexpr int WORD_BITS = 8 * sizeof(Word);
 			static const uint64_t round_constants[ROUNDS];
 			static const uint64_t initial_values[8];
 			static inline Word PREPROCESS_SHIFT_S0_1(Word value) {
-				enum {SHIFT=1};
+				constexpr int SHIFT = 1;
 				return (value >> SHIFT) | (value << (WORD_BITS-SHIFT));}
 			static inline Word PREPROCESS_SHIFT_S0_2(Word value) {
-				enum {SHIFT=8};
+				constexpr int SHIFT = 8;
 				return (value >> SHIFT) | (value << (WORD_BITS-SHIFT));}
 			static inline Word PREPROCESS_SHIFT_S0_3(Word value) {
-				enum {SHIFT=7};
+				constexpr int SHIFT = 7;
 				return value >> SHIFT;}
 			static inline Word PREPROCESS_SHIFT_S1_1(Word value) {
-				enum {SHIFT=19};
+				constexpr int SHIFT = 19;
 				return (value >> SHIFT) | (value << (WORD_BITS-SHIFT));}
 			static inline Word PREPROCESS_SHIFT_S1_2(Word value) {
-				enum {SHIFT=61};
+				constexpr int SHIFT = 61;
 				return (value >> SHIFT) | (value << (WORD_BITS-SHIFT));}
 			static inline Word PREPROCESS_SHIFT_S1_3(Word value) {
-				enum {SHIFT=6};
+				constexpr int SHIFT = 6;
 				return value >> SHIFT;}
 			static Word MAINLOOP_SHIFT_S0_1(Word value) {
-				enum {SHIFT=28};
+				constexpr int SHIFT = 28;
 				return (value >> SHIFT) | (value << (WORD_BITS-SHIFT));}
 			static inline Word MAINLOOP_SHIFT_S0_2(Word value) {
-				enum {SHIFT=34};
+				constexpr int SHIFT = 34;
 				return (value >> SHIFT) | (value << (WORD_BITS-SHIFT));}
 			static inline Word MAINLOOP_SHIFT_S0_3(Word value) {
-				enum {SHIFT=39};
+				constexpr int SHIFT = 39;
 				return (value >> SHIFT) | (value << (WORD_BITS-SHIFT));}
 			static inline Word MAINLOOP_SHIFT_S1_1(Word value) {
-				enum {SHIFT=14};
+				constexpr int SHIFT = 14;
 				return (value >> SHIFT) | (value << (WORD_BITS-SHIFT));}
 			static inline Word MAINLOOP_SHIFT_S1_2(Word value) {
-				enum {SHIFT=18};
+				constexpr int SHIFT = 18;
 				return (value >> SHIFT) | (value << (WORD_BITS-SHIFT));}
 			static inline Word MAINLOOP_SHIFT_S1_3(Word value) {
-				enum {SHIFT=41};
+				constexpr int SHIFT = 41;
 				return (value >> SHIFT) | (value << (WORD_BITS-SHIFT));}
 		};
 		const uint64_t SHA2_512_constants::initial_values[8] = {
@@ -85,12 +85,10 @@ namespace PractRand {
 			for (i = 0; i < Constants::INPUT_WORDS; i++) preprocessed[i] = input_buffer.as_word[i];
 			for (i = Constants::INPUT_WORDS; i < Constants::ROUNDS; i++) {
 				Word s0, s1;
-				enum {
-					OFFS_A = Constants::INPUT_WORDS - 1,
-					OFFS_B = 2,
-					OFFS_C = Constants::INPUT_WORDS - 0,
-					OFFS_D = Constants::INPUT_WORDS/2 - 1,
-				};
+				constexpr int OFFS_A = Constants::INPUT_WORDS - 1;
+				constexpr int OFFS_B = 2;
+				constexpr int OFFS_C = Constants::INPUT_WORDS - 0;
+				constexpr int OFFS_D = Constants::INPUT_WORDS/2 - 1;
 				s0 =
 					Constants::PREPROCESS_SHIFT_S0_1(preprocessed[i-OFFS_A]) ^
 					Constants::PREPROCESS_SHIFT_S0_2(preprocessed[i-OFFS_A]) ^
@@ -216,7 +214,7 @@ namespace PractRand {
 		}
 		void SHA2_512::process_final_block () {
 			using Constants = SHA2_512_constants;
-			enum { EXTRAS = sizeof(Word) * 2 + 1 };
+			constexpr int EXTRAS = sizeof(Word) * 2 + 1;
 			input_buffer.as_byte[leftover_input_bytes] = 0x80;
 			std::memset( input_buffer.as_byte + leftover_input_bytes + 1, 0, Constants::INPUT_SIZE - leftover_input_bytes - 1);
 			if (leftover_input_bytes > Constants::INPUT_SIZE - EXTRAS) {

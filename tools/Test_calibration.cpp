@@ -399,9 +399,9 @@ void find_test_distributions() {
 
 	std::map<std::string, std::map<uint64_t, SampleSet> > data;
 	uint64_t next_checkpoint = 1;
-	enum { LARGEST_SIZE_L2 = 36 };
-	enum { CHUNKY_L2 = 49 - (LARGEST_SIZE_L2 >= 34) ? LARGEST_SIZE_L2 + 4 : LARGEST_SIZE_L2 / 2 + 21 };
-	enum { CHUNKY = 1 << CHUNKY_L2 };
+	constexpr int LARGEST_SIZE_L2 = 36;
+	constexpr int CHUNKY_L2 = 49 - (LARGEST_SIZE_L2 >= 34) ? LARGEST_SIZE_L2 + 4 : LARGEST_SIZE_L2 / 2 + 21;
+	constexpr int CHUNKY = 1 << CHUNKY_L2;
 	for (uint64_t n = 0; n <= 1ull << 30; n++) {
 		if (n == next_checkpoint) {
 			if (next_checkpoint < CHUNKY) next_checkpoint <<= 1; else next_checkpoint += CHUNKY;
@@ -593,11 +593,11 @@ static void validate_lowest_of_N(PractRand::RNGs::Polymorphic::vRNG *known_good)
 	std::printf("validate_lowest_of_N() finished\n");
 }
 static void simple_chisquare_test(PractRand::RNGs::vRNG *known_good) {
-	enum {SIZE = 1<<4};
+	constexpr int SIZE = 1<<4;
 	uint64_t counts[SIZE];
 	double probs[SIZE];
 	SampleSet ssA, ssB;
-	enum {N = 8};
+	constexpr int N = 8;
 	for (int x = 0; x < SIZE; x++) probs[x] = 1.0 / SIZE;
 	for (int i = 0; i < N; i++) {
 		for (int x = 0; x < SIZE; x++) counts[x] = 0;
@@ -649,7 +649,7 @@ void verify_test_distributions() {
 			std::printf("\n\n\n\n");
 			calibrate_set_uniformity(&calib, n, &known_good);
 			std::printf("calibration finished\n");
-			enum {CHUNKY = 1 << 12};
+			constexpr int CHUNKY = 1 << 12;
 			if (next_checkpoint < CHUNKY) next_checkpoint <<= 1; else next_checkpoint += CHUNKY;
 			std::printf("==================================================\n");
 			std::printf("checkpoint @ %d\n", int(n) );
@@ -792,7 +792,7 @@ void test_normal_distribution_a() {
 		}
 	}
 	if (true) {
-		enum {TBITS=17};
+		constexpr int TBITS = 17;
 		std::vector<uint64_t> counts; counts.resize(1<<TBITS, 0);
 		uint64_t total = 0;
 		const double p_thresh_low = 0.0;
@@ -823,10 +823,11 @@ void test_normal_distribution_a() {
 }
 
 uint64_t count_period(PractRand::RNGs::vRNG *rng) {
-	enum {BYTES = 32};//must be a power of 2 greater than or equal to 8
+	//must be a power of 2 greater than or equal to 8
+	constexpr int BYTES = 32;
 	if (rng->get_native_output_size() == 8) {
 		typedef uint8_t Word;
-		enum { BUFSIZE = BYTES / sizeof(Word) };
+		constexpr int BUFSIZE = BYTES / sizeof(Word);
 		Word buff1[BUFSIZE];
 		Word buff2[BUFSIZE];
 		rng->autoseed();
@@ -850,10 +851,8 @@ uint64_t count_period(PractRand::RNGs::vRNG *rng) {
 
 void test_sfc16() {
 	if (1) {//search for short cycles
-		enum {
-			BUFFER_SIZE = 16,//plenty to tell if the state matched (6 would probably be enough, but more doesn't hurt)
-			SHORT_CYCLE_L2 = 40,//the log-based-2 of the cycle length we consider "too short"
-		};
+		constexpr int BUFFER_SIZE = 16;//plenty to tell if the state matched (6 would probably be enough, but more doesn't hurt)
+		constexpr int SHORT_CYCLE_L2 = 40;//the log-based-2 of the cycle length we consider "too short"
 		uint16_t buffy[BUFFER_SIZE];
 		PractRand::RNGs::Raw::sfc16 rng;
 		for (uint64_t seed = 0; true; seed++) {
@@ -1074,7 +1073,7 @@ uint64_t _expmod64(uint64_t x, uint64_t e, uint64_t m) {
 }
 void check_np2lcg_optimization(const uint64_t modulus, const uint64_t multiplier, const uint64_t *factors, const uint64_t num_factors) {
 	if (double(multiplier) * double(modulus) >= 18446744073709551616.0) issue_error("overflow");
-	enum { WARMUP = 200 };
+	constexpr int WARMUP = 200;
 	const uint64_t shift = std::ceil(std::log2(double(modulus)));
 	const uint64_t post_shift_multiplier = (1ull << shift) % modulus;
 	const uint64_t period = modulus - 1;

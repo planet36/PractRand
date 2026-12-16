@@ -94,11 +94,9 @@ later:
 		immediately after tightening the filter, the buffer will drop to about half full (autofail if it drops way too little or way too much)
 */
 		class Birthday32 : public TestBaseclass {
-			enum {
-				BUFFER_SIZE_L2 = 12, // must be at least 8... no, 12, and no more than 30
-				BUFFER_SIZE = 1 << BUFFER_SIZE_L2,
-				MAX_DUPLICATES = 32
-			};
+			static constexpr int BUFFER_SIZE_L2 = 12; // must be at least 8... no, 12, and no more than 30
+			static constexpr int BUFFER_SIZE = 1 << BUFFER_SIZE_L2;
+			static constexpr int MAX_DUPLICATES = 32;
 			uint32_t buffer[1 << BUFFER_SIZE_L2];
 			uint64_t counts[MAX_DUPLICATES];
 			int num_buffered;
@@ -113,12 +111,10 @@ later:
 			virtual void test_blocks(TestBlock *data, int numblocks);
 		};
 		class Birthday64 : public TestBaseclass {
-			enum {
-				BUFFER_SIZE_L2 = 23, // must be at least 7
-				BUFFER_SIZE = 1 << BUFFER_SIZE_L2,
-				MAX_DUPLICATES = 64,
-				SORT_HELPER_BITS = 10
-			};
+			static constexpr int BUFFER_SIZE_L2 = 23; // must be at least 7
+			static constexpr int BUFFER_SIZE = 1 << BUFFER_SIZE_L2;
+			static constexpr int MAX_DUPLICATES = 64;
+			static constexpr int SORT_HELPER_BITS = 10;
 			uint64_t buffer[1 << BUFFER_SIZE_L2];
 			uint64_t counts[MAX_DUPLICATES];
 			static void _histogram_in_place_sort64(uint64_t *base, long length, long bits_already, uint32_t freq_counts[1 << SORT_HELPER_BITS]);
@@ -138,7 +134,7 @@ later:
 			virtual void test_blocks(TestBlock *data, int numblocks);
 		};
 		namespace BirthdayHelpers {
-			enum { SORT_HELPER_BITS = 8 };
+			constexpr int SORT_HELPER_BITS = 8;
 			struct i128 {
 				uint64_t low;
 				uint64_t high;
@@ -195,10 +191,8 @@ later:
 		protected:
 			//optimized for lambda=1, few runs, as described in "On the performance of birthday spacings tests with certain families of random number generators" (L'ecuyer & Simard, 2001)
 			using i128 = BirthdayHelpers::i128;
-			enum {
-				SORT_HELPER_BITS = BirthdayHelpers::SORT_HELPER_BITS,
-				DO_LARGEST_SPACING = 1,
-			};
+			static constexpr int SORT_HELPER_BITS = BirthdayHelpers::SORT_HELPER_BITS;
+			static constexpr int DO_LARGEST_SPACING = 1;
 			bool autofail;
 			uint64_t sort_helper_counts[1 << SORT_HELPER_BITS];
 			//i128 buffer[1 << BUFFER_SIZE_L2];//can't have arrays this large inside a class due to object file or executable file format constraints
@@ -228,10 +222,8 @@ later:
 			// generally, the buffer size is aimed to have a lambda value of about 1 when using all 64 bits
 			// multiple tests are combined by simply adding their observed duplicated and expected duplicates
 			// currently undecided on whether or not early use of the buffer will suppress some bits or not
-			enum {
-				BUFSIZE_L2 = 22,
-				BUFSIZE = 1 << BUFSIZE_L2
-			};
+			static constexpr int BUFSIZE_L2 = 22;
+			static constexpr int BUFSIZE = 1 << BUFSIZE_L2;
 			uint64_t buffer[BUFSIZE];
 			uint64_t elements_buffered;
 			uint64_t num_sorted; // this many elements in the buffer are already sorted, starting at the beginning, potentially allowing optimization to the final sorting of its contents
@@ -267,10 +259,8 @@ later:
 			// keep all bits regardless of buffer size, just count an adjusting range of near deltas as if they were exact matches (or score them based upon how exact they are?)
 			// try filtering the initial samples range, as if it was a small part of a larger sort buffer
 			using i128 = BirthdayHelpers::i128;
-			enum {
-				SORT_HELPER_BITS = BirthdayHelpers::SORT_HELPER_BITS,
-				//FILTER_BITS = 0,
-			};
+			static constexpr int SORT_HELPER_BITS = BirthdayHelpers::SORT_HELPER_BITS;
+			//static constexpr int FILTER_BITS = 0;
 			//i128 buffer[1 << BUFFER_SIZE_L2];
 			//std::vector<i128> buffer;
 			i128 *buffer;
@@ -316,15 +306,13 @@ later:
 			// filtering also speeds things up, eventually - it's about 700 seconds per terabyte assymptotically, plus about 60 seconds of startup overhead, in my testing
 			// while unfiltered it's maybe 17 times that assymptotically
 			// the speed gains take quite a while to fully take effect though
-			enum {
-				//BUFFER_SIZE_L2 = 24, // minimum 22, max 25, at the moment ; 22 is a 32 MB buffer, 23 is a 64 MB buffer, 24 is 128 MB, 25 is 256 MB
-				//BUFFER_SIZE = 1 << BUFFER_SIZE_L2,
-				TEST_BITS_MIN = 18,
-				TEST_BITS_STEP = 1, // probably leave at 1?
-				VALUES_PER_BLOCK = 64, //max 64, could reduce to 16 or 32 as a substitute for increasing skip_level, but that's not recommended
-				LAMBDA_PER_LEVEL = 128,//don't increase above 128, the aproximation as poisson distribution breaks down if it's too high ; higher values are better for p-value granularity and should be slightly worse for actual test sensitivity
-				DISABLE_FILTERING = 0
-			};
+			//static constexpr int BUFFER_SIZE_L2 = 24; // minimum 22, max 25, at the moment ; 22 is a 32 MB buffer, 23 is a 64 MB buffer, 24 is 128 MB, 25 is 256 MB
+			//static constexpr int BUFFER_SIZE = 1 << BUFFER_SIZE_L2;
+			static constexpr int TEST_BITS_MIN = 18;
+			static constexpr int TEST_BITS_STEP = 1; // probably leave at 1?
+			static constexpr int VALUES_PER_BLOCK = 64; //max 64, could reduce to 16 or 32 as a substitute for increasing skip_level, but that's not recommended
+			static constexpr int LAMBDA_PER_LEVEL = 128;//don't increase above 128, the aproximation as poisson distribution breaks down if it's too high ; higher values are better for p-value granularity and should be slightly worse for actual test sensitivity
+			static constexpr int DISABLE_FILTERING = 0;
 
 			uint64_t *buffer;
 			uint64_t num_buffered;
@@ -368,15 +356,13 @@ later:
 			//		support bit size reduction even on full blocks
 			//		may have to have blocks tested for multiple different sizes too...
 			//		?autowindowing of results?
-			enum {
-				//BUFFER_SIZE_L2 = 24, // minimum 22, max 25, at the moment ; 22 is a 32 MB buffer, 23 is a 64 MB buffer, 24 is 128 MB, 25 is 256 MB
-				//BUFFER_SIZE = 1 << BUFFER_SIZE_L2,
-				TEST_BITS_MIN = 16,
-				TEST_BITS_STEP = 8,
-				VALUES_PER_BLOCK = 64, //max 64, could reduce to 16 or 32 as a substitute for increasing skip_level, but that's not recommended
-				MAX_LAMBDA_PER_BLOCK = 512,
-				DISABLE_FILTERING = 0
-			};
+			//static constexpr int BUFFER_SIZE_L2 = 24; // minimum 22, max 25, at the moment ; 22 is a 32 MB buffer, 23 is a 64 MB buffer, 24 is 128 MB, 25 is 256 MB
+			//static constexpr int BUFFER_SIZE = 1 << BUFFER_SIZE_L2;
+			static constexpr int TEST_BITS_MIN = 16;
+			static constexpr int TEST_BITS_STEP = 8;
+			static constexpr int VALUES_PER_BLOCK = 64; //max 64, could reduce to 16 or 32 as a substitute for increasing skip_level, but that's not recommended
+			static constexpr int MAX_LAMBDA_PER_BLOCK = 512;
+			static constexpr int DISABLE_FILTERING = 0;
 
 			uint64_t *buffer;
 			uint64_t num_buffered;

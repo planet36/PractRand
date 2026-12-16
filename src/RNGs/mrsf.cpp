@@ -66,7 +66,8 @@ uint64_t PractRand::RNGs::Raw::mrsf64::raw64() {
 
 	/*
 	// for testing a number of minor variants of the algorithm
-	enum { ORDER = 3, SHIFT = 23 };
+	constexpr int ORDER = 3;
+	constexpr int SHIFT = 23;
 	const uint64_t K = 0xAE3769b9D3519D65ull;
 	uint64_t old;
 	if (ORDER == 0) {
@@ -148,13 +149,11 @@ uint32_t PractRand::RNGs::Raw::mrsf32::raw32() {
 		0x187FF007	20/21	24/24	26/26	27/28	36/36	36/37	37/37
 
 	*/
-	/*enum {
-		ORDER = 1
-		, SHIFT = 13
-		//,K = 0x9B52A6C5ul
-		, K = 0xD3519D65ul
-		//, K = 0x187FF007ul //a deliberately bad multiplier - 00011000011111111111000000000111
-	};
+	/*constexpr int ORDER = 1;
+	constexpr int SHIFT = 13;
+	//constexpr uint32_t K = 0x9B52A6C5ul;
+	constexpr uint32_t K = 0xD3519D65ul;
+	//constexpr uint32_t K = 0x187FF007ul; //a deliberately bad multiplier - 00011000011111111111000000000111
 	if (ORDER == 0) {
 		uint32_t old = a;
 		a = b * K;

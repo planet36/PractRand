@@ -55,12 +55,10 @@ namespace PractRand {
 		// 2. seeding of last resort (when an algorithm provides no seeding function, a generic one using this lets it work anyway)
 		// 3. avalanche style testing (measure hamming distance between two states, generate a state at a fixed hamming distances from another state, etc)
 		// 4. ???
-		enum {
-			FLAG_READ_ONLY = 1, // does not make changes
-			FLAG_WRITE_ONLY = 2,// result does not depend upon prior state
-			FLAG_CLUMSY = 4,    // may violate invariants (if also FLAG_READ_ONLY then only wants to see state visible to clumsy writers)
-			FLAG_SEEDER = 8,    // some RNGs may have extra invariants enforced only on seeded states (minimum distance away from other seeded states on cycle)
-		};
+		static constexpr int FLAG_READ_ONLY = 1; // does not make changes
+		static constexpr int FLAG_WRITE_ONLY = 2;// result does not depend upon prior state
+		static constexpr int FLAG_CLUMSY = 4;    // may violate invariants (if also FLAG_READ_ONLY then only wants to see state visible to clumsy writers)
+		static constexpr int FLAG_SEEDER = 8;    // some RNGs may have extra invariants enforced only on seeded states (minimum distance away from other seeded states on cycle)
 		virtual uint32_t get_properties() const = 0;
 		bool is_read_only() const { return (get_properties() & FLAG_READ_ONLY) ? true : false; }
 		bool is_write_only() const { return (get_properties() & FLAG_WRITE_ONLY) ? true : false; }
@@ -131,23 +129,23 @@ namespace PractRand {
 
 		//this is used to figure out the shift constants for specific integer sizes, it doesn't need to support non-powers-of-2, nor very large values
 		template <unsigned int N> struct StaticLog2 {};
-		template <> struct StaticLog2<1> { enum { value = 0 }; };
-		template <> struct StaticLog2<2> { enum { value = 1 }; };
-		template <> struct StaticLog2<4> { enum { value = 2 }; };
-		template <> struct StaticLog2<8> { enum { value = 3 }; };
-		template <> struct StaticLog2<16> { enum { value = 4 }; };
-		template <> struct StaticLog2<32> { enum { value = 5 }; };
-		template <> struct StaticLog2<64> { enum { value = 6 }; };
-		template <> struct StaticLog2<128> { enum { value = 7 }; };
-		template <> struct StaticLog2<256> { enum { value = 8 }; };
-		template <> struct StaticLog2<512> { enum { value = 9 }; };
-		template <> struct StaticLog2<1024> { enum { value = 10 }; };
-		template <> struct StaticLog2<2048> { enum { value = 11 }; };
-		template <> struct StaticLog2<4096> { enum { value = 12 }; };
-		template <> struct StaticLog2<8192> { enum { value = 13 }; };
-		template <> struct StaticLog2<16384> { enum { value = 14 }; };
-		template <> struct StaticLog2<32768> { enum { value = 15 }; };
-		template <> struct StaticLog2<65536> { enum { value = 16 }; };
+		template <> struct StaticLog2<1> { static constexpr int value = 0; };
+		template <> struct StaticLog2<2> { static constexpr int value = 1; };
+		template <> struct StaticLog2<4> { static constexpr int value = 2; };
+		template <> struct StaticLog2<8> { static constexpr int value = 3; };
+		template <> struct StaticLog2<16> { static constexpr int value = 4; };
+		template <> struct StaticLog2<32> { static constexpr int value = 5; };
+		template <> struct StaticLog2<64> { static constexpr int value = 6; };
+		template <> struct StaticLog2<128> { static constexpr int value = 7; };
+		template <> struct StaticLog2<256> { static constexpr int value = 8; };
+		template <> struct StaticLog2<512> { static constexpr int value = 9; };
+		template <> struct StaticLog2<1024> { static constexpr int value = 10; };
+		template <> struct StaticLog2<2048> { static constexpr int value = 11; };
+		template <> struct StaticLog2<4096> { static constexpr int value = 12; };
+		template <> struct StaticLog2<8192> { static constexpr int value = 13; };
+		template <> struct StaticLog2<16384> { static constexpr int value = 14; };
+		template <> struct StaticLog2<32768> { static constexpr int value = 15; };
+		template <> struct StaticLog2<65536> { static constexpr int value = 16; };
 
 		//rand.cpp
 		void test_random_access(PractRand::RNGs::vRNG* rng, PractRand::RNGs::vRNG* known_good, uint64_t period_low64, uint64_t period_high64);
@@ -240,7 +238,9 @@ namespace PractRand {
 		implementation.walk_state(walker);\
 	}
 #define PRACTRAND__POLYMORPHIC_RNG_BASICS_H(RNG) public:\
-		enum {OUTPUT_TYPE = OUTPUT_TYPES::NORMAL_ALL,OUTPUT_BITS = Raw:: RNG ::OUTPUT_BITS,FLAGS = Raw:: RNG ::FLAGS};\
+		static constexpr int OUTPUT_TYPE = OUTPUT_TYPES::NORMAL_ALL;\
+		static constexpr int OUTPUT_BITS = Raw:: RNG ::OUTPUT_BITS;\
+		static constexpr int FLAGS = Raw:: RNG ::FLAGS;\
 		Raw:: RNG implementation;\
 		RNG (uint64_t seed_low, uint64_t seed_high=0) {seed(seed_low, seed_high);}\
 		RNG (vRNG *seeder) {seed(seeder);}\

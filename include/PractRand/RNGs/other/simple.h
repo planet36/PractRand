@@ -211,7 +211,7 @@ namespace PractRand {
 
 				//the low quality variant of the FLEA RNG by Robert Jenkins
 				class flea0 : public vRNG32 {
-					enum { SIZE = 1 };
+					static constexpr int SIZE = 1;
 					uint32_t a[SIZE], b, c, d, i;
 				public:
 					uint32_t raw32();

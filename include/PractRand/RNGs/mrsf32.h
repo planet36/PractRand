@@ -6,11 +6,9 @@ namespace PractRand {
 			//implemented in RNGs/mtsf.cpp
 			class mrsf32 {// Mrs. Fast 32: Multiply Rotate Small Fast 32-bit PRNG
 			public:
-				enum {
-					OUTPUT_TYPE = OUTPUT_TYPES::NORMAL_1,
-					OUTPUT_BITS = 32,
-					FLAGS = FLAG::ENDIAN_SAFE | FLAG::USES_SPECIFIED | FLAG::USES_MULTIPLICATION
-				};
+				static constexpr int OUTPUT_TYPE = OUTPUT_TYPES::NORMAL_1;
+				static constexpr int OUTPUT_BITS = 32;
+				static constexpr int FLAGS = FLAG::ENDIAN_SAFE | FLAG::USES_SPECIFIED | FLAG::USES_MULTIPLICATION;
 			protected:
 				uint32_t a, b;
 			public:

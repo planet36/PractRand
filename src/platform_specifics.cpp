@@ -42,8 +42,9 @@ bool PractRand::Internals::add_entropy_automatically( PractRand::RNGs::vRNG *rng
 	//the intention is for "millisecond" to be an amount of time that this function is permitted to spend on obtaining entropy
 	//but currently nothing that spends time in a controlled fashion is implemented, so it's meaningless
 
-	enum {DESIRED_BITS = 256};
-	enum {N32 = (DESIRED_BITS+31)/32, N64 = (DESIRED_BITS+63)/64};
+	constexpr int DESIRED_BITS = 256;
+	//constexpr int N32 = (DESIRED_BITS+31)/32;
+	constexpr int N64 = (DESIRED_BITS+63)/64;
 
 #if 1
 	{//unix (linux/bsd/osx/etc, all flavors supposedly)

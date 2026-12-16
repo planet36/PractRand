@@ -102,13 +102,11 @@ public:
 	int seed_bits;
 
 	typedef uint16_t HashType;
-	enum {
-		HISTORY_SIZE_L2 = 6,
-		HISTORY_SIZE = 1 << HISTORY_SIZE_L2,
-		HASHTABLE_BITS = 16, // must be at least 6, and must also be greater than HISTORY_SIZE_L2, but no more than the bits in HashType
-		HASHTABLE_SIZE = 1 << (HASHTABLE_BITS - 6),
-		MAX_HASHTABLE_BITS = 8 * sizeof(HashType)
-	};
+	static constexpr int HISTORY_SIZE_L2 = 6;
+	static constexpr int HISTORY_SIZE = 1 << HISTORY_SIZE_L2;
+	static constexpr int HASHTABLE_BITS = 16; // must be at least 6, and must also be greater than HISTORY_SIZE_L2, but no more than the bits in HashType
+	static constexpr int HASHTABLE_SIZE = 1 << (HASHTABLE_BITS - 6);
+	static constexpr int MAX_HASHTABLE_BITS = 8 * sizeof(HashType);
 	static_assert(HASHTABLE_BITS <= MAX_HASHTABLE_BITS);//if this is an error, then HashType needs to be a bigger integer type (about 10 lines up from here)
 	uint32_t warmup;
 	uint32_t index;
@@ -220,13 +218,11 @@ public:
 	int seed_bits;
 
 	using HashType = uint16_t;
-	enum {
-		HISTORY_SIZE_L2 = 6,
-		HISTORY_SIZE = 1 << HISTORY_SIZE_L2,
-		HASHTABLE_BITS = 16, // must be at least 6, and must also be greater than HISTORY_SIZE_L2, but no more than the bits in HashType
-		HASHTABLE_SIZE = 1 << (HASHTABLE_BITS - 6),
-		MAX_HASHTABLE_BITS = 8 * sizeof(HashType)
-	};
+	static constexpr int HISTORY_SIZE_L2 = 6;
+	static constexpr int HISTORY_SIZE = 1 << HISTORY_SIZE_L2;
+	static constexpr int HASHTABLE_BITS = 16; // must be at least 6, and must also be greater than HISTORY_SIZE_L2, but no more than the bits in HashType
+	static constexpr int HASHTABLE_SIZE = 1 << (HASHTABLE_BITS - 6);
+	static constexpr int MAX_HASHTABLE_BITS = 8 * sizeof(HashType);
 	static_assert(HASHTABLE_BITS <= MAX_HASHTABLE_BITS);//if this is an error, then HashType needs to be a bigger integer type (about 10 lines up from here)
 	uint32_t warmup;
 	uint32_t index;

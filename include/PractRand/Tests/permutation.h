@@ -13,9 +13,7 @@ namespace PractRand {
 			virtual void test_blocks(TestBlock *data, int numblocks);
 
 		protected:
-			enum {
-				LPERM_BUCKETS = 1 << 15 // do not change
-			};
+			static constexpr int LPERM_BUCKETS = 1 << 15; // do not change
 			int word_bits;// 8, 16, 32, or 64 bits; 16 is recommended
 			int blocks_till_next_pass;
 			int blocks_per_pass;
@@ -32,9 +30,7 @@ namespace PractRand {
 			virtual void test_blocks(TestBlock *data, int numblocks);
 
 		protected:
-			enum {
-				LPERM_BUCKETS = 1 << 15 // do not change
-			};
+			static constexpr int LPERM_BUCKETS = 1 << 15; // do not change
 			int word_bits;// 8, 16, 32, or 64 bits; 16 is recommended
 			int blocks_till_next_pass;
 			int blocks_per_pass;
@@ -52,11 +48,10 @@ namespace PractRand {
 			virtual void test_blocks(TestBlock *data, int numblocks);
 		protected:
 			typedef uint32_t Word;
-			enum { // don't change ANYTHING, this is more internal constants than settings, the code is not flexible
-				WORD_BITS = 8 * sizeof(Word),
-				WORDS_PER_BLOCK = 5,
-				POSSSIBLE_ORDERS = 120,
-			};
+			// don't change ANYTHING, this is more internal constants than settings, the code is not flexible
+			static constexpr int WORD_BITS = 8 * sizeof(Word);
+			static constexpr int WORDS_PER_BLOCK = 5;
+			static constexpr int POSSSIBLE_ORDERS = 120;
 			FixedSizeCount<uint8_t, POSSSIBLE_ORDERS> counts;
 			unsigned long index;
 			void update_index(Word byte);

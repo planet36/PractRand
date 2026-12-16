@@ -15,7 +15,8 @@ namespace PractRand {
 			virtual void test_blocks(TestBlock *data, int numblocks);
 
 		protected:
-			enum { ENABLE_REORDER = 1, ENABLE_8_BIT_BYPASS = 1 };
+			static constexpr int ENABLE_REORDER = 1;
+			static constexpr int ENABLE_8_BIT_BYPASS = 1;
 			//configuration:
 			int length;
 			int unitsL;
@@ -87,7 +88,9 @@ namespace PractRand {
 		protected:
 			uint8_t word_to_code(uint16_t word);
 			uint32_t word_to_reordered_code(uint16_t word);
-			enum { CODE_BITS = 3, OVERLAP_WINDOW = 8, TOTAL_BITS = CODE_BITS * OVERLAP_WINDOW };
+			static constexpr int CODE_BITS = 3;
+			static constexpr int OVERLAP_WINDOW = 8;
+			static constexpr int TOTAL_BITS = CODE_BITS * OVERLAP_WINDOW;
 			uint32_t current;
 			uint8_t lookup_half[256];
 			uint32_t reordered_second_lookup[256];

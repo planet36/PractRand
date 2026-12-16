@@ -582,10 +582,8 @@ namespace PractRand {
 
 
 				uint32_t xlcg32of64_varqual::raw32() {
-					enum {
-						X = 0xC74EAD55,//must end in 5 or D
-						M = 0x947E3DB3,//must end in 3 or B
-					};
+					constexpr uint32_t X = 0xC74EAD55;//must end in 5 or D
+					constexpr uint32_t M = 0x947E3DB3;//must end in 3 or B
 					state = (state ^ X) * M;
 					return uint32_t(state >> outshift);
 				}
@@ -598,10 +596,8 @@ namespace PractRand {
 					walker->handle(state);
 				}
 				uint16_t xlcg16of64_varqual::raw16() {
-					enum {
-						X = 0xC74EAD55,//must end in 5 or D
-						M = 0x947E3DB3,//must end in 3 or B
-					};
+					constexpr uint32_t X = 0xC74EAD55;//must end in 5 or D
+					constexpr uint32_t M = 0x947E3DB3;//must end in 3 or B
 					state = (state ^ X) * M;
 					return uint16_t(state >> outshift);
 				}
@@ -614,10 +610,8 @@ namespace PractRand {
 					walker->handle(state);
 				}
 				uint8_t xlcg8of64_varqual::raw8() {
-					enum {
-						X = 0xC74EAD55,//must end in 5 or D
-						M = 0x947E3DB3,//must end in 3 or B
-					};
+					constexpr uint32_t X = 0xC74EAD55;//must end in 5 or D
+					constexpr uint32_t M = 0x947E3DB3;//must end in 3 or B
 					state = (state ^ X) * M;
 					return uint8_t(state >> outshift);
 				}
@@ -630,10 +624,8 @@ namespace PractRand {
 					walker->handle(state);
 				}
 				uint32_t xlcg32of128_varqual::raw32() {
-					enum {
-						X = 0xC74EAD55,//must end in 5 or D
-						M = 0x947E3DB3,//must end in 3 or B
-					};
+					constexpr uint32_t X = 0xC74EAD55;//must end in 5 or D
+					constexpr uint32_t M = 0x947E3DB3;//must end in 3 or B
 					uint64_t a = uint32_t(low) * uint64_t(M);
 					uint64_t b = (low >> 32) * uint64_t(M);
 					low = a + (b << 32);
@@ -653,10 +645,8 @@ namespace PractRand {
 					walker->handle(low); walker->handle(high);
 				}
 				uint16_t xlcg16of128_varqual::raw16() {
-					enum {
-						X = 0xC74EAD55,//must end in 5 or D
-						M = 0x947E3DB3,//must end in 3 or B
-					};
+					constexpr uint32_t X = 0xC74EAD55;//must end in 5 or D
+					constexpr uint32_t M = 0x947E3DB3;//must end in 3 or B
 					uint64_t a = uint32_t(low) * uint64_t(M);
 					uint64_t b = (low >> 32) * uint64_t(M);
 					low = a + (b << 32);
@@ -676,10 +666,8 @@ namespace PractRand {
 					walker->handle(low); walker->handle(high);
 				}
 				uint8_t xlcg8of128_varqual::raw8() {
-					enum {
-						X = 0xC74EAD55,//must end in 5 or D
-						M = 0x947E3DB3,//must end in 3 or B
-					};
+					constexpr uint32_t X = 0xC74EAD55;//must end in 5 or D
+					constexpr uint32_t M = 0x947E3DB3;//must end in 3 or B
 					uint64_t a = uint32_t(low) * uint64_t(M);
 					uint64_t b = (low >> 32) * uint64_t(M);
 					low = a + (b << 32);
@@ -700,10 +688,8 @@ namespace PractRand {
 				}
 
 				uint32_t cxlcg32of96_varqual::raw32() {
-					enum {
-						X = 0xC74EAD55,//must end in 5 or D
-						M = 0x947E3DB3,//must end in 3 or B
-					};
+					constexpr uint32_t X = 0xC74EAD55;//must end in 5 or D
+					constexpr uint32_t M = 0x947E3DB3;//must end in 3 or B
 					lcg1 = (lcg1 ^ X) * M;
 					uint64_t tmp = lcg2 * uint64_t(1579544716);
 					lcg2 = uint32_t(tmp & 0x7FffFFff) + uint32_t(tmp >> 33) + 1;
@@ -719,10 +705,8 @@ namespace PractRand {
 					if (!lcg2) lcg2 = 1;
 				}
 				uint16_t cxlcg16of96_varqual::raw16() {
-					enum {
-						X = 0xC74EAD55,//must end in 5 or D
-						M = 0x947E3DB3,//must end in 3 or B
-					};
+					constexpr uint32_t X = 0xC74EAD55;//must end in 5 or D
+					constexpr uint32_t M = 0x947E3DB3;//must end in 3 or B
 					lcg1 = (lcg1 ^ X) * M;
 					uint64_t tmp = lcg2 * uint64_t(1579544716);
 					lcg2 = uint32_t(tmp & 0x7FffFFff) + uint32_t(tmp >> 33) + 1;
@@ -738,10 +722,8 @@ namespace PractRand {
 					if (!lcg2) lcg2 = 1;
 				}
 				uint8_t cxlcg8of96_varqual::raw8() {
-					enum {
-						X = 0xC74EAD55,//must end in 5 or D
-						M = 0x947E3DB3,//must end in 3 or B
-					};
+					constexpr uint32_t X = 0xC74EAD55;//must end in 5 or D
+					constexpr uint32_t M = 0x947E3DB3;//must end in 3 or B
 					lcg1 = (lcg1 ^ X) * M;
 					uint64_t tmp = lcg2 * uint64_t(1579544716);
 					lcg2 = uint32_t(tmp & 0x7FffFFff) + uint32_t(tmp >> 33) + 1;

@@ -37,7 +37,7 @@ namespace PractRand {
 				void x2mod64x(long length, const uint64_t *mod, uint64_t *value) {
 					// result is written to the same memory that the value was passed in
 					// this basically leftshifts value by 1, and if the overflow bit was 1 it xors it by mod
-					enum { WORDSIZE = 8 * sizeof(*mod) };
+					constexpr int WORDSIZE = 8 * sizeof(*mod);
 					int i;
 					length -= 1;
 					if (value[length] >> (WORDSIZE - 1)) {
@@ -50,7 +50,7 @@ namespace PractRand {
 					}
 				}
 				void x2mod32x(long length, const uint32_t *mod, uint32_t *value) {
-					enum { WORDSIZE = 8 * sizeof(*mod) };
+					constexpr int WORDSIZE = 8 * sizeof(*mod);
 					int i;
 					length -= 1;
 					if (value[length] >> (WORDSIZE - 1)) {
@@ -63,7 +63,7 @@ namespace PractRand {
 					}
 				}
 				void x2mod16x(long length, const uint16_t *mod, uint16_t *value) {
-					enum { WORDSIZE = 8 * sizeof(*mod) };
+					constexpr int WORDSIZE = 8 * sizeof(*mod);
 					int i;
 					length -= 1;
 					if (value[length] >> (WORDSIZE - 1)) {
@@ -78,7 +78,7 @@ namespace PractRand {
 
 				void mulmod64x(long length, const uint64_t* mod, const uint64_t* a, const uint64_t* b, uint64_t* result) {
 					using Word = uint64_t;
-					enum { WORDSIZE = 8 * sizeof(Word) };
+					constexpr int WORDSIZE = 8 * sizeof(Word);
 					if (length <= 0) return;
 					int highest_word = length - 1;
 					while (!a[highest_word]) {
@@ -122,7 +122,7 @@ namespace PractRand {
 				}
 				void mulmod32x(long length, const uint32_t* mod, const uint32_t* a, const uint32_t* b, uint32_t* result) {
 					using Word = uint32_t;
-					enum { WORDSIZE = 8 * sizeof(Word) };
+					constexpr int WORDSIZE = 8 * sizeof(Word);
 					if (length <= 0) return;
 					int highest_word = length - 1;
 					while (!a[highest_word]) {
@@ -166,7 +166,7 @@ namespace PractRand {
 				}
 				void mulmod16x(long length, const uint16_t* mod, const uint16_t* a, const uint16_t* b, uint16_t* result) {
 					using Word = uint16_t;
-					enum { WORDSIZE = 8 * sizeof(Word) };
+					constexpr int WORDSIZE = 8 * sizeof(Word);
 					if (length <= 0) return;
 					int highest_word = length - 1;
 					while (!a[highest_word]) {
@@ -647,19 +647,15 @@ namespace PractRand {
 					rv = data[y * ww + xw];
 				}
 				else if (sizeof(rv) > sizeof(Word)) {
-					enum {
-						L2DIFF = Internals::StaticLog2<sizeof(rv)>::value - Internals::StaticLog2<sizeof(Word)>::value,
-						RATIO = 1 << (L2DIFF > 0 ? L2DIFF : 0) // it's just 1<<L2DIFF, the extra stuff is there to silence compiler complaints when this codepath is inactive
-					};
+					constexpr int L2DIFF = Internals::StaticLog2<sizeof(rv)>::value - Internals::StaticLog2<sizeof(Word)>::value;
+					constexpr int RATIO = 1 << (L2DIFF > 0 ? L2DIFF : 0); // it's just 1<<L2DIFF, the extra stuff is there to silence compiler complaints when this codepath is inactive
 					xw <<= L2DIFF;
 					rv = data[y * ww + xw + RATIO - 1];
 					for (int i = (1 << L2DIFF) - 2; i >= 0; i--) rv = (rv << (8 * sizeof(Word))) | data[y * ww + xw + i];
 				}
 				else if (sizeof(rv) < sizeof(Word)) {
-					enum {
-						L2DIFF = Internals::StaticLog2<sizeof(Word)>::value - Internals::StaticLog2<sizeof(rv)>::value,
-						RATIO = 1 << L2DIFF
-					};
+					constexpr int L2DIFF = Internals::StaticLog2<sizeof(Word)>::value - Internals::StaticLog2<sizeof(rv)>::value;
+					constexpr int RATIO = 1 << L2DIFF;
 					rv = data[y*ww + (xw >> L2DIFF)] >> ((xw & (RATIO - 1)) << (3 + Internals::StaticLog2<sizeof(rv)>::value));
 				}
 				return rv;
@@ -670,19 +666,15 @@ namespace PractRand {
 					rv = data[y * ww + xw];
 				}
 				else if (sizeof(rv) > sizeof(Word)) {
-					enum {
-						L2DIFF = Internals::StaticLog2<sizeof(rv)>::value - Internals::StaticLog2<sizeof(Word)>::value,
-						RATIO = 1 << (L2DIFF > 0 ? L2DIFF : 0) // it's just 1<<L2DIFF, the extra stuff is there to silence compiler complaints when this codepath is inactive
-					};
+					constexpr int L2DIFF = Internals::StaticLog2<sizeof(rv)>::value - Internals::StaticLog2<sizeof(Word)>::value;
+					constexpr int RATIO = 1 << (L2DIFF > 0 ? L2DIFF : 0); // it's just 1<<L2DIFF, the extra stuff is there to silence compiler complaints when this codepath is inactive
 					xw <<= L2DIFF;
 					rv = data[y * ww + xw + RATIO - 1];
 					for (int i = (1 << L2DIFF) - 2; i >= 0; i--) rv = (rv << (8 * sizeof(Word))) | data[y * ww + xw + i];
 				}
 				else if (sizeof(rv) < sizeof(Word)) {
-					enum {
-						L2DIFF = Internals::StaticLog2<sizeof(Word)>::value - Internals::StaticLog2<sizeof(rv)>::value,
-						RATIO = 1 << L2DIFF
-					};
+					constexpr int L2DIFF = Internals::StaticLog2<sizeof(Word)>::value - Internals::StaticLog2<sizeof(rv)>::value;
+					constexpr int RATIO = 1 << L2DIFF;
 					rv = data[y*ww + (xw >> L2DIFF)] >> ((xw & (RATIO - 1)) << (3 + Internals::StaticLog2<sizeof(rv)>::value));
 				}
 				return rv;
@@ -693,19 +685,15 @@ namespace PractRand {
 					rv = data[y * ww + xw];
 				}
 				else if (sizeof(rv) > sizeof(Word)) {
-					enum {
-						L2DIFF = Internals::StaticLog2<sizeof(rv)>::value - Internals::StaticLog2<sizeof(Word)>::value,
-						RATIO = 1 << (L2DIFF > 0 ? L2DIFF : 0) // it's just 1<<L2DIFF, the extra stuff is there to silence compiler complaints when this codepath is inactive
-					};
+					constexpr int L2DIFF = Internals::StaticLog2<sizeof(rv)>::value - Internals::StaticLog2<sizeof(Word)>::value;
+					constexpr int RATIO = 1 << (L2DIFF > 0 ? L2DIFF : 0); // it's just 1<<L2DIFF, the extra stuff is there to silence compiler complaints when this codepath is inactive
 					xw <<= L2DIFF;
 					rv = data[y * ww + xw + RATIO - 1];
 					for (int i = (1 << L2DIFF) - 2; i >= 0; i--) rv = (rv << (8 * sizeof(Word))) | data[y * ww + xw + i];
 				}
 				else if (sizeof(rv) < sizeof(Word)) {
-					enum {
-						L2DIFF = Internals::StaticLog2<sizeof(Word)>::value - Internals::StaticLog2<sizeof(rv)>::value,
-						RATIO = 1 << L2DIFF
-					};
+					constexpr int L2DIFF = Internals::StaticLog2<sizeof(Word)>::value - Internals::StaticLog2<sizeof(rv)>::value;
+					constexpr int RATIO = 1 << L2DIFF;
 					rv = data[y*ww + (xw >> L2DIFF)] >> ((xw & (RATIO - 1)) << (3 + Internals::StaticLog2<sizeof(rv)>::value));
 				}
 				return rv;
@@ -715,10 +703,8 @@ namespace PractRand {
 					data[y * ww + xw] = value;
 				}
 				else if (sizeof(value) > sizeof(Word)) {
-					enum {
-						L2DIFF = Internals::StaticLog2<sizeof(value)>::value - Internals::StaticLog2<sizeof(Word)>::value,
-						RATIO = 1 << (L2DIFF > 0 ? L2DIFF : 0) // it's just 1<<L2DIFF, the extra stuff is there to silence compiler complaints when this codepath is inactive
-					};
+					constexpr int L2DIFF = Internals::StaticLog2<sizeof(value)>::value - Internals::StaticLog2<sizeof(Word)>::value;
+					constexpr int RATIO = 1 << (L2DIFF > 0 ? L2DIFF : 0); // it's just 1<<L2DIFF, the extra stuff is there to silence compiler complaints when this codepath is inactive
 					xw <<= L2DIFF;
 					int shift = 0;
 					data[y * ww + xw + 0] = Word(value >> shift);
@@ -728,11 +714,9 @@ namespace PractRand {
 					}
 				}
 				else if (sizeof(value) < sizeof(Word)) {
-					enum {
-						L2DIFF = Internals::StaticLog2<sizeof(value)>::value - Internals::StaticLog2<sizeof(Word)>::value,
-						RATIO = 1 << L2DIFF,
-						SHIFT_SHIFT = 3 + Internals::StaticLog2<sizeof(value)>::value
-					};
+					constexpr int L2DIFF = Internals::StaticLog2<sizeof(value)>::value - Internals::StaticLog2<sizeof(Word)>::value;
+					constexpr int RATIO = 1 << L2DIFF;
+					constexpr int SHIFT_SHIFT = 3 + Internals::StaticLog2<sizeof(value)>::value;
 					const Word mask = (Word(1) << SHIFT_SHIFT) - 1;
 					int shift = (xw & (RATIO - 1)) << SHIFT_SHIFT;
 					data[y * ww + (xw >> L2DIFF)] &= ~(mask << shift);
@@ -744,10 +728,8 @@ namespace PractRand {
 					data[y * ww + xw] = value;
 				}
 				else if (sizeof(value) > sizeof(Word)) {
-					enum {
-						L2DIFF = Internals::StaticLog2<sizeof(value)>::value - Internals::StaticLog2<sizeof(Word)>::value,
-						RATIO = 1 << (L2DIFF > 0 ? L2DIFF : 0) // it's just 1<<L2DIFF, the extra stuff is there to silence compiler complaints when this codepath is inactive
-					};
+					constexpr int L2DIFF = Internals::StaticLog2<sizeof(value)>::value - Internals::StaticLog2<sizeof(Word)>::value;
+					constexpr int RATIO = 1 << (L2DIFF > 0 ? L2DIFF : 0); // it's just 1<<L2DIFF, the extra stuff is there to silence compiler complaints when this codepath is inactive
 					xw <<= L2DIFF;
 					int shift = 0;
 					data[y * ww + xw + 0] = Word(value >> shift);
@@ -757,11 +739,9 @@ namespace PractRand {
 					}
 				}
 				else if (sizeof(value) < sizeof(Word)) {
-					enum {
-						L2DIFF = Internals::StaticLog2<sizeof(Word)>::value - Internals::StaticLog2<sizeof(value)>::value,
-						RATIO = 1 << L2DIFF,
-						SHIFT_SHIFT = 3 + Internals::StaticLog2<sizeof(value)>::value
-					};
+					constexpr int L2DIFF = Internals::StaticLog2<sizeof(Word)>::value - Internals::StaticLog2<sizeof(value)>::value;
+					constexpr int RATIO = 1 << L2DIFF;
+					constexpr int SHIFT_SHIFT = 3 + Internals::StaticLog2<sizeof(value)>::value;
 					const Word mask = (Word(1) << SHIFT_SHIFT) - 1;
 					int shift = (xw & (RATIO - 1)) << SHIFT_SHIFT;
 					data[y * ww + (xw >> L2DIFF)] &= ~(mask << shift);
@@ -773,10 +753,8 @@ namespace PractRand {
 					data[y * ww + xw] = value;
 				}
 				else if (sizeof(value) > sizeof(Word)) {
-					enum {
-						L2DIFF = Internals::StaticLog2<sizeof(value)>::value - Internals::StaticLog2<sizeof(Word)>::value,
-						RATIO = 1 << (L2DIFF > 0 ? L2DIFF : 0) // it's just 1<<L2DIFF, the extra stuff is there to silence compiler complaints when this codepath is inactive
-					};
+					constexpr int L2DIFF = Internals::StaticLog2<sizeof(value)>::value - Internals::StaticLog2<sizeof(Word)>::value;
+					constexpr int RATIO = 1 << (L2DIFF > 0 ? L2DIFF : 0); // it's just 1<<L2DIFF, the extra stuff is there to silence compiler complaints when this codepath is inactive
 					xw <<= L2DIFF;
 					int shift = 0;
 					data[y * ww + xw + 0] = Word(value >> shift);
@@ -786,11 +764,9 @@ namespace PractRand {
 					}
 				}
 				else if (sizeof(value) < sizeof(Word)) {
-					enum {
-						L2DIFF = Internals::StaticLog2<sizeof(Word)>::value - Internals::StaticLog2<sizeof(value)>::value,
-						RATIO = 1 << L2DIFF,
-						SHIFT_SHIFT = 3 + Internals::StaticLog2<sizeof(value)>::value
-					};
+					constexpr int L2DIFF = Internals::StaticLog2<sizeof(Word)>::value - Internals::StaticLog2<sizeof(value)>::value;
+					constexpr int RATIO = 1 << L2DIFF;
+					constexpr int SHIFT_SHIFT = 3 + Internals::StaticLog2<sizeof(value)>::value;
 					const Word mask = (Word(1) << SHIFT_SHIFT) - 1;
 					int shift = (xw & (RATIO - 1)) << SHIFT_SHIFT;
 					data[y * ww + (xw >> L2DIFF)] &= ~(mask << shift);
@@ -802,8 +778,9 @@ namespace PractRand {
 					data[y * ww + (x >> WORD_BITS_L2)] = Word(packed_bits);
 				}
 				else if (sizeof(packed_bits) < sizeof(Word)) {
-					enum { RATIO = sizeof(Word) / sizeof(packed_bits) };// must be a power of 2
-					enum { NUM_PACKED_BITS_L2 = sizeof(packed_bits)* 8 == 128 ? 7 : (sizeof(packed_bits)* 8 == 64 ? 6 : (sizeof(packed_bits)* 8 == 32 ? 5 : (sizeof(packed_bits)* 8 == 16 ? 4 : (sizeof(packed_bits)* 8 == 8 ? 3 : -1)))) };
+					// must be a power of 2
+					constexpr int RATIO = sizeof(Word) / sizeof(packed_bits);
+					constexpr int NUM_PACKED_BITS_L2 = sizeof(packed_bits)* 8 == 128 ? 7 : (sizeof(packed_bits)* 8 == 64 ? 6 : (sizeof(packed_bits)* 8 == 32 ? 5 : (sizeof(packed_bits)* 8 == 16 ? 4 : (sizeof(packed_bits)* 8 == 8 ? 3 : -1))));
 					int shift = (x & (RATIO - 1)) << NUM_PACKED_BITS_L2;
 					data[y * ww + (x >> WORD_BITS_L2)] |= Word(packed_bits) << shift;
 				}
@@ -820,8 +797,9 @@ namespace PractRand {
 					data[y * ww + (x >> WORD_BITS_L2)] = Word(packed_bits);
 				}
 				else if (sizeof(packed_bits) < sizeof(Word)) {
-					enum { RATIO = sizeof(Word) / sizeof(packed_bits) };// must be a power of 2
-					enum { NUM_PACKED_BITS_L2 = sizeof(packed_bits)* 8 == 128 ? 7 : (sizeof(packed_bits)* 8 == 64 ? 6 : (sizeof(packed_bits)* 8 == 32 ? 5 : (sizeof(packed_bits)* 8 == 16 ? 4 : (sizeof(packed_bits)* 8 == 8 ? 3 : -1)))) };
+					// must be a power of 2
+					constexpr int RATIO = sizeof(Word) / sizeof(packed_bits);
+					constexpr int NUM_PACKED_BITS_L2 = sizeof(packed_bits)* 8 == 128 ? 7 : (sizeof(packed_bits)* 8 == 64 ? 6 : (sizeof(packed_bits)* 8 == 32 ? 5 : (sizeof(packed_bits)* 8 == 16 ? 4 : (sizeof(packed_bits)* 8 == 8 ? 3 : -1))));
 					int shift = (x & (RATIO - 1)) << NUM_PACKED_BITS_L2;
 					data[y * ww + (x >> WORD_BITS_L2)] |= Word(packed_bits) << shift;
 				}
@@ -838,8 +816,9 @@ namespace PractRand {
 					data[y * ww + (x >> WORD_BITS_L2)] = Word(packed_bits);
 				}
 				else if (sizeof(packed_bits) < sizeof(Word)) {
-					enum { RATIO = sizeof(Word) / sizeof(packed_bits) };// must be a power of 2
-					enum { NUM_PACKED_BITS_L2 = sizeof(packed_bits)* 8 == 128 ? 7 : (sizeof(packed_bits)* 8 == 64 ? 6 : (sizeof(packed_bits)* 8 == 32 ? 5 : (sizeof(packed_bits)* 8 == 16 ? 4 : (sizeof(packed_bits)* 8 == 8 ? 3 : -1)))) };
+					// must be a power of 2
+					constexpr int RATIO = sizeof(Word) / sizeof(packed_bits);
+					constexpr int NUM_PACKED_BITS_L2 = sizeof(packed_bits)* 8 == 128 ? 7 : (sizeof(packed_bits)* 8 == 64 ? 6 : (sizeof(packed_bits)* 8 == 32 ? 5 : (sizeof(packed_bits)* 8 == 16 ? 4 : (sizeof(packed_bits)* 8 == 8 ? 3 : -1))));
 					int shift = (x & (RATIO - 1)) << NUM_PACKED_BITS_L2;
 					data[y * ww + (x >> WORD_BITS_L2)] |= Word(packed_bits) << shift;
 				}
@@ -991,7 +970,8 @@ namespace PractRand {
 
 				//trying to minimize sweeps through memory... but not minimize actual math
 				//(minimizing math costs too much)
-				enum { STEP = 24 };//rows at once
+				//rows at once
+				constexpr int STEP = 24;
 				//--: 306, 4: 263, 8: 249, 16: 246, 64: 239, 256: 237
 				//with "shortened" added it's now... 1: 241, 4: 205, 8: 199, 16: 197, 24: 188, 256: 183
 				long last_ranks_found = 0;
@@ -1117,10 +1097,8 @@ namespace PractRand {
 			void BitMatrix::multiply_by_vector(unsigned int length_in_bits, uint64_t *in, uint64_t *out) const {
 				if (length_in_bits > w || length_in_bits > h) issue_error();
 				using OutWord = uint64_t;
-				enum {
-					INTERFACE_WORD_BITS = sizeof(OutWord)* 8,
-					INTERFACE_WORD_BITS_L2 = 6
-				};
+				constexpr int INTERFACE_WORD_BITS = sizeof(OutWord)* 8;
+				constexpr int INTERFACE_WORD_BITS_L2 = 6;
 				static_assert((1 << INTERFACE_WORD_BITS_L2) == INTERFACE_WORD_BITS && sizeof(OutWord) == sizeof(*in));
 				unsigned int hw = (length_in_bits + (INTERFACE_WORD_BITS - 1)) >> INTERFACE_WORD_BITS_L2;
 				for (int y = 0; y < hw; y++) out[y] = 0;
@@ -1133,10 +1111,8 @@ namespace PractRand {
 			void BitMatrix::multiply_by_vector(unsigned int length_in_bits, uint32_t *in, uint32_t *out) const {
 				if (length_in_bits > w || length_in_bits > h) issue_error();
 				using OutWord = uint32_t;
-				enum {
-					INTERFACE_WORD_BITS = sizeof(OutWord)* 8,
-					INTERFACE_WORD_BITS_L2 = 5
-				};
+				constexpr int INTERFACE_WORD_BITS = sizeof(OutWord)* 8;
+				constexpr int INTERFACE_WORD_BITS_L2 = 5;
 				static_assert((1 << INTERFACE_WORD_BITS_L2) == INTERFACE_WORD_BITS && sizeof(OutWord) == sizeof(*in));
 				unsigned int hw = (length_in_bits + (INTERFACE_WORD_BITS - 1)) >> INTERFACE_WORD_BITS_L2;
 				for (int y = 0; y < hw; y++) out[y] = 0;
@@ -1149,10 +1125,8 @@ namespace PractRand {
 			void BitMatrix::multiply_by_vector(unsigned int length_in_bits, uint16_t *in, uint16_t *out) const {
 				if (length_in_bits > w || length_in_bits > h) issue_error();
 				using OutWord = uint16_t;
-				enum {
-					INTERFACE_WORD_BITS = sizeof(OutWord)* 8,
-					INTERFACE_WORD_BITS_L2 = 4
-				};
+				constexpr int INTERFACE_WORD_BITS = sizeof(OutWord)* 8;
+				constexpr int INTERFACE_WORD_BITS_L2 = 4;
 				static_assert((1 << INTERFACE_WORD_BITS_L2) == INTERFACE_WORD_BITS && sizeof(OutWord) == sizeof(*in));
 				unsigned int hw = (length_in_bits + (INTERFACE_WORD_BITS - 1)) >> INTERFACE_WORD_BITS_L2;
 				for (int y = 0; y < hw; y++) out[y] = 0;

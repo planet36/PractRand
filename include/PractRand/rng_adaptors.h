@@ -17,7 +17,7 @@ namespace PractRand {
 
 				template<class base_rng> class ADAPT_SEEDING<true, base_rng> : public base_rng {
 				public:
-					enum { FLAGS = (base_rng::FLAGS & ~RNGs::FLAG::NEEDS_GENERIC_SEEDING) };
+					static constexpr int FLAGS = (base_rng::FLAGS & ~RNGs::FLAG::NEEDS_GENERIC_SEEDING);
 					using base_rng_type = base_rng;
 					void seed(uint64_t seed_low, uint64_t seed_high) {StateWalkingObject *walker = Internals::int_to_rng_seeder(seed_low, seed_high); this->walk_state(walker); delete walker;}
 					void seed(vRNG *seeder){ StateWalkingObject *walker = Internals::vrng_to_rng_seeder(seeder); this->walk_state(walker); delete walker; }
@@ -25,7 +25,7 @@ namespace PractRand {
 				};
 				template<class base_rng> class ADAPT_SEEDING<false, base_rng> : public base_rng {
 				public:
-					enum { FLAGS = (base_rng::FLAGS & ~RNGs::FLAG::NEEDS_GENERIC_SEEDING) };
+					static constexpr int FLAGS = (base_rng::FLAGS & ~RNGs::FLAG::NEEDS_GENERIC_SEEDING);
 					using base_rng_type = base_rng;
 					using base_rng_type::seed;
 					void seed(vRNG *seeder){ StateWalkingObject *walker = Internals::vrng_to_rng_seeder(seeder); this->walk_state(walker); delete walker; }
@@ -34,7 +34,7 @@ namespace PractRand {
 
 				template<class base_rng> class ADAPT_OUTPUT_1_TO_ALL<8, base_rng> : public base_rng {
 				public:
-					enum {OUTPUT_TYPE = OUTPUT_TYPES::NORMAL_ALL};
+					static constexpr int OUTPUT_TYPE = OUTPUT_TYPES::NORMAL_ALL;
 					using base_rng_type = base_rng;
 					uint16_t raw16() {return this->raw8()  + (((uint16_t) this->raw8()) <<  8);}
 					uint32_t raw32() {return raw16() + (((uint32_t)raw16()) << 16);}
@@ -42,7 +42,7 @@ namespace PractRand {
 				};
 				template<class base_rng> class ADAPT_OUTPUT_1_TO_ALL<16, base_rng> : public base_rng {
 				public:
-					enum {OUTPUT_TYPE = OUTPUT_TYPES::NORMAL_ALL};
+					static constexpr int OUTPUT_TYPE = OUTPUT_TYPES::NORMAL_ALL;
 					using base_rng_type = base_rng;
 					uint8_t  raw8()  {return (uint8_t)this->raw16();}
 					uint32_t raw32() {return this->raw16() + (((uint32_t)this->raw16()) << 16);}
@@ -50,7 +50,7 @@ namespace PractRand {
 				};
 				template<class base_rng> class ADAPT_OUTPUT_1_TO_ALL<32, base_rng> : public base_rng{
 				public:
-					enum {OUTPUT_TYPE = OUTPUT_TYPES::NORMAL_ALL};
+					static constexpr int OUTPUT_TYPE = OUTPUT_TYPES::NORMAL_ALL;
 					using base_rng_type = base_rng;
 					uint8_t  raw8()  {return (uint8_t)this->raw32();}
 					uint16_t raw16() {return (uint16_t)this->raw32();}
@@ -58,7 +58,7 @@ namespace PractRand {
 				};
 				template<class base_rng> class ADAPT_OUTPUT_1_TO_ALL<64, base_rng> : public base_rng{
 				public:
-					enum {OUTPUT_TYPE = OUTPUT_TYPES::NORMAL_ALL};
+					static constexpr int OUTPUT_TYPE = OUTPUT_TYPES::NORMAL_ALL;
 					using base_rng_type = base_rng;
 					uint8_t  raw8()  {return (uint8_t)this->raw64();}
 					uint16_t raw16() {return (uint16_t)this->raw64();}
@@ -74,7 +74,7 @@ namespace PractRand {
 
 				template<class base_rng> class ADD_DISTRIBUTIONS : public base_rng {
 				public:
-//						enum {DISTRIBUTIONS_TYPE = DISTRIBUTIONS_TYPE__NORMAL};
+//						static constexpr int DISTRIBUTIONS_TYPE = DISTRIBUTIONS_TYPE__NORMAL;
 					uint32_t rand_i32 ( uint32_t max ) {
 						uint32_t mask, tmp;
 						max -= 1;

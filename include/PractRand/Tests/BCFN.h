@@ -13,7 +13,7 @@ namespace PractRand {
 		*/
 		class BCFN : public TestBaseclass {
 		protected:
-			enum { LEVELS = 32 };
+			static constexpr int LEVELS = 32;
 			VariableSizeCount<uint16_t> counts[LEVELS];
 			long mask[LEVELS];//there's no reason for an array of this, they should all be the same value, right?
 			long cur[LEVELS];
@@ -40,7 +40,7 @@ namespace PractRand {
 		};
 		class BCFN_FF : public TestBaseclass {
 		protected:
-			enum { LEVELS = 32 };
+			static constexpr int LEVELS = 32;
 			VariableSizeCount<uint16_t> counts[LEVELS];
 			//long mask[LEVELS];
 			unsigned long mask;
@@ -49,7 +49,8 @@ namespace PractRand {
 			long leftovers[LEVELS];// <4 is never used? <10 not really needed?
 			long warmup[LEVELS];   // <4 is never used?
 
-			enum {COUNTS2_SIZE=256};//review the optimizations near the end of test_blocks() before reducing this value
+			//review the optimizations near the end of test_blocks() before reducing this value
+			static constexpr int COUNTS2_SIZE = 256;
 			uint64_t counts2[LEVELS][COUNTS2_SIZE];
 			std::vector<int32_t> extreme_counts2[LEVELS];// <= 1 in a hundred million events
 			long shifts[LEVELS];

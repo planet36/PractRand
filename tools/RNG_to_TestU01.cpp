@@ -44,8 +44,8 @@ class PractRand_unif01_buffered_adaptor {
 		return ((in & 255) << 24) | ((in & 0xff00) << 8) | ((in & 0xff0000) >> 8) | ((in & 0xff000000) >> 24);
 	}
 
-	enum {BLOCKS=1};
-	enum {N = BLOCKS * PractRand::Tests::TestBlock::SIZE / 4};
+	static constexpr int BLOCKS = 1;
+	static constexpr int N = BLOCKS * PractRand::Tests::TestBlock::SIZE / 4;
 	PractRand::Tests::TestBlock blocks[BLOCKS];
 
 	void refill() {

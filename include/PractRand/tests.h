@@ -10,7 +10,14 @@ namespace PractRand {
 		double processed;//varies depending upon type:
 		long type;
 		double weight;
-		enum { TYPE_RAW, TYPE_RAW_NORMAL, TYPE_BAD_P, TYPE_BAD_S, TYPE_GOOD_P, TYPE_GOOD_S, TYPE_PASSFAIL, TYPE_UNKNOWN };
+		static constexpr int TYPE_RAW = 0;
+		static constexpr int TYPE_RAW_NORMAL = 1;
+		static constexpr int TYPE_BAD_P = 2;
+		static constexpr int TYPE_BAD_S = 3;
+		static constexpr int TYPE_GOOD_P = 4;
+		static constexpr int TYPE_GOOD_S = 5;
+		static constexpr int TYPE_PASSFAIL = 6;
+		static constexpr int TYPE_UNKNOWN = 7;
 		//  TYPE_RAW           there is no processed value
 		//  TYPE_RAW_NORMAL    there is no processed value, but treat the raw value as roughly a badly distorted normal distribution
 		//  TYPE_BAD_P         a p-value, but probably a VERY low quality p-value
@@ -33,10 +40,8 @@ namespace PractRand {
 	};
 	namespace Tests {
 		union TestBlock {
-			enum {
-				SIZE_L2 = 10,
-				SIZE = 1<<SIZE_L2
-			};
+			static constexpr int SIZE_L2 = 10;
+			static constexpr int SIZE = 1<<SIZE_L2;
 			uint8_t  as8 [SIZE  ];
 			uint16_t as16[SIZE/2];
 			uint32_t as32[SIZE/4];

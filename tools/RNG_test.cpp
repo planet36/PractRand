@@ -1052,7 +1052,10 @@ int main(int argc, char **argv) {
 		std::exit(0);
 	}
 #endif
-	enum {TL_MIN = 1, TL_MAX = 2, TL_SHOW = 3};//, TL_FLAG_UNSPECIFIED_UNITS = 16};
+	//, TL_FLAG_UNSPECIFIED_UNITS = 16};
+	constexpr int TL_MIN = 1;
+	constexpr int TL_MAX = 2;
+	constexpr int TL_SHOW = 3;
 	std::map<double,int> show_times;
 	std::map<uint64_t,int> show_datas;
 	double show_min = -2.0;
@@ -1218,7 +1221,7 @@ int main(int argc, char **argv) {
 	double time_passed = 0;
 	while (true) {
 		uint64_t blocks_to_test = next_power_of_2 - blocks_tested;
-		enum {MAX_BLOCKS = 256 * 1024};
+		constexpr int MAX_BLOCKS = 256 * 1024;
 		if (blocks_to_test > MAX_BLOCKS) blocks_to_test = MAX_BLOCKS;
 		while (!show_datas.empty()) {
 			uint64_t data_checkpoint = show_datas.begin()->first - blocks_tested;

@@ -164,7 +164,7 @@ namespace PractRand {
 		virtual uint32_t get_properties() const {return FLAG_CLUMSY | FLAG_SEEDER;}
 	};*/
 	namespace AutoSeeder {
-		enum {POOL_SIZE = 5};
+		constexpr int POOL_SIZE = 5;
 		static bool initialized = false;
 		static bool enough_entropy_found;
 		static uint64_t shared_entropy[POOL_SIZE] = {0};
@@ -250,7 +250,7 @@ namespace PractRand {
 				}
 				else {
 					//what we're supposed to do:
-					enum {B = 20};
+					constexpr int B = 20;
 					uint8_t s[B];
 					for (int i = 0; i < B; i++) s[i] = entropy_pool.raw8();
 					seeder.seed(s, B);

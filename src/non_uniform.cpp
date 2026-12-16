@@ -44,7 +44,8 @@ I've written algorithms for transforming raw random bits to gaussian based upon:
 namespace PractRand {
 	namespace Internals {
 		// primarily for generate_gaussian_lookup3_linear()
-		enum {GAUSSIAN_CDF_TABLE_SIZE_L2=10, GAUSSIAN_CDF_TABLE_SIZE = 1 << GAUSSIAN_CDF_TABLE_SIZE_L2};
+		constexpr int GAUSSIAN_CDF_TABLE_SIZE_L2 = 10;
+		constexpr int GAUSSIAN_CDF_TABLE_SIZE = 1 << GAUSSIAN_CDF_TABLE_SIZE_L2;
 		static const float primary_gaussian_cdf_table[GAUSSIAN_CDF_TABLE_SIZE] = {
 			-1.90363550, -1.71762908, -1.62504756, -1.56157815, -1.51274538, -1.47280645, -1.43887460, -1.40928662, -1.38299346, -1.35928977, -1.33767736, -1.31779122, -1.29935551, -1.28215671, -1.26602554, -1.25082600, -1.23644698, -1.22279632, -1.20979691, -1.19738328, -1.18549967, -1.17409813, -1.16313684, -1.15257943, -1.14239395, -1.13255203, -1.12302864, -1.11380136, -1.10485005, -1.09615684, -1.08770514, -1.07948029,
 			-1.07146895, -1.06365871, -1.05603838, -1.04859769, -1.04132724, -1.03421831, -1.02726269, -1.02045310, -1.01378262, -1.00724471, -1.00083351, -0.99454343, -0.98836917, -0.98230594, -0.97634917, -0.97049451, -0.96473801, -0.95907587, -0.95350444, -0.94802046, -0.94262069, -0.93730217, -0.93206197, -0.92689747, -0.92180610, -0.91678536, -0.91183305, -0.90694696, -0.90212494, -0.89736509, -0.89266539, -0.88802415,
@@ -140,7 +141,7 @@ namespace PractRand {
 				std::printf("};\n");
 				std::printf("static const float secondary_gaussian_cdf_table[GAUSSIAN_CDF_TABLE_SIZE] = {\n");
 				for (long i = 0; i < GAUSSIAN_CDF_TABLE_SIZE; i++) {
-					enum {VALUES_PER_LINE = 32};
+					constexpr int VALUES_PER_LINE = 32;
 					if ((i % VALUES_PER_LINE) == 0) std::printf("\t");
 					std::printf("%+.8g, ", _secondary_gaussian_table[i]);
 					if ((i % VALUES_PER_LINE) == VALUES_PER_LINE-1) std::printf("\n");
@@ -643,12 +644,10 @@ namespace PractRand {
 			return rv;
 		}
 		namespace ZigguratStuff {
-			enum {
-				STRIPE_INDEX_BITS = 7,//calibration struggles when this gets large, like 10 or more
-				NUM_STRIPES = 1 << STRIPE_INDEX_BITS,
-				SIGNED_IF_CONVERSION = 1 // converts int64_t->double instead of uint64_t->double, slightly better resolution and, on my test computer, significantly better performance
-				// ought to have an extra option to switch at least the fast path to entirely integer / fixed point math, but not feeling up to it atm
-			};
+			constexpr int STRIPE_INDEX_BITS = 7;//calibration struggles when this gets large, like 10 or more
+			constexpr int NUM_STRIPES = 1 << STRIPE_INDEX_BITS;
+			constexpr int SIGNED_IF_CONVERSION = 1; // converts int64_t->double instead of uint64_t->double, slightly better resolution and, on my test computer, significantly better performance
+			// ought to have an extra option to switch at least the fast path to entirely integer / fixed point math, but not feeling up to it atm
 			using FP_type = double;
 //#define ENABLE_TRAPEZOIDISM
 //#define ERROR_CHECK_TRAPEZOIDISM // SLOW, disable when not debugging trapezoidism

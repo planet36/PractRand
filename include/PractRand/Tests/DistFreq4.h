@@ -12,16 +12,14 @@ namespace PractRand {
 			virtual void test_blocks(TestBlock *data, int numblocks);
 
 		protected:
-			enum {
-				ALIGNMENT1 = 4,//the alignments must be powers of 2
-				ALIGNMENT2 = 4,
-				// TODO: try it with a 3rd window
-				SIZE1 = 4,
-				SIZE2 = 4,
-				POSITIONS1_L2 = 0,//	4,8:38		0,10:38		0,8(8):>39		0(8),8(8):>39		0,11:39
-				POSITIONS2_L2 = 10,
-				TOTAL_INDEX_BITS = SIZE1 + SIZE2 + POSITIONS1_L2 + POSITIONS2_L2
-			};
+			static constexpr int ALIGNMENT1 = 4;//the alignments must be powers of 2
+			static constexpr int ALIGNMENT2 = 4;
+			// TODO: try it with a 3rd window
+			static constexpr int SIZE1 = 4;
+			static constexpr int SIZE2 = 4;
+			static constexpr int POSITIONS1_L2 = 0;//	4,8:38		0,10:38		0,8(8):>39		0(8),8(8):>39		0,11:39
+			static constexpr int POSITIONS2_L2 = 10;
+			static constexpr int TOTAL_INDEX_BITS = SIZE1 + SIZE2 + POSITIONS1_L2 + POSITIONS2_L2;
 			int blocks_till_next;
 			int blocks_per;
 			FixedSizeCount<uint8_t, 1 << TOTAL_INDEX_BITS> counts;
@@ -36,19 +34,17 @@ namespace PractRand {
 			virtual void test_blocks(TestBlock *data, int numblocks);
 
 		protected:
-			enum {
-				BASE_ALIGNMENT = 64,//don't change
-				WINDOW_ALIGNMENT = 4,
-				SIZE1 = 4,//sizes must be multiples of WINDOW_ALIGNMENT
-				SIZE2 = 4,
-				SIZE3 = 4,
-				POSITIONS2_L2 = 6,
-				POSITIONS3_L2 = 6,
-				TOTAL_INDEX_BITS = SIZE1 + SIZE2 + SIZE3 + POSITIONS2_L2 + POSITIONS3_L2,
-				REGION_INDEX_BITS = SIZE1 + SIZE2 + SIZE3 + POSITIONS3_L2,
-				PASSES_PER_REGION = 1 << 14, //
-				NUMBER_OF_REGIONS = 1 << POSITIONS2_L2
-			};
+			static constexpr int BASE_ALIGNMENT = 64;//don't change
+			static constexpr int WINDOW_ALIGNMENT = 4;
+			static constexpr int SIZE1 = 4;//sizes must be multiples of WINDOW_ALIGNMENT
+			static constexpr int SIZE2 = 4;
+			static constexpr int SIZE3 = 4;
+			static constexpr int POSITIONS2_L2 = 6;
+			static constexpr int POSITIONS3_L2 = 6;
+			static constexpr int TOTAL_INDEX_BITS = SIZE1 + SIZE2 + SIZE3 + POSITIONS2_L2 + POSITIONS3_L2;
+			static constexpr int REGION_INDEX_BITS = SIZE1 + SIZE2 + SIZE3 + POSITIONS3_L2;
+			static constexpr int PASSES_PER_REGION = 1 << 14; //
+			static constexpr int NUMBER_OF_REGIONS = 1 << POSITIONS2_L2;
 			int regions_tested;
 			int passes_till_next_region;
 			int blocks_till_next_pass;
@@ -69,16 +65,14 @@ namespace PractRand {
 			virtual int get_blocks_to_repeat() const;
 
 		protected:
-			enum {
-				BASE_ALIGN_L2 = 2,
-				POSITION_ALIGN_L2 = 2,
-				BLOCK_STEP = 16,
-				SIZE1 = 3,//units of bits
-				SIZE2 = 3,
-				SIZE3 = 3,
-				POSITIONS_L2 = 6,//can't exceed (10-SAMPLE_ALIGN_L2) atm
-				TOTAL_INDEX_BITS = SIZE1 + SIZE2 + SIZE3 + POSITIONS_L2,
-			};
+			static constexpr int BASE_ALIGN_L2 = 2;
+			static constexpr int POSITION_ALIGN_L2 = 2;
+			static constexpr int BLOCK_STEP = 16;
+			static constexpr int SIZE1 = 3;//units of bits
+			static constexpr int SIZE2 = 3;
+			static constexpr int SIZE3 = 3;
+			static constexpr int POSITIONS_L2 = 6;//can't exceed (10-SAMPLE_ALIGN_L2) atm
+			static constexpr int TOTAL_INDEX_BITS = SIZE1 + SIZE2 + SIZE3 + POSITIONS_L2;
 			int blocks_till_next_pass;
 			int blocks_per_pass;
 			int passes_at_once;
@@ -96,16 +90,14 @@ namespace PractRand {
 			//virtual int get_blocks_to_repeat() const;
 
 		protected:
-			enum {
-				MAX_LEVELS = 16,
-				ALIGN_L2 = 2,
-				ALIGN = 1 << ALIGN_L2,
-				SIZE1 = 3,//units of bits, can't exceed ALIGN
-				SIZE2 = 3,
-				SIZE3 = 3,
-				POSITIONS_L2 = 4,//can't exceed (6-ALIGN_L2) atm
-				TOTAL_INDEX_BITS = SIZE1 + SIZE2 + SIZE3 + POSITIONS_L2,
-			};
+			static constexpr int MAX_LEVELS = 16;
+			static constexpr int ALIGN_L2 = 2;
+			static constexpr int ALIGN = 1 << ALIGN_L2;
+			static constexpr int SIZE1 = 3;//units of bits, can't exceed ALIGN
+			static constexpr int SIZE2 = 3;
+			static constexpr int SIZE3 = 3;
+			static constexpr int POSITIONS_L2 = 4;//can't exceed (6-ALIGN_L2) atm
+			static constexpr int TOTAL_INDEX_BITS = SIZE1 + SIZE2 + SIZE3 + POSITIONS_L2;
 			uint64_t saved_blocks[MAX_LEVELS * 2];
 			char level_state[MAX_LEVELS];
 			//states:
@@ -131,17 +123,15 @@ namespace PractRand {
 			virtual int get_blocks_to_repeat() const;
 
 		protected:
-			enum {
-				BASE_ALIGN_L2 = 2,
-				POSITION_ALIGN_L2 = 2,
-				BLOCK_STEP = 16,
-				SIZE1 = 3,//units of bits
-				SIZE2 = 3,
-				SIZE3 = 3,
-				POSITIONS_L2 = 6,//can't exceed (10-SAMPLE_ALIGN_L2) atm
-				TOTAL_INDEX_BITS = SIZE1 + SIZE2 + SIZE3 + POSITIONS_L2,
-				COUP_BUCKETS = 256,
-			};
+			static constexpr int BASE_ALIGN_L2 = 2;
+			static constexpr int POSITION_ALIGN_L2 = 2;
+			static constexpr int BLOCK_STEP = 16;
+			static constexpr int SIZE1 = 3;//units of bits
+			static constexpr int SIZE2 = 3;
+			static constexpr int SIZE3 = 3;
+			static constexpr int POSITIONS_L2 = 6;//can't exceed (10-SAMPLE_ALIGN_L2) atm
+			static constexpr int TOTAL_INDEX_BITS = SIZE1 + SIZE2 + SIZE3 + POSITIONS_L2;
+			static constexpr int COUP_BUCKETS = 256;
 			uint64_t pass_number;
 			int blocks_till_next_pass;
 			int blocks_per_pass;
@@ -163,21 +153,19 @@ namespace PractRand {
 			virtual void test_blocks(TestBlock *data, int numblocks);
 
 		protected:
-			enum {
-				BASE_ALIGNMENT = 64,//don't change
-				WINDOW_ALIGNMENT = 3,
-				SIZE1 = 3,//sizes must be multiples of WINDOW_ALIGNMENT
-				SIZE2 = 3,
-				SIZE3 = 3,
-				SIZE4 = 3,
-				POSITIONS2_L2 = 5,
-				POSITIONS3_L2 = 5,
-				POSITIONS4_L2 = 5,
-				TOTAL_INDEX_BITS = SIZE1 + SIZE2 + SIZE3 + SIZE4 + POSITIONS2_L2 + POSITIONS3_L2 + POSITIONS4_L2,
-				REGION_INDEX_BITS = SIZE1 + SIZE2 + SIZE3 + POSITIONS4_L2,
-				PASSES_PER_REGION = 1 << 14, //
-				NUMBER_OF_REGIONS = 1 << POSITIONS2_L2
-			};
+			static constexpr int BASE_ALIGNMENT = 64;//don't change
+			static constexpr int WINDOW_ALIGNMENT = 3;
+			static constexpr int SIZE1 = 3;//sizes must be multiples of WINDOW_ALIGNMENT
+			static constexpr int SIZE2 = 3;
+			static constexpr int SIZE3 = 3;
+			static constexpr int SIZE4 = 3;
+			static constexpr int POSITIONS2_L2 = 5;
+			static constexpr int POSITIONS3_L2 = 5;
+			static constexpr int POSITIONS4_L2 = 5;
+			static constexpr int TOTAL_INDEX_BITS = SIZE1 + SIZE2 + SIZE3 + SIZE4 + POSITIONS2_L2 + POSITIONS3_L2 + POSITIONS4_L2;
+			static constexpr int REGION_INDEX_BITS = SIZE1 + SIZE2 + SIZE3 + POSITIONS4_L2;
+			static constexpr int PASSES_PER_REGION = 1 << 14; //
+			static constexpr int NUMBER_OF_REGIONS = 1 << POSITIONS2_L2;
 			int regions_tested;
 			int passes_till_next_region;
 			int blocks_till_next_pass;

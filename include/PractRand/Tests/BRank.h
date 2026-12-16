@@ -29,7 +29,7 @@ namespace PractRand {
 			uint64_t blocks_needed;
 
 			//scoring:
-			enum { BASE_RANKS = 16 };
+			static constexpr int BASE_RANKS = 16;
 			double base_probs[BASE_RANKS];
 			double base_scores[BASE_RANKS];
 			double get_score(long relative_rank);
@@ -79,7 +79,8 @@ namespace PractRand {
 				uint32_t size;
 				uint64_t time_per;
 				uint64_t total;
-				enum { NUM_COUNTS = 10, MAX_OUTLIERS = 100 };
+				static constexpr int NUM_COUNTS = 10;
+				static constexpr int MAX_OUTLIERS = 100;
 				uint64_t counts[NUM_COUNTS];
 
 				uint64_t outliers_overflow;

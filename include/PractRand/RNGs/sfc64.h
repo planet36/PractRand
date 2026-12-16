@@ -6,11 +6,9 @@ namespace PractRand {
 			//implemented in RNGs/sfc.cpp
 			class sfc64 {
 			public:
-				enum {
-					OUTPUT_TYPE = OUTPUT_TYPES::NORMAL_1,
-					OUTPUT_BITS = 64,
-					FLAGS = FLAG::ENDIAN_SAFE | FLAG::USES_SPECIFIED
-				};
+				static constexpr int OUTPUT_TYPE = OUTPUT_TYPES::NORMAL_1;
+				static constexpr int OUTPUT_BITS = 64;
+				static constexpr int FLAGS = FLAG::ENDIAN_SAFE | FLAG::USES_SPECIFIED;
 			protected:
 				uint64_t a, b, c, counter;
 			public:

@@ -6,13 +6,12 @@ namespace PractRand {
 			namespace NotRecommended {
 				class mt19937 {
 				public:
-					enum {
-						OUTPUT_TYPE = OUTPUT_TYPES::NORMAL_1,
-						OUTPUT_BITS = 32,
-						FLAGS = FLAG::OUTPUT_IS_BUFFERED | FLAG::OUTPUT_IS_HASHED | FLAG::ENDIAN_SAFE
-					};
+					static constexpr int OUTPUT_TYPE = OUTPUT_TYPES::NORMAL_1;
+					static constexpr int OUTPUT_BITS = 32;
+					static constexpr int FLAGS = FLAG::OUTPUT_IS_BUFFERED | FLAG::OUTPUT_IS_HASHED | FLAG::ENDIAN_SAFE;
 				protected:
-					enum { ARRAY_SIZE = 624, OFFSET = 397 };
+					static constexpr int ARRAY_SIZE = 624;
+					static constexpr int OFFSET = 397;
 					uint32_t state[ARRAY_SIZE];
 					uint32_t used;
 					void _advance_state();
@@ -43,7 +42,9 @@ namespace PractRand {
 				class mt19937 : public vRNG32 {
 					Raw::NotRecommended::mt19937 implementation;
 				public:
-					enum { OUTPUT_TYPE = OUTPUT_TYPES::NORMAL_ALL, OUTPUT_BITS = Raw::NotRecommended::mt19937::OUTPUT_BITS, FLAGS = Raw::NotRecommended::mt19937::FLAGS };
+					static constexpr int OUTPUT_TYPE = OUTPUT_TYPES::NORMAL_ALL;
+					static constexpr int OUTPUT_BITS = Raw::NotRecommended::mt19937::OUTPUT_BITS;
+					static constexpr int FLAGS = Raw::NotRecommended::mt19937::FLAGS;
 					mt19937(uint64_t seed_low, uint64_t seed_high=0) { seed(seed_low, seed_high); }
 					mt19937(vRNG *seeder) { seed(seeder); }
 					mt19937(SEED_AUTO_TYPE) { autoseed(); }
