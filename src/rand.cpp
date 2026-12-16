@@ -383,7 +383,9 @@ namespace PractRand {
 			*size_ = size;
 			if (!size) return NULL;
 			char *buffer = (char*)std::malloc(size);
+			if (!buffer) return NULL;
 			SerializingStateWalker serializer(buffer, size);
+			walk_state(&serializer);
 			if (serializer.size_used != size) {
 				std::free(buffer);
 				return NULL;
