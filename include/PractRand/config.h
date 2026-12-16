@@ -4,32 +4,12 @@
 
 /*
 Things to configure in this file:
-1.  Thread-local-storage aka TLS (usually compiler dependent)
-2.  Integer types (compiler and CPU dependent)
-3.  Options to disable some exotic things (use of intrinsics)
+1.  Integer types (compiler and CPU dependent)
+2.  Options to disable some exotic things (use of intrinsics)
 */
 
 /*
-1.  Thread-local-storage aka TLS
-	On Microsoft compilers define this as __declspec(thread).  On gcc it
-should be __thread instead.  Borland and Intel C++ can use either.
-	See http://en.wikipedia.org/wiki/Thread-local_storage for more
-information.
-	If your compiler does not support TLS or supports TLS by an interface
-that is not compatible with PractRand then you can leave this one
-undefined.  PractRand autoseeding will not work as well in multithreaded
-programs, but it will still work.
-*/
-#if __GNUC__
-#define PRACTRAND_THREAD_LOCAL_STORAGE __thread
-#else
-
-#endif
-
-
-
-/*
-2.  Integer type sizes - reconfigure if needed
+1.  Integer type sizes - reconfigure if needed
 	If you know C/C++ programing this one should be self-explanatory.  The
 default configuration should work for most 32 bit and 64 bit platforms.
 If you are on a 16 bit or 8 bit platform then you will have to
@@ -68,7 +48,7 @@ namespace PractRand {
 }
 
 /*
-3. Options to disable some exotic things
+2. Options to disable some exotic things
 
 Some code in PractRand uses various non-portable optimizations for
 performance reasons.  At compile time, PractRand checks preprocessor
