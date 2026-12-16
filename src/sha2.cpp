@@ -1,3 +1,4 @@
+#include <bit>
 #include <cstring>
 #include <cstdint>
 #include "PractRand/endian.h"
@@ -161,10 +162,7 @@ namespace PractRand {
 		SHA2_512::Word SHA2_512::endianness_word(Word a) {
 			using Constants = SHA2_512_constants;
 			if (Constants::REVERSE_ENDIANNESS) {
-				if (0) ;
-				else if (sizeof(Word)==8) return invert_endianness64(uint64_t(a));
-				else if (sizeof(Word)==4) return invert_endianness32(uint32_t(a));
-				else if (sizeof(Word)==2) return invert_endianness16(uint16_t(a));
+				return std::byteswap(a);
 			}
 			return a;
 		}

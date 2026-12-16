@@ -1,3 +1,4 @@
+#include <bit>
 #include <cstring>
 #include <string>
 #include <cstdint>
@@ -121,7 +122,7 @@ static void validate_trivium_result(uint64_t output, uint64_t reference) {
 	//convert format of reference
 	//	it will always be in the wrong endianness, regardless of platform
 	//	due to how it was cut & pasted
-	reference = PractRand::invert_endianness64(reference);
+	reference = std::byteswap(reference);
 	//raise an error if they don't match
 	if (output != reference) {
 		//uint64_t r = output;

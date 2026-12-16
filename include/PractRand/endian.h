@@ -6,6 +6,7 @@
 static_assert(std::endian::native == std::endian::little, "PractRand requires a little-endian target");
 
 namespace PractRand {
+#if 0 // std::byteswap replaced these
 	static inline uint16_t invert_endianness16(uint16_t v) {return (v >> 8) | (v << 8);}
 	static inline uint32_t invert_endianness32(uint32_t v) {
 		v = ((v & 0xFF00FF00) >> 8) | ((v & 0x00ff00ff) << 8);
@@ -16,6 +17,7 @@ namespace PractRand {
 		v = ((v & 0xFFFF0000FFFF0000ull) >> 16) | ((v & 0x0000ffff0000ffffull) << 16);
 		return (v >> 32) | (v << 32);
 	}
+#endif
 #if 0
 	union split_int_16 {
 		uint16_t whole;
