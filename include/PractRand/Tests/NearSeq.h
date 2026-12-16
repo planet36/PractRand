@@ -60,12 +60,12 @@ namespace PractRand {
 			int get_extra_distance(const Word *core, int bucket_index) const;
 		public:
 			NearSeq();
-			virtual void init(PractRand::RNGs::vRNG *known_good);
-			virtual void deinit();
-			virtual std::string get_name() const;
-			virtual void get_results(std::vector<TestResult> &results);
+			void init(PractRand::RNGs::vRNG *known_good) override;
+			void deinit() override;
+			std::string get_name() const override;
+			void get_results(std::vector<TestResult> &results) override;
 
-			virtual void test_blocks(TestBlock *data, int numblocks);
+			void test_blocks(TestBlock *data, int numblocks) override;
 		};
 
 
@@ -187,12 +187,12 @@ namespace PractRand {
 			void count_ones_distribution(Word bits, uint64_t *counts, int num = WORD_BITS);
 		public:
 			NearSeq2();
-			virtual void init(PractRand::RNGs::vRNG *known_good);
-			virtual void deinit();
-			virtual std::string get_name() const;
-			virtual void get_results(std::vector<TestResult> &results);
+			void init(PractRand::RNGs::vRNG *known_good) override;
+			void deinit() override;
+			std::string get_name() const override;
+			void get_results(std::vector<TestResult> &results) override;
 
-			virtual void test_blocks(TestBlock *data, int numblocks);
+			void test_blocks(TestBlock *data, int numblocks) override;
 		};
 		class NearSeq3 : public TestBaseclass {
 				/*
@@ -270,13 +270,13 @@ namespace PractRand {
 		public:
 			NearSeq3();
 			~NearSeq3() override;
-			virtual void init(PractRand::RNGs::vRNG *known_good);
-			virtual void deinit();
-			virtual std::string get_name() const;
-			virtual void get_results(std::vector<TestResult> &results);
+			void init(PractRand::RNGs::vRNG *known_good) override;
+			void deinit() override;
+			std::string get_name() const override;
+			void get_results(std::vector<TestResult> &results) override;
 			//int get_blocks_to_repeat() const;
 
-			virtual void test_blocks(TestBlock *data, int numblocks);
+			void test_blocks(TestBlock *data, int numblocks) override;
 		};
 
 		/*class NLHWE : public TestBaseclass {
@@ -353,13 +353,13 @@ namespace PractRand {
 		public:
 			LHWSCN(unsigned long _minimum_level);
 			~LHWSCN() override;
-			virtual void init(PractRand::RNGs::vRNG *known_good);
+			void init(PractRand::RNGs::vRNG *known_good) override;
 			//virtual void deinit();
 			//virtual std::string get_name() const;
 			//virtual void get_results(std::vector<TestResult> &results);
 			//virtual int get_blocks_to_repeat() const;//number needed varies depending upon MAX_LEVELS, unless I add some kind of internal buffering or accumulation
 
-			virtual void test_blocks(TestBlock *data, int numblocks);
+			void test_blocks(TestBlock *data, int numblocks) override;
 		};
 	}//Tests
 }//PractRand

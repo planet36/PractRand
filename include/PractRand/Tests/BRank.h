@@ -11,12 +11,12 @@ namespace PractRand {
 			BRank(
 				uint32_t rate_hl2_ // 2 * log2(time units per KB)
 				);
-			virtual void init(PractRand::RNGs::vRNG *known_good);
-			virtual std::string get_name() const;
-			virtual void get_results(std::vector<TestResult> &results);
-			virtual void deinit();
+			void init(PractRand::RNGs::vRNG *known_good) override;
+			std::string get_name() const override;
+			void get_results(std::vector<TestResult> &results) override;
+			void deinit() override;
 
-			virtual void test_blocks(TestBlock *data, int numblocks);
+			void test_blocks(TestBlock *data, int numblocks) override;
 		protected:
 			//configuration:
 			uint32_t rate_hl2;
@@ -52,12 +52,12 @@ namespace PractRand {
 			BRank_old(
 				uint32_t rate_hl2_ // 2 * log2(time units per KB)
 			);
-			virtual void init( PractRand::RNGs::vRNG *known_good );
-			virtual std::string get_name() const;
-			virtual void get_results ( std::vector<TestResult> &results );
-			virtual void deinit();
+			void init( PractRand::RNGs::vRNG *known_good ) override;
+			std::string get_name() const override;
+			void get_results ( std::vector<TestResult> &results ) override;
+			void deinit() override;
 
-			virtual void test_blocks(TestBlock *data, int numblocks);
+			void test_blocks(TestBlock *data, int numblocks) override;
 		protected:
 			uint32_t rate_hl2;
 			uint64_t rate;

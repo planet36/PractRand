@@ -5,11 +5,11 @@ namespace PractRand {
 		class DistFreq4 : public TestBaseclass {
 		public:
 			DistFreq4(int blocks_per_) : blocks_per(blocks_per_) {}
-			virtual void init(PractRand::RNGs::vRNG *known_good);
-			virtual std::string get_name() const;
-			virtual void get_results(std::vector<TestResult> &results);
+			void init(PractRand::RNGs::vRNG *known_good) override;
+			std::string get_name() const override;
+			void get_results(std::vector<TestResult> &results) override;
 
-			virtual void test_blocks(TestBlock *data, int numblocks);
+			void test_blocks(TestBlock *data, int numblocks) override;
 
 		protected:
 			static constexpr int ALIGNMENT1 = 4;//the alignments must be powers of 2
@@ -27,11 +27,11 @@ namespace PractRand {
 		class TripleFreq : public TestBaseclass {
 		public:
 			TripleFreq(int passes_at_once_, int blocks_per_pass_) : passes_at_once(passes_at_once_), blocks_per_pass(blocks_per_pass_) {}
-			virtual void init(PractRand::RNGs::vRNG *known_good);
-			virtual std::string get_name() const;
-			virtual void get_results(std::vector<TestResult> &results);
+			void init(PractRand::RNGs::vRNG *known_good) override;
+			std::string get_name() const override;
+			void get_results(std::vector<TestResult> &results) override;
 
-			virtual void test_blocks(TestBlock *data, int numblocks);
+			void test_blocks(TestBlock *data, int numblocks) override;
 
 		protected:
 			static constexpr int BASE_ALIGNMENT = 64;//don't change
@@ -57,12 +57,12 @@ namespace PractRand {
 		class TripleMirrorFreq : public TestBaseclass {
 		public:
 			TripleMirrorFreq(int passes_at_once_, int blocks_per_pass_) : passes_at_once(passes_at_once_), blocks_per_pass(blocks_per_pass_) {}
-			virtual void init(PractRand::RNGs::vRNG *known_good);
-			virtual std::string get_name() const;
-			virtual void get_results(std::vector<TestResult> &results);
+			void init(PractRand::RNGs::vRNG *known_good) override;
+			std::string get_name() const override;
+			void get_results(std::vector<TestResult> &results) override;
 
-			virtual void test_blocks(TestBlock *data, int numblocks);
-			virtual int get_blocks_to_repeat() const;
+			void test_blocks(TestBlock *data, int numblocks) override;
+			int get_blocks_to_repeat() const override;
 
 		protected:
 			static constexpr int BASE_ALIGN_L2 = 2;
@@ -82,11 +82,11 @@ namespace PractRand {
 		class TripleMirrorFreqN : public TestBaseclass {
 		public:
 			TripleMirrorFreqN(int minimum_level_) : minimum_level(minimum_level_), blocks_per_pass(1 << minimum_level_) {}
-			virtual void init(PractRand::RNGs::vRNG *known_good);
-			virtual std::string get_name() const;
-			virtual void get_results(std::vector<TestResult> &results);
+			void init(PractRand::RNGs::vRNG *known_good) override;
+			std::string get_name() const override;
+			void get_results(std::vector<TestResult> &results) override;
 
-			virtual void test_blocks(TestBlock *data, int numblocks);
+			void test_blocks(TestBlock *data, int numblocks) override;
 			//virtual int get_blocks_to_repeat() const;
 
 		protected:
@@ -115,12 +115,12 @@ namespace PractRand {
 		class TripleMirrorCoup : public TestBaseclass {
 		public:
 			TripleMirrorCoup(int passes_at_once_, int blocks_per_pass_) : passes_at_once(passes_at_once_), blocks_per_pass(blocks_per_pass_) {}
-			virtual void init(PractRand::RNGs::vRNG *known_good);
-			virtual std::string get_name() const;
-			virtual void get_results(std::vector<TestResult> &results);
+			void init(PractRand::RNGs::vRNG *known_good) override;
+			std::string get_name() const override;
+			void get_results(std::vector<TestResult> &results) override;
 
-			virtual void test_blocks(TestBlock *data, int numblocks);
-			virtual int get_blocks_to_repeat() const;
+			void test_blocks(TestBlock *data, int numblocks) override;
+			int get_blocks_to_repeat() const override;
 
 		protected:
 			static constexpr int BASE_ALIGN_L2 = 2;
@@ -146,11 +146,11 @@ namespace PractRand {
 		class QuadFreq : public TestBaseclass {//not yet implemented
 		public:
 			QuadFreq(int passes_at_once_, int blocks_per_pass_) : passes_at_once(passes_at_once_), blocks_per_pass(blocks_per_pass_) {}
-			virtual void init(PractRand::RNGs::vRNG *known_good);
-			virtual std::string get_name() const;
-			virtual void get_results(std::vector<TestResult> &results);
+			void init(PractRand::RNGs::vRNG *known_good) override;
+			std::string get_name() const override;
+			void get_results(std::vector<TestResult> &results) override;
 
-			virtual void test_blocks(TestBlock *data, int numblocks);
+			void test_blocks(TestBlock *data, int numblocks) override;
 
 		protected:
 			static constexpr int BASE_ALIGNMENT = 64;//don't change

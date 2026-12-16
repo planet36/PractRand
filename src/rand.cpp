@@ -48,12 +48,12 @@ namespace PractRand {
 			std::size_t index = size_used++;
 			if (index < max_size) buffer[index] = value;
 		}
-		virtual void handle(bool   &v) {push(v ? 1 : 0);}
-		virtual void handle(uint8_t  &v) {push(v);}
-		virtual void handle(uint16_t &v) {uint8_t  tmp=uint8_t (v); handle(tmp); tmp=uint8_t (v>> 8); handle(tmp);}
-		virtual void handle(uint32_t &v) {uint16_t tmp=uint16_t(v); handle(tmp); tmp=uint16_t(v>>16); handle(tmp);}
-		virtual void handle(uint64_t &v) {uint32_t tmp=uint32_t(v); handle(tmp); tmp=uint32_t(v>>32); handle(tmp);}
-		virtual void handle(float  &v) {
+		void handle(bool   &v) override {push(v ? 1 : 0);}
+		void handle(uint8_t  &v) override {push(v);}
+		void handle(uint16_t &v) override {uint8_t  tmp=uint8_t (v); handle(tmp); tmp=uint8_t (v>> 8); handle(tmp);}
+		void handle(uint32_t &v) override {uint16_t tmp=uint16_t(v); handle(tmp); tmp=uint16_t(v>>16); handle(tmp);}
+		void handle(uint64_t &v) override {uint32_t tmp=uint32_t(v); handle(tmp); tmp=uint32_t(v>>32); handle(tmp);}
+		void handle(float  &v) override {
 			//uses excess bits to hopefully safely handle floats that might not be exactly IEEE
 			bool sign = v < 0;
 			v = std::fabs(v);
@@ -64,7 +64,7 @@ namespace PractRand {
 			uint32_t tmp_sig = uint32_t(std::ldexp(n - 0.5, 32));
 			handle(tmp_sig);
 		}
-		virtual void handle(double &v) {
+		void handle(double &v) override {
 			//uses excess bits to hopefully safely handle floats that might not be exactly IEEE
 			bool sign = v < 0;
 			v = std::fabs(v);
@@ -75,7 +75,7 @@ namespace PractRand {
 			uint64_t tmp_sig = uint64_t(std::ldexp(n - 0.5, 64));
 			handle(tmp_sig);
 		}
-		virtual uint32_t get_properties() const {return FLAG_READ_ONLY;}
+		uint32_t get_properties() const override {return FLAG_READ_ONLY;}
 	};
 	class DeserializingStateWalker : public StateWalkingObject {
 	public:
@@ -93,12 +93,12 @@ namespace PractRand {
 		uint16_t pop16() {uint16_t tmp=pop8 (); tmp|=uint16_t(pop8 ())<< 8; return tmp;}
 		uint32_t pop32() {uint32_t tmp=pop16(); tmp|=uint32_t(pop16())<<16; return tmp;}
 		uint64_t pop64() {uint64_t tmp=pop32(); tmp|=uint64_t(pop32())<<32; return tmp;}
-		virtual void handle(bool   &v) {v = pop8() ? true : false;}
-		virtual void handle(uint8_t  &v) {v = pop8();}
-		virtual void handle(uint16_t &v) {v = pop16();}
-		virtual void handle(uint32_t &v) {v = pop32();}
-		virtual void handle(uint64_t &v) {v = pop64();}
-		virtual void handle(float  &v) {
+		void handle(bool   &v) override {v = pop8() ? true : false;}
+		void handle(uint8_t  &v) override {v = pop8();}
+		void handle(uint16_t &v) override {v = pop16();}
+		void handle(uint32_t &v) override {v = pop32();}
+		void handle(uint64_t &v) override {v = pop64();}
+		void handle(float  &v) override {
 			uint16_t tmp_exp = pop16();
 			uint32_t tmp_sig = pop32();
 			bool sign = (tmp_exp & 1) ? true : false;
@@ -106,7 +106,7 @@ namespace PractRand {
 			if (exp >= 0x4000) exp -= 0x8000;
 			v = (sign ? -1.0f : 1.0f) * float(std::ldexp((double)tmp_sig, exp-32));
 		}
-		virtual void handle(double &v) {
+		void handle(double &v) override {
 			uint16_t tmp_exp = pop16();
 			uint64_t tmp_sig = pop64();
 			bool sign = (tmp_exp & 1) ? true : false;
@@ -114,7 +114,7 @@ namespace PractRand {
 			if (exp >= 0x4000) exp -= 0x8000;
 			v = (sign ? -1.0 : 1.0) * std::ldexp((double)tmp_sig, exp-64);
 		}
-		virtual uint32_t get_properties() const {return 0;}
+		uint32_t get_properties() const override {return 0;}
 	};
 	class PrintingStateWalker : public StateWalkingObject {
 		std::ostringstream outbuf;
@@ -125,15 +125,15 @@ namespace PractRand {
 		}
 	public:
 		PrintingStateWalker() : first(true) {}
-		virtual void handle(bool   &v) { pre(); outbuf << v; }
-		virtual void handle(uint8_t  &v) { pre(); outbuf << static_cast<unsigned int>(v); }
-		virtual void handle(uint16_t &v) { pre(); outbuf << v; }
-		virtual void handle(uint32_t &v) { pre(); outbuf << v; }
-		virtual void handle(uint64_t &v) { pre(); outbuf << v; }
-		virtual void handle(float  &v) { pre(); outbuf << v; }
-		virtual void handle(double &v) { pre(); outbuf << v; }
+		void handle(bool   &v) override { pre(); outbuf << v; }
+		void handle(uint8_t  &v) override { pre(); outbuf << static_cast<unsigned int>(v); }
+		void handle(uint16_t &v) override { pre(); outbuf << v; }
+		void handle(uint32_t &v) override { pre(); outbuf << v; }
+		void handle(uint64_t &v) override { pre(); outbuf << v; }
+		void handle(float  &v) override { pre(); outbuf << v; }
+		void handle(double &v) override { pre(); outbuf << v; }
 
-		virtual uint32_t get_properties() const { return FLAG_CLUMSY; }
+		uint32_t get_properties() const override { return FLAG_CLUMSY; }
 		std::string get_string() const { return outbuf.str(); }
 		void reset() { first = true; outbuf.str(""); }
 	};
@@ -141,14 +141,14 @@ namespace PractRand {
 	public:
 		PractRand::RNGs::Raw::arbee seeder;
 		GenericIntegerSeedingStateWalker(uint64_t seed1, uint64_t seed2) : seeder(seed1, seed2) {}
-		virtual void handle(bool   &v) {v = (seeder.raw8() & 1) ? true : false;}
-		virtual void handle(uint8_t  &v) {v = seeder.raw8 ();}
-		virtual void handle(uint16_t &v) {v = seeder.raw16();}
-		virtual void handle(uint32_t &v) {v = seeder.raw32();}
-		virtual void handle(uint64_t &v) {v = seeder.raw64();}
-		virtual void handle(float  &) {issue_error("RNGs with default integer seeding should not contain floating point values");}
-		virtual void handle(double &) {issue_error("RNGs with default integer seeding should not contain floating point values");}
-		virtual uint32_t get_properties() const { return FLAG_CLUMSY | FLAG_SEEDER; }
+		void handle(bool   &v) override {v = (seeder.raw8() & 1) ? true : false;}
+		void handle(uint8_t  &v) override {v = seeder.raw8 ();}
+		void handle(uint16_t &v) override {v = seeder.raw16();}
+		void handle(uint32_t &v) override {v = seeder.raw32();}
+		void handle(uint64_t &v) override {v = seeder.raw64();}
+		void handle(float  &) override {issue_error("RNGs with default integer seeding should not contain floating point values");}
+		void handle(double &) override {issue_error("RNGs with default integer seeding should not contain floating point values");}
+		uint32_t get_properties() const override { return FLAG_CLUMSY | FLAG_SEEDER; }
 	};
 	/*class GenericSeedingStateWalker : public StateWalkingObject {
 	public:
@@ -224,14 +224,14 @@ namespace PractRand {
 				std::memset(seed_and_iv, 0, sizeof(seed_and_iv));
 				seeder.seed(&bootstrap);
 			}
-			virtual void handle(bool   &v) {v = (seeder.raw8() & 1) ? true : false;}
-			virtual void handle(uint8_t  &v) {v = seeder.raw8 ();}
-			virtual void handle(uint16_t &v) {v = seeder.raw16();}
-			virtual void handle(uint32_t &v) {v = seeder.raw32();}
-			virtual void handle(uint64_t &v) {v = seeder.raw64();}
-			virtual void handle(float  &v) {issue_error("RNGs with auto-seeding should not contain floating point values");}
-			virtual void handle(double &v) {issue_error("RNGs with auto-seeding should not contain floating point values");}
-			virtual uint32_t get_properties() const {return FLAG_CLUMSY | FLAG_SEEDER;}
+			void handle(bool   &v) override {v = (seeder.raw8() & 1) ? true : false;}
+			void handle(uint8_t  &v) override {v = seeder.raw8 ();}
+			void handle(uint16_t &v) override {v = seeder.raw16();}
+			void handle(uint32_t &v) override {v = seeder.raw32();}
+			void handle(uint64_t &v) override {v = seeder.raw64();}
+			void handle(float  &v) override {issue_error("RNGs with auto-seeding should not contain floating point values");}
+			void handle(double &v) override {issue_error("RNGs with auto-seeding should not contain floating point values");}
+			uint32_t get_properties() const override {return FLAG_CLUMSY | FLAG_SEEDER;}
 		};
 		class CryptoAutoSeedingStateWalker : public StateWalkingObject {
 		public:
@@ -258,14 +258,14 @@ namespace PractRand {
 					for (int i = 0; i < 4; i++) seeder.raw64();//strength of Trivium might be improved by skipping a few outputs after seeding
 				}
 			}
-			virtual void handle(bool   &v) {v = (seeder.raw8() & 1) ? true : false;}
-			virtual void handle(uint8_t  &v) {v = seeder.raw8 ();}
-			virtual void handle(uint16_t &v) {v = seeder.raw16();}
-			virtual void handle(uint32_t &v) {v = seeder.raw32();}
-			virtual void handle(uint64_t &v) {v = seeder.raw64();}
-			virtual void handle(float  &) {issue_error("RNGs with auto-seeding should not contain floating point values");}
-			virtual void handle(double &) {issue_error("RNGs with auto-seeding should not contain floating point values");}
-			virtual uint32_t get_properties() const {return FLAG_CLUMSY | FLAG_SEEDER;}
+			void handle(bool   &v) override {v = (seeder.raw8() & 1) ? true : false;}
+			void handle(uint8_t  &v) override {v = seeder.raw8 ();}
+			void handle(uint16_t &v) override {v = seeder.raw16();}
+			void handle(uint32_t &v) override {v = seeder.raw32();}
+			void handle(uint64_t &v) override {v = seeder.raw64();}
+			void handle(float  &) override {issue_error("RNGs with auto-seeding should not contain floating point values");}
+			void handle(double &) override {issue_error("RNGs with auto-seeding should not contain floating point values");}
+			uint32_t get_properties() const override {return FLAG_CLUMSY | FLAG_SEEDER;}
 		};
 	}
 	namespace Internals {

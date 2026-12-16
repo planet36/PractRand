@@ -62,7 +62,7 @@ namespace PractRand {
 					MultiplexTransformRNG(vRNG *);
 					MultiplexTransformRNG(const std::vector<vRNG*> &sources);
 					~MultiplexTransformRNG() override;
-					virtual int get_native_output_size() const;
+					int get_native_output_size() const override;
 				};
 
 				class AddToSeed : public MultiplexTransformRNG {
@@ -113,7 +113,7 @@ namespace PractRand {
 					uint8_t raw8() override;
 					//to do: fix endianness issues
 					std::string get_name() const override;
-					virtual int get_native_output_size() const {return -1;}
+					int get_native_output_size() const override {return -1;}
 				};
 				class ReinterpretAs8 : public Transform8 {
 					uint8_t *buffer;
@@ -157,7 +157,7 @@ namespace PractRand {
 				};
 
 				class AddInfinitive : public MultiplexTransformRNG {
-					virtual void refill();
+					void refill() override;
 					uint8_t carry;
 				public:
 					AddInfinitive(const std::vector<vRNG*> &sources) : MultiplexTransformRNG(sources), carry(false) {}
@@ -165,35 +165,35 @@ namespace PractRand {
 					int get_native_output_size() const override;
 				};
 				class Add8 : public MultiplexTransformRNG {
-					virtual void refill();
+					void refill() override;
 				public:
 					Add8(const std::vector<vRNG*> &sources) : MultiplexTransformRNG(sources) {}
 					std::string get_name() const override;
 					int get_native_output_size() const override;
 				};
 				class Add16 : public MultiplexTransformRNG {
-					virtual void refill();
+					void refill() override;
 				public:
 					Add16(const std::vector<vRNG*> &sources) : MultiplexTransformRNG(sources) {}
 					std::string get_name() const override;
 					int get_native_output_size() const override;
 				};
 				class Add32 : public MultiplexTransformRNG {
-					virtual void refill();
+					void refill() override;
 				public:
 					Add32(const std::vector<vRNG*> &sources) : MultiplexTransformRNG(sources) {}
 					std::string get_name() const override;
 					int get_native_output_size() const override;
 				};
 				class Add64 : public MultiplexTransformRNG {
-					virtual void refill();
+					void refill() override;
 				public:
 					Add64(const std::vector<vRNG*> &sources) : MultiplexTransformRNG(sources) {}
 					std::string get_name() const override;
 					int get_native_output_size() const override;
 				};
 				class Xor : public MultiplexTransformRNG {
-					virtual void refill();
+					void refill() override;
 				public:
 					Xor(const std::vector<vRNG*> &sources) : MultiplexTransformRNG(sources) {}
 					std::string get_name() const override;

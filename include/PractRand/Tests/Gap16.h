@@ -4,13 +4,13 @@ namespace PractRand {
 	namespace Tests {
 		class Gap16 : public TestBaseclass {
 		public:
-			virtual void init( PractRand::RNGs::vRNG *known_good );
-			virtual std::string get_name() const;// {return std::string("Gap16");}
+			void init( PractRand::RNGs::vRNG *known_good ) override;
+			std::string get_name() const override;// {return std::string("Gap16");}
 			//virtual double get_result();
 			//virtual double result_to_pvalue ( uint64_t blocks, double r );
-			virtual void get_results ( std::vector<TestResult> &results );
+			void get_results ( std::vector<TestResult> &results ) override;
 
-			virtual void test_blocks(TestBlock *data, int numblocks);
+			void test_blocks(TestBlock *data, int numblocks) override;
 		protected:
 			static constexpr int SIZE1 = 1<<9; //handles very short lags, tracks sets of (1 << SET1_SHIFT) gaps
 			static constexpr int SIZE2 = 1<<14; //handles medium lags, tracks each set of (1 << SET2_SHIFT) gaps
@@ -39,12 +39,12 @@ namespace PractRand {
 		class LimitedBigGapPrototype : public TestBaseclass {
 		public:
 			LimitedBigGapPrototype() { last = NULL; }
-			virtual void init(PractRand::RNGs::vRNG *known_good);
-			virtual void deinit();
-			virtual std::string get_name() const;// {return std::string("LG64");}
-			virtual void get_results(std::vector<TestResult> &results);
+			void init(PractRand::RNGs::vRNG *known_good) override;
+			void deinit() override;
+			std::string get_name() const override;// {return std::string("LG64");}
+			void get_results(std::vector<TestResult> &results) override;
 
-			virtual void test_blocks(TestBlock *data, int numblocks);
+			void test_blocks(TestBlock *data, int numblocks) override;
 		protected:
 			static constexpr int TOTAL_BITS = 64;//don't change
 			static constexpr int TOTAL_BITS_L2 = 6;//log2 of the above
@@ -103,12 +103,12 @@ namespace PractRand {
 		class LimitedBigGapPrototype2 : public TestBaseclass {
 		public:
 			LimitedBigGapPrototype2() {}
-			virtual void init(PractRand::RNGs::vRNG *known_good);
-			virtual void deinit();
-			virtual std::string get_name() const;
-			virtual void get_results(std::vector<TestResult> &results);
+			void init(PractRand::RNGs::vRNG *known_good) override;
+			void deinit() override;
+			std::string get_name() const override;
+			void get_results(std::vector<TestResult> &results) override;
 
-			virtual void test_blocks(TestBlock *data, int numblocks);
+			void test_blocks(TestBlock *data, int numblocks) override;
 		protected:
 			static constexpr int MINIMUM_ZEROES = 4;
 			static constexpr int MAX_EXP = 16;
@@ -144,11 +144,11 @@ namespace PractRand {
 					but uses far less space for the gap distribution, making possible innovations that would otherwise have been infeasible.
 			*/
 		public:
-			virtual void init(PractRand::RNGs::vRNG *known_good);
-			virtual std::string get_name() const;
-			virtual void get_results(std::vector<TestResult> &results);
+			void init(PractRand::RNGs::vRNG *known_good) override;
+			std::string get_name() const override;
+			void get_results(std::vector<TestResult> &results) override;
 
-			virtual void test_blocks(TestBlock *data, int numblocks);
+			void test_blocks(TestBlock *data, int numblocks) override;
 		protected:
 			static const double expected_log_gap;
 			static const double gap_log2_variance;
@@ -211,11 +211,11 @@ namespace PractRand {
 				If integrating in to FPG/FPM, #2 would work well, but the bitfields for #3 would be utterly impossible.
 		*/
 		public:
-			virtual void init(PractRand::RNGs::vRNG *known_good);
-			virtual std::string get_name() const;// {return std::string("Gap16");}
-			virtual void get_results(std::vector<TestResult> &results);
+			void init(PractRand::RNGs::vRNG *known_good) override;
+			std::string get_name() const override;// {return std::string("Gap16");}
+			void get_results(std::vector<TestResult> &results) override;
 
-			virtual void test_blocks(TestBlock *data, int numblocks);
+			void test_blocks(TestBlock *data, int numblocks) override;
 		protected:
 			static constexpr uint32_t DUMMY_VALUE32 = 0xFFffFFfful;
 			static const double expected_inverse;
@@ -237,11 +237,11 @@ namespace PractRand {
 				Like the above GapUniversal2, but with variation #2 from its comments applied.
 			*/
 		public:
-			virtual void init(PractRand::RNGs::vRNG *known_good);
-			virtual std::string get_name() const;// {return std::string("Gap16");}
-			virtual void get_results(std::vector<TestResult> &results);
+			void init(PractRand::RNGs::vRNG *known_good) override;
+			std::string get_name() const override;// {return std::string("Gap16");}
+			void get_results(std::vector<TestResult> &results) override;
 
-			virtual void test_blocks(TestBlock *data, int numblocks);
+			void test_blocks(TestBlock *data, int numblocks) override;
 		protected:
 			static constexpr uint32_t DUMMY_VALUE32 = 0xFFffFFfful;
 			static constexpr int LOW_BITS = 8;

@@ -6,11 +6,11 @@ namespace PractRand {
 		class LPerm16 : public TestBaseclass {
 		public:
 			LPerm16(int word_bits_, int passes_at_once_ = 0, int blocks_per_pass_ = 1) : word_bits(word_bits_), passes_at_once(passes_at_once_), blocks_per_pass(blocks_per_pass_) {}
-			virtual void init(PractRand::RNGs::vRNG *known_good);
-			virtual std::string get_name() const;
-			virtual void get_results(std::vector<TestResult> &results);
+			void init(PractRand::RNGs::vRNG *known_good) override;
+			std::string get_name() const override;
+			void get_results(std::vector<TestResult> &results) override;
 
-			virtual void test_blocks(TestBlock *data, int numblocks);
+			void test_blocks(TestBlock *data, int numblocks) override;
 
 		protected:
 			static constexpr int LPERM_BUCKETS = 1 << 15; // do not change
@@ -23,11 +23,11 @@ namespace PractRand {
 		class LPerm16A : public TestBaseclass {
 		public:
 			LPerm16A(int word_bits_, int passes_at_once_ = 0, int blocks_per_pass_ = 1) : word_bits(word_bits_), passes_at_once(passes_at_once_), blocks_per_pass(blocks_per_pass_) {}
-			virtual void init(PractRand::RNGs::vRNG *known_good);
-			virtual std::string get_name() const;
-			virtual void get_results(std::vector<TestResult> &results);
+			void init(PractRand::RNGs::vRNG *known_good) override;
+			std::string get_name() const override;
+			void get_results(std::vector<TestResult> &results) override;
 
-			virtual void test_blocks(TestBlock *data, int numblocks);
+			void test_blocks(TestBlock *data, int numblocks) override;
 
 		protected:
 			static constexpr int LPERM_BUCKETS = 1 << 15; // do not change

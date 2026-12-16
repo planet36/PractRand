@@ -24,10 +24,10 @@ namespace PractRand {
 		public:
 			CoupGap() {}
 
-			virtual void init( RNGs::vRNG *known_good );
-			virtual std::string get_name() const;
-			virtual void get_results ( std::vector<TestResult> &results );
-			virtual void test_blocks(TestBlock *data, int numblocks);
+			void init( RNGs::vRNG *known_good ) override;
+			std::string get_name() const override;
+			void get_results ( std::vector<TestResult> &results ) override;
+			void test_blocks(TestBlock *data, int numblocks) override;
 		};
 /*
 thoughts for next test:

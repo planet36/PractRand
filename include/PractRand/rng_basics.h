@@ -130,46 +130,46 @@ namespace PractRand {
 		class vRNG8 : public vRNG {
 		public:
 			static constexpr int OUTPUT_BITS = 8;
-			virtual uint16_t raw16();
-			virtual uint32_t raw32();
-			virtual uint64_t raw64();
-			virtual int get_native_output_size() const;
-			virtual void add_entropy16(uint16_t);
-			virtual void add_entropy32(uint32_t);
-			virtual void add_entropy64(uint64_t);
+			uint16_t raw16() override;
+			uint32_t raw32() override;
+			uint64_t raw64() override;
+			int get_native_output_size() const override;
+			void add_entropy16(uint16_t) override;
+			void add_entropy32(uint32_t) override;
+			void add_entropy64(uint64_t) override;
 		};
 		class vRNG16 : public vRNG {
 		public:
 			static constexpr int OUTPUT_BITS = 16;
-			virtual uint8_t  raw8 ();
-			virtual uint32_t raw32();
-			virtual uint64_t raw64();
-			virtual int get_native_output_size() const;
-			virtual void add_entropy8 (uint8_t );
-			virtual void add_entropy32(uint32_t);
-			virtual void add_entropy64(uint64_t);
+			uint8_t  raw8 () override;
+			uint32_t raw32() override;
+			uint64_t raw64() override;
+			int get_native_output_size() const override;
+			void add_entropy8 (uint8_t ) override;
+			void add_entropy32(uint32_t) override;
+			void add_entropy64(uint64_t) override;
 		};
 		class vRNG32 : public vRNG {
 		public:
 			static constexpr int OUTPUT_BITS = 32;
-			virtual uint8_t  raw8 ();
-			virtual uint16_t raw16();
-			virtual uint64_t raw64();
-			virtual int get_native_output_size() const;
-			virtual void add_entropy8 (uint8_t );
-			virtual void add_entropy16(uint16_t);
-			virtual void add_entropy64(uint64_t);
+			uint8_t  raw8 () override;
+			uint16_t raw16() override;
+			uint64_t raw64() override;
+			int get_native_output_size() const override;
+			void add_entropy8 (uint8_t ) override;
+			void add_entropy16(uint16_t) override;
+			void add_entropy64(uint64_t) override;
 		};
 		class vRNG64 : public vRNG {
 		public:
 			static constexpr int OUTPUT_BITS = 64;
-			virtual uint8_t  raw8 ();
-			virtual uint16_t raw16();
-			virtual uint32_t raw32();
-			virtual int get_native_output_size() const;
-			virtual void add_entropy8 (uint8_t );
-			virtual void add_entropy16(uint16_t);
-			virtual void add_entropy32(uint32_t);
+			uint8_t  raw8 () override;
+			uint16_t raw16() override;
+			uint32_t raw32() override;
+			int get_native_output_size() const override;
+			void add_entropy8 (uint8_t ) override;
+			void add_entropy16(uint16_t) override;
+			void add_entropy32(uint32_t) override;
 		};
 		namespace OUTPUT_TYPES {
 		//constexpr int SIMPLE_1 = 0;     //one of 8,16,32,64 as _raw()
