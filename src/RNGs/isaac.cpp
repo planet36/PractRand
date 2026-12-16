@@ -277,3 +277,14 @@ void PractRand::RNGs::Raw::isaac64x256::walk_state(StateWalkingObject* walker) {
 		if (used > SIZE) used = SIZE;
 	}
 }
+void PractRand::RNGs::Raw::isaac64x256::self_test() {
+	//Bob Jenkins' isaac64.c seeds with all zeros, discards the first block of 256 results,
+	//and prints the next 512.  These are the first two and the last of those.
+	Raw::isaac64x256 rng{};
+	rng.seed(uint64_t{0});
+	for (int i = 0; i < 256; i++) rng.raw64();
+	if (rng.raw64() != 0x12a8f216af9418c2ULL) issue_error("isaac64x256::self_test() failed");
+	if (rng.raw64() != 0xd4490ad526f14431ULL) issue_error("isaac64x256::self_test() failed");
+	for (int i = 2; i < 511; i++) rng.raw64();
+	if (rng.raw64() != 0x001f837cc7350524ULL) issue_error("isaac64x256::self_test() failed");
+}

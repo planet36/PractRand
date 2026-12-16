@@ -499,6 +499,7 @@ namespace PractRand {
 		RNGs::Raw::mt19937::self_test();
 		RNGs::Raw::hc256::self_test();
 		RNGs::Raw::isaac32x256::self_test();
+		RNGs::Raw::isaac64x256::self_test();
 		RNGs::Raw::trivium::self_test();
 		RNGs::Raw::chacha::self_test();
 		RNGs::Raw::salsa::self_test();

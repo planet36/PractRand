@@ -37,7 +37,7 @@ namespace PractRand::RNGs {
 				void seed(const uint64_t s[256]);
 				void seed(vRNG* seeder_rng);
 				void walk_state(StateWalkingObject* walker);
-				//static void self_test();
+				static void self_test();
 			};
 		}
 
