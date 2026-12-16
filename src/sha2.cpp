@@ -1,5 +1,5 @@
 #include <cstring>
-#include "PractRand/config.h"
+#include <cstdint>
 #include "PractRand/endian.h"
 #include "PractRand/sha2.h"
 

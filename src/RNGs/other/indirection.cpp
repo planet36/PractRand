@@ -1,7 +1,7 @@
 #include <string>
 #include <sstream>
 #include <cstdlib>
-#include "PractRand/config.h"
+#include <cstdint>
 #include "PractRand/rng_basics.h"
 #include "PractRand/rng_helpers.h"
 #include <vector>

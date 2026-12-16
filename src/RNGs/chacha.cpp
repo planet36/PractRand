@@ -2,7 +2,7 @@
 #include <cstring>
 #include <string>
 #include <sstream>
-#include "PractRand/config.h"
+#include <cstdint>
 #include "PractRand/rng_basics.h"
 #include <vector>
 #include "PractRand/rng_helpers.h"

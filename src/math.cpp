@@ -10,7 +10,7 @@
 #include <cstdlib>
 
 #include "PractRand.h"
-#include "PractRand/config.h"
+#include <cstdint>
 #include "PractRand/rng_basics.h"
 #include "PractRand/test_helpers.h"
 #include "PractRand/RNGs/efiix64x48.h"

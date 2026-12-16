@@ -12,7 +12,7 @@
 #include <cstring>
 #include <algorithm>
 
-#include "PractRand/config.h"
+#include <cstdint>
 #include "PractRand/rng_basics.h"
 #include "PractRand/rng_helpers.h"
 #include "PractRand/xbg_helpers.h"
