@@ -1,3 +1,4 @@
+#include <bit>
 #include <string>
 #include <cstdint>
 #include "PractRand/rng_basics.h"
@@ -36,7 +37,7 @@ uint16_t PractRand::RNGs::Raw::sfc16::raw16() {
 	uint16_t tmp = a + b + counter++;//49 / 8:30+ / 7:35 / 6:27 / 5:17
 	a = b ^ (b >> RSHIFT);
 	b = c + (c << LSHIFT);
-	c = ((c << BARREL_SHIFT) | (c >> (16 - BARREL_SHIFT))) + tmp;
+	c = std::rotl(c, BARREL_SHIFT) + tmp;
 	return tmp;
 }
 void PractRand::RNGs::Raw::sfc16::seed(uint64_t seed_low, uint64_t seed_high) {
@@ -79,7 +80,7 @@ uint32_t PractRand::RNGs::Raw::sfc32::raw32() {
 	uint32_t tmp = a + b + counter++;
 	a = b ^ (b >> RSHIFT);
 	b = c + (c << LSHIFT);
-	c = ((c << BARREL_SHIFT) | (c >> (32-BARREL_SHIFT))) + tmp;
+	c = std::rotl(c, BARREL_SHIFT) + tmp;
 	return tmp;
 }
 void PractRand::RNGs::Raw::sfc32::seed(uint64_t seed_low, uint64_t seed_high) {
@@ -111,7 +112,7 @@ uint64_t PractRand::RNGs::Raw::sfc64::raw64() {
 	uint64_t tmp = a + b + counter++;
 	a = b ^ (b >> RSHIFT);
 	b = c + (c << LSHIFT);
-	c = ((c << BARREL_SHIFT) | (c >> (64-BARREL_SHIFT))) + tmp;
+	c = std::rotl(c, BARREL_SHIFT) + tmp;
 	return tmp;
 }
 void PractRand::RNGs::Raw::sfc64::seed(uint64_t seed_low, uint64_t seed_high) {

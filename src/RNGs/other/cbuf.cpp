@@ -152,7 +152,7 @@ namespace PractRand {
 				//
 				uint32_t cbuf_accum::raw32() {
 					uint32_t tmp = cbuf[--index];
-					accum = ((accum << 11) | (accum >> 21)) + ~tmp;
+					accum = std::rotl(accum, 11) + ~tmp;
 					cbuf[index] = accum;
 					if (!index) index = L;
 					return accum;
@@ -167,7 +167,7 @@ namespace PractRand {
 				}
 				uint32_t cbuf_accum_big::raw32() {
 					uint32_t tmp = cbuf[--index];
-					accum = ((accum << 11) | (accum >> 21)) + ~tmp;
+					accum = std::rotl(accum, 11) + ~tmp;
 					cbuf[index] = accum;
 					if (!index) index = L;
 					return accum;
@@ -185,7 +185,7 @@ namespace PractRand {
 					accum2 += accum1;
 					// 3,11 for small, 12,11 for medium
 					constexpr int SHIFT = 11;
-					accum1 = ((accum1 << SHIFT) | (accum1 >> (32-SHIFT))) ^ tmp;
+					accum1 = std::rotl(accum1, SHIFT) ^ tmp;
 					//		1	2	3	4	5	6	7	8	9	10	11	12	13	14	15	16	17	18	19	20	21	22	23	24	25	26	27	28	29	30	31
 					//	3	22	27	28	28	29	30	31	37	43	42	39	43	37	37	37	16	36				42			37	31	30	29	28	28	26	23
 					//	4	23	28	28	29	29	31	32	44?							40	17	40							>40	31	30	29	28	28	26	24
@@ -209,7 +209,7 @@ namespace PractRand {
 				uint32_t cbuf_2accum::raw32() {
 					uint32_t tmp = cbuf[--index] + accum2;
 					accum2 += accum1;
-					accum1 = ((accum1 << 11) | (accum1 >> 21)) ^ tmp;
+					accum1 = std::rotl(accum1, 11) ^ tmp;
 					cbuf[index] = accum2;
 					if (!index) index = L;
 					return accum2;
@@ -228,7 +228,7 @@ namespace PractRand {
 					tmp1 = cbuf1[--index1];
 					tmp2 = cbuf2[--index2];
 					cbuf1[index1] = tmp1 + tmp2;
-					cbuf2[index2] = ((tmp1 << 11) | (tmp1 >> 21)) ^ tmp2;
+					cbuf2[index2] = std::rotl(tmp1, 11) ^ tmp2;
 					if (!index1) index1 = L1;
 					if (!index2) index2 = L2;
 					return tmp1 + tmp2;
@@ -249,7 +249,7 @@ namespace PractRand {
 					tmp1 = cbuf1[--index1];
 					tmp2 = cbuf2[--index2];
 					cbuf1[index1] = tmp1 + tmp2;
-					cbuf2[index2] = ((tmp1 << 11) | (tmp1 >> 21)) ^ tmp2;
+					cbuf2[index2] = std::rotl(tmp1, 11) ^ tmp2;
 					if (!index1) index1 = L1;
 					if (!index2) index2 = L2;
 					return tmp1 + tmp2;
@@ -270,7 +270,7 @@ namespace PractRand {
 					tmp1 = cbuf1[--index1];
 					tmp2 = cbuf2[--index2];
 					cbuf1[index1] = tmp1 + tmp2;
-					cbuf2[index2] = ((tmp1 << 11) | (tmp1 >> 21)) ^ tmp2;
+					cbuf2[index2] = std::rotl(tmp1, 11) ^ tmp2;
 					if (!index1) index1 = L1;
 					if (!index2) index2 = L2;
 					return tmp1 + tmp2;
@@ -290,7 +290,7 @@ namespace PractRand {
 					uint32_t tmp1, tmp2;
 					tmp1 = cbuf1[--index1];
 					tmp2 = cbuf2[--index2];
-					accum = ((accum << 11) | (accum >> 21)) + tmp1;
+					accum = std::rotl(accum, 11) + tmp1;
 					cbuf1[index1] = tmp1 ^ tmp2;
 					cbuf2[index2] = accum;
 					if ( !index1 ) index1 = L1;
@@ -313,7 +313,7 @@ namespace PractRand {
 					uint32_t tmp1, tmp2;
 					tmp1 = cbuf1[--index1];
 					tmp2 = cbuf2[--index2];
-					accum = ((accum << 11) | (accum >> 21)) + tmp1;
+					accum = std::rotl(accum, 11) + tmp1;
 					cbuf1[index1] = tmp1 ^ tmp2;
 					cbuf2[index2] = accum;
 					if (!index1) index1 = L1;

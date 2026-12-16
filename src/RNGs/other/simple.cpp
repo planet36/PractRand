@@ -37,7 +37,7 @@ namespace PractRand {
 
 				uint16_t xsalta16x3::raw16() {//slightly more complex output function
 					uint16_t tmp, old;
-					tmp = a + c + ((b >> 11) | (b << 5));
+					tmp = a + c + std::rotl(b, 5);
 					old = a;
 					a = b ^ (b >> 3);
 					b = c ^ (c << 7);
@@ -56,7 +56,7 @@ namespace PractRand {
 					a = b ^ (b >> 3);
 					b = c ^ (c << 7);
 					c = c ^ (c >> 8) ^ old;
-					return c + ((tmp << 5) | (tmp >> 11));
+					return c + std::rotl(tmp, 5);
 				}
 				std::string xsaltb16x3::get_name() const { return "xsaltb16x3"; }
 				void xsaltb16x3::walk_state(StateWalkingObject *walker) {
@@ -231,15 +231,15 @@ namespace PractRand {
 				void xoroshiro128plus::_advance_state(uint64_t *state) {
 					//uint64_t result = state[0] + state[1];
 					uint64_t tmp = state[0] ^ state[1];
-					state[0] = ((state[0] << 55) | (state[0] >> (64 - 55))) ^ tmp ^ (tmp << 14);
-					state[1] = ((tmp << 36) | (tmp >> (64 - 36)));
+					state[0] = std::rotl(state[0], 55) ^ tmp ^ (tmp << 14);
+					state[1] = std::rotl(tmp, 36);
 					//return result;
 				}
 				uint64_t xoroshiro128plus::raw64() {
 					uint64_t result = state[0] + state[1];
 					uint64_t tmp = state[0] ^ state[1];
-					state[0] = ((state[0] << 55) | (state[0] >> (64 - 55))) ^ tmp ^ (tmp << 14);
-					state[1] = ((tmp << 36) | (tmp >> (64 - 36)));
+					state[0] = std::rotl(state[0], 55) ^ tmp ^ (tmp << 14);
+					state[1] = std::rotl(tmp, 36);
 					return result;
 				}
 				std::string xoroshiro128plus::get_name() const { return "xoroshiro128plus"; }
@@ -276,8 +276,8 @@ namespace PractRand {
 								s1 ^= state1;
 							}
 							uint64_t tmp = state0 ^ state1;
-							state0 = ((state0 << 55) | (state0 >> (64 - 55))) ^ tmp ^ (tmp << 14);
-							state1 = ((tmp << 36) | (tmp >> (64 - 36)));
+							state0 = std::rotl(state0, 55) ^ tmp ^ (tmp << 14);
+							state1 = std::rotl(tmp, 36);
 						}
 					}
 					state0 = s0;
@@ -326,9 +326,9 @@ namespace PractRand {
 				uint32_t sapparot::raw32() {
 					uint32_t tmp;
 					tmp = a + 0x9e3779b9;
-					tmp = (tmp << 7) | (tmp >> 25);
+					tmp = std::rotl(tmp, 7);
 					a = b ^ (~tmp) ^ (tmp << 3);
-					a = (a << 7) | (a >> 25);
+					a = std::rotl(a, 7);
 					b = tmp;
 					return a ^ b;
 				}
@@ -341,9 +341,9 @@ namespace PractRand {
 				uint16_t sap16of48::raw16() {
 					uint16_t tmp;
 					tmp = a + 0x79b9 + c;
-					tmp = (tmp << 5) | (tmp >> 11);
+					tmp = std::rotl(tmp, 5);
 					a = b ^ (~tmp) ^ (tmp << 3);
-					a = (a << 5) | (a >> 11);
+					a = std::rotl(a, 5);
 					b = tmp;
 					c = (c + a) ^ b;
 					return b;
@@ -357,9 +357,9 @@ namespace PractRand {
 				uint32_t sap32of96::raw32() {
 					uint32_t tmp;
 					tmp = a + 0x9e3779b9 + c;
-					tmp = (tmp << 7) | (tmp >> 25);
+					tmp = std::rotl(tmp, 7);
 					a = b ^ (~tmp) ^ (tmp << 3);
-					a = (a << 7) | (a >> 25);
+					a = std::rotl(a, 7);
 					b = tmp;
 					c = (c + a) ^ b;
 					return b;
@@ -375,8 +375,8 @@ namespace PractRand {
 					constexpr int SHIFT1 = 15;
 					constexpr int SHIFT2 = 27;
 					uint32_t e = a[d % SIZE];
-					a[d % SIZE] = ((b << SHIFT1) | (b >> (32 - SHIFT1)));
-					b = c + ((d << SHIFT2) | (d >> (32 - SHIFT2)));
+					a[d % SIZE] = std::rotl(b, SHIFT1);
+					b = c + std::rotl(d, SHIFT2);
 					c = d + a[i++ % SIZE];
 					d = e + c;
 					return b;
@@ -467,7 +467,7 @@ namespace PractRand {
 					uint16_t tmp = a ^ counter++;
 					a = b + (b << 2);
 					constexpr int BARREL_SHIFT = 5;
-					b = ((b << BARREL_SHIFT) | (b >> (16 - BARREL_SHIFT))) + tmp;
+					b = std::rotl(b, BARREL_SHIFT) + tmp;
 					return a;
 				}
 				std::string sfc_v1_16::get_name() const { return "sfc_v1_16"; }
@@ -480,7 +480,7 @@ namespace PractRand {
 					uint32_t tmp = a ^ counter++;
 					a = b + (b << 5);
 					constexpr int BARREL_SHIFT = 12;
-					b = ((b << BARREL_SHIFT) | (b >> (32 - BARREL_SHIFT))) + tmp;
+					b = std::rotl(b, BARREL_SHIFT) + tmp;
 					return a;
 				}
 				std::string sfc_v1_32::get_name() const { return "sfc_v1_32"; }
@@ -493,7 +493,7 @@ namespace PractRand {
 					uint16_t tmp = a ^ b;
 					a = b + (b << 2);
 					constexpr int BARREL_SHIFT = 5;
-					b = ((b << BARREL_SHIFT) | (b >> (16 - BARREL_SHIFT))) + tmp + counter++;
+					b = std::rotl(b, BARREL_SHIFT) + tmp + counter++;
 					return tmp;
 				}
 				std::string sfc_v2_16::get_name() const { return "sfc_v2_16"; }
@@ -506,7 +506,7 @@ namespace PractRand {
 					uint32_t tmp = a ^ b;
 					a = b + (b << 5);
 					constexpr int BARREL_SHIFT = 12;
-					b = ((b << BARREL_SHIFT) | (b >> (32 - BARREL_SHIFT))) + tmp + counter++;
+					b = std::rotl(b, BARREL_SHIFT) + tmp + counter++;
 					return tmp;
 				}
 				std::string sfc_v2_32::get_name() const { return "sfc_v2_32"; }
@@ -519,7 +519,7 @@ namespace PractRand {
 					uint16_t tmp = a + b + counter++;
 					a = b ^ (b >> 2);
 					constexpr int BARREL_SHIFT = 5;
-					b = ((b << BARREL_SHIFT) | (b >> (16 - BARREL_SHIFT))) + tmp;
+					b = std::rotl(b, BARREL_SHIFT) + tmp;
 					return tmp;
 				}
 				std::string sfc_v3_16::get_name() const { return "sfc_v3_16"; }
@@ -532,7 +532,7 @@ namespace PractRand {
 					uint32_t tmp = a + b + counter++;
 					a = b ^ (b >> 5);
 					constexpr int BARREL_SHIFT = 12;
-					b = ((b << BARREL_SHIFT) | (b >> (32 - BARREL_SHIFT))) + tmp;
+					b = std::rotl(b, BARREL_SHIFT) + tmp;
 					return tmp;
 				}
 				std::string sfc_v3_32::get_name() const { return "sfc_v3_32"; }
@@ -542,8 +542,8 @@ namespace PractRand {
 					walker->handle(counter);
 				}
 				uint16_t jsf16::raw16() {
-					uint16_t e = a - ((b << 13) | (b >> 3));
-					a = b ^ ((c << 9) | (c >> 7));
+					uint16_t e = a - std::rotl(b, 13);
+					a = b ^ std::rotl(c, 9);
 					b = c + d;
 					c = d + e;
 					d = e + a;
@@ -623,7 +623,7 @@ namespace PractRand {
 
 				uint32_t simpleA::raw32() {
 					constexpr int BARREL_SHIFT1 = 19;
-					uint32_t tmp = b ^ ((a << BARREL_SHIFT1) | (a >> (32 - BARREL_SHIFT1)));
+					uint32_t tmp = b ^ std::rotl(a, BARREL_SHIFT1);
 					a = ~b + c;
 					b = c;
 					c += tmp;
@@ -638,10 +638,10 @@ namespace PractRand {
 				uint16_t simpleB::raw16() {
 					constexpr int BARREL_SHIFT1 = 3;
 					constexpr int BARREL_SHIFT2 = 5;
-					uint16_t tmp = ((a << BARREL_SHIFT1) | (a >> (16 - BARREL_SHIFT1))) ^ ~b;
+					uint16_t tmp = std::rotl(a, BARREL_SHIFT1) ^ ~b;
 					a = b + c;
 					b = c;
-					c = tmp + ((c << BARREL_SHIFT2) | (c >> (16 - BARREL_SHIFT2)));
+					c = tmp + std::rotl(c, BARREL_SHIFT2);
 					return tmp;
 				}
 				std::string simpleB::get_name() const { return "simpleB"; }
@@ -653,8 +653,8 @@ namespace PractRand {
 				uint16_t simpleC::raw16() {
 					constexpr int BARREL_SHIFT1 = 3;
 					constexpr int BARREL_SHIFT2 = 5;
-					uint16_t tmp = ((a << BARREL_SHIFT1) | (a >> (16 - BARREL_SHIFT1))) ^ ~b;
-					a = b + ((c << BARREL_SHIFT2) | (c >> (16 - BARREL_SHIFT2)));
+					uint16_t tmp = std::rotl(a, BARREL_SHIFT1) ^ ~b;
+					a = b + std::rotl(c, BARREL_SHIFT2);
 					b = c ^ (c >> 2);
 					c += tmp;
 					return tmp;
@@ -668,7 +668,7 @@ namespace PractRand {
 				uint32_t simpleD::raw32() {
 					constexpr int BARREL_SHIFT1 = 19;
 					uint32_t old = a;
-					uint32_t tmp = b ^ ((a << BARREL_SHIFT1) | (a >> (32 - BARREL_SHIFT1)));
+					uint32_t tmp = b ^ std::rotl(a, BARREL_SHIFT1);
 					a = b + c;
 					b = c ^ old;
 					c = old + tmp;
@@ -684,7 +684,7 @@ namespace PractRand {
 					uint32_t old = a + b;
 					a = b ^ c;
 					b = c + old;
-					c = old + ((c << 13) | (c >> 19));
+					c = old + std::rotl(c, 13);
 					return old;
 				}
 				std::string simpleE::get_name() const { return "simpleE"; }
@@ -698,7 +698,7 @@ namespace PractRand {
 					a = b ^ (c & d);
 					b = c + old;
 					c = ~d;
-					d = old + ((d << 5) | (d >> 11));
+					d = old + std::rotl(d, 5);
 					return c;
 				}
 				std::string simpleF::get_name() const { return "simpleF"; }
@@ -1177,7 +1177,7 @@ namespace PractRand {
 					ADC8(tmp[3], tmp[0], carry);
 					ADC8(tmp[1], tmp[3], carry);
 					ADC8(tmp[4], tmp[1], carry);
-					tmp[4] = (tmp[4] << 4) | (tmp[4] >> 4);
+					tmp[4] = std::rotl(tmp[4], 4);
 					ADC8(tmp[0], tmp[4], carry);
 					ADC8(tmp[5], tmp[0], carry);
 					ADC8(tmp[0], tmp[5], carry);

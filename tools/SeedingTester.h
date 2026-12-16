@@ -278,7 +278,7 @@ public:
 		uint64_t hash2 = seed.high * 0x854DF6C09CF0E321ull; // hope the system has fast 64 bit multiplication, otherwise this sucks
 		uint64_t hash1 = seed.low * 0x9e3779b97f4a7c15ull;
 		hash1 ^= hash2;
-		hash1 ^= (hash2 << 32) | (hash2 >> 32);
+		hash1 ^= std::rotl(hash2, 32);
 		hash1 *= 0x9e3779b97f4a7c15ull;
 		hash1 ^= hash1 >> 32;
 		hash1 *= 0x9e3779b97f4a7c15ull;

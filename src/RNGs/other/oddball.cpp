@@ -45,7 +45,7 @@ namespace PractRand {
 					if (!counter) scale += 2;
 					scale += 2;
 					uint16_t temp = value * scale;
-					value += ((temp << 7) | (temp >> 9)) ^ counter++;
+					value += std::rotl(temp, 7) ^ counter++;
 					return value;
 				}
 				std::string garthy16::get_name() const { return "garthy16"; }
@@ -57,7 +57,7 @@ namespace PractRand {
 					if (!counter) scale += 2;
 					scale += 2;
 					uint32_t temp = value * scale;
-					value += ((temp << 13) | (temp >> 19)) ^ counter++;
+					value += std::rotl(temp, 13) ^ counter++;
 					return value;
 				}
 				std::string garthy32::get_name() const { return "garthy32"; }
@@ -93,7 +93,7 @@ namespace PractRand {
 				uint16_t rxmult16::raw16() {
 					if (!a) { c++; if (!c) { c = 1; d += 2; } }
 					a = a * 0x9ad + d;
-					b = (((b << 7) | (b >> 9)) + a) ^ c;
+					b = (std::rotl(b, 7) + a) ^ c;
 					uint16_t tmp = b * 5245;
 					tmp ^= tmp >> 8;
 					return tmp + a;
@@ -107,7 +107,7 @@ namespace PractRand {
 				uint64_t multish2x64::raw64() {
 					uint64_t old = ~a;
 					a = (a * 0xa536c4b9) + b;
-					b += (old << 21) | (old >> 43);
+					b += std::rotl(old, 21);
 					return old;
 				}
 				std::string multish2x64::get_name() const { return "multish2x64"; }
@@ -117,7 +117,7 @@ namespace PractRand {
 				uint32_t multish3x32::raw32() {
 					uint32_t old = a;
 					a = (b * 0xa536c4b9) + c++;
-					b = ((b << 7) | (b >> 25)) + old;
+					b = std::rotl(b, 7) + old;
 					return old;
 				}
 				std::string multish3x32::get_name() const { return "multish3x32"; }
@@ -128,7 +128,7 @@ namespace PractRand {
 					uint16_t old = a;
 					if (!c++) d++;
 					a = (b^d) * 0x96b9 + c;
-					b = ((b << 5) | (b >> 11)) ^ old;
+					b = std::rotl(b, 5) ^ old;
 					return old;
 				}
 				std::string multish4x16::get_name() const { return "multish4x16"; }
