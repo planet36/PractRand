@@ -5,7 +5,6 @@
 /*
 Things to configure in this file:
 1.  Integer types (compiler and CPU dependent)
-2.  Options to disable some exotic things (use of intrinsics)
 */
 
 /*
@@ -46,35 +45,3 @@ namespace PractRand {
 		}
 	}
 }
-
-/*
-2. Options to disable some exotic things
-
-Some code in PractRand uses various non-portable optimizations for
-performance reasons.  At compile time, PractRand checks preprocessor
-flags to determine which things are safe to use.  However, this could
-be handled incorrectly resulting in compile errors, or for some
-reason be undesirable in some cases.  So here are options to
-forcefully disable those code paths.
-
-There are currently two options here.  One disables use of bitwise
-intrinsics, and the other enables misaligned reads.
-
-Disabling use of intrinsics is not recommended - so far as I know,
-the code will avoid them any time it is appropriate to do so.
-
-Enabling use of misaligned reads may be efficient on x86 and other
-platforms that offer decent support for such, but slow on platforms
-that have to emulate them via interrupts, crash on platforms that
-don't support misaligned reads at all, or silently produce
-incorrect results on platforms that do strange things with
-misaligned addresses.  I don't think PractRand currently does
-anything with misaligned addresses, but it has at times in the past
-and may again at some point in the future.
-
-*/
-
-//#define PRACTRAND_NO_INTRINSICS
-
-//#define PRACTRAND_ALLOW_MISALIGNED_READS
-

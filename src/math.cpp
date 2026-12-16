@@ -185,7 +185,7 @@ namespace PractRand {
 			7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7,//14
 			7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7,//15
 		};
-#if defined __GNUC__ && !defined PRACTRAND_NO_INTRINSICS
+#if defined __GNUC__
 		int count_ones8(uint8_t a) {
 			return __builtin_popcount(a);
 		}
@@ -250,7 +250,7 @@ namespace PractRand {
 		}
 #endif
 
-#if defined __GNUC__ && !defined PRACTRAND_NO_INTRINSICS
+#if defined __GNUC__
 		//todo: add a version number requirement
 		unsigned long count_low_zeroes32(uint32_t value) {
 			if (!value) return 32;
