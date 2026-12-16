@@ -158,10 +158,10 @@ namespace PractRand {
  				"isaac64x256", "isaac32x256",
 				"chacha(8)", "salsa(8)",
 				"arbee",
-				"xsm64", "xsm32", "xsm16",
+				//"xsm64", "xsm32", "xsm16",
 				"jsf64", "jsf32", 
 				"sfc64", "sfc32", "sfc16",
-				"rarns64", "rarns32", "rarns16",
+				//"rarns64", "rarns32", "rarns16",
 				"mrsf64", "mrsf32",
 				"mrc64", "mrc32", "mrc16",
 				NULL
