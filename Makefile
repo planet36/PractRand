@@ -15,7 +15,8 @@ LIB_DEPS = $(LIB_SRCS:.cpp=.d)
 LIB_OBJS = $(LIB_SRCS:.cpp=.o)
 LIB = libPractRand.a
 
-BIN_SRCS = $(wildcard tools/RNG_*.cpp)
+# RNG_to_TestU01 needs TestU01's headers and libraries, so it is not built.
+BIN_SRCS = $(filter-out tools/RNG_to_TestU01.cpp,$(wildcard tools/RNG_*.cpp))
 BIN_DEPS = $(BIN_SRCS:.cpp=.d)
 BINS = $(basename $(BIN_SRCS))
 
