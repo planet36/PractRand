@@ -1,6 +1,7 @@
 #pragma once
 
 #include <deque>
+#include <vector>
 //these RNGs are not actually RNGs, but instead transformations to be performed on RNGs
 //for instance, xoring the output of two PRNGs together
 namespace PractRand {
