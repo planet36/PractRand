@@ -84,7 +84,7 @@ public:
 	MultithreadedTestManager(PractRand::Tests::ListOfTests *tests_, PractRand::RNGs::vRNG *known_good_, int max_buffer_amount_ = 1 << (27-10)) : TestManager(tests_, known_good_, max_buffer_amount_) {
 		//buffer1.resize(max_buffer_amount + Tests::TestBaseclass::REPEATED_BLOCKS);
 	}
-	void test(uint64_t num_blocks) {
+	void test(uint64_t num_blocks) override {
 		while (num_blocks) {
 			multithreaded_prep_blocks(num_blocks);
 			num_blocks -= main_blocks;

@@ -42,10 +42,10 @@ namespace PractRand {
 		namespace Polymorphic {
 			class hc256 : public vRNG32 {
 				PRACTRAND__POLYMORPHIC_RNG_BASICS_H(hc256)
-				void seed(uint64_t seed_low, uint64_t seed_high = 0);
+				void seed(uint64_t seed_low, uint64_t seed_high = 0) override;
 				void seed(uint32_t seed_and_iv[16]);
-				void seed(vRNG *seeder_rng);
-				void flush_buffers();
+				void seed(vRNG *seeder_rng) override;
+				void flush_buffers() override;
 			};
 		}
 		PRACTRAND__LIGHT_WEIGHT_RNG(hc256)

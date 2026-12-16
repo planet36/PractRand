@@ -27,11 +27,11 @@ namespace PractRand {
 		namespace Polymorphic {
 			class trivium : public vRNG64 {
 				PRACTRAND__POLYMORPHIC_RNG_BASICS_H(trivium)
-				void seed(uint64_t seed_low, uint64_t seed_high = 0);
+				void seed(uint64_t seed_low, uint64_t seed_high = 0) override;
 				void seed_fast(uint64_t s1, uint64_t s2, int quality=9);
-				void seed_fast(uint64_t s);
+				void seed_fast(uint64_t s) override;
 				void seed(const uint8_t *seed_and_iv, int length);//length should not exeed 18
-				void seed(vRNG *seeder_rng);
+				void seed(vRNG *seeder_rng) override;
 			};
 		}
 		PRACTRAND__LIGHT_WEIGHT_RNG(trivium)

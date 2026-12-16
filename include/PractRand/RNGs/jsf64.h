@@ -23,8 +23,8 @@ namespace PractRand {
 		namespace Polymorphic {
 			class jsf64 : public vRNG64 {
 				PRACTRAND__POLYMORPHIC_RNG_BASICS_H(jsf64)
-				void seed(uint64_t seed_low, uint64_t seed_high = 0);
-				void seed_fast(uint64_t s);
+				void seed(uint64_t seed_low, uint64_t seed_high = 0) override;
+				void seed_fast(uint64_t s) override;
 			};
 		}
 		PRACTRAND__LIGHT_WEIGHT_RNG(jsf64)

@@ -28,7 +28,7 @@ namespace PractRand {
 		namespace Polymorphic {
 			class efiix8min : public vRNG8 {
 				PRACTRAND__POLYMORPHIC_RNG_BASICS_H(efiix8min)
-				void seed(uint64_t s1, uint64_t s2 = 0);
+				void seed(uint64_t s1, uint64_t s2 = 0) override;
 			};
 		}
 		PRACTRAND__LIGHT_WEIGHT_RNG(efiix8min)

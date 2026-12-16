@@ -257,7 +257,7 @@ public:
 			seed_mask.low = (1ull << seed_bits) - 1;
 		}
 	}
-	~FastSeeder128_MetaRNG() { delete base_rng; }
+	~FastSeeder128_MetaRNG() override { delete base_rng; }
 	void autoseed() {
 		clear_history();
 		known_good.autoseed();
@@ -266,7 +266,7 @@ public:
 		current_seed &= seed_mask;
 		record_seed(current_seed);
 	}
-	void seed(uint64_t seed_low, uint64_t seed_high) {
+	void seed(uint64_t seed_low, uint64_t seed_high) override {
 		clear_history();
 		known_good.seed(seed_low, seed_high);
 		current_seed.low = known_good.raw64();
@@ -340,20 +340,20 @@ public:
 			}
 		}
 	}
-	uint64_t raw64() {
+	uint64_t raw64() override {
 		base_rng->seed(current_seed.low, current_seed.high);
 		uint64_t rv = base_rng->raw64();
 		evolve_seed();
 		return rv;
 	}
-	std::string get_name() const {
+	std::string get_name() const override {
 		std::ostringstream tmp;
 		tmp << "SeedingTester(" << base_rng->get_name();
 		if (seed_bits != 128) tmp << "," << seed_bits;
 		tmp << ")";
 		return tmp.str();
 	}
-	void walk_state(StateWalkingObject *) {}
+	void walk_state(StateWalkingObject *) override {}
 	static PractRand::RNGs::vRNG *_factory(std::vector<std::string> &params) {
 		if (params.size() < 1 || params.size() > 2) { params.push_back("wrong number of parameters - should be SeedingTester128(rng) or SeedingTester128(rng,seed_bits)"); return NULL; }
 		PractRand::RNGs::vRNG *rng = RNG_Factories::create_rng(params[0]);
@@ -373,24 +373,24 @@ public:
 	PractRand::RNGs::vRNG *alternate_instance;
 
 	RecursiveSeed64_MetaRNG(PractRand::RNGs::vRNG *base_rng_) : base_rng(base_rng_) {}
-	~RecursiveSeed64_MetaRNG() { delete base_rng; }
+	~RecursiveSeed64_MetaRNG() override { delete base_rng; }
 	void autoseed() {
 		base_rng->autoseed();
 	}
-	void seed(uint64_t seed_low, uint64_t seed_high) {
+	void seed(uint64_t seed_low, uint64_t seed_high) override {
 		base_rng->seed(seed_low, 0);
 	}
-	uint64_t raw64() {
+	uint64_t raw64() override {
 		uint64_t rv = base_rng->raw64();
 		base_rng->seed(rv, 0);
 		return rv;
 	}
-	std::string get_name() const {
+	std::string get_name() const override {
 		std::ostringstream tmp;
 		tmp << "RecursiveSeed64(" << base_rng->get_name() << ")";
 		return tmp.str();
 	}
-	void walk_state(StateWalkingObject *) {}
+	void walk_state(StateWalkingObject *) override {}
 	static PractRand::RNGs::vRNG *_factory(std::vector<std::string> &params) {
 		if (params.size() != 1) { params.push_back("wrong number of parameters - should be RecursiveSeed64(rng)"); return NULL; }
 		PractRand::RNGs::vRNG *rng = RNG_Factories::create_rng(params[0]);
@@ -427,14 +427,14 @@ public:
 		//for (int i = 0; i < len; i++) current_seed[i] = known_good.raw8();
 		//last_transform = ???;
 	}
-	~EntropyPool_MetaRNG() { delete base_entropy_pool; }
+	~EntropyPool_MetaRNG() override { delete base_entropy_pool; }
 	void autoseed() {
 		known_good.autoseed();
 		int len = (min_length + max_length) / 2;
 		current_seed.resize(len);
 		for (int i = 0; i < len; i++) current_seed[i] = known_good.raw8();
 	}
-	void seed(uint64_t seed_low, uint64_t seed_high) {
+	void seed(uint64_t seed_low, uint64_t seed_high) override {
 		known_good.seed(seed_low, seed_high);
 		int len = (min_length + max_length) / 2;
 		current_seed.resize(len);
@@ -552,17 +552,17 @@ public:
 			}
 		}
 	}
-	uint64_t raw64() {
+	uint64_t raw64() override {
 		uint64_t rv = hash_message(current_seed);
 		evolve_seed();
 		return rv;
 	}
-	std::string get_name() const {
+	std::string get_name() const override {
 		std::ostringstream tmp;
 		tmp << "EntropyPoolingTester(" << base_entropy_pool->get_name() << "," << min_length << "to" << max_length << ")";
 		return tmp.str();
 	}
-	void walk_state(PractRand::StateWalkingObject *) {}
+	void walk_state(PractRand::StateWalkingObject *) override {}
 	static PractRand::RNGs::vRNG *_factory(std::vector<std::string> &params) {
 		if (params.size() != 3) { params.push_back("wrong number of parameters - should be EntropyPoolingTester(rng,minlength,maxlength)"); return NULL; }
 		int minlength = std::atoi(params[1].c_str());

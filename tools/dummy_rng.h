@@ -59,7 +59,7 @@ public:
 	dummy_rng(PractRand::SEED_NONE_TYPE) {}
 
 	//implement algorithm
-	uint32_t raw32() {
+	uint32_t raw32() override {
 		/*uint64_t next_mix = old_rot + old_output;
 		old_output = 0x9e3779b97f4a7c15ull * mix;
 		old_rot = std::rotl(old_mix, 18);
@@ -150,7 +150,7 @@ public:
 	}
 	//allow PractRand to be aware of your internal state
 	//uses include: default seeding mechanism (individual PRNGs can override), state serialization/deserialization, maybe eventually some avalanche testing tools
-	void walk_state(PractRand::StateWalkingObject *walker) {
+	void walk_state(PractRand::StateWalkingObject *walker) override {
 		//walker->handle(mix); walker->handle(old_rot); walker->handle(old_output); walker->handle(old_mix); walker->handle(weyl);
 		walker->handle(a); walker->handle(b); walker->handle(c);
 		walker->handle(d);
@@ -165,7 +165,7 @@ public:
 	}*/
 
 	//any name you want
-	std::string get_name() const { return "dummy_rng"; }
+	std::string get_name() const override { return "dummy_rng"; }
 };
 
 /*

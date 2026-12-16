@@ -21,22 +21,22 @@ namespace PractRand {
 				sha2_based_pool(SEED_AUTO_TYPE ) {autoseed();}
 				sha2_based_pool(SEED_NONE_TYPE ) {reset_state();}
 				sha2_based_pool() {reset_state();}
-				~sha2_based_pool();
+				~sha2_based_pool() override;
 
-				std::string get_name() const;
-				uint64_t get_flags() const;
+				std::string get_name() const override;
+				uint64_t get_flags() const override;
 
-				uint8_t  raw8 ();
-				void seed(uint64_t seed_low, uint64_t seed_high = 0);
+				uint8_t  raw8 () override;
+				void seed(uint64_t seed_low, uint64_t seed_high = 0) override;
 				void reset_state();
 				using vRNG::seed;
-				void walk_state(StateWalkingObject *walker);
-				void reset_entropy() {reset_state();}
-				void add_entropy8 (uint8_t  value);
-				void add_entropy16(uint16_t value);
-				void add_entropy32(uint32_t value);
-				void add_entropy64(uint64_t value);
-				void flush_buffers();
+				void walk_state(StateWalkingObject *walker) override;
+				void reset_entropy() override {reset_state();}
+				void add_entropy8 (uint8_t  value) override;
+				void add_entropy16(uint16_t value) override;
+				void add_entropy32(uint32_t value) override;
+				void add_entropy64(uint64_t value) override;
+				void flush_buffers() override;
 //				static void self_test();
 			protected:
 				void empty_input_buffer();

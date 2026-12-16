@@ -40,27 +40,27 @@ namespace PractRand {
 			public:
 				static constexpr int FLAGS = FLAG::USES_SPECIFIED | FLAG::ENDIAN_SAFE | FLAG::SUPPORTS_ENTROPY_ACCUMULATION;
 				Raw::arbee implementation;
-				uint64_t get_flags() const;
-				std::string get_name() const;
+				uint64_t get_flags() const override;
+				std::string get_name() const override;
 				arbee(uint64_t seed_low, uint64_t seed_high=0) : implementation(seed_low,seed_high) {}
 				arbee(vRNG *seeder) : implementation(seeder) {}
 				arbee(SEED_AUTO_TYPE ) {autoseed();}
 				arbee(SEED_NONE_TYPE ) {}
 				arbee() {}
-				uint8_t  raw8 ();
-				uint16_t raw16();
-				uint32_t raw32();
-				uint64_t raw64();
-				void seed(uint64_t seed1, uint64_t seed2 = 0);
-				void seed(vRNG *rng);
-				void walk_state(StateWalkingObject *walker);
-				void reset_entropy();
-				void add_entropy8 (uint8_t  value);
-				void add_entropy16(uint16_t value);
-				void add_entropy32(uint32_t value);
-				void add_entropy64(uint64_t value);
-				void add_entropy_N(const void *, size_t length);
-				void flush_buffers();
+				uint8_t  raw8 () override;
+				uint16_t raw16() override;
+				uint32_t raw32() override;
+				uint64_t raw64() override;
+				void seed(uint64_t seed1, uint64_t seed2 = 0) override;
+				void seed(vRNG *rng) override;
+				void walk_state(StateWalkingObject *walker) override;
+				void reset_entropy() override;
+				void add_entropy8 (uint8_t  value) override;
+				void add_entropy16(uint16_t value) override;
+				void add_entropy32(uint32_t value) override;
+				void add_entropy64(uint64_t value) override;
+				void add_entropy_N(const void *, size_t length) override;
+				void flush_buffers() override;
 			};
 		}
 		namespace LightWeight {

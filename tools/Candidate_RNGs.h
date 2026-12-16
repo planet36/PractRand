@@ -1025,9 +1025,9 @@ public:
 	polymorphic_siphash(PractRand::SEED_AUTO_TYPE) { autoseed(); }
 	polymorphic_siphash(uint64_t seed_value) { seed(seed_value); }
 	ImplementationType implementation;
-	uint64_t raw64() { return implementation.raw64(); }
-	void walk_state(StateWalkingObject *walker) { implementation.walk_state(walker); }
-	std::string get_name() const { return implementation.get_name(); }
+	uint64_t raw64() override { return implementation.raw64(); }
+	void walk_state(StateWalkingObject *walker) override { implementation.walk_state(walker); }
+	std::string get_name() const override { return implementation.get_name(); }
 };
 
 #pragma GCC diagnostic pop

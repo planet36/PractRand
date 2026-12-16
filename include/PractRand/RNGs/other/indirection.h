@@ -20,33 +20,33 @@ namespace PractRand {
 					uint8_t arr[256];
 					uint8_t a, b;
 				public:
-					uint8_t raw8();
-					std::string get_name() const;
+					uint8_t raw8() override;
+					std::string get_name() const override;
 					//void seed (uint64_t s);
-					void walk_state(StateWalkingObject *);
+					void walk_state(StateWalkingObject *) override;
 				};
 
 				//weaker variant of the classic cryptographic RNG
 				//(same state transitions, different output)
 				class rc4_weakenedA : public rc4 {
 				public:
-					uint8_t raw8();
-					std::string get_name() const;
+					uint8_t raw8() override;
+					std::string get_name() const override;
 				};
 				class rc4_weakenedB : public rc4 {
 				public:
-					uint8_t raw8();
-					std::string get_name() const;
+					uint8_t raw8() override;
+					std::string get_name() const override;
 				};
 				class rc4_weakenedC : public rc4 {
 				public:
-					uint8_t raw8();
-					std::string get_name() const;
+					uint8_t raw8() override;
+					std::string get_name() const override;
 				};
 				class rc4_weakenedD : public rc4 {
 				public:
-					uint8_t raw8();
-					std::string get_name() const;
+					uint8_t raw8() override;
+					std::string get_name() const override;
 				};
 
 
@@ -57,33 +57,33 @@ namespace PractRand {
 					uint8_t *table;
 					uint8_t a, b, left;
 				public:
-					uint8_t raw8();
-					std::string get_name() const;
-					void walk_state(StateWalkingObject *);
+					uint8_t raw8() override;
+					std::string get_name() const override;
+					void walk_state(StateWalkingObject *) override;
 					ibaa8x(int table_size_L2_);
-					~ibaa8x();
+					~ibaa8x() override;
 				};
 				class ibaa16x : public vRNG16 {
 					int table_size_L2;
 					uint16_t *table;
 					uint16_t a, b, left;
 				public:
-					uint16_t raw16();
-					std::string get_name() const;
-					void walk_state(StateWalkingObject *);
+					uint16_t raw16() override;
+					std::string get_name() const override;
+					void walk_state(StateWalkingObject *) override;
 					ibaa16x(int table_size_L2_);
-					~ibaa16x();
+					~ibaa16x() override;
 				};
 				class ibaa32x : public vRNG32 {
 					int table_size_L2;
 					uint32_t *table;
 					uint32_t a, b, left;
 				public:
-					uint32_t raw32();
-					std::string get_name() const;
-					void walk_state(StateWalkingObject *);
+					uint32_t raw32() override;
+					std::string get_name() const override;
+					void walk_state(StateWalkingObject *) override;
 					ibaa32x(int table_size_L2_);
-					~ibaa32x();
+					~ibaa32x() override;
 				};
 				//based upon the ISAAC algorithm by Robert Jenkins
 				//but adapted slightly to permit smaller minimum table sizes
@@ -92,11 +92,11 @@ namespace PractRand {
 					uint32_t *table;
 					uint32_t a, b, c, left;
 				public:
-					uint32_t raw32();
-					std::string get_name() const;
-					void walk_state(StateWalkingObject *);
+					uint32_t raw32() override;
+					std::string get_name() const override;
+					void walk_state(StateWalkingObject *) override;
 					isaac32x(int table_size_L2_);
-					~isaac32x();
+					~isaac32x() override;
 				};
 				//as isaac32x, but adapted to use 16 bit integers instead of 32
 				class isaac16x : public vRNG16 {
@@ -104,11 +104,11 @@ namespace PractRand {
 					uint16_t *table;
 					uint16_t a, b, c, left;
 				public:
-					uint16_t raw16();
-					std::string get_name() const;
-					void walk_state(StateWalkingObject *);
+					uint16_t raw16() override;
+					std::string get_name() const override;
+					void walk_state(StateWalkingObject *) override;
 					isaac16x(int table_size_L2_);
-					~isaac16x();
+					~isaac16x() override;
 				};
 				class efiix8x : public vRNG8 {
 					//average cycle length, in bytes: 2**(4 * W - 2), where W=(4 + iteration_table_size + indirection_table_size)
@@ -118,11 +118,11 @@ namespace PractRand {
 					uint8_t *indirection_table;
 					uint8_t a, b, c, i;
 				public:
-					uint8_t raw8();
-					void walk_state(StateWalkingObject *);
-					std::string get_name() const;
+					uint8_t raw8() override;
+					void walk_state(StateWalkingObject *) override;
+					std::string get_name() const override;
 					efiix8x(int iteration_table_size_L2, int indirection_table_size_L2);
-					~efiix8x();
+					~efiix8x() override;
 				};
 				//efiix algorithm, shrunk down to operate on 4 bit integers (reports itself as an 8 bit PRNG)
 				class efiix4x : public vRNG8 {
@@ -136,12 +136,12 @@ namespace PractRand {
 					uint8_t raw4();
 					static uint8_t rotate4(uint8_t value, int bits);
 				public:
-					uint8_t raw8();
-					void walk_state(StateWalkingObject *);
-					std::string get_name() const;
-					int get_native_output_size() const;
+					uint8_t raw8() override;
+					void walk_state(StateWalkingObject *) override;
+					std::string get_name() const override;
+					int get_native_output_size() const override;
 					efiix4x(int iteration_table_size_L2, int indirection_table_size_L2);
-					~efiix4x();
+					~efiix4x() override;
 				};
 
 				//generic indirection-based PRNGs, just for testing test suites
@@ -153,10 +153,10 @@ namespace PractRand {
 					int shift;
 				public:
 					genindA(int size_L2);
-					~genindA();
-					uint16_t raw16();
-					void walk_state(StateWalkingObject *);
-					std::string get_name() const;
+					~genindA() override;
+					uint16_t raw16() override;
+					void walk_state(StateWalkingObject *) override;
+					std::string get_name() const override;
 				};
 				class genindB : public vRNG16 {
 					//efiix-style, single pool, irreversible
@@ -167,10 +167,10 @@ namespace PractRand {
 					uint16_t a, b, i;
 				public:
 					genindB(int size_L2);
-					~genindB();
-					uint16_t raw16();
-					void walk_state(StateWalkingObject *);
-					std::string get_name() const;
+					~genindB() override;
+					uint16_t raw16() override;
+					void walk_state(StateWalkingObject *) override;
+					std::string get_name() const override;
 				};
 				class genindC : public vRNG16 {
 					//split pool, bits fed in to the accumulator is limited to tsL2 per output
@@ -180,15 +180,15 @@ namespace PractRand {
 					uint16_t a;
 					int table_size_L2;
 				public:
-					uint16_t raw16() {
+					uint16_t raw16() override {
 						if (left >= 0) return table[left--];
 						else return refill();
 					}
 					genindC(int size_L2);
-					~genindC();
+					~genindC() override;
 					uint16_t refill();
-					void walk_state(StateWalkingObject *);
-					std::string get_name() const;
+					void walk_state(StateWalkingObject *) override;
+					std::string get_name() const override;
 				};
 				class genindD : public vRNG16 {
 					//fairly solid, RC4-style
@@ -198,11 +198,11 @@ namespace PractRand {
 					uint16_t mask;
 					uint16_t table_size_L2;
 				public:
-					uint16_t raw16();
+					uint16_t raw16() override;
 					genindD(int size_L2);
-					~genindD();
-					void walk_state(StateWalkingObject *);
-					std::string get_name() const;
+					~genindD() override;
+					void walk_state(StateWalkingObject *) override;
+					std::string get_name() const override;
 				};
 				class genindE : public vRNG16 {
 					//split pool
@@ -213,11 +213,11 @@ namespace PractRand {
 					uint16_t mask;
 					uint16_t table_size_L2;
 				public:
-					uint16_t raw16();
+					uint16_t raw16() override;
 					genindE(int size_L2);
-					~genindE();
-					void walk_state(StateWalkingObject *);
-					std::string get_name() const;
+					~genindE() override;
+					void walk_state(StateWalkingObject *) override;
+					std::string get_name() const override;
 				};
 				class genindF : public vRNG16 {
 					//split pool
@@ -228,11 +228,11 @@ namespace PractRand {
 					uint16_t mask;
 					uint16_t table_size_L2;
 				public:
-					uint16_t raw16();
+					uint16_t raw16() override;
 					genindF(int size_L2);
-					~genindF();
-					void walk_state(StateWalkingObject *);
-					std::string get_name() const;
+					~genindF() override;
+					void walk_state(StateWalkingObject *) override;
+					std::string get_name() const override;
 				};
 			}
 		}

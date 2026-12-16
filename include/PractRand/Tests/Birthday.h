@@ -278,7 +278,7 @@ later:
 			static void _lookup_constants(int buffer_size_L2, long double *offset, long double *deviation, long double *samples);
 		public:
 			BirthdayAlt(int buffer_size_L2_, int filter_bits_ = 0);
-			~BirthdayAlt();
+			~BirthdayAlt() override;
 			virtual void init(PractRand::RNGs::vRNG *known_good);
 			//virtual void deinit();
 			virtual std::string get_name() const;
@@ -338,7 +338,7 @@ later:
 			void update_partial_buffer_results();//called only on the very first buffer, before it fills
 		public:
 			BirthdaySystematic2(uint8_t skip_level, uint8_t buffer_size_L2_);
-			~BirthdaySystematic2();
+			~BirthdaySystematic2() override;
 			virtual void init(PractRand::RNGs::vRNG *known_good);
 			virtual std::string get_name() const;
 			virtual void get_results(std::vector<TestResult> &results);

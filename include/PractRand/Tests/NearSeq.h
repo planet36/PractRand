@@ -269,7 +269,7 @@ namespace PractRand {
 
 		public:
 			NearSeq3();
-			~NearSeq3();
+			~NearSeq3() override;
 			virtual void init(PractRand::RNGs::vRNG *known_good);
 			virtual void deinit();
 			virtual std::string get_name() const;
@@ -352,7 +352,7 @@ namespace PractRand {
 			//void handle_next_level(unsigned long level, Word *sample, )
 		public:
 			LHWSCN(unsigned long _minimum_level);
-			~LHWSCN();
+			~LHWSCN() override;
 			virtual void init(PractRand::RNGs::vRNG *known_good);
 			//virtual void deinit();
 			//virtual std::string get_name() const;

@@ -21,7 +21,7 @@ namespace PractRand {
 		namespace Polymorphic {
 			class mrc64 : public vRNG64 {
 				PRACTRAND__POLYMORPHIC_RNG_BASICS_H(mrc64)
-				void seed(uint64_t seed_low, uint64_t seed_high = 0);
+				void seed(uint64_t seed_low, uint64_t seed_high = 0) override;
 			};
 		}
 		PRACTRAND__LIGHT_WEIGHT_RNG(mrc64)

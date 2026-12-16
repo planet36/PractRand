@@ -28,7 +28,7 @@ namespace PractRand {
 		namespace Polymorphic {
 			class efiix64x48 : public vRNG64 {
 				PRACTRAND__POLYMORPHIC_RNG_BASICS_H(efiix64x48)
-				void seed(uint64_t seed_low, uint64_t seed_high = 0);
+				void seed(uint64_t seed_low, uint64_t seed_high = 0) override;
 				//void seed(vRNG *source_rng);
 			};
 		}

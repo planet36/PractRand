@@ -60,11 +60,11 @@ namespace PractRand {
 				salsa(uint64_t seed_, int num_rounds = 20, bool extend_cycle_ = false) { set_rounds(num_rounds); seed(seed_); }
 				salsa(uint32_t seed_and_iv[10], int num_rounds = 20, bool extend_cycle_ = false) { set_rounds(num_rounds); seed(seed_and_iv, extend_cycle_); }
 
-				void seed(uint64_t seed_low, uint64_t seed_high = 0);
+				void seed(uint64_t seed_low, uint64_t seed_high = 0) override;
 				void seed(uint32_t seed_and_iv[10], bool extend_cycle_ = false);
 				void seed_short(uint32_t seed_and_iv[6], bool extend_cycle_ = false);
-				void seek_forward (uint64_t how_far_low64, uint64_t how_far_high64);
-				void seek_backward(uint64_t how_far_low64, uint64_t how_far_high64);
+				void seek_forward (uint64_t how_far_low64, uint64_t how_far_high64) override;
+				void seek_backward(uint64_t how_far_low64, uint64_t how_far_high64) override;
 
 				//normally rounds is 8, 12, or 20, but lower and higher values are also possible
 				//default is 20
