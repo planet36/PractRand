@@ -1,5 +1,4 @@
-#ifndef __PRACTRAND_TESTS_H__
-#define __PRACTRAND_TESTS_H__
+#pragma once
 
 
 namespace PractRand {
@@ -77,5 +76,3 @@ namespace PractRand {
 		};
 	}//Tests
 }//PractRand
-
-#endif //__PRACTRAND_TESTS_H__

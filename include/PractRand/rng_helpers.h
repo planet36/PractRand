@@ -1,9 +1,6 @@
-#ifndef _practrand_rng_helpers_h
-#define _practrand_rng_helpers_h
+#pragma once
 
-#ifndef __PRACTRAND_CONFIG_H__
 #include "PractRand/config.h"
-#endif //__PRACTRAND_CONFIG_H__
 
 namespace PractRand {
 	namespace Internals {
@@ -276,14 +273,9 @@ namespace PractRand {
 #define PRACTRAND__LIGHT_WEIGHT_RNG(RNG)
 #define PRACTRAND__LIGHT_WEIGHT_ENTROPY_POOL(RNG)
 #else // ! PRACTRAND_NO_LIGHT_WEIGHT_RNGS
-#ifndef __PRACTRAND_RNG_ADAPTORS_H__
 #include "rng_adaptors.h"
-#endif//__PRACTRAND_RNG_ADAPTORS_H__
 #define PRACTRAND__LIGHT_WEIGHT_RNG(RNG) 	\
 	namespace LightWeight {\
 		typedef PractRand::RNGs::Adaptors::RAW_TO_LIGHT_WEIGHT_RNG<PractRand::RNGs::Raw:: RNG > RNG;\
 	}
 #endif//PRACTRAND_PROVIDE_LIGHT_WEIGHT_RNGS
-
-
-#endif //_practrand_rng_helpers_h

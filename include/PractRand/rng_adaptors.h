@@ -1,5 +1,4 @@
-#ifndef __PRACTRAND_RNG_ADAPTORS_H__
-#define __PRACTRAND_RNG_ADAPTORS_H__
+#pragma once
 
 #if 1
 namespace PractRand {
@@ -146,5 +145,3 @@ namespace PractRand {
 	}//namespace RNGs
 }//namespace PractRand
 #endif
-
-#endif //__PRACTRAND_RNG_ADAPTORS_H__
