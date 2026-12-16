@@ -1,3 +1,4 @@
+#include <bit>
 #include <string>
 #include <cstdint>
 #include "PractRand/rng_basics.h"
@@ -46,7 +47,7 @@ uint64_t PractRand::RNGs::Raw::mrsf64::raw64() {
 	// this one is the currently mtsf64 algorithm, 32 bit variants are also decent
 	uint64_t old = a;
 	a = b * 0xAE3769b9D3519D65ull; // 1010111000110111011010011011100111010011010100011001110101100101
-	b = rotate64(b, 23) ^ old;
+	b = std::rotl(b, 23) ^ old;
 	return old + a;
 	/*
 		output testing is simply not viable with 64 bit integers, so -ttseed64 only
@@ -126,7 +127,7 @@ uint32_t PractRand::RNGs::Raw::mrsf32::raw32() {
 	// this multiplier and shift outperform others I've checked, but it was not an exhaustive search - I took a brief glance at every possible shift, but only tried a few multipliers
 	uint32_t old = a;
 	a = b * 0xD3519D65ul;
-	b = rotate32(b, 13) ^ old;
+	b = std::rotl(b, 13) ^ old;
 	return old + a;//*/
 
 	/*

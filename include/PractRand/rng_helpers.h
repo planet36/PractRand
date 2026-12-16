@@ -6,6 +6,7 @@ namespace PractRand {
 	namespace Internals {
 		//inline
 		// compilers are smart enough to recognize this for fixed shifts, but reports suggest they tend to add unnecessary bitmasking for variable shifts
+#if 0 // std::rotl replaced these
 		static inline uint8_t  rotate8(uint8_t  value, int bits) { return (value << bits) | (value >> (8 - bits)); }
 		static inline uint16_t rotate16(uint16_t value, int bits) { return (value << bits) | (value >> (16 - bits)); }
 		static inline uint32_t rotate32(uint32_t value, int bits) { return (value << bits) | (value >> (32 - bits)); }
@@ -14,6 +15,7 @@ namespace PractRand {
 		static inline uint16_t rotate(uint16_t value, int bits) { return rotate16(value, bits); }
 		static inline uint32_t rotate(uint32_t value, int bits) { return rotate32(value, bits); }
 		static inline uint64_t rotate(uint64_t value, int bits) { return rotate64(value, bits); }
+#endif
 #if 0 // std::popcount replaced these
 		int count_ones8(uint8_t a);// now known as popcount, change name, add alias?
 		int count_ones16(uint16_t a);

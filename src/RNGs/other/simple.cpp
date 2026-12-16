@@ -1,3 +1,4 @@
+#include <bit>
 #include <string>
 #include <sstream>
 #include <vector>
@@ -77,7 +78,7 @@ namespace PractRand {
 				}
 				uint16_t xsaltd16x3::raw16() {//slightly more complex output function...
 					uint16_t tmp, old;
-					tmp = a + rotate16(a+b, 8);
+					tmp = a + std::rotl(uint16_t(a+b), 8);
 					old = a;
 					a = b ^ (b >> 3);//quality seemed a bit too high for a non-recommended PRNG, so I adjusted the shift constants to lower it slightly
 					b = c ^ (c << 13);//8,3,13,11: 4 TB
@@ -568,16 +569,16 @@ namespace PractRand {
 				uint32_t tyche::raw32() {
 					a += b;
 					d ^= a;
-					d = rotate32(d, 16);
+					d = std::rotl(d, 16);
 					c += d;
 					b ^= c;
-					b = rotate32(b, 12);
+					b = std::rotl(b, 12);
 					a += b;
 					d ^= a;
-					d = rotate32(d, 8);
+					d = std::rotl(d, 8);
 					c += d;
 					b ^= c;
-					b = rotate32(b, 7);
+					b = std::rotl(b, 7);
 					return b;
 				}
 				void tyche::seed(uint64_t s) { seed(s, 0); }
@@ -599,16 +600,16 @@ namespace PractRand {
 				uint16_t tyche16::raw16() {
 					a += b;
 					d ^= a;
-					d = rotate16(d, 8);
+					d = std::rotl(d, 8);
 					c += d;
 					b ^= c;
-					b = rotate16(b, 6);
+					b = std::rotl(b, 6);
 					a += b;
 					d ^= a;
-					d = rotate16(d, 5);
+					d = std::rotl(d, 5);
 					c += d;
 					b ^= c;
-					b = rotate16(b, 3);
+					b = std::rotl(b, 3);
 					return b;
 				}
 				std::string tyche16::get_name() const { return "tyche16"; }
@@ -725,7 +726,7 @@ namespace PractRand {
 					uint32_t old = a + b;
 					a ^= b + c;
 					b = c + (c << 3);
-					c = rotate(c, 7) + old;
+					c = std::rotl(c, 7) + old;
 					return a;
 				}
 				std::string simpleH::get_name() const { return "simpleH"; }
@@ -736,7 +737,7 @@ namespace PractRand {
 				}
 				uint32_t simpleI::raw32() {
 					uint32_t tmp = b + c;
-					b = rotate32(b, 19);
+					b = std::rotl(b, 19);
 					uint32_t old = a + (a << 3);
 					a ^= tmp;
 					b += c;
@@ -752,7 +753,7 @@ namespace PractRand {
 				uint32_t simpleJ::raw32() {
 					uint32_t tmp = b + c;
 					b ^= a;
-					c = rotate32(c, 11);
+					c = std::rotl(c, 11);
 					uint32_t old = a + (a << 3);
 					a ^= tmp;
 					b += c;
@@ -807,9 +808,9 @@ namespace PractRand {
 				}
 				uint16_t triviumishA::raw16() {
 					uint16_t rv = a ^ b ^ c;
-					a = rotate16(a, 4) + (b | c);
-					b = rotate16(b, 7) + (a | c);
-					c = rotate16(c, 11) + (a | b);
+					a = std::rotl(a, 4) + (b | c);
+					b = std::rotl(b, 7) + (a | c);
+					c = std::rotl(c, 11) + (a | b);
 					return rv;
 				}
 				std::string triviumishA::get_name() const { return "triviumishA"; }
@@ -820,9 +821,9 @@ namespace PractRand {
 				}
 				uint32_t triviumishB::raw32() {
 					uint32_t rv = a ^ b;
-					a = rotate32(a, 11) + (b | c);
-					b = rotate32(b, 14) + (a | c);
-					c = rotate32(c, 19) + (a | b);
+					a = std::rotl(a, 11) + (b | c);
+					b = std::rotl(b, 14) + (a | c);
+					c = std::rotl(c, 19) + (a | b);
 					return rv;
 				}
 				std::string triviumishB::get_name() const { return "triviumishB"; }
@@ -833,9 +834,9 @@ namespace PractRand {
 				}
 				uint64_t triviumishC::raw64() {
 					uint64_t rv = a ^ b;
-					a = rotate64(a, 17) + (b | c);
-					b = rotate64(b, 24) + (a | c);
-					c = rotate64(c, 39) + (a | b);
+					a = std::rotl(a, 17) + (b | c);
+					b = std::rotl(b, 24) + (a | c);
+					c = std::rotl(c, 39) + (a | b);
 					return rv;
 				}
 				std::string triviumishC::get_name() const { return "triviumishC"; }
@@ -846,9 +847,9 @@ namespace PractRand {
 				}
 				uint64_t triviumishD::raw64() {
 					uint64_t rv = a;
-					a = rotate64(a, 21) ^ b;
-					b = rotate64(b, 29) + (a | c);
-					c = rotate64(c, 37) + (a | b);
+					a = std::rotl(a, 21) ^ b;
+					b = std::rotl(b, 29) + (a | c);
+					c = std::rotl(c, 37) + (a | b);
 					return rv;
 				}
 				std::string triviumishD::get_name() const { return "triviumishD"; }
@@ -859,7 +860,7 @@ namespace PractRand {
 				}
 
 				uint32_t mo_Lesr32::raw32() {
-					state = (state << 7) - state; state = rotate32(state, 23);
+					state = (state << 7) - state; state = std::rotl(state, 23);
 					return state;
 				}
 				std::string mo_Lesr32::get_name() const { return "mo_Lesr32"; }
@@ -867,8 +868,8 @@ namespace PractRand {
 					walker->handle(state);
 				}
 				uint32_t mo_ResrRers32::raw32() {
-					a = rotate32(a, 21) - a; a = rotate32(a, 26);
-					b = rotate32(b, 20) - rotate32(b, 9);
+					a = std::rotl(a, 21) - a; a = std::rotl(a, 26);
+					b = std::rotl(b, 20) - std::rotl(b, 9);
 					return a ^ b;
 				}
 				std::string mo_ResrRers32::get_name() const { return "mo_ResrRers32"; }
@@ -877,7 +878,7 @@ namespace PractRand {
 					walker->handle(b);
 				}
 				uint32_t mo_Rers32of64::raw32() {
-					state = rotate64(state, 8) - rotate64(state, 29);
+					state = std::rotl(state, 8) - std::rotl(state, 29);
 					return uint32_t(state);
 				}
 				std::string mo_Rers32of64::get_name() const { return "mo_Rers32of64"; }
@@ -885,7 +886,7 @@ namespace PractRand {
 					walker->handle(state);
 				}
 				uint32_t mo_Resr32of64::raw32() {
-					state = rotate64(state, 21) - state; state = rotate64(state, 20);
+					state = std::rotl(state, 21) - state; state = std::rotl(state, 20);
 					return uint32_t(state);
 				}
 				std::string mo_Resr32of64::get_name() const { return "mo_Resr32of64"; }
@@ -893,8 +894,8 @@ namespace PractRand {
 					walker->handle(state);
 				}
 				uint32_t mo_Resdra32of64::raw32() {
-					state = rotate64(state, 42) - state;
-					state += rotate64(state, 14);
+					state = std::rotl(state, 42) - state;
+					state += std::rotl(state, 14);
 					return uint32_t(state);
 				}
 				std::string mo_Resdra32of64::get_name() const { return "mo_Resdra32of64"; }
@@ -904,7 +905,7 @@ namespace PractRand {
 				uint32_t murmlacish::raw32() {
 					uint32_t tmp = state1 + (state1 << 3);
 					tmp ^= tmp >> 8;
-					state1 = rotate32(state1, 11) + state2;
+					state1 = std::rotl(state1, 11) + state2;
 					state2 += state3 ^ (state3 >> 7) ^ tmp;
 					state3 += tmp + (tmp << 3);
 					return state1;
@@ -921,9 +922,9 @@ namespace PractRand {
 				}
 
 				uint16_t gjishA::raw16() {
-					b += a; c = rotate16(c, 4); a ^= b;
-					c += b; a = rotate16(a, 7); b ^= c;
-					a += c; b = rotate16(b, 11); c ^= a;
+					b += a; c = std::rotl(c, 4); a ^= b;
+					c += b; a = std::rotl(a, 7); b ^= c;
+					a += c; b = std::rotl(b, 11); c ^= a;
 					return a;
 				}
 				std::string gjishA::get_name() const { return "gjishA"; }
@@ -933,10 +934,10 @@ namespace PractRand {
 					walker->handle(c);
 				}
 				uint16_t gjishB::raw16() {
-					b += a; c = rotate16(c, 4); a ^= b;
-					c += b; a = rotate16(a, 7); b ^= c;
+					b += a; c = std::rotl(c, 4); a ^= b;
+					c += b; a = std::rotl(a, 7); b ^= c;
 					c += counter++;
-					a += c; b = rotate16(b, 11); c ^= a;
+					a += c; b = std::rotl(b, 11); c ^= a;
 					return a;
 				}
 				std::string gjishB::get_name() const { return "gjishB"; }
@@ -947,9 +948,9 @@ namespace PractRand {
 					walker->handle(counter);
 				}
 				uint32_t gjishC::raw32() {
-					b += a; c = rotate32(c, 21); a ^= b;
-					c += b; a = rotate32(a, 13); b ^= c;
-					a += c; b = rotate32(b, 0); c ^= a;
+					b += a; c = std::rotl(c, 21); a ^= b;
+					c += b; a = std::rotl(a, 13); b ^= c;
+					a += c; b = std::rotl(b, 0); c ^= a;
 					return a;
 				}
 				std::string gjishC::get_name() const { return "gjishC"; }
@@ -978,9 +979,9 @@ namespace PractRand {
 					//			21,13,0		21,13,3		21,13,5		19,11,6		18,11,5		23,13,7		23,13,6		21,13,7		12,19,7		12,19,5		14,21,6
 					//--big		~1			~9			~9			~5			6			4			7			1?			4			6			11
 					//--huge	61																					82
-					b += a; c = rotate32(c, 5); a ^= b;
-					c += b; a = rotate32(a, 8); b ^= c;
-					a += c; b = rotate32(b, 16); c ^= a;
+					b += a; c = std::rotl(c, 5); a ^= b;
+					c += b; a = std::rotl(a, 8); b ^= c;
+					a += c; b = std::rotl(b, 16); c ^= a;
 					return a;
 				}
 				std::string gjishD::get_name() const { return "gjishD"; }
@@ -991,9 +992,9 @@ namespace PractRand {
 				}
 
 				uint16_t ara16::raw16() {
-					a += rotate16(b + c, 3);
-					b += rotate16(c + a, 5);
-					c += rotate16(a + b, 7);
+					a += std::rotl(uint16_t(b + c), 3);
+					b += std::rotl(uint16_t(c + a), 5);
+					c += std::rotl(uint16_t(a + b), 7);
 					return a;
 				}
 				std::string ara16::get_name() const { return "ara16"; }
@@ -1003,9 +1004,9 @@ namespace PractRand {
 					walker->handle(c);
 				}
 				uint32_t ara32::raw32() {
-					a += rotate32(b + c, 7);
-					b += rotate32(c + a, 11);
-					c += rotate32(a + b, 15);
+					a += std::rotl(b + c, 7);
+					b += std::rotl(c + a, 11);
+					c += std::rotl(a + b, 15);
 					return a;
 				}
 				std::string ara32::get_name() const { return "ara32"; }
@@ -1015,9 +1016,9 @@ namespace PractRand {
 					walker->handle(c);
 				}
 				uint64_t ara64::raw64() {
-					a += rotate64(b + c, 11);
-					b += rotate64(c + a, 19);
-					c += rotate64(a + b, 25);
+					a += std::rotl(b + c, 11);
+					b += std::rotl(c + a, 19);
+					c += std::rotl(a + b, 25);
 					return a;
 				}
 				std::string ara64::get_name() const { return "ara64"; }
@@ -1027,9 +1028,9 @@ namespace PractRand {
 					walker->handle(c);
 				}
 				uint16_t arx16::raw16() {
-					a ^= rotate16(b + c, 3);
-					b ^= rotate16(c + a, 5);
-					c ^= rotate16(a + b, 7);
+					a ^= std::rotl(uint16_t(b + c), 3);
+					b ^= std::rotl(uint16_t(c + a), 5);
+					c ^= std::rotl(uint16_t(a + b), 7);
 					return a;
 				}
 				std::string arx16::get_name() const { return "arx16"; }
@@ -1039,9 +1040,9 @@ namespace PractRand {
 					walker->handle(c);
 				}
 				uint32_t arx32::raw32() {
-					a ^= rotate32(b + c, 7);
-					b ^= rotate32(c + a, 11);
-					c ^= rotate32(a + b, 15);
+					a ^= std::rotl(b + c, 7);
+					b ^= std::rotl(c + a, 11);
+					c ^= std::rotl(a + b, 15);
 					return a;
 				}
 				std::string arx32::get_name() const { return "arx32"; }
@@ -1051,9 +1052,9 @@ namespace PractRand {
 					walker->handle(c);
 				}
 				uint16_t hara16::raw16() {
-					a += rotate16(b + c, 3);
-					b ^= rotate16(c + a, 5);
-					c += rotate16(a + b, 7);
+					a += std::rotl(uint16_t(b + c), 3);
+					b ^= std::rotl(uint16_t(c + a), 5);
+					c += std::rotl(uint16_t(a + b), 7);
 					return a;
 				}
 				std::string hara16::get_name() const { return "hara16"; }
@@ -1063,9 +1064,9 @@ namespace PractRand {
 					walker->handle(c);
 				}
 				uint16_t harx16::raw16() {
-					a ^= rotate16(b + c, 3);
-					b += rotate16(c + a, 5);
-					c ^= rotate16(a + b, 7);
+					a ^= std::rotl(uint16_t(b + c), 3);
+					b += std::rotl(uint16_t(c + a), 5);
+					c ^= std::rotl(uint16_t(a + b), 7);
 					return a;
 				}
 				std::string harx16::get_name() const { return "harx16"; }
@@ -1076,9 +1077,9 @@ namespace PractRand {
 				}
 
 				uint16_t learx16::raw16() {
-					a ^= rotate16(b + c, 3);
-					b ^= rotate16(c + (c << 3), 5);
-					c ^= rotate16(a + (a << 3), 7);
+					a ^= std::rotl(uint16_t(b + c), 3);
+					b ^= std::rotl(uint16_t(c + (c << 3)), 5);
+					c ^= std::rotl(uint16_t(a + (a << 3)), 7);
 					return a;
 				}
 				std::string learx16::get_name() const { return "learx16"; }
@@ -1088,9 +1089,9 @@ namespace PractRand {
 					walker->handle(c);
 				}
 				uint16_t hlearx16::raw16() {
-					a ^= rotate16(b + c, 3);
-					b ^= rotate16(c + (c << 3), 5);
-					c += rotate16(a + (a << 3), 7);
+					a ^= std::rotl(uint16_t(b + c), 3);
+					b ^= std::rotl(uint16_t(c + (c << 3)), 5);
+					c += std::rotl(uint16_t(a + (a << 3)), 7);
 					return a;
 				}
 				std::string hlearx16::get_name() const { return "hlearx16"; }
@@ -1101,9 +1102,9 @@ namespace PractRand {
 				}
 
 				uint16_t alearx16::raw16() {
-					a ^= rotate16(b + c, 3);
-					b ^= rotate16(c + (c << 3), 5);
-					c ^= rotate16(a + (a << 3), 7) + b;
+					a ^= std::rotl(uint16_t(b + c), 3);
+					b ^= std::rotl(uint16_t(c + (c << 3)), 5);
+					c ^= std::rotl(uint16_t(a + (a << 3)), 7) + b;
 					return a;
 				}
 				std::string alearx16::get_name() const { return "alearx16"; }
@@ -1114,9 +1115,9 @@ namespace PractRand {
 				}
 
 				uint16_t arac16::raw16() {
-					a += rotate16(b + c, 3) + counter++;
-					b += rotate16(c + a, 5);
-					c += rotate16(a + b, 7);
+					a += std::rotl(uint16_t(b + c), 3) + counter++;
+					b += std::rotl(uint16_t(c + a), 5);
+					c += std::rotl(uint16_t(a + b), 7);
 					return a;
 				}
 				std::string arac16::get_name() const { return "arac16"; }
@@ -1127,9 +1128,9 @@ namespace PractRand {
 					walker->handle(counter);
 				}
 				uint32_t arac32::raw32() {
-					a += rotate32(b + c, 7) + counter++;
-					b += rotate32(c + a, 11);
-					c += rotate32(a + b, 15);
+					a += std::rotl(b + c, 7) + counter++;
+					b += std::rotl(c + a, 11);
+					c += std::rotl(a + b, 15);
 					return a;
 				}
 				std::string arac32::get_name() const { return "arac32"; }
@@ -1140,9 +1141,9 @@ namespace PractRand {
 					walker->handle(counter);
 				}
 				uint16_t arxc16::raw16() {
-					a ^= rotate16(b + c, 3) + counter++;
-					b ^= rotate16(c + a, 5);
-					c ^= rotate16(a + b, 7);
+					a ^= std::rotl(uint16_t(b + c), 3) + counter++;
+					b ^= std::rotl(uint16_t(c + a), 5);
+					c ^= std::rotl(uint16_t(a + b), 7);
 					return a;
 				}
 				std::string arxc16::get_name() const { return "arxc16"; }
@@ -1194,9 +1195,9 @@ namespace PractRand {
 				}
 				uint16_t dmixc16::raw16() {
 					uint16_t tmp = b + c++;
-					a = rotate16(a, 11);
+					a = std::rotl(a, 11);
 					a += tmp;
-					b = rotate16(b, 3);
+					b = std::rotl(b, 3);
 					b ^= a;
 					return tmp;//*/
 				}
@@ -1208,9 +1209,9 @@ namespace PractRand {
 				}
 				uint32_t dmixc32::raw32() {
 					uint32_t tmp = b + c++;
-					a = rotate32(a, 14);
+					a = std::rotl(a, 14);
 					a += tmp;
-					b = rotate32(b, 5);
+					b = std::rotl(b, 5);
 					b ^= a;
 					return tmp;//*/
 				}
@@ -1222,8 +1223,8 @@ namespace PractRand {
 				}
 				uint16_t tridriven16::raw16() {
 					a = a * 9 + 149;
-					b = rotate16(b, 13) ^ a;
-					c = rotate16(c, 5) + b;
+					b = std::rotl(b, 13) ^ a;
+					c = std::rotl(c, 5) + b;
 					return c;
 				}
 				std::string tridriven16::get_name() const { return "tridriven16"; }
@@ -1234,8 +1235,8 @@ namespace PractRand {
 				}
 				uint32_t tridriven32::raw32() {
 					a = a * 9 + 149;
-					b = rotate32(b, 25) ^ a;
-					c = rotate32(c, 10) + b;
+					b = std::rotl(b, 25) ^ a;
+					c = std::rotl(c, 10) + b;
 					return c;
 				}
 				std::string tridriven32::get_name() const { return "tridriven32"; }
@@ -1246,8 +1247,8 @@ namespace PractRand {
 				}
 				uint64_t tridriven64::raw64() {
 					a = a * 9 + 149;
-					b = rotate64(b, 37) ^ a;
-					c = rotate64(c, 14) + b;
+					b = std::rotl(b, 37) ^ a;
+					c = std::rotl(c, 14) + b;
 					return c;
 				}
 				std::string tridriven64::get_name() const { return "tridriven64"; }
@@ -1258,7 +1259,7 @@ namespace PractRand {
 				}
 				uint64_t didriven64::raw64() {
 					a = a * 9 + 149;
-					b += rotate64(a^b, 37);
+					b += std::rotl(a^b, 37);
 					return b;
 				}
 				std::string didriven64::get_name() const { return "didriven64"; }

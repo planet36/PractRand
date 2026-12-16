@@ -1,3 +1,4 @@
+#include <bit>
 #include <string>
 #include <sstream>
 #include <cstdlib>
@@ -343,7 +344,7 @@ namespace PractRand {
 					uint8_t old = a ^ b;
 					a = b + i;
 					b = c + indirect;
-					c = old + rotate8(c, 3);
+					c = old + std::rotl(c, 3);
 					i++;
 					return b ^ iterated;//*/
 
@@ -1581,7 +1582,7 @@ namespace PractRand {
 					uint16_t &t2 = table[i2];
 					uint16_t old = a ^ i;
 					a ^= t2 + b;
-					b = rotate16(b, 5) + old;
+					b = std::rotl(b, 5) + old;
 					t1 = t2;
 					t2 = old;
 					return a;
@@ -1616,12 +1617,12 @@ namespace PractRand {
 					for (int i = 0; i < half_size; i++) {
 						uint16_t o = table[i];
 						table[i] += a;
-						a = table2[o & mask] + rotate16(a, 5);
+						a = table2[o & mask] + std::rotl(a, 5);
 					}
 					for (int i = 0; i < half_size; i++) {
 						uint16_t o = table2[i];
 						table2[i] += a;
-						a = table[o & mask] + rotate16(a, 5);
+						a = table[o & mask] + std::rotl(a, 5);
 					}
 					left = (1 << table_size_L2) - 1;
 					return table[left--];
@@ -1655,7 +1656,7 @@ namespace PractRand {
 					a += tmp;
 					table[i1] = table[i2];
 					table[i2] = tmp;
-					a = rotate(a, 5);
+					a = std::rotl(a, 5);
 					return tmp;
 				}
 				void genindD::walk_state(StateWalkingObject *walker) {
@@ -1684,8 +1685,8 @@ namespace PractRand {
 				uint16_t genindE::raw16() {
 					int X = i++;
 					int Y = a & mask;
-					uint16_t A = rotate(table2[X], 3) + rotate(table2[Y], 0);
-					uint16_t B = rotate(table1[X], 0) ^ rotate(a, 2);
+					uint16_t A = std::rotl(table2[X], 3) + std::rotl(table2[Y], 0);
+					uint16_t B = std::rotl(table1[X], 0) ^ std::rotl(a, 2);
 					table1[X] = a;
 					a = B + A;
 					if (i > mask) {
@@ -1724,7 +1725,7 @@ namespace PractRand {
 				uint16_t genindF::raw16() {
 					a ^= table2[i++ & mask];
 					int i1 = a & mask;
-					a = rotate16(a, 11);
+					a = std::rotl(a, 11);
 					uint16_t o1 = table1[i1];
 					int i2 = o1 & mask;
 					uint16_t o2 = table2[i2];

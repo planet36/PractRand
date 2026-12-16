@@ -1,3 +1,4 @@
+#include <bit>
 #include <string>
 #include <sstream>
 #include <cstdint>
@@ -16,8 +17,8 @@ namespace PractRand {
 				uint16_t mmr16::raw16() {
 					uint16_t old = a;
 					a = b * 0x69ad;
-					b = rotate16(b, 7) ^ c;
-					c = rotate16(c, 5) + old;
+					b = std::rotl(b, 7) ^ c;
+					c = std::rotl(c, 5) + old;
 					return old;
 				}
 				std::string mmr16::get_name() const { return "mmr16"; }
@@ -29,8 +30,8 @@ namespace PractRand {
 				uint32_t mmr32::raw32() {
 					uint32_t old = a;
 					a = b * 0xAC4969AD;
-					b = rotate16(b, 13) ^ c;
-					c = rotate16(c, 9) + old;
+					b = std::rotl(uint16_t(b), 13) ^ c;
+					c = std::rotl(uint16_t(c), 9) + old;
 					return old;
 				}
 				std::string mmr32::get_name() const { return "mmr32"; }
@@ -137,7 +138,7 @@ namespace PractRand {
 
 				uint16_t mwrca16::raw16() {
 					uint16_t old = a * 0xa395;
-					a ^= rotate16(b, 8);
+					a ^= std::rotl(b, 8);
 					b = old;
 					return a + b;
 				}
@@ -148,7 +149,7 @@ namespace PractRand {
 				}
 				uint32_t mwrca32::raw32() {
 					uint32_t old = a * 0x5925a395;
-					a ^= rotate32(b, 16);
+					a ^= std::rotl(b, 16);
 					b = old;
 					return a + b;
 				}
@@ -159,7 +160,7 @@ namespace PractRand {
 				}
 				uint64_t mwrca64::raw64() {
 					uint64_t old = a * 0x5925a395864b139dull;
-					a ^= rotate64(b, 32);
+					a ^= std::rotl(b, 32);
 					b = old;
 					return a + b;
 				}
@@ -172,7 +173,7 @@ namespace PractRand {
 				uint16_t mwrcc16::raw16() {
 					uint16_t old = a * 0xa395;
 					a += counter++;
-					a ^= rotate16(b, 8);
+					a ^= std::rotl(b, 8);
 					b = old;
 					return a;
 				}
@@ -185,7 +186,7 @@ namespace PractRand {
 				uint32_t mwrcc32::raw32() {
 					uint32_t old = a * 0x5925a395;
 					a += counter++;
-					a ^= rotate32(b, 16);
+					a ^= std::rotl(b, 16);
 					b = old;
 					return a;
 				}
@@ -199,7 +200,7 @@ namespace PractRand {
 				uint16_t mwrcca16::raw16() {
 					uint16_t old = a * 0xa395;
 					a += counter++;
-					a ^= rotate16(b, 8);
+					a ^= std::rotl(b, 8);
 					b = old;
 					return a + b;
 				}
@@ -212,7 +213,7 @@ namespace PractRand {
 				uint32_t mwrcca32::raw32() {
 					uint32_t old = a * 0x5925a395;
 					a += counter++;
-					a ^= rotate32(b, 16);
+					a ^= std::rotl(b, 16);
 					b = old;
 					return a + b;
 				}
@@ -225,7 +226,7 @@ namespace PractRand {
 				uint64_t mwrcca64::raw64() {
 					uint64_t old = a * 0x5925a395864b139dull;
 					a += counter++;
-					a ^= rotate64(b, 32);
+					a ^= std::rotl(b, 32);
 					b = old;
 					return a + b;
 				}
@@ -252,7 +253,7 @@ namespace PractRand {
 				uint16_t mwlac_varA::raw16() {
 					uint16_t oa;
 					oa = a * 0x9785;//   1001011110000101
-					a = b ^ rotate16(a, 7);
+					a = b ^ std::rotl(a, 7);
 					b += c;
 					c = oa;
 					return c;
@@ -264,8 +265,8 @@ namespace PractRand {
 				uint16_t mwlac_varB::raw16() {
 					uint16_t oa;
 					oa = a * 0x9785;//   1001011110000101
-					b = rotate(b, 13);
-					a = b ^ rotate16(a, 7);
+					b = std::rotl(b, 13);
+					a = b ^ std::rotl(a, 7);
 					b += c;
 					c = oa;
 					return c;
@@ -276,8 +277,8 @@ namespace PractRand {
 				}
 				uint16_t mwlac_varC::raw16() {
 					a *= 0x9785;//   1001011110000101
-					b = rotate16(b, 5);
-					c = rotate16(c, 13);
+					b = std::rotl(b, 5);
+					c = std::rotl(c, 13);
 					b ^= a;
 					a ^= c;
 					c += b;
@@ -292,8 +293,8 @@ namespace PractRand {
 					b -= c;
 					c += a;
 					a *= 0x9785;//   1001011110000101
-					b = rotate16(b, 7);
-					c = rotate16(c, 4);
+					b = std::rotl(b, 7);
+					c = std::rotl(c, 4);
 					return a;
 				}
 				std::string mwlac_varD::get_name() const { return "mwlac_varD"; }
@@ -308,7 +309,7 @@ namespace PractRand {
 					c *= 0x9785;//   1001011110000101
 					//shift:	1	2	3	4	5	6	7	8	9	10	11	12	13	14	15
 					//						37	39-	41	34-	34	38-	39	38-	35	20
-					b = rotate16(b, 6);
+					b = std::rotl(b, 6);
 					return a;
 				}
 				std::string mwlac_varE::get_name() const { return "mwlac_varE"; }
@@ -319,8 +320,8 @@ namespace PractRand {
 					a += b;
 					b ^= c;
 					c += a;
-					a = rotate16(a, 7);
-					b = rotate16(b, 5);
+					a = std::rotl(a, 7);
+					b = std::rotl(b, 5);
 					c *= 0x9785;//   1001011110000101
 					uint16_t tmp = a;
 					a = b; b = c; c = tmp;
@@ -367,7 +368,7 @@ namespace PractRand {
 
 
 				uint32_t mo_Cmfr32::raw32() {
-					state = ~(2911329625u * state); state = rotate32(state, 17);
+					state = ~(2911329625u * state); state = std::rotl(state, 17);
 					return state;
 				}
 				std::string mo_Cmfr32::get_name() const { return "mo_Cmfr32"; }
@@ -375,7 +376,7 @@ namespace PractRand {
 					walker->handle(state);
 				}
 				uint32_t mo_Cmr32::raw32() {
-					state = 4031235431u * state; state = rotate32(state, 15);
+					state = 4031235431u * state; state = std::rotl(state, 15);
 					return state;
 				}
 				std::string mo_Cmr32::get_name() const { return "mo_Cmr32"; }
@@ -383,7 +384,7 @@ namespace PractRand {
 					walker->handle(state);
 				}
 				uint32_t mo_Cmr32of64::raw32() {
-					state = 38217494031235431ull * state; state = rotate64(state, 37);
+					state = 38217494031235431ull * state; state = std::rotl(state, 37);
 					return uint32_t(state);
 				}
 				std::string mo_Cmr32of64::get_name() const { return "mo_Cmr32of64"; }
@@ -412,9 +413,9 @@ namespace PractRand {
 
 				uint64_t mulcr64::raw64() {
 					uint64_t rv = a * count;
-					a = rotate64(a, 24) + b;
+					a = std::rotl(a, 24) + b;
 					count += 2;
-					b = rotate64(b, 37) ^ rv;
+					b = std::rotl(b, 37) ^ rv;
 					return rv;
 				}
 				std::string mulcr64::get_name() const { return "mulcr64"; }
@@ -427,7 +428,7 @@ namespace PractRand {
 				uint32_t mulcr32::raw32() {
 					uint32_t rv = a * 2911329625u;
 					a = b ^ count++;
-					b = rotate32(b, 11) + rv;
+					b = std::rotl(b, 11) + rv;
 					return rv;
 				}
 				std::string mulcr32::get_name() const { return "mulcr32"; }
@@ -439,7 +440,7 @@ namespace PractRand {
 				uint16_t mulcr16::raw16() {
 					uint16_t rv = a * 2911329625u;
 					a = b ^ count++;
-					b = rotate16(b, 6) + rv;
+					b = std::rotl(uint16_t(b), 6) + rv;
 					return rv;
 				}
 				std::string mulcr16::get_name() const { return "mulcr16"; }
@@ -452,7 +453,7 @@ namespace PractRand {
 				uint8_t mulcrax8::raw8() {
 					uint8_t rv = a * count_low;
 					a = b ^ count_high;
-					b = rotate8(b, 3) + rv;
+					b = std::rotl(b, 3) + rv;
 					count_low += 2;
 					if (count_low == 1) {
 						count_high++;
@@ -472,7 +473,7 @@ namespace PractRand {
 				uint16_t mulcrax16::raw16() {
 					uint16_t rv = a * count_low;
 					a = b ^ count_high;
-					b = rotate16(b, 5) + rv;
+					b = std::rotl(b, 5) + rv;
 					count_low += 2;
 					if (count_low == 1) {
 						count_high++;
@@ -492,7 +493,7 @@ namespace PractRand {
 				uint32_t mulcrax32::raw32() {
 					uint32_t rv = a * count_low;
 					a = b ^ count_high;
-					b = rotate32(b, 13) + rv;
+					b = std::rotl(b, 13) + rv;
 					count_low += 2;
 					if (count_low == 1) {
 						count_high++;
@@ -512,7 +513,7 @@ namespace PractRand {
 
 				uint16_t mulcrx16::raw16() {
 					uint16_t rv = a;
-					a = rotate16(a * count_low, 6) + count_high;
+					a = std::rotl(uint16_t(a * count_low), 6) + count_high;
 					count_low += 2;
 					if (count_low == 1) {
 						count_high++;
@@ -530,7 +531,7 @@ namespace PractRand {
 				}
 				uint32_t mulcrx32::raw32() {
 					uint32_t rv = a;
-					a = rotate32(a * count_low, 13) + count_high;
+					a = std::rotl(a * count_low, 13) + count_high;
 					count_low += 2;
 					if (count_low == 1) {
 						count_high++;
@@ -548,7 +549,7 @@ namespace PractRand {
 				}
 				uint64_t mulcrx64::raw64() {
 					uint64_t rv = a;
-					a = rotate64(a * count_low, 25) + count_high;
+					a = std::rotl(a * count_low, 25) + count_high;
 					count_low += 2;
 					if (count_low == 1) {
 						count_high++;
@@ -565,11 +566,11 @@ namespace PractRand {
 					if (!count_high) count_high = 1;
 				}
 				uint16_t varrotA::raw16() {
-					uint16_t tmp = rotate16(a + b, counter & 15);
+					uint16_t tmp = std::rotl(uint16_t(a + b), counter & 15);
 					a = b + counter++;
 					b ^= c + (c << 3);
 					c = tmp;
-					b = rotate16(b, 4);
+					b = std::rotl(b, 4);
 					return tmp;
 				}
 				std::string varrotA::get_name() const { return "varrotA"; }
@@ -581,9 +582,9 @@ namespace PractRand {
 				}
 				uint16_t varrotB::raw16() {
 					uint16_t tmp = a + counter++;
-					a = b + rotate16(c, 5);
+					a = b + std::rotl(c, 5);
 					b = c ^ tmp;
-					c = rotate16(tmp, a & 15);
+					c = std::rotl(tmp, a & 15);
 					return b;
 				}
 				std::string varrotB::get_name() const { return "varrotB"; }
@@ -594,10 +595,10 @@ namespace PractRand {
 					walker->handle(counter);
 				}
 				uint32_t varrotC::raw32() {
-					a = rotate(a, c & 31) + b;
+					a = std::rotl(a, c & 31) + b;
 					b += c;
 					c ^= a;
-					b = rotate(b, 5);
+					b = std::rotl(b, 5);
 					return a;
 				}
 				std::string varrotC::get_name() const { return "varrotC"; }
@@ -610,8 +611,8 @@ namespace PractRand {
 					a += b;
 					b += c;
 					c ^= a;
-					a = rotate(a, b >> 12);
-					b = rotate(b, c >> 12);
+					a = std::rotl(a, b >> 12);
+					b = std::rotl(b, c >> 12);
 					return a;
 				}
 				std::string varrotD::get_name() const { return "varrotD"; }
@@ -623,8 +624,8 @@ namespace PractRand {
 				uint16_t varrotE::raw16() {
 					a += b;
 					b += c;
-					c = rotate(c, counter & 15) ^ (a + counter);
-					b = rotate(b, 5);
+					c = std::rotl(c, counter & 15) ^ (a + counter);
+					b = std::rotl(b, 5);
 					counter++;
 					return a;
 				}
@@ -640,8 +641,8 @@ namespace PractRand {
 					a = b + c;
 					b = c + counter++;
 					c = old;
-					a = rotate(a, b >> 12);
-					b = rotate(b, c >> 12);
+					a = std::rotl(a, b >> 12);
+					b = std::rotl(b, c >> 12);
 					return a;
 				}
 				std::string varrotF::get_name() const { return "varrotF"; }
@@ -680,7 +681,7 @@ namespace PractRand {
 				uint16_t mrsf16::raw16() {
 					uint16_t old = a;
 					a = b * 0xB635;
-					b = rotate16(b, 10) ^ old;
+					b = std::rotl(b, 10) ^ old;
 					return old+a;//*/
 				}
 				std::string mrsf16::get_name() const { return "mrsf16"; }
@@ -697,7 +698,7 @@ namespace PractRand {
 				uint32_t hierarchyA::raw32() {
 					const uint64_t K = 0x9e3779b97f4a7c15ull;
 					c = c * b + 137;
-					uint32_t tmp = c ^ rotate32(c + a, 21);
+					uint32_t tmp = c ^ std::rotl(c + a, 21);
 					if (!c) {
 						set_frame();
 					}
@@ -712,15 +713,15 @@ namespace PractRand {
 					uint64_t old;
 					old = top_a * K;
 					top_a = top_b + top_c++;
-					top_b = rotate64(top_b, 21) ^ old;
+					top_b = std::rotl(top_b, 21) ^ old;
 					a = top_a + old;
 					old = top_a * K;
 					top_a = top_b + top_c++;
-					top_b = rotate64(top_b, 21) ^ old;
+					top_b = std::rotl(top_b, 21) ^ old;
 					b = top_a + old;
 					old = top_a * K;
 					top_a = top_b + top_c++;
-					top_b = rotate64(top_b, 21) ^ old;
+					top_b = std::rotl(top_b, 21) ^ old;
 					c = top_a + old;
 
 					b |= 1;

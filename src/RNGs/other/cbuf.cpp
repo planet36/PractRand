@@ -1,3 +1,4 @@
+#include <bit>
 #include <string>
 #include <sstream>
 #include <cstdint>
@@ -337,7 +338,7 @@ namespace PractRand {
 					uint16_t tmp1 = cbuf[index];
 					uint16_t tmp2 = cbuf[index ^ (LENGTH / 2)];
 					uint16_t tmp3 = cbuf[(index + 3) & (LENGTH - 1)];
-					cbuf[index] = rotate16(tmp2 + tmp3, 12) ^ rotate16(tmp1 + tmp2, 5);
+					cbuf[index] = std::rotl(uint16_t(tmp2 + tmp3), 12) ^ std::rotl(uint16_t(tmp1 + tmp2), 5);
 					return tmp1;
 				}
 				std::string cbuf3tap_small::get_name() const { return "cbuf3tap_small"; }
@@ -351,7 +352,7 @@ namespace PractRand {
 					uint16_t tmp1 = cbuf[index];
 					uint16_t tmp2 = cbuf[index ^ (LENGTH / 2)];
 					uint16_t tmp3 = cbuf[(index + 3) & (LENGTH - 1)];
-					cbuf[index] = rotate16(tmp2 + tmp3, 12) ^ rotate16(tmp1 + tmp2, 5);
+					cbuf[index] = std::rotl(uint16_t(tmp2 + tmp3), 12) ^ std::rotl(uint16_t(tmp1 + tmp2), 5);
 					return tmp1;
 				}
 				std::string cbuf3tap::get_name() const { return "cbuf3tap"; }
@@ -365,7 +366,7 @@ namespace PractRand {
 					uint16_t tmp1 = cbuf[index];
 					uint16_t tmp2 = cbuf[index ^ (LENGTH / 2)];
 					uint16_t tmp3 = cbuf[(index + 3) & (LENGTH - 1)];
-					cbuf[index] = rotate16(tmp2 + tmp3, 12) ^ rotate16(tmp1 + tmp2, 5);
+					cbuf[index] = std::rotl(uint16_t(tmp2 + tmp3), 12) ^ std::rotl(uint16_t(tmp1 + tmp2), 5);
 					return tmp1;
 				}
 				std::string cbuf3tap_big::get_name() const { return "cbuf3tap_big"; }
@@ -380,7 +381,7 @@ namespace PractRand {
 					accum += accum << 3;
 					uint16_t tmp1 = cbuf[index];
 					uint16_t tmp2 = cbuf[index ^ (LENGTH / 2)];
-					accum = rotate16(accum, 8) ^ (tmp1 + tmp2);
+					accum = std::rotl(accum, 8) ^ (tmp1 + tmp2);
 					cbuf[index] = accum;
 					index--;
 					return accum;
@@ -398,7 +399,7 @@ namespace PractRand {
 					accum += accum << 3;
 					uint16_t tmp1 = cbuf[index];
 					uint16_t tmp2 = cbuf[index ^ (LENGTH / 2)];
-					accum = rotate16(accum, 8) ^ (tmp1 + tmp2);
+					accum = std::rotl(accum, 8) ^ (tmp1 + tmp2);
 					cbuf[index] = accum;
 					index--;
 					return accum;
@@ -414,7 +415,7 @@ namespace PractRand {
 					accum += accum << 3;
 					uint16_t tmp1 = cbuf[index];
 					uint16_t tmp2 = cbuf[index ^ (LENGTH / 2)];
-					accum = rotate16(accum, 8) ^ (tmp1 + tmp2);
+					accum = std::rotl(accum, 8) ^ (tmp1 + tmp2);
 					cbuf[index] = accum;
 					index--;
 					return accum;
@@ -505,7 +506,7 @@ namespace PractRand {
 					if (position >= LAG1) position %= LAG1;
 				}
 				uint32_t ranrot3tap32small::func(uint32_t a, uint32_t b, uint32_t c) {
-					return rotate(a, ROT1) + rotate(b, ROT2) + rotate(c, ROT3);//30 @ 7/5, 36 @ 11/7, 36 @ 17/9
+					return std::rotl(a, ROT1) + std::rotl(b, ROT2) + std::rotl(c, ROT3);//30 @ 7/5, 36 @ 11/7, 36 @ 17/9
 				}
 				uint32_t ranrot3tap32small::raw32() {
 					if (position) return buffer[--position];
@@ -533,7 +534,7 @@ namespace PractRand {
 					if (position >= LAG1) position %= LAG1;
 				}
 				uint32_t ranrot3tap32::func(uint32_t a, uint32_t b, uint32_t c) {
-					return rotate(a, ROT1) + rotate(b, ROT2) + rotate(c, ROT3);//30 @ 7/5, 36 @ 11/7, 36 @ 17/9
+					return std::rotl(a, ROT1) + std::rotl(b, ROT2) + std::rotl(c, ROT3);//30 @ 7/5, 36 @ 11/7, 36 @ 17/9
 				}
 				uint32_t ranrot3tap32::raw32() {
 					if (position) return buffer[--position];
@@ -554,7 +555,7 @@ namespace PractRand {
 					if (position >= LAG1) position %= LAG1;
 				}
 				uint32_t ranrot3tap32big::func(uint32_t a, uint32_t b, uint32_t c) {
-					return rotate(a, ROT1) + rotate(b, ROT2) + rotate(c, ROT3);//30 @ 7/5, 36 @ 11/7, 36 @ 17/9
+					return std::rotl(a, ROT1) + std::rotl(b, ROT2) + std::rotl(c, ROT3);//30 @ 7/5, 36 @ 11/7, 36 @ 17/9
 				}
 				uint32_t ranrot3tap32big::raw32() {
 					if (position) return buffer[--position];
@@ -575,7 +576,7 @@ namespace PractRand {
 					if (position >= LAG1) position %= LAG1;
 				}
 				uint32_t ranrot32hetsmall::func(uint32_t a, uint32_t b, uint32_t c) {
-					a = rotate(a, ROT1); b = rotate(b, ROT2); c = rotate(c, ROT3);
+					a = std::rotl(a, ROT1); b = std::rotl(b, ROT2); c = std::rotl(c, ROT3);
 					return (a + b) ^ c;
 				}
 				uint32_t ranrot32hetsmall::raw32() {
@@ -597,7 +598,7 @@ namespace PractRand {
 					if (position >= LAG1) position %= LAG1;
 				}
 				uint32_t ranrot32het::func(uint32_t a, uint32_t b, uint32_t c) {
-					a = rotate(a, ROT1); b = rotate(b, ROT2); c = rotate(c, ROT3);
+					a = std::rotl(a, ROT1); b = std::rotl(b, ROT2); c = std::rotl(c, ROT3);
 					return (a + b) ^ c;
 				}
 				uint32_t ranrot32het::raw32() {
@@ -619,7 +620,7 @@ namespace PractRand {
 					if (position >= LAG1) position %= LAG1;
 				}
 				uint32_t ranrot32hetbig::func(uint32_t a, uint32_t b, uint32_t c) {
-					a = rotate(a, ROT1); b = rotate(b, ROT2); c = rotate(c, ROT3);
+					a = std::rotl(a, ROT1); b = std::rotl(b, ROT2); c = std::rotl(c, ROT3);
 					return (a + b) ^ c;
 				}
 				uint32_t ranrot32hetbig::raw32() {
@@ -686,7 +687,7 @@ namespace PractRand {
 					for (unsigned long i = 0; i < LAG2; i++) {
 						uint16_t a = buffer[i + LAG1 - LAG1];
 						uint16_t b = buffer[i + LAG1 - LAG2];
-						a = rotate16(a, SH1); b = rotate16(b, SH2); prev += rotate16(prev, SH3);
+						a = std::rotl(a, SH1); b = std::rotl(b, SH2); prev += std::rotl(prev, SH3);
 						uint16_t product = a * (b | 1);
 						//product ^= product >> 8; // fixes BRank failure
 						prev ^= product;
@@ -696,7 +697,7 @@ namespace PractRand {
 					for (unsigned long i = LAG2; i < LAG1; i++) {
 						uint16_t a = buffer[i];
 						uint16_t b = buffer[i - LAG2];
-						a = rotate16(a, SH1); b = rotate16(b, SH2); prev += rotate16(prev, SH3);
+						a = std::rotl(a, SH1); b = std::rotl(b, SH2); prev += std::rotl(prev, SH3);
 						uint16_t product = a * (b | 1);
 						//product ^= product >> 8; // fixes BRank failure
 						prev ^= product;
@@ -721,7 +722,7 @@ namespace PractRand {
 					for (unsigned long i = 0; i < LAG2; i++) {
 						uint32_t a = buffer[i + LAG1 - LAG1];
 						uint32_t b = buffer[i + LAG1 - LAG2];
-						a = rotate32(a, SH1); b = rotate32(b, SH2); prev += rotate32(prev, SH3);
+						a = std::rotl(a, SH1); b = std::rotl(b, SH2); prev += std::rotl(prev, SH3);
 						uint32_t product = a * (b | 1);
 						//product ^= product >> 16; // fixes BRank failure
 						prev ^= product;
@@ -731,7 +732,7 @@ namespace PractRand {
 					for (unsigned long i = LAG2; i < LAG1; i++) {
 						uint32_t a = buffer[i];
 						uint32_t b = buffer[i - LAG2];
-						a = rotate32(a, SH1); b = rotate32(b, SH2); prev += rotate32(prev, SH3);
+						a = std::rotl(a, SH1); b = std::rotl(b, SH2); prev += std::rotl(prev, SH3);
 						uint32_t product = a * (b | 1);
 						//product ^= product >> 16; // fixes BRank failure
 						prev ^= product;
@@ -766,17 +767,17 @@ namespace PractRand {
 						tmp = buffer[0 + offset];
 						buffer[0 + offset] = buffer[1 + offset] + buffer[2 + offset];
 						buffer[1 + offset] = buffer[2 + offset] ^ tmp;
-						buffer[2 + offset] = rotate8(tmp, 3);
+						buffer[2 + offset] = std::rotl(tmp, 3);
 						offset = 3;
 						tmp = buffer[0 + offset];
 						buffer[0 + offset] = buffer[1 + offset] + buffer[2 + offset];
 						buffer[1 + offset] = buffer[2 + offset] ^ tmp;
-						buffer[2 + offset] = rotate8(tmp, 4);
+						buffer[2 + offset] = std::rotl(tmp, 4);
 						offset = 6;
 						tmp = buffer[0 + offset];
 						buffer[0 + offset] = buffer[1 + offset] + buffer[2 + offset];
 						buffer[1 + offset] = buffer[2 + offset] ^ tmp;
-						buffer[2 + offset] = rotate8(tmp, 5);
+						buffer[2 + offset] = std::rotl(tmp, 5);
 						//buffer[0] += buffer[3]; buffer[3] += buffer[6]; buffer[7] += buffer[4]; buffer[4] += buffer[1];
 						i++;
 						if (i >= quality) break;
@@ -784,17 +785,17 @@ namespace PractRand {
 						tmp = buffer[3 + offset];
 						buffer[3 + offset] = buffer[6 + offset] + buffer[2 + offset];
 						buffer[6 + offset] = buffer[0 + offset] ^ tmp;
-						buffer[0 + offset] = rotate8(tmp, 3);
+						buffer[0 + offset] = std::rotl(tmp, 3);
 						offset = 1;
 						tmp = buffer[3 + offset];
 						buffer[3 + offset] = buffer[6 + offset] + buffer[2 + offset];
 						buffer[6 + offset] = buffer[0 + offset] ^ tmp;
-						buffer[0 + offset] = rotate8(tmp, 4);
+						buffer[0 + offset] = std::rotl(tmp, 4);
 						offset = 2;
 						tmp = buffer[3 + offset];
 						buffer[3 + offset] = buffer[6 + offset] + buffer[2 + offset];
 						buffer[6 + offset] = buffer[0 + offset] ^ tmp;
-						buffer[0 + offset] = rotate8(tmp, 5);
+						buffer[0 + offset] = std::rotl(tmp, 5);
 					}
 					/*
 						9 outputs per buffer, revised version
@@ -830,14 +831,14 @@ namespace PractRand {
 					for (int i = 0; i < 8; i++) buffer[i] = state[i];
 					for (int i = 0; i < quality; i++) {
 						// matrix is 2x2x2 this time ; sure that's an extra dimension, but it's still smaller
-						buffer[0] += buffer[1]; buffer[1] += buffer[2]; buffer[2] += buffer[3]; buffer[3] ^= buffer[0]; buffer[0] = rotate8(buffer[0], 3);
-						buffer[4] += buffer[5]; buffer[5] += buffer[6]; buffer[6] += buffer[7]; buffer[7] ^= buffer[4]; buffer[5] = rotate8(buffer[5], 3);
+						buffer[0] += buffer[1]; buffer[1] += buffer[2]; buffer[2] += buffer[3]; buffer[3] ^= buffer[0]; buffer[0] = std::rotl(buffer[0], 3);
+						buffer[4] += buffer[5]; buffer[5] += buffer[6]; buffer[6] += buffer[7]; buffer[7] ^= buffer[4]; buffer[5] = std::rotl(buffer[5], 3);
 						if (++i >= quality) break;
-						buffer[0] += buffer[2]; buffer[2] += buffer[4]; buffer[4] ^= buffer[6]; buffer[6] += buffer[0]; buffer[0] = rotate8(buffer[0], 5);
-						buffer[1] += buffer[3]; buffer[3] += buffer[5]; buffer[5] ^= buffer[7]; buffer[7] += buffer[1]; buffer[5] = rotate8(buffer[5], 4);
+						buffer[0] += buffer[2]; buffer[2] += buffer[4]; buffer[4] ^= buffer[6]; buffer[6] += buffer[0]; buffer[0] = std::rotl(buffer[0], 5);
+						buffer[1] += buffer[3]; buffer[3] += buffer[5]; buffer[5] ^= buffer[7]; buffer[7] += buffer[1]; buffer[5] = std::rotl(buffer[5], 4);
 						if (++i >= quality) break;
-						buffer[0] += buffer[4]; buffer[4] ^= buffer[1]; buffer[1] += buffer[5]; buffer[5] += buffer[0]; buffer[1] = rotate8(buffer[1], 4);
-						buffer[2] += buffer[6]; buffer[6] ^= buffer[3]; buffer[3] += buffer[7]; buffer[7] += buffer[2]; buffer[3] = rotate8(buffer[3], 3);
+						buffer[0] += buffer[4]; buffer[4] ^= buffer[1]; buffer[1] += buffer[5]; buffer[5] += buffer[0]; buffer[1] = std::rotl(buffer[1], 4);
+						buffer[2] += buffer[6]; buffer[6] ^= buffer[3]; buffer[3] += buffer[7]; buffer[7] += buffer[2]; buffer[3] = std::rotl(buffer[3], 3);
 					}
 					for (int i = 0; i < 8; i++) buffer[i] += state[i];
 					/*

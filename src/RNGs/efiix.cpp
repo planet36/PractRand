@@ -1,3 +1,4 @@
+#include <bit>
 #include <cstring>
 #include <string>
 #include <cstdint>
@@ -40,31 +41,31 @@ std::string PractRand::RNGs::Polymorphic::efiix64x48::get_name() const { return 
 	indirection_table[c % INDIRECTION_SIZE] = iterated; \
 	iteration_table[i++ % ITERATION_SIZE] = old; \
 	a = b + c; \
-	b = c ^ rotate ## BITS(iterated, BITS / 2); \
-	c = indirect + rotate ## BITS(old, SHIFT_AMOUNT); \
+	b = c ^ std::rotl(iterated, BITS / 2); \
+	c = indirect + std::rotl(old, SHIFT_AMOUNT); \
 	return iterated + indirect;
 
 
 //#define EFIIX_ALGORITHM(BITS, SHIFT_AMOUNT) \
-	Word old = rotate ## BITS(a, 2) ^ b; \
+	Word old = std::rotl(a, 2) ^ b; \
 	Word iterated = iteration_table[i % ITERATION_SIZE]; \
 	Word indirect = indirection_table[c % INDIRECTION_SIZE]; \
 	indirection_table[c % INDIRECTION_SIZE] = iterated; \
 	iteration_table[i % ITERATION_SIZE] = old; \
 	a = b + i++; \
 	b = c + old; \
-	c = indirect + rotate ## BITS(c, SHIFT_AMOUNT); \
+	c = indirect + std::rotl(c, SHIFT_AMOUNT); \
 	return iterated + indirect;
 
 //#define EFIIX_ALGORITHM(BITS, SHIFT_AMOUNT) \
 	Word iterated = iteration_table[i % ITERATION_SIZE]; \
 	Word indirect = indirection_table[c % INDIRECTION_SIZE]; \
 	indirection_table[c % INDIRECTION_SIZE] = iterated + a; \
-	iteration_table[i % ITERATION_SIZE] = rotate ## BITS(indirect, b % BITS); \
+	iteration_table[i % ITERATION_SIZE] = std::rotl(indirect, b % BITS); \
 	Word old = a ^ b; \
 	a = b + i++; \
 	b = c + indirect; \
-	c = old + rotate ## BITS(c, SHIFT_AMOUNT); \
+	c = old + std::rotl(c, SHIFT_AMOUNT); \
 	return b ^ iterated;
 
 #define EFIIX_ALGORITHM(BITS, SHIFT_AMOUNT) \
@@ -75,7 +76,7 @@ std::string PractRand::RNGs::Polymorphic::efiix64x48::get_name() const { return 
 	Word old = a ^ b; \
 	a = b + i++; \
 	b = c + indirect; \
-	c = old + rotate ## BITS(c, SHIFT_AMOUNT); \
+	c = old + std::rotl(c, SHIFT_AMOUNT); \
 	return b ^ iterated;
 //current algorithm
 //perfect statistically (unless ITERATION_SIZE and BITS are both very small), reasonably fast
@@ -153,7 +154,7 @@ std::string PractRand::RNGs::Polymorphic::efiix64x48::get_name() const { return 
 	Word old = a ^ b; \
 	a = b + i++; \
 	b = c + indirect; \
-	c = old + rotate ## BITS(c, SHIFT_AMOUNT); \
+	c = old + std::rotl(c, SHIFT_AMOUNT); \
 	if (DO_RET) return b ^ iterated;
 
 
@@ -321,8 +322,8 @@ Some oddities related to empirical quality vs parameterization visible there at 
 	for (unsigned long w = 0; w < 64; w++) raw ## BITS(); \
 	seeder.raw64(); s1 += seeder.raw64(); s2 += seeder.raw64(); \
 	s1 ^= a; s2 ^= b; \
-	if (BITS < 32) {raw ## BITS(); raw ## BITS(); s1 = rotate64(s1, BITS) ^ a; s2 = rotate64(s2, BITS) ^ b;} \
-	if (BITS < 16) {raw ## BITS(); raw ## BITS(); s1 = rotate64(s1, BITS) ^ a; s2 = rotate64(s2, BITS) ^ b;} \
+	if (BITS < 32) {raw ## BITS(); raw ## BITS(); s1 = std::rotl(s1, BITS) ^ a; s2 = std::rotl(s2, BITS) ^ b;} \
+	if (BITS < 16) {raw ## BITS(); raw ## BITS(); s1 = std::rotl(s1, BITS) ^ a; s2 = std::rotl(s2, BITS) ^ b;} \
 	raw ## BITS(); raw ## BITS(); \
 	seeder.seed(s1, s2); \
 	for (unsigned long w = 0; w < INDIRECTION_SIZE; w++) indirection_table[w] ^= Word(seeder.raw64()); \

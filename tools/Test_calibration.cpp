@@ -963,7 +963,7 @@ void count_hash_deviation() {
 		uint64_t counts2[65536] = { 0 };
 		long uniques = 0;
 		for (long x = 0; x < 65536; x++) {
-			uint16_t hashed = x + PractRand::Internals::rotate16(x+y*0, 8);
+			uint16_t hashed = x + std::rotl(uint16_t(x+y*0), 8);
 			counts[hashed]++;
 			if (!counts2[hashed]++) uniques++;
 		}

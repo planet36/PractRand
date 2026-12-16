@@ -1,3 +1,4 @@
+#include <bit>
 #include <string>
 #include <cstdint>
 #include "PractRand/rng_basics.h"
@@ -33,7 +34,7 @@ uint64_t PractRand::RNGs::Raw::mrc64::raw64() {
 	//*
 	old = a * K; // this one is currently the official mrc64 algorithm, usable at 16, 32, and 64 bits
 	a = b + counter++;
-	b = rotate64(b, SHIFT) ^ old;
+	b = std::rotl(b, SHIFT) ^ old;
 	return old + a;//*/
 
 	/*
@@ -96,7 +97,7 @@ uint32_t PractRand::RNGs::Raw::mrc32::raw32() {
 
 	old = a * K; // this one is currently the official mrc32 algorithm
 	a = b + counter++;
-	b = rotate32(b, SHIFT) ^ old;
+	b = std::rotl(b, SHIFT) ^ old;
 	return old + a;//*/
 
 	//old = a;
@@ -168,7 +169,7 @@ uint16_t PractRand::RNGs::Raw::mrc16::raw16() {
 
 	old = a * K; // this one is currently the official mrc16 algorithm, usable at 16, 32, and 64 bits
 	a = b + counter++;
-	b = rotate16(b, SHIFT) ^ old;
+	b = std::rotl(b, SHIFT) ^ old;
 	return old + a;//*/
 }
 void PractRand::RNGs::Raw::mrc16::seed(uint64_t seed_low, uint64_t seed_high) {
