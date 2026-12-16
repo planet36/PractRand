@@ -120,14 +120,14 @@ void PractRand::RNGs::Raw::jsf32::walk_state(StateWalkingObject *walker) {
 }
 void PractRand::RNGs::Raw::jsf32::self_test() {
 	Raw::jsf32 rng;
-	rng.seed(0ull);
+	rng.seed(0ul);
 	if (rng.raw32() != 0x1a9b6c07) issue_error("jsf32::self_test() failed(a0)");
 	if (rng.raw32() != 0x9a550895) issue_error("jsf32::self_test() failed(a1)");
 	if (rng.raw32() != 0xf12be876) issue_error("jsf32::self_test() failed(a2)");
 	if (rng.raw32() != 0x0902ba19) issue_error("jsf32::self_test() failed(a3)");
 	if (rng.raw32() != 0x20f1a244) issue_error("jsf32::self_test() failed(a4)");
 
-	rng.seed(0x9a550895ull);
+	rng.seed(0x9a550895ul);
 	if (rng.raw32() != 0x11eac194) issue_error("jsf32::self_test() failed(b0)");
 	if (rng.raw32() != 0x42165952) issue_error("jsf32::self_test() failed(b1)");
 
