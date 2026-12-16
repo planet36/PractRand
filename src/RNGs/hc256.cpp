@@ -1,3 +1,4 @@
+#include <bit>
 #include <cstring>
 #include <string>
 #include <cstdint>
@@ -19,7 +20,6 @@ void PractRand::RNGs::Polymorphic::hc256::seed(vRNG *seeder_rng) { implementatio
 
 //raw:
 PractRand::RNGs::Raw::hc256::~hc256() {std::memset(this, 0, sizeof(*this));}
-#define rotr(x,n) (((x)>>(n))|((x)<<(32-(n))))
 
 #define h1(x,y) { \
 	uint8_t a,b,c,d; \
@@ -40,8 +40,8 @@ PractRand::RNGs::Raw::hc256::~hc256() {std::memset(this, 0, sizeof(*this));}
 }
 #define step_A(u,v,a,b,c,d,m){ \
 	uint32_t tem0,tem1,tem2,tem3; \
-	tem0 = rotr((v),23); \
-	tem1 = rotr((c),10); \
+	tem0 = std::rotr((v),23); \
+	tem1 = std::rotr((c),10); \
 	tem2 = ((v) ^ (c)) & 0x3ff; \
 	(u) += (b)+(tem0^tem1)+Q[tem2]; \
 	(a) = (u); \
@@ -50,8 +50,8 @@ PractRand::RNGs::Raw::hc256::~hc256() {std::memset(this, 0, sizeof(*this));}
 }
 #define step_B(u,v,a,b,c,d,m){ \
 	uint32_t tem0,tem1,tem2,tem3; \
-	tem0 = rotr((v),23); \
-	tem1 = rotr((c),10); \
+	tem0 = std::rotr((v),23); \
+	tem1 = std::rotr((c),10); \
 	tem2 = ((v) ^ (c)) & 0x3ff; \
 	(u) += (b)+(tem0^tem1)+P[tem2]; \
 	(a) = (u); \
@@ -154,18 +154,18 @@ void PractRand::RNGs::Raw::hc256::self_test() {
 	if (checksums[15] != 0xa9c08937) issue_error("hc256::self_test() failed");
 }
 
-#define f1(x) (rotr((x),7) ^ rotr((x),18) ^ ((x) >> 3))
-#define f2(x) (rotr((x),17) ^ rotr((x),19) ^ ((x) >> 10))
+#define f1(x) (std::rotr((x),7) ^ std::rotr((x),18) ^ ((x) >> 3))
+#define f2(x) (std::rotr((x),17) ^ std::rotr((x),19) ^ ((x) >> 10))
 #define f(a,b,c,d) (f2((a)) + (b) + f1((c)) + (d))
 #define feedback_1(u,v,b,c) { \
 	uint32_t tem0,tem1,tem2; \
-	tem0 = rotr((v),23); tem1 = rotr((c),10); \
+	tem0 = std::rotr((v),23); tem1 = std::rotr((c),10); \
 	tem2 = ((v) ^ (c)) & 0x3ff; \
 	(u) += (b)+(tem0^tem1)+Q[tem2]; \
 }
 #define feedback_2(u,v,b,c) { \
 	uint32_t tem0,tem1,tem2; \
-	tem0 = rotr((v),23); tem1 = rotr((c),10); \
+	tem0 = std::rotr((v),23); tem1 = std::rotr((c),10); \
 	tem2 = ((v) ^ (c)) & 0x3ff; \
 	(u) += (b)+(tem0^tem1)+P[tem2]; \
 }
