@@ -126,7 +126,7 @@ namespace PractRand {
 	public:
 		PrintingStateWalker() : first(true) {}
 		virtual void handle(bool   &v) { pre(); outbuf << v; }
-		virtual void handle(Uint8  &v) { pre(); outbuf << v; }
+		virtual void handle(Uint8  &v) { pre(); outbuf << static_cast<unsigned int>(v); }
 		virtual void handle(Uint16 &v) { pre(); outbuf << v; }
 		virtual void handle(Uint32 &v) { pre(); outbuf << v; }
 		virtual void handle(Uint64 &v) { pre(); outbuf << v; }
