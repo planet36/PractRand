@@ -1,3 +1,4 @@
+#include <bit>
 #include <string>
 //#include <ostream>
 #include <sstream>
@@ -1809,7 +1810,7 @@ void PractRand::Tests::DistC6::init( PractRand::RNGs::vRNG *known_good ) {
 			tmp[i] = reorder_bits(reorder_codes(transform_bitcount(i)));
 		}
 		for (int i = 0; i < 256; i++) {
-			lookup_table[i] = tmp[count_ones8(i)];
+			lookup_table[i] = tmp[std::popcount(uint8_t(i))];
 		}
 	}
 	warmup = length-1;
@@ -1834,10 +1835,10 @@ void PractRand::Tests::DistC6::test_blocks(TestBlock *data, int numblocks) {
 		if (!ENABLE_8_BIT_BYPASS || unitsL) while (max2 > i) {
 			int bits;
 			switch (unitsL) {
-				case 0: bits = count_ones8 (data->as8 [i]); break;
-				case 1: bits = count_ones16(data->as16[i]); break;
-				case 2: bits = count_ones32(data->as32[i]); break;
-				case 3: bits = count_ones64(data->as64[i]); break;
+				case 0: bits = std::popcount(data->as8 [i]); break;
+				case 1: bits = std::popcount(data->as16[i]); break;
+				case 2: bits = std::popcount(data->as32[i]); break;
+				case 3: bits = std::popcount(data->as64[i]); break;
 				default: {
 					issue_error();
 					bits=0;//just to make the compiler happy
@@ -1868,52 +1869,52 @@ void PractRand::Tests::DistC6::test_blocks(TestBlock *data, int numblocks) {
 				counts.increment(index);
 			}
 			else for (; i < max; ) {
-				index = _advance_index(index, lookup_table[count_ones8 (data->as8 [i++])]);
+				index = _advance_index(index, lookup_table[std::popcount(data->as8 [i++])]);
 				counts.increment(index);
-				index = _advance_index(index, lookup_table[count_ones8 (data->as8 [i++])]);
+				index = _advance_index(index, lookup_table[std::popcount(data->as8 [i++])]);
 				counts.increment(index);
-				index = _advance_index(index, lookup_table[count_ones8 (data->as8 [i++])]);
+				index = _advance_index(index, lookup_table[std::popcount(data->as8 [i++])]);
 				counts.increment(index);
-				index = _advance_index(index, lookup_table[count_ones8 (data->as8 [i++])]);
+				index = _advance_index(index, lookup_table[std::popcount(data->as8 [i++])]);
 				counts.increment(index);
 			}
 		}
 		break;
 		case 1: {//16bit
 			for (; i < max; ) {
-				index = _advance_index(index, lookup_table[count_ones16(data->as16[i++])]);
+				index = _advance_index(index, lookup_table[std::popcount(data->as16[i++])]);
 				counts.increment(index);
-				index = _advance_index(index, lookup_table[count_ones16(data->as16[i++])]);
+				index = _advance_index(index, lookup_table[std::popcount(data->as16[i++])]);
 				counts.increment(index);
-				index = _advance_index(index, lookup_table[count_ones16(data->as16[i++])]);
+				index = _advance_index(index, lookup_table[std::popcount(data->as16[i++])]);
 				counts.increment(index);
-				index = _advance_index(index, lookup_table[count_ones16(data->as16[i++])]);
+				index = _advance_index(index, lookup_table[std::popcount(data->as16[i++])]);
 				counts.increment(index);
 			}
 		}
 		break;
 		case 2: {//32bit
 			for (; i < max; ) {
-				index = _advance_index(index, lookup_table[count_ones32(data->as32[i++])]);
+				index = _advance_index(index, lookup_table[std::popcount(data->as32[i++])]);
 				counts.increment(index);
-				index = _advance_index(index, lookup_table[count_ones32(data->as32[i++])]);
+				index = _advance_index(index, lookup_table[std::popcount(data->as32[i++])]);
 				counts.increment(index);
-				index = _advance_index(index, lookup_table[count_ones32(data->as32[i++])]);
+				index = _advance_index(index, lookup_table[std::popcount(data->as32[i++])]);
 				counts.increment(index);
-				index = _advance_index(index, lookup_table[count_ones32(data->as32[i++])]);
+				index = _advance_index(index, lookup_table[std::popcount(data->as32[i++])]);
 				counts.increment(index);
 			}
 		}
 		break;
 		case 3: {//64bit
 			for (; i < max; ) {
-				index = _advance_index(index, lookup_table[count_ones64(data->as64[i++])]);
+				index = _advance_index(index, lookup_table[std::popcount(data->as64[i++])]);
 				counts.increment(index);
-				index = _advance_index(index, lookup_table[count_ones64(data->as64[i++])]);
+				index = _advance_index(index, lookup_table[std::popcount(data->as64[i++])]);
 				counts.increment(index);
-				index = _advance_index(index, lookup_table[count_ones64(data->as64[i++])]);
+				index = _advance_index(index, lookup_table[std::popcount(data->as64[i++])]);
 				counts.increment(index);
-				index = _advance_index(index, lookup_table[count_ones64(data->as64[i++])]);
+				index = _advance_index(index, lookup_table[std::popcount(data->as64[i++])]);
 				counts.increment(index);
 			}
 		}
@@ -2220,7 +2221,7 @@ void PractRand::Tests::BCFN::get_results(std::vector<TestResult> &results) {
 			double p1 = 0.5 - 0.5 * chance_balanced;
 			double p1L = std::log(p1), p0L = std::log(1-p1);
 			for (int i = 0; i < probs.size(); i++) {
-				int b = count_ones32(i);
+				int b = std::popcount(uint32_t(i));
 				probs[i] = std::exp(p1L * b + p0L * (tbits-b));
 			}
 		}
@@ -2326,10 +2327,10 @@ void PractRand::Tests::BCFN::test_blocks(TestBlock *data, int numblocks) {
 		numblocks -= 1;
 	}
 	if (mode == 2) while (warmup[4]) {//alternating, mode == 2
-#define GET_BITS8(pos)  (count_ones8 (data[0].as8 [i+(pos)]) - 4)
-#define GET_BITS16(pos) (count_ones16(data[0].as16[i+(pos)]) - 8)
-#define GET_BITS32(pos) (count_ones32(data[0].as32[i+(pos)]) - 16)
-#define GET_BITS64(pos) (count_ones64(data[0].as64[i+(pos)]) - 32)
+#define GET_BITS8(pos)  (std::popcount(data[0].as8 [i+(pos)]) - 4)
+#define GET_BITS16(pos) (std::popcount(data[0].as16[i+(pos)]) - 8)
+#define GET_BITS32(pos) (std::popcount(data[0].as32[i+(pos)]) - 16)
+#define GET_BITS64(pos) (std::popcount(data[0].as64[i+(pos)]) - 32)
 #define HANDLE_BITS(level,var,x) if (true){tmp=(var-(x&1))>>31;cur[level]=((cur[level]<<1)-tmp)&mask[level];if (warmup[level]) warmup[level]--; else counts[level].increment(cur[level]);}
 		switch (unitsL2) {
 		case 0: {
@@ -2386,10 +2387,10 @@ void PractRand::Tests::BCFN::test_blocks(TestBlock *data, int numblocks) {
 		if (!numblocks) return;
 	}
 	else if (mode==1) while (warmup[4]) {//unbalanced, mode == 1
-#define GET_BITS8(pos)  (count_ones8 (data[0].as8 [i+(pos)]) - 4)
-#define GET_BITS16(pos) (count_ones16(data[0].as16[i+(pos)]) - 8)
-#define GET_BITS32(pos) (count_ones32(data[0].as32[i+(pos)]) - 16)
-#define GET_BITS64(pos) (count_ones64(data[0].as64[i+(pos)]) - 32)
+#define GET_BITS8(pos)  (std::popcount(data[0].as8 [i+(pos)]) - 4)
+#define GET_BITS16(pos) (std::popcount(data[0].as16[i+(pos)]) - 8)
+#define GET_BITS32(pos) (std::popcount(data[0].as32[i+(pos)]) - 16)
+#define GET_BITS64(pos) (std::popcount(data[0].as64[i+(pos)]) - 32)
 #define HANDLE_BITS(level,var) if (true){tmp=var>>31;cur[level]=((cur[level]<<1)-tmp)&mask[level];if (warmup[level]) warmup[level]--; else counts[level].increment(cur[level]);}
 		switch (unitsL2) {
 			case 0: {
@@ -2446,10 +2447,10 @@ void PractRand::Tests::BCFN::test_blocks(TestBlock *data, int numblocks) {
 		if (!numblocks) return;
 	}
 	else if (mode == 0) while (warmup[4]) {//balanced, mode == 0
-#define GET_BITS8(pos)  (count_ones8 (data[0].as8 [i+(pos)]) - 4)
-#define GET_BITS16(pos) (count_ones16(data[0].as16[i+(pos)]) - 8)
-#define GET_BITS32(pos) (count_ones32(data[0].as32[i+(pos)]) - 16)
-#define GET_BITS64(pos) (count_ones64(data[0].as64[i+(pos)]) - 32)
+#define GET_BITS8(pos)  (std::popcount(data[0].as8 [i+(pos)]) - 4)
+#define GET_BITS16(pos) (std::popcount(data[0].as16[i+(pos)]) - 8)
+#define GET_BITS32(pos) (std::popcount(data[0].as32[i+(pos)]) - 16)
+#define GET_BITS64(pos) (std::popcount(data[0].as64[i+(pos)]) - 32)
 #define HANDLE_BITS(level,var) if (var){tmp=var>>31;cur[level]=((cur[level]<<1)-tmp)&mask[level];if (warmup[level]) warmup[level]--; else counts[level].increment(cur[level]);}
 		switch (unitsL2) {
 			case 0: {
@@ -5003,13 +5004,13 @@ void PractRand::Tests::Transforms::classify128to8::test_blocks(TestBlock *data, 
 
 		word0 = data->as64[i + 0];
 		word1 = data->as64[i + 1];
-		count0 = count_ones64(word0 ^ xc0) + count_ones64(word1 ^ xc0);
-		count1 = count_ones64(word0 ^ xc1) + count_ones64(word1 ^ xc1);
-		count2 = count_ones64(word0 ^ xc2) + count_ones64(word1 ^ xc2);
-		count3 = count_ones64(word0 ^ xc3) + count_ones64(word1 ^ xc3);
-		count4 = count_ones64(word0 ^ xc4) + count_ones64(word1 ^ xc4);
-		count5 = count_ones64(word0 ^ xc5) + count_ones64(word1 ^ xc5);
-		internal_count0 = count_ones64(word0); internal_count1 = count_ones64(word1);
+		count0 = std::popcount(word0 ^ xc0) + std::popcount(word1 ^ xc0);
+		count1 = std::popcount(word0 ^ xc1) + std::popcount(word1 ^ xc1);
+		count2 = std::popcount(word0 ^ xc2) + std::popcount(word1 ^ xc2);
+		count3 = std::popcount(word0 ^ xc3) + std::popcount(word1 ^ xc3);
+		count4 = std::popcount(word0 ^ xc4) + std::popcount(word1 ^ xc4);
+		count5 = std::popcount(word0 ^ xc5) + std::popcount(word1 ^ xc5);
+		internal_count0 = std::popcount(word0); internal_count1 = std::popcount(word1);
 		count6 = 64 - internal_count0 + internal_count1;
 		count7 = internal_count0 + internal_count1;
 		out = lookup_indirect[rand & 1][count0] << 7; rand >>= 1;
@@ -5026,13 +5027,13 @@ void PractRand::Tests::Transforms::classify128to8::test_blocks(TestBlock *data, 
 
 		word0 = data->as64[i + 0];
 		word1 = data->as64[i + 1];
-		count0 = count_ones64(word0 ^ xc0) + count_ones64(word1 ^ xc0);
-		count1 = count_ones64(word0 ^ xc1) + count_ones64(word1 ^ xc1);
-		count2 = count_ones64(word0 ^ xc2) + count_ones64(word1 ^ xc2);
-		count3 = count_ones64(word0 ^ xc3) + count_ones64(word1 ^ xc3);
-		count4 = count_ones64(word0 ^ xc4) + count_ones64(word1 ^ xc4);
-		count5 = count_ones64(word0 ^ xc5) + count_ones64(word1 ^ xc5);
-		internal_count0 = count_ones64(word0); internal_count1 = count_ones64(word1);
+		count0 = std::popcount(word0 ^ xc0) + std::popcount(word1 ^ xc0);
+		count1 = std::popcount(word0 ^ xc1) + std::popcount(word1 ^ xc1);
+		count2 = std::popcount(word0 ^ xc2) + std::popcount(word1 ^ xc2);
+		count3 = std::popcount(word0 ^ xc3) + std::popcount(word1 ^ xc3);
+		count4 = std::popcount(word0 ^ xc4) + std::popcount(word1 ^ xc4);
+		count5 = std::popcount(word0 ^ xc5) + std::popcount(word1 ^ xc5);
+		internal_count0 = std::popcount(word0); internal_count1 = std::popcount(word1);
 		count6 = 64 - internal_count0 + internal_count1;
 		count7 = internal_count0 + internal_count1;
 		out = lookup_indirect[rand & 1][count0] << 7; rand >>= 1;

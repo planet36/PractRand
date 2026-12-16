@@ -1,3 +1,4 @@
+#include <bit>
 #include <cstdio>
 #include <cstdlib>
 #include <cmath>
@@ -171,7 +172,7 @@ double fake_bcfn2(PractRand::RNGs::vRNG *known_good, int tbits, uint64_t n, doub
 	std::vector<uint64_t> table; table.resize(size, 0);
 	std::vector<double> probs; probs.resize(size);
 	for (uint32_t i = 0; i < size; i++) {
-		int ones = count_ones32(i);
+		int ones = std::popcount(i);
 		probs[i] = std::pow(p, ones) * std::pow(1-p, tbits-ones);
 	}
 	n = (n + 3) >> 3;
@@ -267,8 +268,8 @@ uint64_t generate_binomial_dist(PractRand::RNGs::vRNG *known_good, uint64_t samp
 	}
 	uint32_t len = sample_length;
 	uint32_t rv = 0;
-	for (; len >= 32; len -= 32) rv +=count_ones32(known_good->raw32());
-	for (; len >= 8; len -= 8) rv += count_ones8(known_good->raw8());
+	for (; len >= 32; len -= 32) rv +=std::popcount(known_good->raw32());
+	for (; len >= 8; len -= 8) rv += std::popcount(known_good->raw8());
 	for (; len >= 1; len -= 1) rv += known_good->raw32() & 1;
 	return rv;
 }

@@ -1,3 +1,4 @@
+#include <bit>
 #include <ctime>
 #include <cstdio>
 #include <string>
@@ -259,7 +260,7 @@ namespace PractRand {
 			int64_t rv;
 			rv = (raw64_a >> (64 - 56)); //a 56-bit integer
 			rv += ((raw64_a & 15) + ((raw64_a >> 4) & 15)) << (56 - 4);//sum of two 4-bit integers
-			rv += uint64_t(PractRand::Internals::count_ones64(raw64_b)) << (56 - 1);//sum of 64 1-bit integers
+			rv += uint64_t(std::popcount(raw64_b)) << (56 - 1);//sum of 64 1-bit integers
 			static const uint64_t HIGHEST =
 				1 * ((1ull << 56) - 1) + //a 56-bit integer
 				2 * (15ull << (56-4)) +     //2 4-bit integers, left-shifted by 56-4=52
@@ -286,8 +287,8 @@ namespace PractRand {
 			int64_t rv;
 			rv = (raw64_a >> (64 - 56)); //a 56-bit integer
 			rv += (raw64_a & 255) << (56 - 8);//an 8-bit integer
-			rv += uint64_t(PractRand::Internals::count_ones64(raw64_b)) << (56 - 2);//sum of 64 1-bit integers, ostensibly, but treat as sum of 64 2-bit integers instead
-			rv += uint64_t(PractRand::Internals::count_ones64(raw64_c) + PractRand::Internals::count_ones64(raw64_d) + PractRand::Internals::count_ones64(raw64_e)) << (56 - 1);//sum of 192 1-bit integers, ostensibly, but treat as the sum of 128 1-bit integers instead
+			rv += uint64_t(std::popcount(raw64_b)) << (56 - 2);//sum of 64 1-bit integers, ostensibly, but treat as sum of 64 2-bit integers instead
+			rv += uint64_t(std::popcount(raw64_c) + std::popcount(raw64_d) + std::popcount(raw64_e)) << (56 - 1);//sum of 192 1-bit integers, ostensibly, but treat as the sum of 128 1-bit integers instead
 			static const uint64_t HIGHEST =
 				1 *  ((1ull << 56) - (1ull << (56 - 56))) +//a 56-bit integer
 				1 *  ((1ull << 56) - (1ull << (56 - 8))) + //an 8-bit integers, left-shifted by 56-8=48
@@ -399,7 +400,7 @@ namespace PractRand {
 				std::printf("};\n");
 			}
 			//*/
-			int index = count_ones64(raw64_b);
+			int index = std::popcount(raw64_b);
 			double f = static_cast<int64_t>(raw64_a);
 			double f2 = f * f;
 			double rv = gaussian_table_order0[index] + gaussian_table_order1[index] * f;
@@ -511,7 +512,7 @@ namespace PractRand {
 				std::printf("};\n");
 			}
 			//*/
-			int index = count_ones64(raw64_b);
+			int index = std::popcount(raw64_b);
 			double f = static_cast<int64_t>(raw64_a);
 			double f2 = f * f;
 			double rv = gaussian_table_order0[index] + gaussian_table_order1[index] * f + gaussian_table_order2[index] * f2;
@@ -637,7 +638,7 @@ namespace PractRand {
 			}
 			//*/
 			double f = static_cast<int64_t>(raw64_a);
-			int index = count_ones64(raw64_b);
+			int index = std::popcount(raw64_b);
 			double f2 = f * f;
 			double f3 = f * f2;
 			double rv = gaussian_table_order0[index] + gaussian_table_order1[index] * f + gaussian_table_order2[index] * f2 + gaussian_table_order3[index] * f3;
@@ -1054,7 +1055,7 @@ namespace PractRand {
 				index = (indeces >> (GAUSSIAN_CDF_TABLE_SIZE_L2 * 2)) & (GAUSSIAN_CDF_TABLE_SIZE - 1);
 				rv += primary_gaussian_cdf_table[index];
 
-				rv += (count_ones64(a) + count_ones64(b) - 64);
+				rv += (std::popcount(a) + std::popcount(b) - 64);
 				rv *= 0.174077655955697838;// 1 * 1 + 128 * 0.25 = 33 ; 1/sqrt(33) = 0.174077655955697838
 				return rv;
 			}

@@ -185,6 +185,7 @@ namespace PractRand {
 			7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7,//14
 			7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7,//15
 		};
+#if 0
 #if defined __GNUC__
 		int count_ones8(uint8_t a) {
 			return __builtin_popcount(a);
@@ -249,6 +250,7 @@ namespace PractRand {
 			return uint8_t(a);
 		}
 #endif
+#endif // std::popcount replaced count_ones8, 16, 32, and 64
 
 #if defined __GNUC__
 		//todo: add a version number requirement

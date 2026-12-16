@@ -1,5 +1,7 @@
 #pragma once
 
+#include <bit>
+
 namespace PractRand {
 	namespace Tests {
 		class NearSeq : public TestBaseclass {
@@ -152,23 +154,23 @@ namespace PractRand {
 				if (BITS_PER_BLOCK < WORD_BITS) value &= Word((1ull << BITS_PER_BLOCK) - 1);
 #pragma GCC diagnostic pop
 				if (BITS_PER_BLOCK <= MAX_LOOKUP_L2) return lookup_table1[value];
-				else if (BITS_PER_BLOCK <= 16) return lookup_table1[count_ones16(value)];
-				else if (BITS_PER_BLOCK <= 32) return lookup_table1[count_ones32(value)];
-				else return lookup_table1[count_ones64(value)];
+				else if (BITS_PER_BLOCK <= 16) return lookup_table1[std::popcount(uint16_t(value))];
+				else if (BITS_PER_BLOCK <= 32) return lookup_table1[std::popcount(uint32_t(value))];
+				else return lookup_table1[std::popcount(value)];
 			}
 			int32_t _lookup1(Word value) const {
 				using namespace PractRand::Internals;
 				if (BITS_PER_BLOCK <= MAX_LOOKUP_L2) return lookup_table1[value];
-				else if (BITS_PER_BLOCK <= 16) return lookup_table1[count_ones16(value)];
-				else if (BITS_PER_BLOCK <= 32) return lookup_table1[count_ones32(value)];
-				else return lookup_table1[count_ones64(value)];
+				else if (BITS_PER_BLOCK <= 16) return lookup_table1[std::popcount(uint16_t(value))];
+				else if (BITS_PER_BLOCK <= 32) return lookup_table1[std::popcount(uint32_t(value))];
+				else return lookup_table1[std::popcount(value)];
 			}
 			uint32_t _lookup2(Word value) const {
 				using namespace PractRand::Internals;
 				if (BITS_PER_BLOCK <= MAX_LOOKUP_L2) return lookup_table2[value];
-				else if (BITS_PER_BLOCK <= 16) return lookup_table2[count_ones16(value)];
-				else if (BITS_PER_BLOCK <= 32) return lookup_table2[count_ones32(value)];
-				else return lookup_table2[count_ones64(value)];
+				else if (BITS_PER_BLOCK <= 16) return lookup_table2[std::popcount(uint16_t(value))];
+				else if (BITS_PER_BLOCK <= 32) return lookup_table2[std::popcount(uint32_t(value))];
+				else return lookup_table2[std::popcount(value)];
 			}
 			void analyze_block(Word block_value, long &bucket, int bucket_bit, long &hdist) const {
 #pragma GCC diagnostic push

@@ -14,6 +14,7 @@ namespace PractRand {
 		static inline uint16_t rotate(uint16_t value, int bits) { return rotate16(value, bits); }
 		static inline uint32_t rotate(uint32_t value, int bits) { return rotate32(value, bits); }
 		static inline uint64_t rotate(uint64_t value, int bits) { return rotate64(value, bits); }
+#if 0 // std::popcount replaced these
 		int count_ones8(uint8_t a);// now known as popcount, change name, add alias?
 		int count_ones16(uint16_t a);
 		int count_ones32(uint32_t a);
@@ -22,6 +23,7 @@ namespace PractRand {
 		inline int count_ones_(uint16_t a) { return count_ones16(a); }
 		inline int count_ones_(uint32_t a) { return count_ones32(a); }
 		inline int count_ones_(uint64_t a) { return count_ones64(a); }
+#endif
 		uint8_t  reverse_bits8(uint8_t);
 		uint16_t reverse_bits16(uint16_t);
 		uint32_t reverse_bits32(uint32_t);

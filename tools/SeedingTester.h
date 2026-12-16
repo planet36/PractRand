@@ -1,5 +1,7 @@
 #pragma once
 
+#include <bit>
+
 /*class Seeder_MetaRNG : public PractRand::RNGs::vRNG64 {
 public:
 	PractRand::RNGs::Polymorphic::hc256 known_good;
@@ -518,7 +520,7 @@ public:
 	}
 	int hamming_distance(const uint8_t *message1, const uint8_t *message2, int n) {
 		uint32_t sum = 0;
-		for (int i = 0; i < n; i++) sum += PractRand::Internals::count_ones8(message1[i] ^ message2[i]);
+		for (int i = 0; i < n; i++) sum += std::popcount(uint8_t(message1[i] ^ message2[i]));
 		return sum;
 	}
 	bool check_conflict(const std::vector<uint8_t> &message) {
