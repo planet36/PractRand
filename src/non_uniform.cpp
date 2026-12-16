@@ -18,7 +18,7 @@
 
 /*
 
-Currently the only non-uniform distribution supported is the Gaussian distribution.  
+Currently the only non-uniform distribution supported is the Gaussian distribution.
 I've written algorithms for transforming raw random bits to gaussian based upon:
 	1. summing small integers (via popcount and/or bit twiddling)
 		does not work well - it takes more than you'd expect to produce decent distribution of common events, and a shockingly large number to produce decent distributions of rare events
@@ -29,9 +29,9 @@ I've written algorithms for transforming raw random bits to gaussian based upon:
 	4. non-linear indexed CDF-based lookup tables, with 2nd or 3rd order fit within each bucket
 		a bit slower than #2, but it handles rare events well, and uses the smallest tables yet (1st order fit just isn't good enough, 2nd order is decent, but 3rd is significantly better; I haven't tried 4th, but don't expect it to help that much)
 
-	...and various hybrids of the above and others.  
-	The general take-home is that summing is really bad at producing rare events properly.  
-		But decent at correcting subtle imperfections other than lack of rare events.  
+	...and various hybrids of the above and others.
+	The general take-home is that summing is really bad at producing rare events properly.
+		But decent at correcting subtle imperfections other than lack of rare events.
 
 	to try next:
 		tripple-lookup version of generate_gaussian_popcount_lookup_linear() and generate_gaussian_popcount_lookup_quadratic()
@@ -167,35 +167,35 @@ namespace PractRand {
 		/*
 		notes on summing uniform distributions to produce gaussians:
 			these notes aren't of much relevance to this code, just stuck here because, where else would I put them?
-	
+
 		1. This aproach uses integer and bitwise math to produce large integer values that are approximately gaussian in distribution, which then gets converted to floating point type and normalized.
-		This is generally less accurate and slower than use of table-based methods.  
-		Sometimes it is less accurate and slower than use of the Box-Muller algorithm or its cousins.  
-		However, this does has some advantages.  
-		Most other algorithms require at least one of the following: 
+		This is generally less accurate and slower than use of table-based methods.
+		Sometimes it is less accurate and slower than use of the Box-Muller algorithm or its cousins.
+		However, this does has some advantages.
+		Most other algorithms require at least one of the following:
 			table lookups, usually with multi-kilobyte tables
 			logarithms, trig functions, square roots, and other relatively complex functions
-			variable number of random bits consumed per random gaussian produced (and the complex structure and/or flow control that causes that).  
+			variable number of random bits consumed per random gaussian produced (and the complex structure and/or flow control that causes that).
 		If those requirements are particularly awkward for you, but you have fast basic integer and bitwise operations (ideally including popcount), then this approach could be useful for you.
-		But overall, this method underperforms.  
+		But overall, this method underperforms.
 
-		2. Adding up full numbers isn't going to be enough.  It takes too many to get remotely decent results.  
+		2. Adding up full numbers isn't going to be enough.  It takes too many to get remotely decent results.
 		Instead, use popcount or regular bitwise operations to treat raw PRNG output as packed arrays of large numbers of very small uniformly distributed integers.
-		Unfortunately, even that isn't enough if you want the tails to work well.  
-		Sum 64 uniform distributions and you would think the would be good up to ~8 standard devaitions.  
-		It's not.  Technically, yes, it can produce results 8 sigma out.  But it does so at a rate massively different from the expected rate.  
-		In reality, it's only good out 2.5 to 5.0 sigma depending upon how low your standards are and what kind of uniform distributions you summed.  
+		Unfortunately, even that isn't enough if you want the tails to work well.
+		Sum 64 uniform distributions and you would think the would be good up to ~8 standard devaitions.
+		It's not.  Technically, yes, it can produce results 8 sigma out.  But it does so at a rate massively different from the expected rate.
+		In reality, it's only good out 2.5 to 5.0 sigma depending upon how low your standards are and what kind of uniform distributions you summed.
 
-		3. You can't use just one size of integer.  At least two are needed, preferably more.  
-		Specifically, you need a ton of very small integers (1 bit each if your hardware has fast popcounts) to get enough integers.  
+		3. You can't use just one size of integer.  At least two are needed, preferably more.
+		Specifically, you need a ton of very small integers (1 bit each if your hardware has fast popcounts) to get enough integers.
 			While a 1-bit integer is worth less than a 2-bit integer for this purpose...
-				if it's not one of the 3 largest integers being summed, then 4 1-bit integers is worth about the same as any 3 larger integers.  
+				if it's not one of the 3 largest integers being summed, then 4 1-bit integers is worth about the same as any 3 larger integers.
 				so 1-bit is best for getting enough integers summed unless you can somehow sum 48 larger integers in the same time as popcount64(random64()) would take
 		And you also need a large integer to get the resolution of the result down to an acceptable level
-			If you want to frequently max out the resolution of your resulting floating point values, then your large integer size needs to exceed the size of the floating point mantissa you're targetting.  
-			Even if you don't want to max out FP resolution, you probably still need more resolution than straight popcounts can provide.  
-		Additionally, if you use only a single such large number (common for performance reasons), and your small numbers are only 1 bit each (recommended), then you will need one or two more uniformly distributed randon integers of intermediate sizes - one of at least 4 bits, and ideally another of at least 2 bits.  
-			These extras greatly improve how quickly the important central region of your distribution converges towards gaussian.  
+			If you want to frequently max out the resolution of your resulting floating point values, then your large integer size needs to exceed the size of the floating point mantissa you're targetting.
+			Even if you don't want to max out FP resolution, you probably still need more resolution than straight popcounts can provide.
+		Additionally, if you use only a single such large number (common for performance reasons), and your small numbers are only 1 bit each (recommended), then you will need one or two more uniformly distributed randon integers of intermediate sizes - one of at least 4 bits, and ideally another of at least 2 bits.
+			These extras greatly improve how quickly the important central region of your distribution converges towards gaussian.
 
 		4. When adding integers with different numbers of bits, the smaller ones should be left-shifted so that their highest bits are in the same position as the highest bits of the largest integers.
 			This is based upon the sizes of the integers before summing.
@@ -209,15 +209,15 @@ namespace PractRand {
 		5. Estimating quality relative to number and size of uniform integers being summed, assuming you follow the shifting rules from #4 above:
 
 		Quality is divided in to 3 components: resolution, curvature, and tail
-			resolution determines how common duplicate results are, how many possible distinct results there are in any given range.  
+			resolution determines how common duplicate results are, how many possible distinct results there are in any given range.
 			curvature is how accurate the relative frequency of results within 2.5 standard deviations of the mean are
-			tail determines how accurate the frequency of results far from the mean are.  
-		Resolution is almost entirely determined by the number of bits in the largest integer used.  Other tricks can help, but usually aren't worth the effort.  
-			To a first order approximation, call resolution exactly equal to the number of bits in the largest integer summed, up until it exceeds the mantissa of the floating point format being converted to at the end.  
-			Resolution continues improving after that point (because results close to 0 have more resolution), but gains past that point are minimal.  
-		Curvature is hard to quantify, but... 
-			if you meet the requirements for good Resolution, then your Curvature quality will be much better than your Tail quality provided that your summing includes at least 2 integers with 4 or more bits and at least 3 integers with 2 or more bits.  
-		Tail quality is generally the hardest to achieve.  
+			tail determines how accurate the frequency of results far from the mean are.
+		Resolution is almost entirely determined by the number of bits in the largest integer used.  Other tricks can help, but usually aren't worth the effort.
+			To a first order approximation, call resolution exactly equal to the number of bits in the largest integer summed, up until it exceeds the mantissa of the floating point format being converted to at the end.
+			Resolution continues improving after that point (because results close to 0 have more resolution), but gains past that point are minimal.
+		Curvature is hard to quantify, but...
+			if you meet the requirements for good Resolution, then your Curvature quality will be much better than your Tail quality provided that your summing includes at least 2 integers with 4 or more bits and at least 3 integers with 2 or more bits.
+		Tail quality is generally the hardest to achieve.
 			Q^2 = (number of uniform integers of 2 bits or larger size being summed) + 0.75 * (number of 1-bit integers being summed)
 			if Q^2 is less than 10, minor rate discrepancies will begin by 1.8 sigma, moderate rate discrepancies will begin by 3.0 sigma, and major rate discrepancies will begin by 3.5 sigma
 			if Q^2 is less than 30, minor rate discrepancies will begin by 3.0 sigma, moderate rate discrepancies will begin by 3.9 sigma, and major rate discrepancies will begin by 4.5 sigma
@@ -236,22 +236,22 @@ namespace PractRand {
 			return double(rv) * SCALE;//constant, adjusting the standard deviation to 1.0
 		}
 
-		That converts 128 uniform random bits in to a double-precision floating-point value with (approximately) normal gaussian distribution.  
+		That converts 128 uniform random bits in to a double-precision floating-point value with (approximately) normal gaussian distribution.
 		It's got a lot of flaws:
-			the rarest possible event it can produce is only 8.327 standard deviations from the mean (1-in-a-trillion events are produced, but 1-in-a-quadrillion events are not), 
+			the rarest possible event it can produce is only 8.327 standard deviations from the mean (1-in-a-trillion events are produced, but 1-in-a-quadrillion events are not),
 				perhaps more importantly, events rarer than about 1 in 1,000 tend to occur less often than they should
 					at 3 sigma it's quite subtle, at 4 sigma it's small but noticable, at 5 sigma it's a major discrepancy, at 6 sigma events are occuring at 10% the frequency they should ; it only gets worse past there
-			the mean is 3.4e-18 off from 0, 
-			a few discrepencies like that.  
+			the mean is 3.4e-18 off from 0,
+			a few discrepencies like that.
 			But it's not terrible.
 
-		Note the popcount64 call.  
-			That should be replaced with an appropriate compiler intrinsic in most cases (__builtin_popcountl on gcc, __popcnt64 on MSVC, etc).  
+		Note the popcount64 call.
+			That should be replaced with an appropriate compiler intrinsic in most cases (__builtin_popcountl on gcc, __popcnt64 on MSVC, etc).
 			If none are available for the target instruction set, it can be emulated in software but that will weaken the (already rather limited) advantages of this method.
 			In PractRand, this is called count_ones
 
-		If you wanted a higher quality variant, give it more bits.  
-			The most effective use of more bits is usually to simply treat all the extras as 1-bit integers to sum up using popcount.  
+		If you wanted a higher quality variant, give it more bits.
+			The most effective use of more bits is usually to simply treat all the extras as 1-bit integers to sum up using popcount.
 
 		*/
 		double generate_gaussian_popcount_sum(Uint64 raw64_a, Uint64 raw64_b) {
@@ -654,22 +654,22 @@ namespace PractRand {
 //#define ERROR_CHECK_TRAPEZOIDISM // SLOW, disable when not debugging trapezoidism
 //#define GENERATE_ZIGGURAT_STUFF
 			/*
-				There are 3 tunables that impact performance and table size here.  
-				The first is the number of stripes.  
-					More stripes means fewer retries, and a higher rate of using the fast path.  
-					However, it also means more cache and other resources used.  
-				The second is FP_type.  
-					If it's float (32 bit floating point type) instead of double (64 bit FP type) then less cache gets used.  
-					However, various minor numerical errors get worse.  Especially if the number of stripes is large.  
-					I would suggest it be set to double during calibration even if it will be float at run-time.  
-					That way errors accumulating in the calibration process will be smaller.  
-				The third is ENABLE_TRAPEZOIDISM.  
-					If it's disabled, the slow path rate will be comparable to the retry rate, a major source of mispredicted branches and slower math.  
-					If it's enabled, the slow path rate will be comparable to the tail rate, rare cases with little impact on performance.  
-					However, there are two costs to enabling it.  
+				There are 3 tunables that impact performance and table size here.
+				The first is the number of stripes.
+					More stripes means fewer retries, and a higher rate of using the fast path.
+					However, it also means more cache and other resources used.
+				The second is FP_type.
+					If it's float (32 bit floating point type) instead of double (64 bit FP type) then less cache gets used.
+					However, various minor numerical errors get worse.  Especially if the number of stripes is large.
+					I would suggest it be set to double during calibration even if it will be float at run-time.
+					That way errors accumulating in the calibration process will be smaller.
+				The third is ENABLE_TRAPEZOIDISM.
+					If it's disabled, the slow path rate will be comparable to the retry rate, a major source of mispredicted branches and slower math.
+					If it's enabled, the slow path rate will be comparable to the tail rate, rare cases with little impact on performance.
+					However, there are two costs to enabling it.
 					One is that the stripe_extra_width is needed, making tables ~50% larger ; not as bad as doubling stripes, but significant
-					The other is that the fast path requires two extra multiplies, an extra addition, and an extra conversion from integer to floating point.  
-					On my test system, it tends to be a net loss in performance, so it's disabled by default.  
+					The other is that the fast path requires two extra multiplies, an extra addition, and an extra conversion from integer to floating point.
+					On my test system, it tends to be a net loss in performance, so it's disabled by default.
 
 				These numbers are for when tapezoidism is disabled, and FP_type is double:
 	                           paths
@@ -686,16 +686,16 @@ namespace PractRand {
 				1024     99.57%  0.23%   0.01%   0.19%    125.5   4 M steps, 7e-14 deviation
 				2048     99.77%  0.12%   0.00%   0.10%    97.1    15 M steps, 1e-13 deviation
 
-				Stripes is the same value as NUM_STRIPES.  
-				The paths are percentages of calls that take those paths on the first try.  
-				Speed is millions of gaussians generated per second on my current test system.  
-				Refinement is how many steps it took to partition things in to stripes decently.  
-				And deviation is how decent the results were (as the standard deviation of the population of stripe areas).  
+				Stripes is the same value as NUM_STRIPES.
+				The paths are percentages of calls that take those paths on the first try.
+				Speed is millions of gaussians generated per second on my current test system.
+				Refinement is how many steps it took to partition things in to stripes decently.
+				And deviation is how decent the results were (as the standard deviation of the population of stripe areas).
 
-				I would recommend 64, 128, or 256 stripes.  Possibly 32 if using ENABLE_TRAPEZOIDISM.  
-				Below 64 the branch misprediction rate is a bit high.  Past 256, cache misses reduced performance.  
-				Remember that real world circumstances care more than benchmarks about resources like cache, TLB, branch prediction resources, etc.  
-				Because most code that uses gaussian random numbers actually uses to do something, which also needs such resources for its own purposes.  
+				I would recommend 64, 128, or 256 stripes.  Possibly 32 if using ENABLE_TRAPEZOIDISM.
+				Below 64 the branch misprediction rate is a bit high.  Past 256, cache misses reduced performance.
+				Remember that real world circumstances care more than benchmarks about resources like cache, TLB, branch prediction resources, etc.
+				Because most code that uses gaussian random numbers actually uses to do something, which also needs such resources for its own purposes.
 			*/
 #if defined GENERATE_ZIGGURAT_STUFF
 			static FP_type stripe_width[NUM_STRIPES + 1];
@@ -1040,7 +1040,7 @@ namespace PractRand {
 				return true;
 			}
 		}
-		double generate_gaussian_high_quality(Uint64 a, Uint64 b, Uint64 c) {//same thing, but adding a 
+		double generate_gaussian_high_quality(Uint64 a, Uint64 b, Uint64 c) {//same thing, but adding a
 			using namespace PractRand::Tests;
 
 			if (true) {

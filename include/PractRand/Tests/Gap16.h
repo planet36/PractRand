@@ -10,7 +10,7 @@ namespace PractRand {
 
 			virtual void test_blocks(TestBlock *data, int numblocks);
 		protected:
-			enum { 
+			enum {
 				SIZE1 = 1<<9, //handles very short lags, tracks sets of (1 << SET1_SHIFT) gaps
 				SIZE2 = 1<<14, //handles medium lags, tracks each set of (1 << SET2_SHIFT) gaps
 				SIZE3 = 1<<14, //handles very long, very rare lags, tracks each set of (1 << SET3_SHIFT) gaps (VERY rare cases go to extreme_lags instead)
@@ -73,16 +73,16 @@ namespace PractRand {
 		};
 		/*
 			lessons from LimitedGap64Prototype:
-		
-			Gap tests significantly larger than 16 bits are viable with enough sacrifices.  
-			But full 64 bit gaps aren't viable unless you're testing thousands of terabytes.  
-			No one set of parameters from the above is good for a wide range of test lengths.  
-			Fortunately, TOTAL_BITS (and thus CHECK_BITS) can be implemented for multiple values simultaneously efficiently.  
+
+			Gap tests significantly larger than 16 bits are viable with enough sacrifices.
+			But full 64 bit gaps aren't viable unless you're testing thousands of terabytes.
+			No one set of parameters from the above is good for a wide range of test lengths.
+			Fortunately, TOTAL_BITS (and thus CHECK_BITS) can be implemented for multiple values simultaneously efficiently.
 			I'm currently looking at 3 variants:
-				small memory (4 to 8 megabtes) with 8 ZERO_BITS and INDEX_BITS set to 18 or 9, and TOTAL_BITS varying from 32 to 64, 
-				medium memory (~128 megabytes), with 10 ZERO_BITS and INDEX_BITS set to 23 or so, and TOTAL_BITS varying from 36 to 64, 
-				and large memory (2 gigabytes) with 12 ZERO_BITS and INDEX_BITS set to 27 or so, and TOTAL_BITS varying from 40 to 64.  
-			The larger ones aren't as much better as you might expect, but still can reach usable 64 bit gaps faster than the smaller ones, though may be useless on test runs less than a few gigabytes.  
+				small memory (4 to 8 megabtes) with 8 ZERO_BITS and INDEX_BITS set to 18 or 9, and TOTAL_BITS varying from 32 to 64,
+				medium memory (~128 megabytes), with 10 ZERO_BITS and INDEX_BITS set to 23 or so, and TOTAL_BITS varying from 36 to 64,
+				and large memory (2 gigabytes) with 12 ZERO_BITS and INDEX_BITS set to 27 or so, and TOTAL_BITS varying from 40 to 64.
+			The larger ones aren't as much better as you might expect, but still can reach usable 64 bit gaps faster than the smaller ones, though may be useless on test runs less than a few gigabytes.
 			Currently expected useful test length vs TOTAL_BITS vs test size:
 				TOTAL_BITS		min test length for 100 gaps, given small memory		same for medium memory			same for large memory
 				36								2**29 bytes								2**30 bytes						n/a
@@ -95,7 +95,7 @@ namespace PractRand {
 				64								2**55? bytes							2**51? bytes					2**47? bytes
 
 			time has passed, later thoughts:
-				1. chi-squared test results on this were kinda weird.  They could work, but it was a bit counterintuitive when they would vs when they wouoldn't.  
+				1. chi-squared test results on this were kinda weird.  They could work, but it was a bit counterintuitive when they would vs when they wouoldn't.
 				2. how much of what Gap16 catches can be caught by this?
 				3. tradeoffs of the check_bits approach compared to the FPF/FPG/FPM approach?  mixing the two?
 
@@ -137,15 +137,15 @@ namespace PractRand {
 		class GapUniversal1 : public TestBaseclass {
 			/*
 				Basically just the the test described in "A Universal Statistical Test for Random Bit Generators" by Ueli Maurer, appeared Journal of Cryptography, vol. 5, no. 2, 1992, pp. 89
-				The only real changes are those necessary to integrate it in to PractRand, plus some disabled code in init() to calculate the constants it uses.  
-				This implementation operates on 16 bit values (L=16) and discards the first 65536*10 of those in warmup (Q=655360).  
+				The only real changes are those necessary to integrate it in to PractRand, plus some disabled code in init() to calculate the constants it uses.
+				This implementation operates on 16 bit values (L=16) and discards the first 65536*10 of those in warmup (Q=655360).
 
-				Ultimately the algorithm itself is just a weaker variation of the classic gap test.  Of course the paper isn't just the algorithm but also arguments about what kind of bias if can detect.  
-				If I'm reading it correctly, it basically say that this can find any possible bias provided that the RNG is imperfect and is equivalent to a nondeterministic state machine with no more than 65536 states.  
+				Ultimately the algorithm itself is just a weaker variation of the classic gap test.  Of course the paper isn't just the algorithm but also arguments about what kind of bias if can detect.
+				If I'm reading it correctly, it basically say that this can find any possible bias provided that the RNG is imperfect and is equivalent to a nondeterministic state machine with no more than 65536 states.
 					...the agument might be okay, but that's not really anything I care about, unless it could be scaled up to much drastically larger state sizes (it can't)
-				However, there is one detail of interest to me: compared to normal gap tests, this represents the observed gap distribution as a single real number - the mean of the logs of the gap distances.  
-					Which makes it weaker than classic gap tests (which typically use a chi-squared test on different ranges of gap distances), 
-					but uses far less space for the gap distribution, making possible innovations that would otherwise have been infeasible.  
+				However, there is one detail of interest to me: compared to normal gap tests, this represents the observed gap distribution as a single real number - the mean of the logs of the gap distances.
+					Which makes it weaker than classic gap tests (which typically use a chi-squared test on different ranges of gap distances),
+					but uses far less space for the gap distribution, making possible innovations that would otherwise have been infeasible.
 			*/
 		public:
 			virtual void init(PractRand::RNGs::vRNG *known_good);
@@ -167,24 +167,24 @@ namespace PractRand {
 		/*
 			same as GapUniversal1, but this time I added a bunch of optimizations and innovations:
 				1. It now stores the position of previously observed values in 32 bits instead of 64 - some additional stuff is needed to correctly handle large gap values because of that, but it's worthwhile
-					I stole this optimization from my own pre-existing gap tests variations.  
-				2. It now uses multiplication of gap values instead of summing logs of gap values.  This is a big deal for performance, but requires a little extra work to keep everything working properly.  
-					A fairly obvious optimization, I'd be surprised if no one else has done it, though I haven't actually seen or heard of anyone else doing it.  
-				3. It no longer needs extensive warmup.  I'm not sure how useful it is on short data streams, but it at least produces sane results without discarding any data, and with a minimum useful stream length no worse than the 1 KB that PractRand treats as the minimum possible stream length.  
-					Gap tests have long had a problem with requiring discarded data at the start (or end), I've tried several things in the past to fix that, but this is my most complete fix yet.  
-					I think I've heard of others trying a number of things too, none of which were much good.  
-					So overall I'm pretty happy with this atm, even though I don't expect much utility from it.  
+					I stole this optimization from my own pre-existing gap tests variations.
+				2. It now uses multiplication of gap values instead of summing logs of gap values.  This is a big deal for performance, but requires a little extra work to keep everything working properly.
+					A fairly obvious optimization, I'd be surprised if no one else has done it, though I haven't actually seen or heard of anyone else doing it.
+				3. It no longer needs extensive warmup.  I'm not sure how useful it is on short data streams, but it at least produces sane results without discarding any data, and with a minimum useful stream length no worse than the 1 KB that PractRand treats as the minimum possible stream length.
+					Gap tests have long had a problem with requiring discarded data at the start (or end), I've tried several things in the past to fix that, but this is my most complete fix yet.
+					I think I've heard of others trying a number of things too, none of which were much good.
+					So overall I'm pretty happy with this atm, even though I don't expect much utility from it.
 
 			Two variations to try to improve sensitivity suggest themselves:
-				1. the gap-product could be tracked on a per-value basis.  
+				1. the gap-product could be tracked on a per-value basis.
 						Straightforward
 						the larger cache footprint would hurt a lot
 						the data would have to be combined on shorter runs (elmininating all advantages) for testability reasons
-						even on longer runs I think it would only make a difference on a few PRNGs.  
+						even on longer runs I think it would only make a difference on a few PRNGs.
 						OVERALL: bad idea
 				2. the gap-product could be tracked on a per-low-bits-of-gap basis (or per-high-bits, or per-middle-bits? ... both low and high bits seperately?)
 						Gathering the data is easy... not 100% sure about evaluating it
-						The cache footprint wouldn't necessarily increase a lot? just 256 or so seperate gap products would probably be enough.  
+						The cache footprint wouldn't necessarily increase a lot? just 256 or so seperate gap products would probably be enough.
 						the data would have to be combined on shorter runs (elmininating all advantages) for testability reasons
 						OVERALL: decent and straightforward
 
@@ -212,7 +212,7 @@ namespace PractRand {
 							so also try: with the masking, do numerous short runs to determine at least roughly what that curve looks like - unfortunately, more than just powers of 2 will be needed since the data must be applicable to all regions, so the hits won't conform to a neat picture
 						OVERALL: possibly excessive?
 
-				If integrating in to FPG/FPM, #2 would work well, but the bitfields for #3 would be utterly impossible.  
+				If integrating in to FPG/FPM, #2 would work well, but the bitfields for #3 would be utterly impossible.
 		*/
 		public:
 			virtual void init(PractRand::RNGs::vRNG *known_good);
@@ -238,7 +238,7 @@ namespace PractRand {
 
 		class GapUniversal3 : public TestBaseclass {
 			/*
-				Like the above GapUniversal2, but with variation #2 from its comments applied.  
+				Like the above GapUniversal2, but with variation #2 from its comments applied.
 			*/
 		public:
 			virtual void init(PractRand::RNGs::vRNG *known_good);

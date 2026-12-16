@@ -35,7 +35,7 @@ namespace PractRand {
 				};
 			}
 		}
-		
+
 		namespace Polymorphic {
 			namespace NotRecommended {
 				class mt19937 : public vRNG32 {

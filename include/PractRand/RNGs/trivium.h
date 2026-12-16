@@ -23,7 +23,7 @@ namespace PractRand {
 				static void self_test();
 			};
 		}
-		
+
 		namespace Polymorphic {
 			class trivium : public vRNG64 {
 				PRACTRAND__POLYMORPHIC_RNG_BASICS_H(trivium)

@@ -904,7 +904,7 @@ namespace PractRand {
 					}
 					}*/
 				}
-				//else if (!bit_offset && 
+				//else if (!bit_offset &&
 				else {
 					if (!zeroed) clear_rectangle(x, x + bits, y, y + 1);
 					for (long i = 0; i < bits; i++) {

@@ -543,7 +543,7 @@ namespace PractRand {
 				}
 				void BaysDurhamShuffle64::seed(Uint64 seed_low, Uint64 seed_high) {
 					base_rng->seed(seed_low, seed_high);
-					for (int i = 0; i <= index_mask; i++) 
+					for (int i = 0; i <= index_mask; i++)
 						table[i] = base_rng->raw64();
 					for (int i = 0; i <= index_mask; i++) {raw64();raw64();}
 				}
@@ -572,7 +572,7 @@ namespace PractRand {
 				}
 				void BaysDurhamShuffle32::seed(Uint64 seed_low, Uint64 seed_high) {
 					base_rng->seed(seed_low, seed_high);
-					for (int i = 0; i <= index_mask; i++) 
+					for (int i = 0; i <= index_mask; i++)
 						table[i] = base_rng->raw32();
 					for (int i = 0; i <= index_mask; i++)  {raw32();raw32();}
 				}
@@ -601,7 +601,7 @@ namespace PractRand {
 				}
 				void BaysDurhamShuffle16::seed(Uint64 seed_low, Uint64 seed_high) {
 					base_rng->seed(seed_low, seed_high);
-					for (int i = 0; i <= index_mask; i++) 
+					for (int i = 0; i <= index_mask; i++)
 						table[i] = base_rng->raw32();
 					for (int i = 0; i <= index_mask; i++)  {raw16();raw16();}
 				}
@@ -630,7 +630,7 @@ namespace PractRand {
 				}
 				void BaysDurhamShuffle8::seed(Uint64 seed_low, Uint64 seed_high) {
 					base_rng->seed(seed_low, seed_high);
-					for (int i = 0; i <= index_mask; i++) 
+					for (int i = 0; i <= index_mask; i++)
 						table[i] = base_rng->raw32();
 					for (int i = 0; i <= index_mask; i++)  {raw8();raw8();}
 				}

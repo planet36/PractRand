@@ -82,7 +82,7 @@ namespace PractRand {
 		const char *buffer;
 		std::size_t max_size;
 		std::size_t size_used;
-		DeserializingStateWalker( const char *buffer_, std::size_t max_size_ ) 
+		DeserializingStateWalker( const char *buffer_, std::size_t max_size_ )
 			: buffer(buffer_), max_size(max_size_), size_used(0)
 		{}
 		Uint8 pop8() {
@@ -290,7 +290,7 @@ namespace PractRand {
 			return double(raw >> 11) * double(1.0 / 9007199254740992.0);
 			/*
 				Pros:
-					Fast.  Simple.  Reasonable.  
+					Fast.  Simple.  Reasonable.
 				Cons:
 					the mean is NOT 0.5, but instead 0.49999999999999994448884876874217
 						pretty much all possible solutions make the output range [0.0-1.0] instead of [0.0-1.0)
@@ -611,7 +611,7 @@ namespace PractRand {
 #endif
 	}
 	bool initialize_PractRand() {
-		if (!AutoSeeder::initialized) 
+		if (!AutoSeeder::initialized)
 			AutoSeeder::initialize();
 		union {
 			Uint64 as64[1];

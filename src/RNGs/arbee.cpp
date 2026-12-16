@@ -42,9 +42,9 @@ Uint64 PractRand::RNGs::Raw::arbee::raw64() {
 	return d;//*/
 
 	// modified slightly
-	//  1. a counter was added to impose a minimum cycle length.  It probably won't ever matter in practice, but people like that, and it didn't hurt too much, and I wanted to do something to make sure zero states were fine anyway.  
-	//  2. I changed the subtraction to an addition instead.  That's better for LEA on x86, an in my experience subtraction isn't likely to help this sort of thing.  Really this change was mostly pointless though.  
-	//  3. shift constants were adjusted to maximize performance in -ttseed64 mode, as that most closely approximates what we want for add_entropy calls.  In order to make this feasible, I reduced the number of output skipped in seeding down to 5 for a first pass, then 6 once I had a number of candidates.  I didn't test all possibilities exhaustively though, just maybe a few hundred of the more likely-seeming triples.  
+	//  1. a counter was added to impose a minimum cycle length.  It probably won't ever matter in practice, but people like that, and it didn't hurt too much, and I wanted to do something to make sure zero states were fine anyway.
+	//  2. I changed the subtraction to an addition instead.  That's better for LEA on x86, an in my experience subtraction isn't likely to help this sort of thing.  Really this change was mostly pointless though.
+	//  3. shift constants were adjusted to maximize performance in -ttseed64 mode, as that most closely approximates what we want for add_entropy calls.  In order to make this feasible, I reduced the number of output skipped in seeding down to 5 for a first pass, then 6 once I had a number of candidates.  I didn't test all possibilities exhaustively though, just maybe a few hundred of the more likely-seeming triples.
 	//			the resulting best shift triple was {21,39,28}, there was a tie for 2nd place between {13,5,34} and {43,24,29}, and a rough tie for 4th between {45,11,37} and {39,16,35}
 	//*
 	Uint64 e = a + rotate(b, 21);//21

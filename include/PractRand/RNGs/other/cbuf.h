@@ -352,7 +352,7 @@ namespace PractRand {
 					std::string get_name() const;
 					void walk_state(StateWalkingObject *);
 				};
-				class mt19937_unhashed : public vRNG32 {// 
+				class mt19937_unhashed : public vRNG32 {//
 					PractRand::RNGs::Raw::NotRecommended::mt19937 implementation;//requires mt19937.h #included before fibonacci.h
 				public:
 					Uint32 raw32();

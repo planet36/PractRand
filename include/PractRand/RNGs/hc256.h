@@ -26,18 +26,18 @@ namespace PractRand {
 				}
 				void walk_state(StateWalkingObject *walker);
 
-				//The standard seeding algorithm for HC-256 uses a sequence 
-				//  of 16 numbers to seed the state.  The first 8 of those 
-				//  numbers are called the key and the last 8 are called the 
-				//  initialization vector.  Each number in the sequence is a 
-				//  32 bit value.  Seeding is very slow.  
+				//The standard seeding algorithm for HC-256 uses a sequence
+				//  of 16 numbers to seed the state.  The first 8 of those
+				//  numbers are called the key and the last 8 are called the
+				//  initialization vector.  Each number in the sequence is a
+				//  32 bit value.  Seeding is very slow.
 				void seed(Uint32 key_and_iv[16]);
 				void seed(Uint64 seed_low, Uint64 seed_high = 0);
 				void seed(vRNG *seeder_rng);
 				static void self_test();
 			};
 		}
-		
+
 		namespace Polymorphic {
 			class hc256 : public vRNG32 {
 				PRACTRAND__POLYMORPHIC_RNG_BASICS_H(hc256)

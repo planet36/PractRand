@@ -100,7 +100,7 @@ namespace PractRand {
 		static Uint32 pow_mod_N32(Uint32 x, Uint32 pow, Uint32 mod) {
 			if (x <= 1) return x;
 			if (pow == 0) return 1;
-	
+
 			pow -= 1;
 			if (pow == 0) return x;
 

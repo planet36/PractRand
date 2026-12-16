@@ -10,17 +10,17 @@ Things to configure in this file:
 
 /*
 1.  Endianness:
-	The choices are little-endian and big-endian.  x86 CPUs are little-endian, 
-as are ARM, ALPHA, and IA64/Itanium.  MIPs CPUs are big-endian, as are Sparcs, 
-PA-RISC, 68k, and almost all PPC and Power.  
-	See http://en.wikipedia.org/wiki/Endianness for more information.  
-	PractRand does not care about endianness for floating point values, only 
-for integer values, so if your CPU and FPU are at odds, go with the CPU.  
-	Exactly one of the two endiannesses must be defined or PractRand will not 
-compile.  If the wrong one is defined then PractRand will mostly still work, 
-though some kinds of things (particularly serialization) may not work 
-precisely as intended, and if the PractRands self-test function is called then 
-it may report an endianness error.  
+	The choices are little-endian and big-endian.  x86 CPUs are little-endian,
+as are ARM, ALPHA, and IA64/Itanium.  MIPs CPUs are big-endian, as are Sparcs,
+PA-RISC, 68k, and almost all PPC and Power.
+	See http://en.wikipedia.org/wiki/Endianness for more information.
+	PractRand does not care about endianness for floating point values, only
+for integer values, so if your CPU and FPU are at odds, go with the CPU.
+	Exactly one of the two endiannesses must be defined or PractRand will not
+compile.  If the wrong one is defined then PractRand will mostly still work,
+though some kinds of things (particularly serialization) may not work
+precisely as intended, and if the PractRands self-test function is called then
+it may report an endianness error.
 	Archiac endiannesses ("middle endian") are not supported.
 */
 #define PRACTRAND_TARGET_IS_LITTLE_ENDIAN 1
@@ -30,14 +30,14 @@ it may report an endianness error.
 
 /*
 2.  Thread-local-storage aka TLS
-	On Microsoft compilers define this as __declspec(thread).  On gcc it 
-should be __thread instead.  Borland and Intel C++ can use either.  
-	See http://en.wikipedia.org/wiki/Thread-local_storage for more 
-information.  
-	If your compiler does not support TLS or supports TLS by an interface 
-that is not compatible with PractRand then you can leave this one 
-undefined.  PractRand autoseeding will not work as well in multithreaded 
-programs, but it will still work.  
+	On Microsoft compilers define this as __declspec(thread).  On gcc it
+should be __thread instead.  Borland and Intel C++ can use either.
+	See http://en.wikipedia.org/wiki/Thread-local_storage for more
+information.
+	If your compiler does not support TLS or supports TLS by an interface
+that is not compatible with PractRand then you can leave this one
+undefined.  PractRand autoseeding will not work as well in multithreaded
+programs, but it will still work.
 */
 #if defined _MSC_VER
 #define PRACTRAND_THREAD_LOCAL_STORAGE __declspec(thread)
@@ -51,16 +51,16 @@ programs, but it will still work.
 
 /*
 3.  Integer type sizes - reconfigure if needed
-	If you know C/C++ programing this one should be self-explanatory.  The 
-default configuration should work for most 32 bit and 64 bit platforms.  
-If you are on a 16 bit or 8 bit platform then you will have to 
-reconfigure it.  PractRand does not use the C99 standard for this because 
-that is not yet standard for C++ (soon...), and some compilers I use do 
-not yet include the C99 integer size headers.  
-	If your compiler does not support 64 bit integers then PractRand can 
-not be built at all - many many things in PractRand require them.  
-	If this section is misconfigured then PractRand should fail to 
-compile with error messages about _compiletime_assert_integer_size.  
+	If you know C/C++ programing this one should be self-explanatory.  The
+default configuration should work for most 32 bit and 64 bit platforms.
+If you are on a 16 bit or 8 bit platform then you will have to
+reconfigure it.  PractRand does not use the C99 standard for this because
+that is not yet standard for C++ (soon...), and some compilers I use do
+not yet include the C99 integer size headers.
+	If your compiler does not support 64 bit integers then PractRand can
+not be built at all - many many things in PractRand require them.
+	If this section is misconfigured then PractRand should fail to
+compile with error messages about _compiletime_assert_integer_size.
 */
 namespace PractRand {
 	//typical for 32 and 64 bit compiler targets
@@ -88,38 +88,38 @@ namespace PractRand {
 	}
 }
 
-/* 
+/*
 4. Options to disable some exotic things
 
-Some code in PractRand uses various non-portable optimizations for 
-performance reasons.  At compile time, PractRand checks preprocessor 
-flags to determine which things are safe to use.  However, this could 
-be handled incorrectly resulting in compile errors, or for some 
-reason be undesirable in some cases.  So here are options to 
-forcefully disable those code paths.  
+Some code in PractRand uses various non-portable optimizations for
+performance reasons.  At compile time, PractRand checks preprocessor
+flags to determine which things are safe to use.  However, this could
+be handled incorrectly resulting in compile errors, or for some
+reason be undesirable in some cases.  So here are options to
+forcefully disable those code paths.
 
-There are currently two options here, one for disabling use of SIMD, 
-the other for disabling use of bitwise intrinsics.  
+There are currently two options here, one for disabling use of SIMD,
+the other for disabling use of bitwise intrinsics.
 
-Disabling the SIMD code is currently recommended - while disabled SIMD 
-slows down the ChaCha implementation significantly, it's still a good 
-idea because I haven't come up with a clean way to force a properly 
-aligned malloc to be used when appropriate.  I may have to have the 
-Raw::ChaCha class contain pointers at memory blocks instead of memory 
-blocks themselves, there doesn't seem to be any other way to allow a 
-sane interface.  
+Disabling the SIMD code is currently recommended - while disabled SIMD
+slows down the ChaCha implementation significantly, it's still a good
+idea because I haven't come up with a clean way to force a properly
+aligned malloc to be used when appropriate.  I may have to have the
+Raw::ChaCha class contain pointers at memory blocks instead of memory
+blocks themselves, there doesn't seem to be any other way to allow a
+sane interface.
 
-Disabling use of intrinsics is not recommended - so far as I know, 
-the code will avoid them any time it is appropriate to do so.  
+Disabling use of intrinsics is not recommended - so far as I know,
+the code will avoid them any time it is appropriate to do so.
 
-Enabling use of misaligned reads may be efficient on x86 and other 
-platforms that offer decent support for such, but slow on platforms 
-that have to emulate them via interrupts, crash on platforms that 
-don't support misaligned reads at all, or silently produce 
-incorrect results on platforms that do strange things with 
-misaligned addresses.  I don't think PractRand currently does 
-anything with misaligned addresses, but it has at times in the past 
-and may again at some point in the future.  
+Enabling use of misaligned reads may be efficient on x86 and other
+platforms that offer decent support for such, but slow on platforms
+that have to emulate them via interrupts, crash on platforms that
+don't support misaligned reads at all, or silently produce
+incorrect results on platforms that do strange things with
+misaligned addresses.  I don't think PractRand currently does
+anything with misaligned addresses, but it has at times in the past
+and may again at some point in the future.
 
 */
 

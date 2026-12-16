@@ -86,7 +86,7 @@ void PractRand::RNGs::Raw::sfc32::seed(Uint64 seed_low, Uint64 seed_high) {
 }
 void PractRand::RNGs::Raw::sfc32::seed_fast(Uint64 s) {
 	a = 0;
-	b = Uint32(s >> 0); 
+	b = Uint32(s >> 0);
 	c = Uint32(s >> 32);
 	counter = 1;
 	for (int i = 0; i < 8; i++) raw32();//8

@@ -2,10 +2,10 @@ namespace PractRand {
 	namespace Tests {
 		class DistC6 : public TestBaseclass {
 		public:
-			DistC6 ( int length_ = 9, int unitsL_ = 0, 
-				int bits_clipped_0_ = 1, 
-				int bits_clipped_1_ = 0, 
-				int bits_clipped_2_ = 0 ); 
+			DistC6 ( int length_ = 9, int unitsL_ = 0,
+				int bits_clipped_0_ = 1,
+				int bits_clipped_1_ = 0,
+				int bits_clipped_2_ = 0 );
 			virtual void init( PractRand::RNGs::vRNG *known_good );
 			virtual std::string get_name() const;
 			virtual void get_results ( std::vector<TestResult> &results );

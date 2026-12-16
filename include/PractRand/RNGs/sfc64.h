@@ -18,7 +18,7 @@ namespace PractRand {
 				void walk_state(StateWalkingObject *walker);
 			};
 		}
-		
+
 		namespace Polymorphic {
 			class sfc64 : public vRNG64 {
 				PRACTRAND__POLYMORPHIC_RNG_BASICS_H(sfc64)

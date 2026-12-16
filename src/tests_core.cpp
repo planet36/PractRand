@@ -128,17 +128,17 @@ double PractRand::Tests::RawTestCalibrationData_117::index_to_pvalue(double inde
 	return low + (high - low) * scale;
 }
 const double PractRand::Tests::RawTestCalibrationData_117::ref_p[117] = {
-	0.00001, 0.00002, 0.00005, 0.0001, 0.0002, 0.0005, 0.001, 0.002, 0.005, 
-	0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.10, 
-	0.11, 0.12, 0.13, 0.14, 0.15, 0.16, 0.17, 0.18, 0.19, 0.20, 
-	0.21, 0.22, 0.23, 0.24, 0.25, 0.26, 0.27, 0.28, 0.29, 0.30, 
-	0.31, 0.32, 0.33, 0.34, 0.35, 0.36, 0.37, 0.38, 0.39, 0.40, 
-	0.41, 0.42, 0.43, 0.44, 0.45, 0.46, 0.47, 0.48, 0.49, 0.50, 
-	0.51, 0.52, 0.53, 0.54, 0.55, 0.56, 0.57, 0.58, 0.59, 0.60, 
-	0.61, 0.62, 0.63, 0.64, 0.65, 0.66, 0.67, 0.68, 0.69, 0.70, 
-	0.71, 0.72, 0.73, 0.74, 0.75, 0.76, 0.77, 0.78, 0.79, 0.80, 
-	0.81, 0.82, 0.83, 0.84, 0.85, 0.86, 0.87, 0.88, 0.89, 0.90, 
-	0.91, 0.92, 0.93, 0.94, 0.95, 0.96,	0.97, 0.98, 0.99, 
+	0.00001, 0.00002, 0.00005, 0.0001, 0.0002, 0.0005, 0.001, 0.002, 0.005,
+	0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.10,
+	0.11, 0.12, 0.13, 0.14, 0.15, 0.16, 0.17, 0.18, 0.19, 0.20,
+	0.21, 0.22, 0.23, 0.24, 0.25, 0.26, 0.27, 0.28, 0.29, 0.30,
+	0.31, 0.32, 0.33, 0.34, 0.35, 0.36, 0.37, 0.38, 0.39, 0.40,
+	0.41, 0.42, 0.43, 0.44, 0.45, 0.46, 0.47, 0.48, 0.49, 0.50,
+	0.51, 0.52, 0.53, 0.54, 0.55, 0.56, 0.57, 0.58, 0.59, 0.60,
+	0.61, 0.62, 0.63, 0.64, 0.65, 0.66, 0.67, 0.68, 0.69, 0.70,
+	0.71, 0.72, 0.73, 0.74, 0.75, 0.76, 0.77, 0.78, 0.79, 0.80,
+	0.81, 0.82, 0.83, 0.84, 0.85, 0.86, 0.87, 0.88, 0.89, 0.90,
+	0.91, 0.92, 0.93, 0.94, 0.95, 0.96,	0.97, 0.98, 0.99,
 	0.995, 0.998, 0.999, 0.9995, 0.9998, 0.9999, 0.99995, 0.99998, 0.99999
 };
 /*void PractRand::Tests::RawTestCalibrationData_129::combined129s(const PractRand::Tests::RawTestCalibrationData_129 *a, const PractRand::Tests::RawTestCalibrationData_129 *b, PractRand::Tests::RawTestCalibrationData_129 *destination) {
@@ -203,8 +203,8 @@ double PractRand::Tests::RawTestCalibrationData_129::index_to_pvalue(double inde
 	return low + (high - low) * scale;
 }
 const double PractRand::Tests::RawTestCalibrationData_129::ref_p[129] = {
-	0.0000001, 0.0000002, 0.0000005, 
-	0.000001, 0.000002, 0.000005, 0.00001, 0.00002, 0.00005, 
+	0.0000001, 0.0000002, 0.0000005,
+	0.000001, 0.000002, 0.000005, 0.00001, 0.00002, 0.00005,
 	0.0001, 0.0002, 0.0005, 0.001, 0.002, 0.005,
 	0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.10,
 	0.11, 0.12, 0.13, 0.14, 0.15, 0.16, 0.17, 0.18, 0.19, 0.20,
@@ -216,8 +216,8 @@ const double PractRand::Tests::RawTestCalibrationData_129::ref_p[129] = {
 	0.71, 0.72, 0.73, 0.74, 0.75, 0.76, 0.77, 0.78, 0.79, 0.80,
 	0.81, 0.82, 0.83, 0.84, 0.85, 0.86, 0.87, 0.88, 0.89, 0.90,
 	0.91, 0.92, 0.93, 0.94, 0.95, 0.96, 0.97, 0.98, 0.99,
-	0.995, 0.998, 0.999, 0.9995, 0.9998, 0.9999, 
-	0.99995, 0.99998, 0.99999, 0.999995, 0.999998, 0.999999, 
+	0.995, 0.998, 0.999, 0.9995, 0.9998, 0.9999,
+	0.99995, 0.99998, 0.99999, 0.999995, 0.999998, 0.999999,
 	0.9999995, 0.9999998, 0.9999999
 };
 PractRand::Tests::RawTestCalibrationData_129 *PractRand::Tests::RawTestCalibrationData_129::convert117to129(const PractRand::Tests::RawTestCalibrationData_117 *old) {
@@ -444,7 +444,7 @@ PractRand::Tests::TestCalibrationData *PractRand::Tests::TestCalibrationManager:
 
 const PractRand::Tests::RawTestCalibrationData_117 raw_calibration_data_array117[] = {
 	/*	This is raw calibration data - I take known good RNGs and run them through tests a bunch of times.
-	Which produced an empirically determined distribution.  
+	Which produced an empirically determined distribution.
 	Anyway:
 		the format for the distribution here is {name, # of blocks per sample, # of samples tested, { empirically determined samples at reference p-values points }, mean, median, standard deviation }
 		the "reference p-values points" can be found below in PractRand::Tests::RawTestCalibrationData_117::ref_p
@@ -453,7 +453,7 @@ const PractRand::Tests::RawTestCalibrationData_117 raw_calibration_data_array117
 		if you draw a graph with x=log(1-p) and y=sample(1-p):
 			the far left side should tend towards increasingly negative slope (more vertical)
 		if you draw a graph with x=p and y=sample(p) the middle of the graph should mostly look contiguous
-		the code demands at least 16 samples, but I wouldn't even consider using this approach with less than 64, 
+		the code demands at least 16 samples, but I wouldn't even consider using this approach with less than 64,
 			and I wouldn't put much faith in any resulting p-values without 1024+ samples
 */
 
@@ -1738,11 +1738,11 @@ static long double gap_log2_variance(long double chance_of_gap1 = 1.0 / 65536) {
 
 
 
-PractRand::Tests::DistC6::DistC6 ( 
-	int length_, 
-	int unitsL_, 
-	int bits_clipped_0_, 
-	int bits_clipped_1_, 
+PractRand::Tests::DistC6::DistC6 (
+	int length_,
+	int unitsL_,
+	int bits_clipped_0_,
+	int bits_clipped_1_,
 	int bits_clipped_2_
 )
 :
@@ -1755,7 +1755,7 @@ PractRand::Tests::DistC6::DistC6 (
 //	mode = mode_;
 
 	bits_per_sample = 3 + unitsL - bits_clipped_0 - bits_clipped_1 - bits_clipped_2;
-	size = 1 << (bits_per_sample * length); 
+	size = 1 << (bits_per_sample * length);
 
 	generate_reorder_codes();
 	mask_pre = Uint32(-1);
@@ -1817,10 +1817,10 @@ void PractRand::Tests::DistC6::init( PractRand::RNGs::vRNG *known_good ) {
 }
 std::string PractRand::Tests::DistC6::get_name() const {
 	std::ostringstream tmp;
-	tmp << "DC6-" << length << "x" << (1<<unitsL) << "Bytes-" << 
+	tmp << "DC6-" << length << "x" << (1<<unitsL) << "Bytes-" <<
 		(bits_clipped_0 + 10 * bits_clipped_1 + 100 * bits_clipped_2);
 	return tmp.str();
-//	return make_string("DC6:%dx%dByte:%d", length, 1 << unitsL, 
+//	return make_string("DC6:%dx%dByte:%d", length, 1 << unitsL,
 //		bits_clipped_0 + 10 * bits_clipped_1 + 100 * bits_clipped_2
 //	);
 }
@@ -1941,7 +1941,7 @@ void PractRand::Tests::DistC6::generate_reorder_codes ( ) {
 		_probs[i] = _probs[i-1] * double(NP - i) / double(i);
 		_probs[NP-i-1] = _probs[i];
 	}
-	
+
 	//probabilities of codes
 	for (i = 0; i < (1 << bits_per_sample); i++) _tprobs[i] = 0;
 	for (i = 0; i < NP; i++) _tprobs[transform_bitcount(i)] += _probs[i];
@@ -2187,7 +2187,7 @@ void PractRand::Tests::BCFN::get_results(std::vector<TestResult> &results) {
 			internal_name << "_BCFN-" << effective_bits << "/4";
 			calib = calibration_manager.get_calibration_data(internal_name.str(), adjusted_samples / ref_chance_unbalanced / (1024/4));
 		}
-		
+
 		std::ostringstream name;
 		name << "BCFN(";
 		//double w = 0.5 / (1.0 + level * 0.25 + level * level * 0.05);
@@ -3113,7 +3113,7 @@ void PractRand::Tests::FPF::get_results(std::vector<TestResult> &results) {
 		inter_counts[e] += intra_counts[i & max_sig] = counts_[i];
 		if ((i & max_sig) == max_sig && inter_counts[e]) {
 			double expected = std::pow(0.5, e+1.0+(e==max_exp?-1:0)) * samples;
-			
+
 			double _ebits = std::log(expected) / std::log(2.0) - 4;
 			int ebits = int(std::floor(_ebits * 0.75 + 0.1));
 			if (ebits > sig_bits) ebits = sig_bits;
@@ -3190,7 +3190,7 @@ void PractRand::Tests::FPF::get_results(std::vector<TestResult> &results) {
 		double p = math_normaldist_to_pvalue(norm);
 		std::ostringstream str; str << get_name() << ":cross";
 		TestCalibrationData *calib = calibration_manager.get_calibration_data( "FPF-14+6/16:cross", samples / 512.0 + 0.5 );
-		if (calib) 
+		if (calib)
 			results.push_back(TestResult(str.str(), norm, -calib->sample_to_suspicion(norm),  samples >= 4000 ? TestResult::TYPE_GOOD_S : TestResult::TYPE_BAD_S, 0.25));
 		else results.push_back(TestResult(str.str(), norm, norm,  TestResult::TYPE_RAW_NORMAL, 0.25));
 	}
@@ -3552,7 +3552,7 @@ void PractRand::Tests::BRank_old::get_results(std::vector<TestResult> &results) 
 		//if (s.total >= 4096) {
 		//	results.push_back(TestResult(name.str(), score, Tests::math_normaldist_pdf(score), TestResult::TYPE_GOOD_P, 0.25 / ps.size()));
 		//}
-		//else 
+		//else
 
 		//results.push_back(TestResult(name.str(), score, Tests::math_normaldist_to_suspicion(score), s.total >= 3 ? TestResult::TYPE_GOOD_S  : TestResult::TYPE_BAD_S, 0.25 / ps.size()));
 
@@ -3688,7 +3688,7 @@ PractRand::Tests::BRank::BRank(Uint32 rate_hl2_) : rate_hl2(rate_hl2_), in_progr
 	for (int i = 0; i < BASE_RANKS; i++) score_deviation += base_scores[i] * base_scores[i] * base_probs[i];
 	score_deviation = std::sqrt(score_deviation);
 	for (int i = 0; i < BASE_RANKS; i++) base_scores[i] /= score_deviation;
-	
+
 	rank_expected = 0;
 	for (int i = BASE_RANKS - 1; i >= 0; i--) rank_expected += i * base_probs[i];
 	rank_deviation = 0;
@@ -3796,7 +3796,7 @@ void PractRand::Tests::BRank::get_results(std::vector<TestResult> &results) {
 		}
 		else {
 			double p1 = math_normaldist_to_pvalue(normalized_score);
-			double p2; 
+			double p2;
 			if (normalized_score > 0) p2 = 0.5 * std::exp(-normalized_score);
 			else p2 = 1 - 0.5 * std::exp(normalized_score);
 			buf << "(" << total_count << ")";
@@ -4062,10 +4062,10 @@ void PractRand::Tests::mod3_simple::update_index(Word value) {
 	else if (WORD_BITS == 64) value = u64_mod3(value);
 	index += index << 1;
 	index += value;
-	const unsigned long table[4] = { 
-		0, 
-		((P2 * 1) / K)*K, 
-		((P2 * 2) / K)*K, 
+	const unsigned long table[4] = {
+		0,
+		((P2 * 1) / K)*K,
+		((P2 * 2) / K)*K,
 		((P2 * 3) / K)*K
 	};
 	index -= table[index >> BITS];
@@ -4832,7 +4832,7 @@ void PractRand::Tests::Transforms::lowbits::test_blocks(TestBlock *data, int num
 			// 10101010
 			static const Uint8 table[256] = {
 				0,1,0,1,2,3,2,3,0,1,0,1,2,3,2,3, 4,5,4,5,6,7,6,7,4,5,4,5,6,7,6,7, 0,1,0,1,2,3,2,3,0,1,0,1,2,3,2,3, 4,5,4,5,6,7,6,7,4,5,4,5,6,7,6,7,
-				0x8,0x9,0x8,0x9,0xA,0xB,0xA,0xB,0x8,0x9,0x8,0x9,0xA,0xB,0xA,0xB, 0xC,0xD,0xC,0xD,0xE,0xF,0xE,0xF,0xC,0xD,0xC,0xD,0xE,0xF,0xE,0xF, 0x8,0x9,0x8,0x9,0xA,0xB,0xA,0xB,0x8,0x9,0x8,0x9,0xA,0xB,0xA,0xB, 0xC,0xD,0xC,0xD,0xE,0xF,0xE,0xF,0xC,0xD,0xC,0xD,0xE,0xF,0xE,0xF, 
+				0x8,0x9,0x8,0x9,0xA,0xB,0xA,0xB,0x8,0x9,0x8,0x9,0xA,0xB,0xA,0xB, 0xC,0xD,0xC,0xD,0xE,0xF,0xE,0xF,0xC,0xD,0xC,0xD,0xE,0xF,0xE,0xF, 0x8,0x9,0x8,0x9,0xA,0xB,0xA,0xB,0x8,0x9,0x8,0x9,0xA,0xB,0xA,0xB, 0xC,0xD,0xC,0xD,0xE,0xF,0xE,0xF,0xC,0xD,0xC,0xD,0xE,0xF,0xE,0xF,
 				0,1,0,1,2,3,2,3,0,1,0,1,2,3,2,3, 4,5,4,5,6,7,6,7,4,5,4,5,6,7,6,7, 0,1,0,1,2,3,2,3,0,1,0,1,2,3,2,3, 4,5,4,5,6,7,6,7,4,5,4,5,6,7,6,7,
 				0x8,0x9,0x8,0x9,0xA,0xB,0xA,0xB,0x8,0x9,0x8,0x9,0xA,0xB,0xA,0xB, 0xC,0xD,0xC,0xD,0xE,0xF,0xE,0xF,0xC,0xD,0xC,0xD,0xE,0xF,0xE,0xF, 0x8,0x9,0x8,0x9,0xA,0xB,0xA,0xB,0x8,0x9,0x8,0x9,0xA,0xB,0xA,0xB, 0xC,0xD,0xC,0xD,0xE,0xF,0xE,0xF,0xC,0xD,0xC,0xD,0xE,0xF,0xE,0xF
 			};

@@ -70,7 +70,7 @@ for 64 bit values:
 		1st dup dist:	512 GB	2 TB	8 TB	16 TB	32 TB	128 TB
 		closer to practical
 		Z=16 or Z=18 looks best, for what that's worth
-		
+
 suppose I go with 64 bit alignment, but 48 bit values?
 	doing the same stuff as for 32 bit values above
 	zero bits:	16	18	20		(32/32/8)

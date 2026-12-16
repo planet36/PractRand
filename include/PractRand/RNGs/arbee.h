@@ -34,7 +34,7 @@ namespace PractRand {
 				//static void self_test();
 			};
 		}
-		
+
 		namespace Polymorphic {
 			class arbee : public vRNG64 {
 			public:

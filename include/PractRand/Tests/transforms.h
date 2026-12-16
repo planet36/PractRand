@@ -35,9 +35,9 @@ namespace PractRand {
 				Uint64 phase;
 				int which;
 			public:
-				switching( const char *name_, const ListOfTests &testlist, 
+				switching( const char *name_, const ListOfTests &testlist,
 					std::vector<Uint64> lengths_ );
-				switching( const char *name_, const ListOfTests &testlist, 
+				switching( const char *name_, const ListOfTests &testlist,
 					Uint64 length );
 				virtual void init( RNGs::vRNG *known_good );
 				virtual void test_blocks(TestBlock *data, int numblocks);
@@ -71,7 +71,7 @@ namespace PractRand {
 				:
 					Transform_Baseclass(name_, testlist),
 					pattern(pattern_),
-					outbitsL(outbitsL_), 
+					outbitsL(outbitsL_),
 					unitsL(unitsL_)
 				{}
 				virtual void init( RNGs::vRNG *known_good );
@@ -93,8 +93,8 @@ namespace PractRand {
 			public:
 				lowbits ( const char *name_, const ListOfTests &testlist, int lowbitsL_=1, int unitsL_=0 )
 				:
-					Transform_Baseclass(name_, testlist), 
-					lowbitsL(lowbitsL_), 
+					Transform_Baseclass(name_, testlist),
+					lowbitsL(lowbitsL_),
 					unitsL(unitsL_)
 				{}
 				virtual void init( RNGs::vRNG *known_good );
@@ -109,8 +109,8 @@ namespace PractRand {
 			public:
 				FirstNofM ( const char *name_, const ListOfTests &testlist, int bytes_used_, int bytes_stride_ )
 				:
-					Transform_Baseclass(name_, testlist), 
-					bytes_used(bytes_used_), 
+					Transform_Baseclass(name_, testlist),
+					bytes_used(bytes_used_),
 					bytes_stride(bytes_stride_)
 				{}
 				virtual void init( RNGs::vRNG *known_good );

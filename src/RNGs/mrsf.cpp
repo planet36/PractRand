@@ -60,9 +60,9 @@ Uint64 PractRand::RNGs::Raw::mrsf64::raw64() {
 		s5		23	22	21	23	20	24	22	20	22	21	20	21	19	19	23	23	21	20	20	17	18	16	16	15	15	18	22	21	23	18	18	18	17	18	18	17	19	17	15	14	14
 		s6		>38															>39				39	39	32	34	33	26
 
-		Testing s6 is too slow for much.  Still, it's enough to show that the s6 results correlate with the s5 results.  
-		So I'm going to go with 23 for my shift.  It's in a 3-way tie for 2nd place on the s5 results - 13 beats it, though not by much, and 22 and 11 match it.  But 13 feels like it's maybe on too small.  Same for 11.  And 22 has slightly worse neighbors on average.  So 23 it is.  
-		And I've confirmed it doesn't have any problems on s6 either.  So at the very least, it's not bad.  
+		Testing s6 is too slow for much.  Still, it's enough to show that the s6 results correlate with the s5 results.
+		So I'm going to go with 23 for my shift.  It's in a 3-way tie for 2nd place on the s5 results - 13 beats it, though not by much, and 22 and 11 match it.  But 13 feels like it's maybe on too small.  Same for 11.  And 22 has slightly worse neighbors on average.  So 23 it is.
+		And I've confirmed it doesn't have any problems on s6 either.  So at the very least, it's not bad.
 
 	*/
 

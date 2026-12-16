@@ -3,8 +3,8 @@
 RNGs in the other directory (and the NotRecommended namespace) are not intended for real world use,
 only for research; as such they may get pretty sloppy in some areas
 
-This particular subset of them is RNGs that don't fit in to the other categories.  
-Most often this means use of multiplication in non-LCG-like ways, but it could mean a variety of other things too.  
+This particular subset of them is RNGs that don't fit in to the other categories.
+Most often this means use of multiplication in non-LCG-like ways, but it could mean a variety of other things too.
 */
 
 namespace PractRand {

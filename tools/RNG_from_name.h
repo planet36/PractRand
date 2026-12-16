@@ -159,7 +159,7 @@ namespace PractRand {
 				"chacha(8)", "salsa(8)",
 				"arbee",
 				//"xsm64", "xsm32", "xsm16",
-				"jsf64", "jsf32", 
+				"jsf64", "jsf32",
 				"sfc64", "sfc32", "sfc16",
 				//"rarns64", "rarns32", "rarns16",
 				"mrsf64", "mrsf32",
@@ -173,7 +173,7 @@ namespace PractRand {
 				"sapparot", "sap16of48", "sap32of96",
 				"flea0", "jsf16",
 				"sfc_v1_16", "sfc_v1_32", "sfc_v2_16", "sfc_v2_32", "sfc_v3_16", "sfc_v3_32",
-				"simpleA", "simpleB", "simpleC", "simpleD", "simpleE", "simpleF", "simpleG", "simpleH", "simpleI", "simpleJ", 
+				"simpleA", "simpleB", "simpleC", "simpleD", "simpleE", "simpleF", "simpleG", "simpleH", "simpleI", "simpleJ",
 				"trivium_weakenedA", "trivium_weakenedB", "triviumishA", "triviumishB", "triviumishC", "triviumishD",
 				"mo_Lesr32", "mo_ResrRers32", "mo_Rers32of64", "mo_Resdra32of64",
 				"murmlacish",
@@ -187,19 +187,19 @@ namespace PractRand {
 				"garthy16", "garthy32", "binarymult16", "binarymult32", "rxmult16", "multish3x32", "multish4x16",
 				"mwrca16", "mwrca32", "mwrca64", "mwrcc16", "mwrcc32", "mwrcca16", "mwrcca32",
 				"old_mwlac16", "mwlac_varA", "mwlac_varB", "mwlac_varC", "mwlac_varD", "mwlac_varE", "mwlac_varF",
-				"mo_Cmfr32", "mo_Cmr32of64", "mulcr16", "mulcr32", "mmr16", "mmr32", 
+				"mo_Cmfr32", "mo_Cmr32of64", "mulcr16", "mulcr32", "mmr16", "mmr32",
 				"mulcrax8", "mulcrax16", "mulcrax32", "mulcrx16", "mulcrx32", "mulcrx64",
-				"varrotA", "varrotB", "varrotC", "varrotD", "varrotE", "varrotF", 
-				"lxwm16", "lxwm32", "mrsf16", 
+				"varrotA", "varrotB", "varrotC", "varrotD", "varrotE", "varrotF",
+				"lxwm16", "lxwm32", "mrsf16",
 				NULL
 			};
 			const int num_nonrecommended_oddball = sizeof(nonrecommended_oddball) / sizeof(nonrecommended_oddball[0]) - 1;
 			const char *nonrecommended_lcgish[] = {
 				"lcg(16,32)", "lcg(16,40)", "lcg(16,48)", "lcg(16,56)", "lcg(16,64)", "lcg(16,72)", "lcg(16,80)", "lcg(16,88)", "lcg(16,96)", "lcg(16,104)", "lcg(16,112)", "lcg(16,120)", "lcg(16,128)",
-				"xlcg(16,32)", "xlcg(16,48)", "xlcg(16,64)", "xlcg(16,80)", 
+				"xlcg(16,32)", "xlcg(16,48)", "xlcg(16,64)", "xlcg(16,80)",
 				"clcg(16,48)", "clcg(16,56)", "clcg(16,64)", "clcg(16,72)", "clcg(16,80)", "clcg(16,88)", "clcg(16,95)", "clcg(16,96)",
-				"cxlcg(16,48)", "cxlcg(16,56)", "cxlcg(16,64)", "cxlcg(16,72)", "cxlcg(16,80)", 
-				"np2clcg2_32", "np2clcg2_39", "np2clcg2_45", "np2clcg2_53", "np2clcg2_60", "np2clcg2_64", "np2clcg2_67", 
+				"cxlcg(16,48)", "cxlcg(16,56)", "cxlcg(16,64)", "cxlcg(16,72)", "cxlcg(16,80)",
+				"np2clcg2_32", "np2clcg2_39", "np2clcg2_45", "np2clcg2_53", "np2clcg2_60", "np2clcg2_64", "np2clcg2_67",
 				"bblcg(32,160,32)", "bblcg(32,192,32)", "bblcg(32,224,32)", "bblcg(32,256,32)", "bblcg(32,288,32)",
 				"bblcg(16,64,16)", "bblcg(16,128,15)", "bblcg(16,128,16)", "bblcg(16,128,20)", "bblcg(16,256,16)", "bblcg(16,256,20)", "bblcg(16,256,24)",
 				"pcg32_norot", "pcg32", "cmrg32of192", "xsh_lcg_bad",
@@ -208,11 +208,11 @@ namespace PractRand {
 			const int num_nonrecommended_lcgish = sizeof(nonrecommended_lcgish) / sizeof(nonrecommended_lcgish[0]) - 1;
 			const char *nonrecommended_cbuf[] = {
 				"mm32", "mm32_awc", "mm16of32", "mm16of32_awc", "mwc4691",
-				"cbuf_accum", "cbuf_accum_big", "cbuf_2accum_small", "cbuf_2accum", "dual_cbuf_small", "dual_cbuf", "dual_cbuf_big", "dual_cbufa_small", "dual_cbuf_accum", 
+				"cbuf_accum", "cbuf_accum_big", "cbuf_2accum_small", "cbuf_2accum", "dual_cbuf_small", "dual_cbuf", "dual_cbuf_big", "dual_cbufa_small", "dual_cbuf_accum",
 				"cbuf3tap_small", "cbuf3tap", "cbuf3tap_big", "cbufa2tap_small", "cbufa2tap", "cbufa2tap_big",
-				"fibmul16of32", "fibmul32of64", "fibmulmix16", "fibmulmix32", "ranrot32small", "ranrot32", "ranrot32big", "ranrot3tap32small", "ranrot3tap32", "ranrot3tap32big", 
+				"fibmul16of32", "fibmul32of64", "fibmulmix16", "fibmulmix32", "ranrot32small", "ranrot32", "ranrot32big", "ranrot3tap32small", "ranrot3tap32", "ranrot3tap32big",
 				"ranrot32hetsmall", "ranrot32het", "ranrot32hetbig",
-				"mt19937_unhashed", "mt19937", "salsa(3)", "chacha(3)", "salsa(4)", "chacha(4)", 
+				"mt19937_unhashed", "mt19937", "salsa(3)", "chacha(3)", "salsa(4)", "chacha(4)",
 				"chacha_weakenedA(7)", "chacha_weakenedA(8)", "chacha_weakenedA(9)", "chacha_weakenedA(10)", "chacha_weakenedB(8)", "chacha_weakenedB(9)", "chacha_weakenedB(10)", "chacha_weakenedB(11)",
 				NULL
 			};

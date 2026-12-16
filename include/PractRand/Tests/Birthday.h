@@ -18,7 +18,7 @@ Birthday tests
 		which is usually impractical for 128 bit words - that would be 128 terabytes assuming an in-place sorting algorithm was used
 	intermediate word sizes are fine - just mask out some bits ; no need to fix up the alignments or anything, ignoring some bits is fine
 	quality of test seems to scale quite decently with sort-buffer size, so long as word sizes are adjusted to keep lambda at least faintly near 1
-	the actual test involves sorting the buffers, looking at the differences between adjacent sorted elements, 
+	the actual test involves sorting the buffers, looking at the differences between adjacent sorted elements,
 		and then sorting the differences to check for duplicates
 	BirthdaySystematic adds the minor innovation of permitting preliminary results to be accessed even before the buffer is first filled
 		this is done by masking out extra bits, so the word size is effectively smaller
@@ -47,7 +47,7 @@ Birthday tests
 							assuming expected deltas are large, and no weird structures in the fine details...
 							it would probably be worse than simply using a large sort buffer
 							but it might scale better when looking for matching deltas between multiple sort buffers
-							or 
+							or
 						number of times when overwriting the old value with the new changes nothing is the result
 		filter input - only buffer lowest 0.1% of values (those that would end up at the start of the sorted buffer, so we can actually calculate the deltas we would have seen correctly... some of them anyway)
 			possibly even increase the filtering over time, after we reach lambda=1 a few times or something
@@ -67,19 +67,19 @@ Birthday tests
 					... but it's probably kind of pointless, given that higher filterings are so rarely hit anyway
 					would probably only be worthwhile if the filtering levels weren't very different
 					but in that case, we'd run out of memory from having too many sort buffers
-		p-value granulaity is a problem.  At lambda=1, the granularity is very poor, but it doesn't really improve that much until vastly higher lambda values.  
+		p-value granulaity is a problem.  At lambda=1, the granularity is very poor, but it doesn't really improve that much until vastly higher lambda values.
 			but requiring high lambda generally means reducing sensitivity (relative to data tested)
 			on long enough sample sizes it will work out fine, assuming memory is limited, but that's not the usual case
 
 later:
 	I may need a variant for the core test set - certain PRNGs are broken easily by BDay tests and poorly by other things
 		for instance, some NP2CLCGs like np2clcg2_53 are failed by SmallCrush, yet do fairly well on PractRand
-	However, given the need to keep memory usage under control, it would end up being a weak, specialized, test.  
-	Probably it would have to skip a lot of input.  Comparable to BRank, TMF, or mod3.  
-	It might be best to switch back and forth between a 32 bit BDay and a 64 bit BDay.  
-	A single set for 32-bit is... ~8 KB, while a single set for 64-bit is... ~16 MB.  I *could* do a 48-bit intermediate, with ~512 KB set size.  
-	I couldn't really go past 64-bit while keeping memory usage under control, unless it was by filtering.  Maybe 80 bit in a pinch, or 96 bit with a super-large dataset.  
-		Could I do that while keeping CPU usage minimal?  They're naturally low on CPU usage, but not *that* low, right?  I should check.  
+	However, given the need to keep memory usage under control, it would end up being a weak, specialized, test.
+	Probably it would have to skip a lot of input.  Comparable to BRank, TMF, or mod3.
+	It might be best to switch back and forth between a 32 bit BDay and a 64 bit BDay.
+	A single set for 32-bit is... ~8 KB, while a single set for 64-bit is... ~16 MB.  I *could* do a 48-bit intermediate, with ~512 KB set size.
+	I couldn't really go past 64-bit while keeping memory usage under control, unless it was by filtering.  Maybe 80 bit in a pinch, or 96 bit with a super-large dataset.
+		Could I do that while keeping CPU usage minimal?  They're naturally low on CPU usage, but not *that* low, right?  I should check.
 	I could do something like 1 32-bit BDay set per 512KB, 1 48-bit per 32 MB, 1 64-bit per 2 GB, that would work
 	but... how about a fixed size buffer of 128-bit samples, gradually increasing bits used as it fills up, and once full gradually increasing filtering
 		should be at least 2^21 samples, 32 MB, preferably larger, 2 or 4 times that
@@ -227,7 +227,7 @@ later:
 			// multiple tests are combined by simply adding their observed duplicated and expected duplicates
 			// currently undecided on whether or not early use of the buffer will suppress some bits or not
 			enum {
-				BUFSIZE_L2 = 22, 
+				BUFSIZE_L2 = 22,
 				BUFSIZE = 1 << BUFSIZE_L2
 			};
 			Uint64 buffer[BUFSIZE];
@@ -245,7 +245,7 @@ later:
 			// and attempts to have everything optimized for the possibility of that partial-buffer case
 			virtual Uint64 flush_buffer();
 			static Uint64 get_target_num_at_bufsize(int bufsize_L2_);
-			int already_sorted;//if this is half of (1ull << bufsize_L2) then incomplete_duplicates should hold 
+			int already_sorted;//if this is half of (1ull << bufsize_L2) then incomplete_duplicates should hold
 
 			double score;//for scoring method 2
 			static double evaluate_score(double lambda, Uint64 duplicates);
@@ -261,7 +261,7 @@ later:
 			virtual void test_blocks(TestBlock *data, int numblocks);
 		};
 		class BirthdayAlt : public TestBaseclass {
-			//as for BirthdayLambda1, but: 
+			//as for BirthdayLambda1, but:
 			// keep all bits regardless of buffer size, just count an adjusting range of near deltas as if they were exact matches (or score them based upon how exact they are?)
 			// try filtering the initial samples range, as if it was a small part of a larger sort buffer
 			typedef BirthdayHelpers::i128 i128;
@@ -302,7 +302,7 @@ later:
 			// this one actually works, in the standard usage scenario for PractRand, it's going in the core set (at a low priority, but still)
 			// also, this finally confirms that filtering works as intended, producing solid-looking results:
 			//
-			//	skip_level=0	
+			//	skip_level=0
 			//	BUFFER_SIZE_L2		23		23		25		25
 			//	DISABLE_FILTERING	0		1		0		1
 			//	LAMBDA_PER_LEVEL	128		128		128		128
@@ -370,7 +370,7 @@ later:
 				//BUFFER_SIZE_L2 = 24, // minimum 22, max 25, at the moment ; 22 is a 32 MB buffer, 23 is a 64 MB buffer, 24 is 128 MB, 25 is 256 MB
 				//BUFFER_SIZE = 1 << BUFFER_SIZE_L2,
 				TEST_BITS_MIN = 16,
-				TEST_BITS_STEP = 8, 
+				TEST_BITS_STEP = 8,
 				VALUES_PER_BLOCK = 64, //max 64, could reduce to 16 or 32 as a substitute for increasing skip_level, but that's not recommended
 				MAX_LAMBDA_PER_BLOCK = 512,
 				DISABLE_FILTERING = 0

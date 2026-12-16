@@ -12,9 +12,9 @@ namespace PractRand {
 	bool initialize_PractRand(); //returns true normally
 	//will return false if it failed to find a good source of entropy
 	//  in which case the autoseeding mechanism may have trouble
-	//  Usually not catastrophic, but some programs might want to abort if that happens.  
+	//  Usually not catastrophic, but some programs might want to abort if that happens.
 	//NOTE: initialize_PractRand() is NOT threadsafe, it should be called before threads get spun off
-	
+
 	void self_test_PractRand();
 	void issue_error(const char *msg = 0);//PractRand calls this any time there is an internal error
 	void hook_error_handler(void(*callback)(const char *));//this can be used to replace the default behavior of issue_error
@@ -35,7 +35,7 @@ namespace PractRand {
 			//vRNG(SEED_AUTO_TYPE *) {autoseed();}
 			//vRNG(SEED_NONE_TYPE *) {}
 			virtual ~vRNG();
-			virtual void seed(Uint64 seed_low, Uint64 seed_high = 0); // seed from 128 bits is the new standard - 
+			virtual void seed(Uint64 seed_low, Uint64 seed_high = 0); // seed from 128 bits is the new standard -
 			// if there are fewer than 2**128 valid seeds, then every 128 bit seed from 0 up to 1 less than the number of valid seeds should act as a distinct valid seed
 			virtual void seed_fast(Uint64 seed_value);//fast but low-quality seeding, if that is supported ; otherwise, just a wrapper for the normal seeding function
 			virtual void seed(vRNG *rng); // by default, this uses the seeder vRNG to generate a 128 bit integer seed, then passes those 128 bits to the seedee's normal seed() method
@@ -110,7 +110,7 @@ namespace PractRand {
 			virtual void add_entropy16(Uint16);
 			virtual void add_entropy32(Uint32);
 			virtual void add_entropy64(Uint64);
-			//note that "add_entropy_N(&byte_buffer[0], 13)" will typically NOT produce the same state transition 
+			//note that "add_entropy_N(&byte_buffer[0], 13)" will typically NOT produce the same state transition
 			//  as "add_entropy_N(&byte_buffer[0], 7);add_entropy_N(&byte_buffer[7], 6);"
 			virtual void add_entropy_N(const void *, size_t length);//beware of endianness issues
 #if defined __SIZEOF_INT128__

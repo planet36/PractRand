@@ -10,12 +10,12 @@ namespace PractRand {
 					word			extra bits			derived
 					32	14x8=112	128			2/3		87.5, 35 M		meh
 					64	9x7=63		128			1/2		1.2 K, 268 M	???
-					64	12x5=60		128			1/2		1, 129 K		
-					64	10x12=120	128			3/4		13 K, 227 M		
-					32?	10x4=40		64			0/1		110, 1 B		
-					64	8x8=64		128			2/3		13, 20 K		
-					32	8x8=64		64?			1/2		20 K, 13 B		
-					32	8x4=32		64			0/1		43, 17 M		
+					64	12x5=60		128			1/2		1, 129 K
+					64	10x12=120	128			3/4		13 K, 227 M
+					32?	10x4=40		64			0/1		110, 1 B
+					64	8x8=64		128			2/3		13, 20 K
+					32	8x8=64		64?			1/2		20 K, 13 B
+					32	8x4=32		64			0/1		43, 17 M
 				*/
 
 				WORD_BITS = sizeof(Word)* 8,
@@ -23,10 +23,10 @@ namespace PractRand {
 				NUM_BUCKETS_L2 = 9,
 				NUM_BUCKETS = 1 << NUM_BUCKETS_L2,
 				BITS_PER_BLOCK = 7,
-				BLOCKS_PER_CORE = NUM_BUCKETS_L2, 
+				BLOCKS_PER_CORE = NUM_BUCKETS_L2,
 				CORE_SEQUENCE_BITS = BLOCKS_PER_CORE * BITS_PER_BLOCK,
 
-				CORE_WORDS = (CORE_SEQUENCE_BITS + WORD_BITS - 1) / WORD_BITS, 
+				CORE_WORDS = (CORE_SEQUENCE_BITS + WORD_BITS - 1) / WORD_BITS,
 				EXTRA_WORDS = 2,
 				SEQUENCE_WORDS = CORE_WORDS + EXTRA_WORDS,
 				SEQUENCE_BITS = SEQUENCE_WORDS * WORD_BITS,
@@ -107,7 +107,7 @@ namespace PractRand {
 				EXTRA2_FULL_WORDS = 2,//should be an even number, otherwise call it an invalid parameterization
 				EXTRA1_PARTIAL_WORD_BITS = CORE_WORDS * WORD_BITS - CORE_SEQUENCE_BITS, //should be less than 1 word, otherwise call it an invalid parameterization
 				EXTRA1_BITS = EXTRA1_FULL_WORDS * WORD_BITS + EXTRA1_PARTIAL_WORD_BITS,
-				//EXTRA2_BYTES = EXTRA_FULL_WORDS * 
+				//EXTRA2_BYTES = EXTRA_FULL_WORDS *
 				SEQUENCE_WORDS = CORE_WORDS + EXTRA1_FULL_WORDS,
 				SEQUENCE_BITS = SEQUENCE_WORDS * WORD_BITS,
 				SEQUENCE_WORD_OFFSET = EXTRA1_FULL_WORDS / 2,
@@ -314,7 +314,7 @@ namespace PractRand {
 			enum {
 				WORD_BITS_L2 = 6,//do not change
 				BLOCK_BITS_L2 = TestBlock::SIZE_L2 + 3,
-				SAMPLES_KEPT = 1024, 
+				SAMPLES_KEPT = 1024,
 				MAX_MINIMUM_LEVEL = BLOCK_BITS_L2 - WORD_BITS_L2,// 1 KB
 				MAX_LEVELS = 8 + MAX_MINIMUM_LEVEL
 			};

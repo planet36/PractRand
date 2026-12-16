@@ -35,7 +35,7 @@ namespace PractRand {
 				static void self_test();
 			};
 		}
-		
+
 		namespace Polymorphic {
 			class isaac32x256 : public vRNG32 {
 				PRACTRAND__POLYMORPHIC_RNG_BASICS_H(isaac32x256)

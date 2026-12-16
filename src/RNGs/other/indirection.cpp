@@ -186,7 +186,7 @@ namespace PractRand {
 				}
 				ibaa32x::~ibaa32x() {delete[] table;}
 
-				
+
 				#define ind32(mm,x)  (*(Uint32 *)(((Uint8 *)(mm)) + ((x) & ((MASK)<<2))))
 				#define rngstep32(mix,a,b,mm,m,m2,r,x) \
 				{ \
@@ -260,7 +260,7 @@ namespace PractRand {
 				#undef rngstep32
 
 
-				
+
 				#define ind16(mm,x)  (*(Uint16 *)((Uint8 *)(mm) + ((x) & ((MASK)<<1))))
 				#define rngstep16(mix,a,b,mm,m,m2,r,x) \
 				{ \
@@ -347,7 +347,7 @@ namespace PractRand {
 					i++;
 					return b ^ iterated;//*/
 
-					//1+1: , 1+2: 38-39, 2+2: 38, 1+4: ?, 2+4: 41-42, 
+					//1+1: , 1+2: 38-39, 2+2: 38, 1+4: ?, 2+4: 41-42,
 					/*Uint8 iterated = iteration_table  [i & iteration_table_size_m1  ];
 					Uint8 indirect = indirection_table[c & indirection_table_size_m1];
 					indirection_table[c & indirection_table_size_m1] = iterated ^ a;
@@ -357,7 +357,7 @@ namespace PractRand {
 					b = c ^ indirect;
 					c = old + rotate( c, 3 );
 					return b;//*/
-					
+
 					//"^b" - 1+1: 38, 1+2: >36
 					//"^a" - 1+1: 38
 					/*Uint8 iterated = iteration_table  [i & iteration_table_size_m1  ] ^ a;
@@ -370,7 +370,7 @@ namespace PractRand {
 					c = old ^ rotate( c, 3 );
 					i++; return old;//*/
 
-					//1+1: 36?, 2+2: 25, 4+4: 33, 8+8: 35, 
+					//1+1: 36?, 2+2: 25, 4+4: 33, 8+8: 35,
 					/*Uint8 iterated = iteration_table  [i & iteration_table_size_m1  ] ^ i;
 					Uint8 indirect = indirection_table[c & indirection_table_size_m1] + a;
 					indirection_table[c & indirection_table_size_m1] = iterated;
@@ -467,8 +467,8 @@ namespace PractRand {
 					//	0			23			23			24			26			28
 					//	1			24			28			28			30			33
 					//	2			31			36			37			39			43
-					//	3			>43			
-					//	4			
+					//	3			>43
+					//	4
 					//	SUM 0-2
 					/*Uint8 old = a ^ b;
 					Uint8 iterated = rotate4(iteration_table[i & iteration_table_size_m1], b & 3);
@@ -480,7 +480,7 @@ namespace PractRand {
 					c = old + rotate4(c, 2);
 					i++;
 					return b ^ iterated;//*/
-					
+
 					//other variable rotation variant:
 					//	iter. TSL2					indirection TSL2
 					//				0			1			2			3			4			SUM 0-4	SUM 0-2
@@ -488,7 +488,7 @@ namespace PractRand {
 					//	1			25			26			28			30			32
 					//	2			31			35			37			37			>38
 					//	3			>38
-					//	4			
+					//	4
 					//	SUM 0-2
 					/*Uint8 old = a ^ b;
 					Uint8 iterated = iteration_table[i & iteration_table_size_m1];
@@ -504,11 +504,11 @@ namespace PractRand {
 					//and another:
 					//	iter. TSL2					indirection TSL2
 					//				0			1			2			3			4			SUM 0-4	SUM 0-2
-					//	0			
-					//	1			
-					//	2			
-					//	3						
-					//	4			
+					//	0
+					//	1
+					//	2
+					//	3
+					//	4
 					//	SUM 0-2
 					/*
 					Uint8 old = a ^ b;
@@ -525,11 +525,11 @@ namespace PractRand {
 					//yet another:
 					//	iter. TSL2					indirection TSL2
 					//				0			1			2			3			4			SUM 0-4	SUM 0-2
-					//	0			
-					//	1			
-					//	2			
-					//	3						
-					//	4			
+					//	0
+					//	1
+					//	2
+					//	3
+					//	4
 					//	SUM 0-2
 					/*Uint8 old = rotate4(a+i, b);
 					Uint8 iterated = iteration_table[i & iteration_table_size_m1] ^= a;
@@ -548,7 +548,7 @@ namespace PractRand {
 					//	2			24			27			28			30			32			141			79
 					//	4			31			33			36			38			37			175			100
 					//	8			43			38			>42			>42			>41			209+		124+
-					//	16			
+					//	16
 					//	SUM 1-4		76			84			88			93			97
 					/*Uint8 old = a + b;
 					Uint8 iterated = iteration_table[i & iteration_table_size_m1];
@@ -586,7 +586,7 @@ namespace PractRand {
 					//	2			19			24			24			27			28			122			67
 					//	4			27			28			32			36			35			158			87
 					//	8			40			39			41			~46			40			~206		120
-					//	16			
+					//	16
 					//	SUM 1-4		64			74			77			86			87			388			215
 					/*int _ind = a & indirection_table_size_m1;
 					int _iter = i++  & iteration_table_size_m1;
@@ -630,12 +630,12 @@ namespace PractRand {
 
 					//similar, but back to 3 vars mixing pool
 					//				1			2			4			8			16			SUM 1-16	SUM 1-4
-					//	1			
-					//	2			
-					//	4			
-					//	8			
-					//	16			
-					//	SUM 1-4		
+					//	1
+					//	2
+					//	4
+					//	8
+					//	16
+					//	SUM 1-4
 					/*int _ind = a & indirection_table_size_m1;
 					int _iter = i++  & iteration_table_size_m1;
 					Uint8 iterated = iteration_table[_iter];
@@ -655,7 +655,7 @@ namespace PractRand {
 					//	4			31			31			38			39			41			180			100
 					//	8			35			38			>42			>42			>42			202+		116+
 					//	16			>41			>41
-					//	SUM 1-4		
+					//	SUM 1-4
 					/*Uint8 old = a + b;
 					Uint8 iterated = iteration_table[i & iteration_table_size_m1];
 					Uint8 indirect = indirection_table[a & indirection_table_size_m1];
@@ -674,7 +674,7 @@ namespace PractRand {
 					//	4			29			35			38			36			38
 					//	8			30			42			>42			>42			>42
 					//	16			37			>42
-					//	SUM 1-4		
+					//	SUM 1-4
 					/*Uint8 old = a + b;
 					Uint8 iterated = iteration_table[i & iteration_table_size_m1];
 					Uint8 indirect = indirection_table[a & indirection_table_size_m1] ^ b;
@@ -731,7 +731,7 @@ namespace PractRand {
 					//	4			28			34			37			38			37
 					//	8			29			35			43			>42			>42
 					//	16			39			>42
-					//	SUM 1-4		
+					//	SUM 1-4
 					/*int _ind = a & indirection_table_size_m1;
 					int _iter = i++  & iteration_table_size_m1;
 					Uint8 iterated = iteration_table[_iter];
@@ -750,7 +750,7 @@ namespace PractRand {
 					//	4			24			32			38			42			41
 					//	8			25			33			42
 					//	16			32			41
-					//	SUM 1-4		
+					//	SUM 1-4
 					/*int _ind = a & indirection_table_size_m1;
 					int _iter = i++  & iteration_table_size_m1;
 					Uint8 iterated = iteration_table[_iter];
@@ -764,12 +764,12 @@ namespace PractRand {
 					return indirect + a;//*/
 
 					//				1			2			4			8			16			SUM 1-16	SUM 1-4
-					//	1			
+					//	1
 					//	2															31
 					//	4									37			31			34
 					//	8			32			34
-					//	16			
-					//	SUM 1-4		
+					//	16
+					//	SUM 1-4
 					/*int _ind = a & indirection_table_size_m1;
 					int _iter = i++  & iteration_table_size_m1;
 					Uint8 iterated = iteration_table[_iter];
@@ -783,12 +783,12 @@ namespace PractRand {
 					return indirect + a;//*/
 
 					//				1			2			4			8			16			SUM 1-16	SUM 1-4
-					//	1			
-					//	2			
+					//	1
+					//	2
 					//	4			29			34			34			35			36
 					//	8			30			40
-					//	16			
-					//	SUM 1-4		
+					//	16
+					//	SUM 1-4
 					/*int _ind = a & indirection_table_size_m1;
 					int _iter = i++  & iteration_table_size_m1;
 					Uint8 iterated = iteration_table[_iter];
@@ -802,12 +802,12 @@ namespace PractRand {
 					return indirect + a;//*/
 
 					//				1			2			4			8			16			SUM 1-16	SUM 1-4
-					//	1			
-					//	2			
+					//	1
+					//	2
 					//	4			30/28/30	34/31/34	37/37/35	41/31/39	38/34/38
 					//	8			32/32/34	39/34/37
-					//	16			
-					//	SUM 1-4		
+					//	16
+					//	SUM 1-4
 					/*int _ind = a & indirection_table_size_m1;
 					int _iter = i++  & iteration_table_size_m1;
 					Uint8 iterated = iteration_table[_iter];
@@ -826,7 +826,7 @@ namespace PractRand {
 					//	4			27/27/27	31/27/31	32/33/23	34/29/30	35/35/35
 					//	8			33/			35/			35/			36/			36/
 					//	16			39/34/		41/38		41/40		42/35		39/39
-					//	SUM 1-4		
+					//	SUM 1-4
 					/*int _ind = b & indirection_table_size_m1;
 					int _iter = i++  & iteration_table_size_m1;
 					Uint8 iterated = iteration_table[_iter];
@@ -844,7 +844,7 @@ namespace PractRand {
 					//	4			25/26/		29/27/		33/33/		35/29/		34/35/
 					//	8			28/28/		35/33/		38/37/		38/32/		36/36/
 					//	16			32/32/		37/36/		40/41/		41/35/		39/39/
-					//	SUM 1-4		
+					//	SUM 1-4
 					/*int _ind = b & indirection_table_size_m1;
 					int _iter = i++  & iteration_table_size_m1;
 					Uint8 iterated = iteration_table[_iter];
@@ -880,7 +880,7 @@ namespace PractRand {
 					//	2			24			26			28			25			28			131			78
 					//	4			31			36			38			30			36			171			105
 					//	8			45			41
-					//	16			
+					//	16
 					//	SUM 1-4		76			86			91			82			94			429
 					/*Uint8 old = a + b;
 					Uint8 iterated = iteration_table[i & iteration_table_size_m1];
@@ -898,9 +898,9 @@ namespace PractRand {
 					//	1			21			22			25			27
 					//	2			24			27			28			24
 					//	4			28			31
-					//	8			
-					//	16			
-					//	SUM 1-4		
+					//	8
+					//	16
+					//	SUM 1-4
 					/*Uint8 old = a + b;
 					Uint8 iterated = iteration_table[i & iteration_table_size_m1];
 					Uint8 indirect = indirection_table[c & indirection_table_size_m1];
@@ -917,9 +917,9 @@ namespace PractRand {
 					//	1			21			20			23			26			28
 					//	2			24			27			29			29			32
 					//	4			30			21			22			25			29
-					//	8			
-					//	16			
-					//	SUM 1-4		
+					//	8
+					//	16
+					//	SUM 1-4
 					/*Uint8 old = a + b;
 					Uint8 iterated = iteration_table[i & iteration_table_size_m1];
 					Uint8 indirect = indirection_table[c & indirection_table_size_m1];
@@ -936,9 +936,9 @@ namespace PractRand {
 					//	1			21			21			23			26			28
 					//	2			24			27			29			29			32
 					//	4			30			21			22			25			29
-					//	8			
-					//	16			
-					//	SUM 1-4		
+					//	8
+					//	16
+					//	SUM 1-4
 					/*Uint8 old = a + b;
 					Uint8 iterated = iteration_table[i & iteration_table_size_m1];
 					Uint8 indirect = indirection_table[c & indirection_table_size_m1];
@@ -971,15 +971,15 @@ namespace PractRand {
 					//b = rotate4(b, 3) + c;//4+2: 35
 					//c = old + rotate4(c, 1);
 
-					//b = rotate4(b, 1) + c;//4+2: 
+					//b = rotate4(b, 1) + c;//4+2:
 					//c = old ^ rotate4(c, 3);
-					//b = rotate4(b, 2) + c;//4+2: 
+					//b = rotate4(b, 2) + c;//4+2:
 					//c = old ^ rotate4(c, 1);
-					//b = rotate4(b, 2) + c;//4+2: 
+					//b = rotate4(b, 2) + c;//4+2:
 					//c = old ^ rotate4(c, 3);
-					//b = rotate4(b, 3) + c;//4+2: 
+					//b = rotate4(b, 3) + c;//4+2:
 					//c = old ^ rotate4(c, 3);
-					//b = rotate4(b, 3) + c;//4+2: 
+					//b = rotate4(b, 3) + c;//4+2:
 					//c = old ^ rotate4(c, 2);
 					//b = rotate4(b, 3) + c;//4+2: 36
 					//c = old ^ rotate4(c, 1);
@@ -1133,19 +1133,19 @@ namespace PractRand {
 					c = old + rotate4(c, 2);
 					i++;
 					return iterated;//*/
-					
+
 
 					//			002		012		022		032		042			102		112		122		132		142
-					//1+1 --	
-					//1+2 --	
-					//1+4 --	
-					//1+8 --	
-					//1+16--	
-					//2+1 --	
-					//2+2 --	
-					//2+4 --	
-					//2+8 --	
-					//2+16--	
+					//1+1 --
+					//1+2 --
+					//1+4 --
+					//1+8 --
+					//1+16--
+					//2+1 --
+					//2+2 --
+					//2+4 --
+					//2+8 --
+					//2+16--
 					//4+1 --			32
 					//4+2 --			35
 					//4+4 --			38
@@ -1166,27 +1166,27 @@ namespace PractRand {
 					c = old + rotate4(c, 2);
 					i++;
 					return iterated;//*/
-					
+
 
 					//			002		012		022		032		042			102		112		122		132		142
-					//1+1 --	
-					//1+2 --	
-					//1+4 --	
-					//1+8 --	
-					//1+16--	
-					//2+1 --	
-					//2+2 --	
-					//2+4 --	
-					//2+8 --	
-					//2+16--	
-					//4+1 --			
-					//4+2 --			
+					//1+1 --
+					//1+2 --
+					//1+4 --
+					//1+8 --
+					//1+16--
+					//2+1 --
+					//2+2 --
+					//2+4 --
+					//2+8 --
+					//2+16--
+					//4+1 --
+					//4+2 --
 					//4+4 --	37
-					//4+8 --			
-					//4+16--			
-					//8+1 --			
-					//8+2 --			
-					//16+1--			
+					//4+8 --
+					//4+16--
+					//8+1 --
+					//8+2 --
+					//16+1--
 					//SUM 1-4				original:	376	542
 					/*Uint8 iterated = iteration_table[i & iteration_table_size_m1];
 					Uint8 indirect = indirection_table[a & indirection_table_size_m1];
@@ -1266,7 +1266,7 @@ namespace PractRand {
 					i++;
 					return a + indirect;//*/
 
-					
+
 					//			002		022		042			102		122		142
 					//1+1 --	21		23
 					//1+2 --	24		25
@@ -1284,9 +1284,9 @@ namespace PractRand {
 					//4+8 --	38		41					36
 					//4+16--	37		43					37
 					//8+1 --	43		>42
-					//8+2 --	
-					//16+1--	
-					//SUM 1-4	
+					//8+2 --
+					//16+1--
+					//SUM 1-4
 					/*Uint8 iterated = iteration_table[i & iteration_table_size_m1];
 					int ind = (a) & indirection_table_size_m1;
 					Uint8 indirect = indirection_table[ind];
@@ -1306,7 +1306,7 @@ namespace PractRand {
 					//1+4 --			22
 					//1+8 --			26
 					//1+16--			31
-					//2+1 --			26		
+					//2+1 --			26
 					//2+2 --			28
 					//2+4 --			29
 					//2+8 --			31
@@ -1319,7 +1319,7 @@ namespace PractRand {
 					//8+1 --			>39
 					//8+2 --			>39
 					//16+1--			>39
-					//SUM 1-4			
+					//SUM 1-4
 					/*Uint8 iterated = iteration_table[i & iteration_table_size_m1];
 					int ind = (a)& indirection_table_size_m1;
 					Uint8 indirect = indirection_table[ind];
@@ -1350,9 +1350,9 @@ namespace PractRand {
 					//4+8 --	35		35		42
 					//4+16--	41		41		46
 					//8+1 --	>39		>38		46
-					//8+2 --			
-					//16+1--			
-					//SUM 1-4	
+					//8+2 --
+					//16+1--
+					//SUM 1-4
 					/*Uint8 iterated = iteration_table[i & iteration_table_size_m1];
 					int ind = (a + i) & indirection_table_size_m1;
 					Uint8 indirect = indirection_table[ind];
@@ -1392,7 +1392,7 @@ namespace PractRand {
 					//	4			17			19			22			28			34			120			86
 					//	8			25			27			32			39			>=45		>=168		123
 					//	16			41			43
-					//	SUM 1-8		67			73			88			112			>=125		
+					//	SUM 1-8		67			73			88			112			>=125
 					/*Uint8 iterated = iteration_table[i & iteration_table_size_m1];
 					Uint8 indirect = indirection_table[c & indirection_table_size_m1];
 					indirection_table[c & indirection_table_size_m1] = iterated;
@@ -1449,7 +1449,7 @@ namespace PractRand {
 					return indirect ^ iterated;//*/
 
 
-					//8 - 1+1: , 1+2: 38-39, 2+2: 38, 1+4: ?, 2+4: 41-42, 
+					//8 - 1+1: , 1+2: 38-39, 2+2: 38, 1+4: ?, 2+4: 41-42,
 					/*Uint8 iterated = iteration_table  [i & iteration_table_size_m1  ];
 					Uint8 indirect = indirection_table[c & indirection_table_size_m1];
 					indirection_table[c & indirection_table_size_m1] = iterated ^ a;
@@ -1459,14 +1459,14 @@ namespace PractRand {
 					b = c ^ indirect;
 					c = old + rotate4( c, 2 );
 					return b;//*/
-					
+
 					//8 "^b" - 1+1: 38, 1+2: >36
 					/*
 					"^b" / "^a" on iterated, at 4 bit, shift 3
 								1		2		4		8		16
 						1		19/21	23/26	24/28	27/29	31/31
 						2		26/23	29/29	30/30	32/31	34/35
-						4		31/32	32/33	34/36	36/36	
+						4		31/32	32/33	34/36	36/36
 						8		39/42-43
 					"^b" / "^a" on iterated, at 4 bit, shift 2
 								1		2		4		8		16
@@ -1491,7 +1491,7 @@ namespace PractRand {
 					c = old ^ rotate4( c, 3 );
 					i++; return old;//*/
 
-					//8 - 1+1: 36?, 2+2: 25, 4+4: 33, 8+8: 35, 
+					//8 - 1+1: 36?, 2+2: 25, 4+4: 33, 8+8: 35,
 					/*Uint8 iterated = iteration_table  [i & iteration_table_size_m1  ] ^ i;
 					Uint8 indirect = indirection_table[c & indirection_table_size_m1] + a;
 					indirection_table[c & indirection_table_size_m1] = iterated;

@@ -90,8 +90,8 @@ class FastSeeder_MetaRNG : public PractRand::RNGs::vRNG64 {
 public:
 	//	Record keeping might have been a limiting factor, so I tried replacing it with a lighter-weight alternative here
 	//	Not sure that will actually help though - sometimes seeding the PRNG is the bigger performance issue
-	//	If this does well I might replace make this the default behavior of -ttseed64.  
-	//	It is doing well.  
+	//	If this does well I might replace make this the default behavior of -ttseed64.
+	//	It is doing well.
 	//	despite the name, this calls the regular seed function, NOT seed_fast
 	PractRand::RNGs::Polymorphic::hc256 known_good;
 	PractRand::RNGs::vRNG *base_rng;

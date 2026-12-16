@@ -123,8 +123,8 @@ namespace PractRand {
 				public:
 					typedef ADAPT_SEEDING< (base_rng::FLAGS & PractRand::RNGs::FLAG::NEEDS_GENERIC_SEEDING),
 						ADD_DISTRIBUTIONS<
-							typename NORMALIZE_OUTPUT<base_rng::OUTPUT_TYPE, base_rng::OUTPUT_BITS, base_rng>::t 
-						> 
+							typename NORMALIZE_OUTPUT<base_rng::OUTPUT_TYPE, base_rng::OUTPUT_BITS, base_rng>::t
+						>
 					> t;
 				};
 

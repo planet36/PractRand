@@ -60,7 +60,7 @@ namespace PractRand {
 		virtual void handle(float &) = 0;
 		virtual void handle(double &) = 0;
 
-		//purposes: 
+		//purposes:
 		// 1. serialization (serialize, deserialize, measure state size)
 		// 2. seeding of last resort (when an algorithm provides no seeding function, a generic one using this lets it work anyway)
 		// 3. avalanche style testing (measure hamming distance between two states, generate a state at a fixed hamming distances from another state, etc)

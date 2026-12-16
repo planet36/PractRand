@@ -10,7 +10,7 @@ A minimal RNG implementation, just enough to make it usable.
 			but it's usually easier to give it a real implementation than to have to provide proper seeding functions, let alone the rest
 Deliberately flawed, though still better than many platform's default RNGs
 
-Actually, I change this all the time to whatever I'm looking at the moment - I see some PRNG code online, I paste it here to work with it briefly.  
+Actually, I change this all the time to whatever I'm looking at the moment - I see some PRNG code online, I paste it here to work with it briefly.
 
 */
 
@@ -110,12 +110,12 @@ public:
 		return a;//*/
 
 		/*Uint32 old = a + b;
-		a = b * 0x7f4a7c15;   //	0	1	2	3	4	5	6	7	8	9	10	11	12	13	14	15	16	17	18	19	20	21	22	23	24	25	26	27	28	29	30	31	
+		a = b * 0x7f4a7c15;   //	0	1	2	3	4	5	6	7	8	9	10	11	12	13	14	15	16	17	18	19	20	21	22	23	24	25	26	27	28	29	30	31
 		b = rotate32(old, 11); //	11	16	16	21	21	21	21	28	34	35	37	36	36	37	37	36	35	36	37	36	36	37	35	34	33	25	22	20	20	20	19	18
 		return a;//*/
 
 		/*Uint32 old = a + b;
-		a = b * 0x7f4a7c15 ^ c++;  //	0	1	2	3	4	5	6	7	8	9	10	11	12	13	14	15	16	17	18	19	20	21	22	23	24	25	26	27	28	29	30	31	
+		a = b * 0x7f4a7c15 ^ c++;  //	0	1	2	3	4	5	6	7	8	9	10	11	12	13	14	15	16	17	18	19	20	21	22	23	24	25	26	27	28	29	30	31
 		b = rotate32(old, 8);      //	12	16	16	24	26	29	31	37	>45
 		return a;//*/
 

@@ -15,8 +15,8 @@
 #include <intrin.h>
 #endif
 
-//master header, includes everything in PractRand for both 
-//  practical usage and research... 
+//master header, includes everything in PractRand for both
+//  practical usage and research...
 //  EXCEPT it does not include specific algorithms
 #include "PractRand_full.h"
 
@@ -272,7 +272,7 @@ Uint64 generate_binomial_dist(PractRand::RNGs::vRNG *known_good, Uint64 sample_l
 	Uint32 rv = 0;
 	for (; len >= 32; len -= 32) rv +=count_ones32(known_good->raw32());
 	for (; len >= 8; len -= 8) rv += count_ones8(known_good->raw8());
-	for (; len >= 1; len -= 1) rv += known_good->raw32() & 1;	
+	for (; len >= 1; len -= 1) rv += known_good->raw32() & 1;
 	return rv;
 }
 void fake_fpf_raw(PractRand::RNGs::vRNG *known_good, int tbits, Uint64 sample_length, int trials, SampleSet &ss_raw) {
@@ -435,18 +435,18 @@ void find_test_distributions() {
 					ss._normalize();
 					//std::printf("//mean= %f; median= %f; stddev= %f;\n", ss.get_mean(), ss.get_result_by_percentile(0.50), ss.get_stddev());
 					std::printf("  {\"%s\",%9.0f, %d,%4d, {", name.c_str(), double(length), (int)ss.rs.size(), (int)ss.num_duplicates());
-					/*double p[] = { 
-						0.00001, 0.00002, 0.00005, 0.0001, 0.0002, 0.0005, 0.001, 0.002, 0.005, -1, 
-						0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.10, -1, 
-						0.11, 0.12, 0.13, 0.14, 0.15, 0.16, 0.17, 0.18, 0.19, 0.20, -1, 
-						0.21, 0.22, 0.23, 0.24, 0.25, 0.26, 0.27, 0.28, 0.29, 0.30, -1, 
-						0.31, 0.32, 0.33, 0.34, 0.35, 0.36, 0.37, 0.38, 0.39, 0.40, -1, 
-						0.41, 0.42, 0.43, 0.44, 0.45, 0.46, 0.47, 0.48, 0.49, 0.50, -1, 
-						0.51, 0.52, 0.53, 0.54, 0.55, 0.56, 0.57, 0.58, 0.59, 0.60, -1, 
-						0.61, 0.62, 0.63, 0.64, 0.65, 0.66, 0.67, 0.68, 0.69, 0.70, -1, 
-						0.71, 0.72, 0.73, 0.74, 0.75, 0.76, 0.77, 0.78, 0.79, 0.80, -1, 
-						0.81, 0.82, 0.83, 0.84, 0.85, 0.86, 0.87, 0.88, 0.89, 0.90, -1, 
-						0.91, 0.92, 0.93, 0.94, 0.95, 0.96,	0.97, 0.98, 0.99, -1, 
+					/*double p[] = {
+						0.00001, 0.00002, 0.00005, 0.0001, 0.0002, 0.0005, 0.001, 0.002, 0.005, -1,
+						0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.10, -1,
+						0.11, 0.12, 0.13, 0.14, 0.15, 0.16, 0.17, 0.18, 0.19, 0.20, -1,
+						0.21, 0.22, 0.23, 0.24, 0.25, 0.26, 0.27, 0.28, 0.29, 0.30, -1,
+						0.31, 0.32, 0.33, 0.34, 0.35, 0.36, 0.37, 0.38, 0.39, 0.40, -1,
+						0.41, 0.42, 0.43, 0.44, 0.45, 0.46, 0.47, 0.48, 0.49, 0.50, -1,
+						0.51, 0.52, 0.53, 0.54, 0.55, 0.56, 0.57, 0.58, 0.59, 0.60, -1,
+						0.61, 0.62, 0.63, 0.64, 0.65, 0.66, 0.67, 0.68, 0.69, 0.70, -1,
+						0.71, 0.72, 0.73, 0.74, 0.75, 0.76, 0.77, 0.78, 0.79, 0.80, -1,
+						0.81, 0.82, 0.83, 0.84, 0.85, 0.86, 0.87, 0.88, 0.89, 0.90, -1,
+						0.91, 0.92, 0.93, 0.94, 0.95, 0.96,	0.97, 0.98, 0.99, -1,
 						0.995, 0.998, 0.999, 0.9995, 0.9998, 0.9999, 0.99995, 0.99998, 0.99999, -2
 					};*/
 					double *p = ref_p129_with_formatting;
@@ -1090,12 +1090,12 @@ void check_np2lcg_optimization(const Uint64 modulus, const Uint64 multiplier, co
 	Uint64 loops = modulus + WARMUP;
 	if (loops > max_loops) loops = max_loops;
 	/*
-		The classical modulus operation is a bit slow.  
-		So instead, I use a modulus value just under a power of 2, and adjust based upon a shift and multiply (though I choose my numbers such that the multiplication can be done with an LEA in most cases).  
-		This nominally works, but the result isn't strictly normalized.  That's fixable simply by loosening my definition of normalized... mostly.  
-		Unfortunately, playing fast and loose with normalization causes things to skip around in ways that may cause problems.  
+		The classical modulus operation is a bit slow.
+		So instead, I use a modulus value just under a power of 2, and adjust based upon a shift and multiply (though I choose my numbers such that the multiplication can be done with an LEA in most cases).
+		This nominally works, but the result isn't strictly normalized.  That's fixable simply by loosening my definition of normalized... mostly.
+		Unfortunately, playing fast and loose with normalization causes things to skip around in ways that may cause problems.
 		But if I do the process twice, that's still faster than modulus, and the result seems to be perfect
-		...although the old zero was at one end of the range, but is now in the middle (well, near-ish to the end, but not actually at the end) - that tiny hiccup doesn't seem to hurt much though.  
+		...although the old zero was at one end of the range, but is now in the middle (well, near-ish to the end, but not actually at the end) - that tiny hiccup doesn't seem to hurt much though.
 	*/
 	for (Uint64 i = loops; i > 0; i--) {
 		Uint64 next = current_value * multiplier;
@@ -1260,11 +1260,11 @@ int main(int argc, char **argv) {
 	//check_optimization();
 	//print_data();
 
-	/*	
+	/*
 	for (int i = 0; i < 117; i++) {
-		std::printf(" %5f : %5f %5f %5f %5f %5f %5f\n", ref_p[i], Tests::math_pvalue_to_chisquared(ref_p[i], 1), 
-			Tests::math_pvalue_to_chisquared(ref_p[i], 2), 
-			Tests::math_pvalue_to_chisquared(ref_p[i], 3), 
+		std::printf(" %5f : %5f %5f %5f %5f %5f %5f\n", ref_p[i], Tests::math_pvalue_to_chisquared(ref_p[i], 1),
+			Tests::math_pvalue_to_chisquared(ref_p[i], 2),
+			Tests::math_pvalue_to_chisquared(ref_p[i], 3),
 			Tests::math_pvalue_to_chisquared(ref_p[i], 4),
 			Tests::math_pvalue_to_chisquared(ref_p[i], 5),
 			Tests::math_pvalue_to_chisquared(ref_p[i], 6)

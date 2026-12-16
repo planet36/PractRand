@@ -147,7 +147,7 @@ namespace PractRand {
 					walker->handle(carry);
 					for (int i = 0; i < 4691; i++) walker->handle(cbuf[i]);
 				}
-				
+
 				//
 				Uint32 cbuf_accum::raw32() {
 					Uint32 tmp = cbuf[--index];
@@ -808,7 +808,7 @@ namespace PractRand {
 							gj tera/TT															-?
 							diehard 0/1/2	2	2	2	2	2	2	2	2	22	-~2	112	---	---	---
 							diehard a										3	-	-	-	-	-
-							TestU01 SC/C/BC	F	F	F	D	A	5	6	3!	~!	-6	-9!	---	--	
+							TestU01 SC/C/BC	F	F	F	D	A	5	6	3!	~!	-6	-9!	---	--
 
 						PRstd			10	10	15	16	25	26	38						9 outputs per buffer (canonical for this PRNG)
 						PRstd			10	13	15	16	18	27	35						8 outputs per buffer
@@ -845,7 +845,7 @@ namespace PractRand {
 					for (int i = 0; i < 8; i++) buffer[i] += state[i];
 					/*
 						Quality		2	3	4	5	6	7	8	9	10	11	12
-						PRstd		10	12	11	12	15	18	22	27	35	42	
+						PRstd		10	12	11	12	15	18	22	27	35	42
 					*/
 				}
 				Uint8 chacha_weakenedB::advance_and_refill_helper() {

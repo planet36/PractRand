@@ -131,7 +131,7 @@ namespace PractRand {
 					typedef NearP2LCG<36, 5, 2027339, Uint64, Uint64> np2lcg_36;
 					typedef NearP2LCG<39, 7, 42017, Uint64, Uint64> np2lcg_39;
 					typedef NearP2LCG<44, 17, 89164, Uint64, Uint64> np2lcg_44;
-				}// 10, 11, 13, 17, 19, 22, 24, 26, 29, 31, 33, 36, 39, 44, 
+				}// 10, 11, 13, 17, 19, 22, 24, 26, 29, 31, 33, 36, 39, 44,
 				/*
 					45: 55
 					46: 21
@@ -358,8 +358,8 @@ namespace PractRand {
 				};
 				//LCGs modified by suppressing the carries
 				//note: similar to a power of 2 modulus LCG, but uses XOR instead of ADD
-				// for P2M LCGs, the multiplier modulo 8 is usually supposed to be 5.  But for this variant, instead the multiplier modulo 4 should be 3.  
-				// for P2M LCGs, the additive constant should be an odd number.  That remains true for this variant.  
+				// for P2M LCGs, the multiplier modulo 8 is usually supposed to be 5.  But for this variant, instead the multiplier modulo 4 should be 3.
+				// for P2M LCGs, the additive constant should be an odd number.  That remains true for this variant.
 				class xlcg32of64_varqual : public vRNG32 {
 					Uint64 state;
 					int outshift;

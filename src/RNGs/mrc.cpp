@@ -122,7 +122,7 @@ Uint32 PractRand::RNGs::Raw::mrc32::raw32() {
 	b = rotate32(old, 19);
 	return a;//*/
 
-	// 3. now reversible, but... notice that returning 'a' instead of 'old' makes it fail binary rank tests?  I'm not sure I trust it.  
+	// 3. now reversible, but... notice that returning 'a' instead of 'old' makes it fail binary rank tests?  I'm not sure I trust it.
 	/*
 	Uint32 old = a + counter++;
 	a = (b * 0x7f4a7c15) ^ rotate32(a, 24);// output tests: 8:19, 9:19, 10:37, 11:37-, 12:37, 13:37, 14:37, 15:37, 16:37, 19:37, 21:36, 23:36, 24:37, 25:28, 26:29
@@ -151,7 +151,7 @@ Uint16 PractRand::RNGs::Raw::mrc16::raw16() {
 	//testing different constants:
 	//0xA965ull multiplier
 	//	_	1	2	3	4	5	6	7	8	9	10	11	12	13	14	15		the shift constants
-	//	s6	17	21	22	22	23	20	20	20	20	18	18	14	17	13	12		
+	//	s6	17	21	22	22	23	20	20	20	20	18	18	14	17	13	12
 	//	s7	20	25	29	27	26	24	27	23	26	28	23	17	17	14	12		log2 of the number of seeds necessary to detect interseed correlation, when seeding skips 7 outputs
 	//	s8	21	26	31	32	32	35	34	26	31	33	25	28	18	17	13		same but skipping 8 ; still not enough, but getting close
 	//	s9	20	26	30	32	35	41	37	36	>41	>40	33	>34	21	17	13		some of those individually took multiple days to calculate, so I got fed up and started aborting them earlier
@@ -160,8 +160,8 @@ Uint16 PractRand::RNGs::Raw::mrc16::raw16() {
 	// seeding performance scales WAY too poorly for smaller shifts, as if this wasn't actually a chaotic system, but I don't see why any non-zero shift would be non-chaotic
 	//0xB4CDull multiplier
 	//	_	1	2	3	4	5	6	7	8	9	10	11	12	13	14	15		the shift constants
-	//	s6	17	20	22	22	21	20	20	18	
-	//	s7	19	24	31	26	31	25	28	24	
+	//	s6	17	20	22	22	21	20	20	18
+	//	s7	19	24	31	26	31	25	28	24
 	//	s8	20	27	32
 	//	out	14	18	20	33	35	38	33	22	28	41	37	38	23	18	16
 

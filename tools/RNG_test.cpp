@@ -15,8 +15,8 @@
 #define MULTITHREADING_SUPPORTED
 #define CPP_2011_SUPPORTED
 
-//master header, includes everything in PractRand for both 
-//  practical usage and research... 
+//master header, includes everything in PractRand for both
+//  practical usage and research...
 //  EXCEPT it does not include specific algorithms
 #include "PractRand_full.h"
 
@@ -359,12 +359,12 @@ double print_result(const PractRand::TestResult &result, bool print_header = fal
 	if (true) {// 17 characters
 		/*
 			Threshold Values:
-			The idea is to assign a suspicioun level based not just upon the 
-			p-value but also the number of p-values and their relative importance.  
-			If there are a million p-values then we probably don't care about 
-			anything less extreme than a one in ten million event.  
-			But if there's one important p-value and a million unimportant ones then 
-			the important one doesn't have to be that extreme to rouse our suspicion.  
+			The idea is to assign a suspicioun level based not just upon the
+			p-value but also the number of p-values and their relative importance.
+			If there are a million p-values then we probably don't care about
+			anything less extreme than a one in ten million event.
+			But if there's one important p-value and a million unimportant ones then
+			the important one doesn't have to be that extreme to rouse our suspicion.
 
 			Output Format:
 			unambiguous failures are indented 2 spaces to make them easier to spot

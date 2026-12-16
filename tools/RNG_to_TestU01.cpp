@@ -151,7 +151,7 @@ arguments:
 	arg0 is the executable name
 	arg1 is the RNG to use
 	arg2 is 0 for SmallCrush, 1 for Crush, 2 for BigCrush, 10+ for Rabbit
-	//arg3 is a bitfield - bits 0 & 1 dictate reversal, 
+	//arg3 is a bitfield - bits 0 & 1 dictate reversal,
 		00: normal, 01: bit-reversed, 10: byte-reversed, 11: unused
 		bit 2 dictates repeated testing (0: 1 time, 1: 4 times)
 	arg3 is the 64 bit seed in hexadecimal - if omitted, a random 32 bit value will be chosen instead
@@ -186,7 +186,7 @@ arguments:
 		std::printf("aborting\n");
 		std::exit(1);
 	}
-	
+
 	PractRand::Uint64 seed;
 	bool unspecified_seed = true;
 	if (argc == 4 && strcmp(argv[3], "unspecified")) {

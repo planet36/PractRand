@@ -19,7 +19,7 @@ namespace PractRand {
 				static void self_test();
 			};
 		}
-		
+
 		namespace Polymorphic {
 			class jsf64 : public vRNG64 {
 				PRACTRAND__POLYMORPHIC_RNG_BASICS_H(jsf64)

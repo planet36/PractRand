@@ -59,7 +59,7 @@ namespace PractRand {
 		protected:
 			Uint32 rate_hl2;
 			Uint64 rate;
-			
+
 			void pick_next_size();
 			void finish_matrix();
 

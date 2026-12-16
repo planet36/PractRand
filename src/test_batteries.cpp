@@ -75,7 +75,7 @@ namespace PractRand {
 					//new Tests::BirthdayLambda1(26),
 					//new Tests::BirthdaySystematic128(),
 					//new Tests::FPMulti(),			//	1.3 s/GB
-					//new Tests::BCFN_MT(1, 11),  //	
+					//new Tests::BCFN_MT(1, 11),  //
 					//new Tests::TripleFreq(8, 1),  //	2.5 s/GB in isolation, +1.4 seconds in combined test runs
 					//new Tests::LPerm16(64, 0, 1),//			?? s/GB
 					//new Tests::LPerm16(32, 0, 1),//			?? s/GB
@@ -210,7 +210,7 @@ namespace PractRand {
 					new Tests::BRank(18), //			~4.0 s/GB          18
 					new Tests::TripleMirrorFreqN(0),//	?
 					//new Tests::NearSeq2(),	//            1.0 s/GB in isolation, +0.8 seconds in combined test runs
-					new Tests::NearSeq3(),	//            
+					new Tests::NearSeq3(),	//
 
 					//short range tests:
 					new Tests::DistC7(9, 0, 1, 0, 0),//	3.3->2.7 s/GB
@@ -234,9 +234,9 @@ namespace PractRand {
 					//ambiguous to long range tests
 					//new Tests::FPMulti(),//				1.3 s/GB on my current system, which seems to be 1.5x to 2x faster than what the other measurements here were made on? bugged atm
 					new Tests::Gap16(),//				3.4->3.1 s/GB
-					//new Tests::GapUniversal1(),			
-					//new Tests::GapUniversal2(),			
-					//new Tests::GapUniversal3(),			
+					//new Tests::GapUniversal1(),
+					//new Tests::GapUniversal2(),
+					//new Tests::GapUniversal3(),
 					//*/
 					//new Tests::Coup16(),  //			???
 					//new Tests::CoupGap(), //			???

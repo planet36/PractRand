@@ -339,15 +339,15 @@ void PractRand::Tests::Gap16::get_results( std::vector<TestResult> &results ) {
 	//double r_uniformity = uniformity_test_with_brute_force(highest_index + 1, &probs[0], &counts[0], &PractRand::RNGs::Polymorphic::arbee(13ull));
 	int reduced_size = simplify_prob_table(
 		highest_index + 1,
-		(blocks_tested * TestBlock::SIZE/2.) / 40., 
+		(blocks_tested * TestBlock::SIZE/2.) / 40.,
 		&probs[0], &count[0], true, true
 	);
 	r_fine = g_test(reduced_size, &probs[0], &count[0]);
 //	double p1 = math_chisquared_to_pvalue(r1, reduced_size-1);
 	r_fine = math_chisquared_to_normal(r_fine, reduced_size - 1);
 	reduced_size = simplify_prob_table(
-		reduced_size, 
-		sqrt(blocks_tested * TestBlock::SIZE/2.), 
+		reduced_size,
+		sqrt(blocks_tested * TestBlock::SIZE/2.),
 		&probs[0], &count[0], true, true
 	);
 	r_coarse = g_test(reduced_size, &probs[0], &count[0]);
@@ -809,7 +809,7 @@ void PractRand::Tests::GapUniversal3::get_results(std::vector<TestResult> &resul
 		normalize(low_bit_indexed_data[i]);
 	}
 	Uint64 base_length = blocks_tested * TestBlock::SIZE / sizeof(Uint16);
-	Sint64 _base_length = 0; for (int i = 0; i < (1 << LOW_BITS); i++) _base_length += low_bit_indexed_data[i].hits; 
+	Sint64 _base_length = 0; for (int i = 0; i < (1 << LOW_BITS); i++) _base_length += low_bit_indexed_data[i].hits;
 	LBI rollback_data[1 << LOW_BITS];
 	for (int i = 0; i < (1 << LOW_BITS); i++) rollback_data[i] = low_bit_indexed_data[i];
 	Uint64 running_gap = 0;
@@ -879,7 +879,7 @@ void PractRand::Tests::GapUniversal3::get_results(std::vector<TestResult> &resul
 	for (int i = 0; i < (1 << target_lowbits); i++) {
 		//single_lg += reduced_lg[i];
 		//single_hits += reduced_hits[i];
-		//reduced_normalized_lg[i] 
+		//reduced_normalized_lg[i]
 		if (!reduced_variance[i]) autofail = true;
 		double r = reduced_lg[i] / std::sqrt(reduced_variance[i]);
 		double p = math_normaldist_to_pvalue(r);
@@ -1008,7 +1008,7 @@ void PractRand::Tests::LimitedBigGapPrototype::test_blocks(TestBlock *data, int 
 void PractRand::Tests::LimitedBigGapPrototype::get_results(std::vector<TestResult> &results) {
 	Uint64 position = blocks_tested * (TestBlock::SIZE / sizeof(Uint64));
 	enum {
-		GAP_BITS = ZERO_BITS + INDEX_BITS, 
+		GAP_BITS = ZERO_BITS + INDEX_BITS,
 	};
 	// any check across distances will be distorted due to the curvature of gap distances
 	// things to check:
@@ -1023,7 +1023,7 @@ void PractRand::Tests::LimitedBigGapPrototype::get_results(std::vector<TestResul
 			thus, with wrap-around, it is possible to get one more sample per index, though that must be done at get_results() time
 			also, warmup now knows, for each index, whether it has 0 occurances, 1 occurance, or 2+ occurances
 			this *could* be used in the same way GapUniversal2 does it, but I'd rather not
-			instead I'd like to do a chi-squared test on the distribution of 0/1/2+ occurances, and merge the result with the g[0+] test.  
+			instead I'd like to do a chi-squared test on the distribution of 0/1/2+ occurances, and merge the result with the g[0+] test.
 	*/
 
 	Uint64 total_count = 0;
@@ -1574,7 +1574,7 @@ void PractRand::Tests::BCFN_MT::get_results(std::vector<TestResult> &results) {
 			internal_name << "_BCFN-" << effective_bits << "/4";
 			calib = calibration_manager.get_calibration_data(internal_name.str(), samples / ref_chance / (1024/4));
 		}
-		
+
 		std::ostringstream name;
 		name << "BCFN(";
 		//double w = 0.5 / (1.0 + level * 0.25 + level * level * 0.05);
@@ -2132,7 +2132,7 @@ PractRand::Tests::FPMulti::FPMulti() //(int stride_bits_L2_, int skip_platters_)
 	//stride_bits_L2(stride_bits_L2_)
 {
 	static const double gap_L2_expected_lookup[30] = {
-		// I printed lots of precision, but the actual calculations weren't that accurate.  I'm pretty sure it's all at least as good as single-precision though, probably better.  
+		// I printed lots of precision, but the actual calculations weren't that accurate.  I'm pretty sure it's all at least as good as single-precision though, probably better.
 		0.732649482117484,
 		1.537438290932739,
 		2.401606811975667,
@@ -2193,7 +2193,7 @@ void PractRand::Tests::FPMulti::Platter::reset(PractRand::RNGs::vRNG *known_good
 	gap_hits = 0;
 	gap_unique_sigs = 0;
 	//gap_warmed_up = 0;//
-	
+
 	//for (int i = 0; i < COUP_MASK_SIZE; i++) coup_mask[i] = 0;
 	//freq_count.reset_counts();
 	//coup_count.reset_counts();
@@ -2233,7 +2233,7 @@ void PractRand::Tests::FPMulti::process(Uint64 position, unsigned long e, unsign
 								EHHHHH: a high chance I screwed up my logic in there somewhere and wouldn't figure out where until spending way too long on it, if ever
 						8. add the distance *after* the last occurance to the distance before the first occurance... the sum should follow the correct distribution, right?  but what if there is zero occurances... use another method as a fallback path?
 								YEAH: I'm feeling good about this, so far, though it needs fleshing out - ideally checking the tail and the start against the same distribution would be better
-								no... this doesn't help when only short gaps are possible due to insufficient data relative to platter level... does it?  
+								no... this doesn't help when only short gaps are possible due to insufficient data relative to platter level... does it?
 						9. figured out exact distribution based upon the idea that distance before first occurance had the same distribution as distance after last occurance, and the sum of the two was equal to the distribution of distances between two consecutive occurances, therefore the desired distribution convolved with itself must equal the distribution between consecutive occurances
 								K = (chance of the target symbol occuring), x = (1 - K), M = sqrt(K)
 								base gap distribution: {K * x^0, K * x^1, K * x^2, K * x^3, K * x^3, ...}
@@ -2378,7 +2378,7 @@ void PractRand::Tests::FPMulti::get_results(std::vector<TestResult> &results) {
 	if (1) {// full gap test
 		enum { NUM_PRECALCED = 29 };
 		static const double precalced_per_sample_variance[NUM_PRECALCED] = {
-			// I printed lots of precision, but the actual calculations weren't that accurate.  I think it's all at least as good as single-precision though.  
+			// I printed lots of precision, but the actual calculations weren't that accurate.  I think it's all at least as good as single-precision though.
 			0.689767784941473,
 			1.337738769110027,
 			1.901334686734523,
@@ -2491,7 +2491,7 @@ void PractRand::Tests::FPMulti::get_results(std::vector<TestResult> &results) {
 		dev = std::sqrt(dev - avg * avg);
 		avg += baseline;
 		for (int p = skip_platters; p <= MAX_EXP; p++) {
-			//double expected_samples = 
+			//double expected_samples =
 			double samples = platter[p].total_count - platter[p].gap_negative_count1;
 			if (samples < 8000) continue;
 			double observed_avg = platter[p].gap_sum1 / samples;
@@ -2822,7 +2822,7 @@ void PractRand::Tests::Birthday32::test_blocks(TestBlock *data, int numblocks) {
 		else {
 			std::memcpy(&buffer[num_buffered], &data[0].as32[0], TestBlock::SIZE);
 			num_buffered += TestBlock::SIZE / sizeof(Uint32);
-		}		
+		}
 		if (num_buffered == BUFFER_SIZE) flush_buffer();
 		numblocks--;
 		data++;
@@ -3074,8 +3074,8 @@ void PractRand::Tests::Birthday64::flush_buffer() {
 	}
 	/*
 	for (int i = 0; i < repeated_values.size(); i++) {
-		//if (repeated_values[i].second > 2 || repeated_values[i].first > 1ull << (41 + 2) || repeated_values[i].first < 1ull << (41 - 10)) 
-		if (repeated_values[i].second > 2) 
+		//if (repeated_values[i].second > 2 || repeated_values[i].first > 1ull << (41 + 2) || repeated_values[i].first < 1ull << (41 - 10))
+		if (repeated_values[i].second > 2)
 			std::printf("  num = %2d   log2(value) = %.6f   value = %13.0f\n\n", int(repeated_values[i].second), double(std::log2(repeated_values[i].first)), double(repeated_values[i].first));
 		//auto it = dup_value_counts.find()
 		Uint64 total = dup_value_counts[repeated_values[i].first] += repeated_values[i].second + (1ull << 32);
@@ -3935,7 +3935,7 @@ double PractRand::Tests::BirthdaySystematic128::evaluate_score(double lambda, Ui
 Uint64 PractRand::Tests::BirthdaySystematic128::flush_buffer() {
 	Uint64 dups = BirthdayLambda1::flush_buffer();
 	if (autofail) return dups;
-	
+
 	if (expected_duplicates == 1) score = 0;
 	score += evaluate_score(1.0, dups);//scoring method 2
 	return dups;
@@ -4687,7 +4687,7 @@ int  PractRand::Tests::NearSeq::get_extra_distance(const Word *core, int bucket_
 		enum { INDEX = CORE_SEQUENCE_BITS / WORD_BITS };
 		extra_distance += _count_ones((core[INDEX] ^ buckets[bucket_index].sequence[INDEX + SEQUENCE_WORD_OFFSET]) >> (CORE_SEQUENCE_BITS % WORD_BITS));
 	}
-	for (int i = (CORE_SEQUENCE_BITS + WORD_BITS - 1) / WORD_BITS; i < SEQUENCE_BITS / WORD_BITS - SEQUENCE_WORD_OFFSET; i++) 
+	for (int i = (CORE_SEQUENCE_BITS + WORD_BITS - 1) / WORD_BITS; i < SEQUENCE_BITS / WORD_BITS - SEQUENCE_WORD_OFFSET; i++)
 		extra_distance += _count_ones(core[i] ^ buckets[bucket_index].sequence[i + SEQUENCE_WORD_OFFSET]);
 	return extra_distance;
 }
@@ -4704,7 +4704,7 @@ void PractRand::Tests::NearSeq::test_blocks(TestBlock *data, int numblocks) {
 		bucketing bits		8			8			16			8			4			4			2			2			4			6 - 16
 		is_word_codable		12.9		20.5 K		1845		43			143			41 K		12			202			6.5			1, or 20 - 50 K
 		is_near_ideal		20.5 K		1.67 B		281 T		16.7 M		40.9 K		268 M		202			16 K		4.0 K		10 K - 1 B
-		looks nice?						.						*			.			.						
+		looks nice?						.						*			.			.
 
 		not perfectly aligned, no tails:
 
@@ -4725,7 +4725,7 @@ void PractRand::Tests::NearSeq::test_blocks(TestBlock *data, int numblocks) {
 		looks nice?					.		*						*						*		*
 		*/
 		Word *core;
-		if (false); 
+		if (false);
 		else if (WORD_BITS == 8) core = (Word*)&data[0].as8[pos];
 		else if (WORD_BITS == 16) core = (Word*)&data[0].as16[pos];
 		else if (WORD_BITS == 32) core = (Word*)&data[0].as32[pos];
@@ -5660,7 +5660,7 @@ long PractRand::Tests::NearSeq3::PerSizeData::do_scoring(ScoringData &data, bool
 		data.score_pd_both = score_pd_both * dw_scale;
 		data.total_pairs = total_pairs;
 
-		// todo: I would also like to comparing hamming distances between the XOR results of closest pairs for each each sample.  
+		// todo: I would also like to comparing hamming distances between the XOR results of closest pairs for each each sample.
 		//		Faintly analogous to Birthday spacing tests, though my earlier attempts at doing things analogous to Birthday Spacings yielded poor results
 		//attempting now
 		//pausing: more low-hanging fruit elsewhere in this function
@@ -5775,7 +5775,7 @@ void PractRand::Tests::NearSeq3::PerSizeData::handle_sample(long weight, Word *p
 }
 void PractRand::Tests::NearSeq3::test_blocks(TestBlock *data, int numblocks) {
 	//Uint64 offset = blocks_tested;
-	//Uint64 margin_needed = 
+	//Uint64 margin_needed =
 
 	enum { HALF_BLOCK = TestBlock::SIZE / sizeof(Word) / 2 };
 #pragma GCC diagnostic push
@@ -6344,10 +6344,10 @@ std::string PractRand::Tests::TripleFreq::get_name() const {
 }
 void PractRand::Tests::TripleFreq::get_results(std::vector<TestResult> &results) {
 	const Uint64 *counts_ = counts.get_array();
-	enum { 
+	enum {
 		SECTOR_SIZE = 1 << SIZE3,
 		PATTERN_SIZE = 1 << (SIZE3 + SIZE2 + SIZE1),
-		REGION_SIZE = 1 << REGION_INDEX_BITS, 
+		REGION_SIZE = 1 << REGION_INDEX_BITS,
 		TOTAL_SIZE = 1 << TOTAL_INDEX_BITS
 	};
 	/*
@@ -6445,10 +6445,10 @@ void PractRand::Tests::TripleFreq::test_blocks(TestBlock *data, int numblocks) {
 		numblocks -= blocks_till_next_pass;
 		for (int pos1 = 0; pos1 < passes_at_once; pos1++) {
 			Uint64 window1 = read_64_misaligned(data[0].as64, pos1 * BASE_ALIGNMENT);
-			
+
 			int p2i = regions_tested & ((1 << POSITIONS2_L2) - 1);
 			Uint64 window2 = read_64_misaligned(data[0].as64, pos1 * BASE_ALIGNMENT + SIZE1 + p2i * WINDOW_ALIGNMENT);
-			
+
 			Uint32 base_index = p2i;
 			base_index <<= SIZE1; base_index |= window1 & ((1 << SIZE1) - 1);
 			base_index <<= SIZE2; base_index |= window2 & ((1 << SIZE2) - 1);
@@ -6937,7 +6937,7 @@ void PractRand::Tests::SimpleClassifyWord::test_blocks(TestBlock *data, int numb
 	}
 }
 
-static const double _lperm16_ratio[] = {// 32768 / 2 array elements ; from 1 petabyte of hc256 (seed=0x5de6fa19): 
+static const double _lperm16_ratio[] = {// 32768 / 2 array elements ; from 1 petabyte of hc256 (seed=0x5de6fa19):
 	0.50003673, 0.54964384, 0.59699571, 0.62975592, 0.61430835, 0.64362826, 0.65492433, 0.66203379, 0.55929909, 0.61887826, 0.67023886, 0.71175169, 0.69277723, 0.72800420, 0.74475900, 0.75474994, 0.76672578, 0.81303166, 0.84287851, 0.87317403, 0.86025155, 0.88318222, 0.89561472, 0.90238026, 0.82005262, 0.86693340, 0.89244648, 0.92198983, 0.91027262, 0.93026958, 0.94323935, 0.94931757, 0.78575513, 0.83364011, 0.86254753, 0.89400431, 0.88097009, 0.90371114, 0.91755396, 0.92457768, 0.89999686, 0.93014751, 0.94344012, 0.96154733, 0.95486285, 0.96594631, 0.97374015, 0.97706186, 0.91420083, 0.94357850, 0.95526494, 0.97237443, 0.96647448, 0.97602075, 0.98361379, 0.98632569, 0.96150139, 0.97731262, 0.98208122, 0.99031430, 0.98783217, 0.99168431, 0.99507128, 0.99603861, //    0-   63
 	0.83334451, 0.85309763, 0.92223448, 0.94000808, 0.92857594, 0.96666018, 0.97140476, 0.98718621, 0.89198597, 0.90842706, 0.95456703, 0.96755369, 0.95951481, 0.98281718, 0.98609171, 0.99434811, 0.94793381, 0.95611191, 0.97533466, 0.98252472, 0.97818226, 0.98991274, 0.99193717, 0.99650169, 0.97617128, 0.98064967, 0.98946558, 0.99317484, 0.99104753, 0.99618083, 0.99720771, 0.99890210, 0.96286684, 0.96942135, 0.98343535, 0.98894767, 0.98571369, 0.99386986, 0.99538793, 0.99818112, 0.98811929, 0.99023229, 0.99412764, 0.99616173, 0.99501388, 0.99770212, 0.99832969, 0.99929862, 0.99449678, 0.99558824, 0.99741608, 0.99844609, 0.99788984, 0.99910269, 0.99941783, 0.99978430, 0.99850946, 0.99877696, 0.99920395, 0.99951407, 0.99935050, 0.99969648, 0.99980677, 0.99992227, //   64-  127
 	0.45042098, 0.50003672, 0.54737718, 0.58179149, 0.56556635, 0.59635681, 0.60867794, 0.61641398, 0.50966471, 0.57066189, 0.62322925, 0.66805727, 0.64755445, 0.68557419, 0.70438123, 0.71557236, 0.71710123, 0.76876770, 0.80197115, 0.83785319, 0.82255770, 0.84969410, 0.86509920, 0.87347104, 0.77651517, 0.83066211, 0.86009198, 0.89656594, 0.88210330, 0.90679705, 0.92362408, 0.93150642, 0.73832448, 0.79238375, 0.82502396, 0.86291681, 0.84722780, 0.87459503, 0.89205645, 0.90092582, 0.86570934, 0.90329440, 0.91989018, 0.94413015, 0.93518031, 0.95003958, 0.96109857, 0.96578759, 0.88339076, 0.92075231, 0.93561855, 0.95910640, 0.95100429, 0.96412217, 0.97519880, 0.97915283, 0.94249492, 0.96464491, 0.97129191, 0.98391897, 0.98013678, 0.98601989, 0.99156399, 0.99314594, //  128-  191
@@ -7881,7 +7881,7 @@ void PractRand::Tests::LPerm16::get_results(std::vector<TestResult> &results) {
 		int which = i >> 14;
 		lperm16_chances[i] = lperm8_chances[low] * lperm8_chances[high];
 		double ratio = (lperm8_chances[meta] / (lperm8_chances[meta] + lperm8_chances[meta ^ 64]));
-		lperm16_chances[i] *= ratio;// 
+		lperm16_chances[i] *= ratio;//
 	}
 	double sum = 0;
 	for (int i = 0; i < 128; i++) sum += lperm8_chances[i];
@@ -8256,8 +8256,8 @@ Uint64 PractRand::Tests::Transforms::switching::get_blocks_passed_through(int in
 
 
 PractRand::Tests::Transforms::switching::switching(
-	const char *name_, 
-	const ListOfTests &testlist, 
+	const char *name_,
+	const ListOfTests &testlist,
 	std::vector<Uint64> lengths_)
 :
 	multiplex(name_, testlist),
@@ -8273,8 +8273,8 @@ PractRand::Tests::Transforms::switching::switching(
 	for (unsigned long i = 0; i < blocks_already_per.size(); i++) total_length += lengths[i];
 }
 PractRand::Tests::Transforms::switching::switching(
-	const char *name_, 
-	const ListOfTests &testlist, 
+	const char *name_,
+	const ListOfTests &testlist,
 	Uint64 length)
 :
 	multiplex(name_, testlist)
@@ -8309,7 +8309,7 @@ void PractRand::Tests::Transforms::switching::test_blocks( TestBlock *data, int 
 }
 //double PractRand::Tests::Transforms::switching::get_result() {
 //}
-	
+
 void PractRand::Tests::Transforms::Transform_Baseclass::init( RNGs::vRNG *known_good ) {
 	Transforms::multiplex::init(known_good);
 	leftovers = 0;
