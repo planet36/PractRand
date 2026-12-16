@@ -4,7 +4,7 @@ class MultithreadedTestManager : public TestManager {
 	class TestThread {
 		PractRand::Tests::TestBlock *base_block;
 		PractRand::Tests::TestBaseclass *test;
-		Uint64 numblocks;
+		uint64_t numblocks;
 		Threading::Lock lock;
 		bool finished;
 	public:
@@ -20,7 +20,7 @@ class MultithreadedTestManager : public TestManager {
 			delete this;
 			return true;
 		}
-		TestThread(PractRand::Tests::TestBaseclass *test_, PractRand::Tests::TestBlock * base_block_, Uint64 numblocks_)
+		TestThread(PractRand::Tests::TestBaseclass *test_, PractRand::Tests::TestBlock * base_block_, uint64_t numblocks_)
 		:
 			base_block(base_block_),
 			test(test_),
@@ -63,8 +63,8 @@ public:
 	//int max_buffer_amount;
 	//int prefix_blocks;
 	//int main_blocks;
-	//Uint64 blocks_so_far;
-	void multithreaded_prep_blocks(Uint64 num_blocks) {
+	//uint64_t blocks_so_far;
+	void multithreaded_prep_blocks(uint64_t num_blocks) {
 		int new_prefix_blocks = blocks_to_repeat;
 		if (new_prefix_blocks > prefix_blocks + main_blocks)
 			new_prefix_blocks = prefix_blocks + main_blocks;
@@ -76,7 +76,7 @@ public:
 			);
 		}
 		prefix_blocks = new_prefix_blocks;
-		main_blocks = (num_blocks > max_buffer_amount) ? max_buffer_amount : Uint32(num_blocks);
+		main_blocks = (num_blocks > max_buffer_amount) ? max_buffer_amount : uint32_t(num_blocks);
 		buffer[prefix_blocks].fill(rng, main_blocks);
 		blocks_so_far += main_blocks;
 	}
@@ -84,7 +84,7 @@ public:
 	MultithreadedTestManager(PractRand::Tests::ListOfTests *tests_, PractRand::RNGs::vRNG *known_good_, int max_buffer_amount_ = 1 << (27-10)) : TestManager(tests_, known_good_, max_buffer_amount_) {
 		//buffer1.resize(max_buffer_amount + Tests::TestBaseclass::REPEATED_BLOCKS);
 	}
-	void test(Uint64 num_blocks) {
+	void test(uint64_t num_blocks) {
 		while (num_blocks) {
 			multithreaded_prep_blocks(num_blocks);
 			num_blocks -= main_blocks;

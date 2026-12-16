@@ -19,7 +19,7 @@ namespace PractRand {
 				public:
 					enum { FLAGS = (base_rng::FLAGS & ~RNGs::FLAG::NEEDS_GENERIC_SEEDING) };
 					typedef base_rng base_rng_type;
-					void seed(Uint64 seed_low, Uint64 seed_high) {StateWalkingObject *walker = Internals::int_to_rng_seeder(seed_low, seed_high); this->walk_state(walker); delete walker;}
+					void seed(uint64_t seed_low, uint64_t seed_high) {StateWalkingObject *walker = Internals::int_to_rng_seeder(seed_low, seed_high); this->walk_state(walker); delete walker;}
 					void seed(vRNG *seeder){ StateWalkingObject *walker = Internals::vrng_to_rng_seeder(seeder); this->walk_state(walker); delete walker; }
 					void autoseed()        { StateWalkingObject *walker = Internals::get_autoseeder(this); this->walk_state(walker); delete walker; }
 				};
@@ -36,33 +36,33 @@ namespace PractRand {
 				public:
 					enum {OUTPUT_TYPE = OUTPUT_TYPES::NORMAL_ALL};
 					typedef base_rng base_rng_type;
-					Uint16 raw16() {return this->raw8()  + (((Uint16) this->raw8()) <<  8);}
-					Uint32 raw32() {return raw16() + (((Uint32)raw16()) << 16);}
-					Uint64 raw64() {return raw32() + (((Uint64)raw32()) << 32);}
+					uint16_t raw16() {return this->raw8()  + (((uint16_t) this->raw8()) <<  8);}
+					uint32_t raw32() {return raw16() + (((uint32_t)raw16()) << 16);}
+					uint64_t raw64() {return raw32() + (((uint64_t)raw32()) << 32);}
 				};
 				template<class base_rng> class ADAPT_OUTPUT_1_TO_ALL<16, base_rng> : public base_rng {
 				public:
 					enum {OUTPUT_TYPE = OUTPUT_TYPES::NORMAL_ALL};
 					typedef base_rng base_rng_type;
-					Uint8  raw8()  {return (Uint8)this->raw16();}
-					Uint32 raw32() {return this->raw16() + (((Uint32)this->raw16()) << 16);}
-					Uint64 raw64() {return raw32() + (((Uint64)raw32()) << 32);}
+					uint8_t  raw8()  {return (uint8_t)this->raw16();}
+					uint32_t raw32() {return this->raw16() + (((uint32_t)this->raw16()) << 16);}
+					uint64_t raw64() {return raw32() + (((uint64_t)raw32()) << 32);}
 				};
 				template<class base_rng> class ADAPT_OUTPUT_1_TO_ALL<32, base_rng> : public base_rng{
 				public:
 					enum {OUTPUT_TYPE = OUTPUT_TYPES::NORMAL_ALL};
 					typedef base_rng base_rng_type;
-					Uint8  raw8()  {return (Uint8)this->raw32();}
-					Uint16 raw16() {return (Uint16)this->raw32();}
-					Uint64 raw64() {return this->raw32() + (((Uint64)this->raw32()) << 32);}
+					uint8_t  raw8()  {return (uint8_t)this->raw32();}
+					uint16_t raw16() {return (uint16_t)this->raw32();}
+					uint64_t raw64() {return this->raw32() + (((uint64_t)this->raw32()) << 32);}
 				};
 				template<class base_rng> class ADAPT_OUTPUT_1_TO_ALL<64, base_rng> : public base_rng{
 				public:
 					enum {OUTPUT_TYPE = OUTPUT_TYPES::NORMAL_ALL};
 					typedef base_rng base_rng_type;
-					Uint8  raw8()  {return (Uint8)this->raw64();}
-					Uint16 raw16() {return (Uint16)this->raw64();}
-					Uint32 raw32() {return (Uint32)this->raw64();}
+					uint8_t  raw8()  {return (uint8_t)this->raw64();}
+					uint16_t raw16() {return (uint16_t)this->raw64();}
+					uint32_t raw32() {return (uint32_t)this->raw64();}
 				};
 
 				template<int output_bits, class base_rng> class NORMALIZE_OUTPUT<OUTPUT_TYPES::NORMAL_1, output_bits, base_rng> {
@@ -75,8 +75,8 @@ namespace PractRand {
 				template<class base_rng> class ADD_DISTRIBUTIONS : public base_rng {
 				public:
 //						enum {DISTRIBUTIONS_TYPE = DISTRIBUTIONS_TYPE__NORMAL};
-					Uint32 rand_i32 ( Uint32 max ) {
-						Uint32 mask, tmp;
+					uint32_t rand_i32 ( uint32_t max ) {
+						uint32_t mask, tmp;
 						max -= 1;
 						mask = max;
 						mask |= mask >> 1; mask |= mask >>  2; mask |= mask >> 4;
@@ -87,8 +87,8 @@ namespace PractRand {
 						}
 					}
 
-					Uint64 rand_i64 ( Uint64 max ) {
-						Uint64 mask, tmp;
+					uint64_t rand_i64 ( uint64_t max ) {
+						uint64_t mask, tmp;
 						max -= 1;
 						mask = max;
 						mask |= mask >> 1; mask |= mask >>  2; mask |= mask >>  4;
@@ -98,7 +98,7 @@ namespace PractRand {
 							if (tmp <= max) return tmp;
 						}
 					}
-					Uint32 rand_i32_fast ( Uint32 max ) {return randi32_fast_implementation(this->raw32(), max);}
+					uint32_t rand_i32_fast ( uint32_t max ) {return randi32_fast_implementation(this->raw32(), max);}
 
 					//random floating point numbers:
 					float rand_float() { return rand_float_implementation(this->raw32()); }
@@ -108,7 +108,7 @@ namespace PractRand {
 
 					//Boost / C++0x TR1 compatibility:
 #if defined PRACTRAND_BOOST_COMPATIBILITY
-					typedef Uint64 result_type;
+					typedef uint64_t result_type;
 					result_type operator()() {return this->raw64();}
 					static const bool has_fixed_value = true;
 					static const result_type min_value = 0;
@@ -135,7 +135,7 @@ namespace PractRand {
 			public:
 				RAW_TO_LIGHT_WEIGHT_RNG(SEED_AUTO_TYPE) { this->autoseed(); }
 				RAW_TO_LIGHT_WEIGHT_RNG(SEED_NONE_TYPE) {}
-				RAW_TO_LIGHT_WEIGHT_RNG(Uint64 seed_low, Uint64 seed_high=0) {this->seed(seed_low, seed_high);}
+				RAW_TO_LIGHT_WEIGHT_RNG(uint64_t seed_low, uint64_t seed_high=0) {this->seed(seed_low, seed_high);}
 				RAW_TO_LIGHT_WEIGHT_RNG(vRNG *seeder) {this->seed(seeder);}
 			};
 			//to do:

@@ -17,12 +17,12 @@ namespace PractRand {
 				//the classic cryptographic RNG
 				class rc4 : public vRNG8 {
 				protected:
-					Uint8 arr[256];
-					Uint8 a, b;
+					uint8_t arr[256];
+					uint8_t a, b;
 				public:
-					Uint8 raw8();
+					uint8_t raw8();
 					std::string get_name() const;
-					//void seed (Uint64 s);
+					//void seed (uint64_t s);
 					void walk_state(StateWalkingObject *);
 				};
 
@@ -30,22 +30,22 @@ namespace PractRand {
 				//(same state transitions, different output)
 				class rc4_weakenedA : public rc4 {
 				public:
-					Uint8 raw8();
+					uint8_t raw8();
 					std::string get_name() const;
 				};
 				class rc4_weakenedB : public rc4 {
 				public:
-					Uint8 raw8();
+					uint8_t raw8();
 					std::string get_name() const;
 				};
 				class rc4_weakenedC : public rc4 {
 				public:
-					Uint8 raw8();
+					uint8_t raw8();
 					std::string get_name() const;
 				};
 				class rc4_weakenedD : public rc4 {
 				public:
-					Uint8 raw8();
+					uint8_t raw8();
 					std::string get_name() const;
 				};
 
@@ -54,10 +54,10 @@ namespace PractRand {
 				//but reduced strength via smaller integers and smaller table sizes
 				class ibaa8x : public vRNG8 {
 					int table_size_L2;
-					Uint8 *table;
-					Uint8 a, b, left;
+					uint8_t *table;
+					uint8_t a, b, left;
 				public:
-					Uint8 raw8();
+					uint8_t raw8();
 					std::string get_name() const;
 					void walk_state(StateWalkingObject *);
 					ibaa8x(int table_size_L2_);
@@ -65,10 +65,10 @@ namespace PractRand {
 				};
 				class ibaa16x : public vRNG16 {
 					int table_size_L2;
-					Uint16 *table;
-					Uint16 a, b, left;
+					uint16_t *table;
+					uint16_t a, b, left;
 				public:
-					Uint16 raw16();
+					uint16_t raw16();
 					std::string get_name() const;
 					void walk_state(StateWalkingObject *);
 					ibaa16x(int table_size_L2_);
@@ -76,10 +76,10 @@ namespace PractRand {
 				};
 				class ibaa32x : public vRNG32 {
 					int table_size_L2;
-					Uint32 *table;
-					Uint32 a, b, left;
+					uint32_t *table;
+					uint32_t a, b, left;
 				public:
-					Uint32 raw32();
+					uint32_t raw32();
 					std::string get_name() const;
 					void walk_state(StateWalkingObject *);
 					ibaa32x(int table_size_L2_);
@@ -89,10 +89,10 @@ namespace PractRand {
 				//but adapted slightly to permit smaller minimum table sizes
 				class isaac32x : public vRNG32 {
 					int table_size_L2;
-					Uint32 *table;
-					Uint32 a, b, c, left;
+					uint32_t *table;
+					uint32_t a, b, c, left;
 				public:
-					Uint32 raw32();
+					uint32_t raw32();
 					std::string get_name() const;
 					void walk_state(StateWalkingObject *);
 					isaac32x(int table_size_L2_);
@@ -101,10 +101,10 @@ namespace PractRand {
 				//as isaac32x, but adapted to use 16 bit integers instead of 32
 				class isaac16x : public vRNG16 {
 					int table_size_L2;
-					Uint16 *table;
-					Uint16 a, b, c, left;
+					uint16_t *table;
+					uint16_t a, b, c, left;
 				public:
-					Uint16 raw16();
+					uint16_t raw16();
 					std::string get_name() const;
 					void walk_state(StateWalkingObject *);
 					isaac16x(int table_size_L2_);
@@ -114,11 +114,11 @@ namespace PractRand {
 					//average cycle length, in bytes: 2**(4 * W - 2), where W=(4 + iteration_table_size + indirection_table_size)
 					int iteration_table_size_m1;
 					int indirection_table_size_m1;
-					Uint8 *iteration_table;
-					Uint8 *indirection_table;
-					Uint8 a, b, c, i;
+					uint8_t *iteration_table;
+					uint8_t *indirection_table;
+					uint8_t a, b, c, i;
 				public:
-					Uint8 raw8();
+					uint8_t raw8();
 					void walk_state(StateWalkingObject *);
 					std::string get_name() const;
 					efiix8x(int iteration_table_size_L2, int indirection_table_size_L2);
@@ -129,14 +129,14 @@ namespace PractRand {
 					//average cycle length, in bytes: 2**(4 * W - 2), where W=(4 + iteration_table_size + indirection_table_size)
 					int iteration_table_size_m1;
 					int indirection_table_size_m1;
-					Uint8 *iteration_table;
-					Uint8 *indirection_table;
-					Uint8 a, b, c;
-					Uint32 i;
-					Uint8 raw4();
-					static Uint8 rotate4(Uint8 value, int bits);
+					uint8_t *iteration_table;
+					uint8_t *indirection_table;
+					uint8_t a, b, c;
+					uint32_t i;
+					uint8_t raw4();
+					static uint8_t rotate4(uint8_t value, int bits);
 				public:
-					Uint8 raw8();
+					uint8_t raw8();
 					void walk_state(StateWalkingObject *);
 					std::string get_name() const;
 					int get_native_output_size() const;
@@ -147,14 +147,14 @@ namespace PractRand {
 				//generic indirection-based PRNGs, just for testing test suites
 				class genindA : public vRNG16 {
 					// 4:25, 5:27, 6:32, 7:38, 8:41, 9:46
-					Uint16 *table;
-					Uint16 a, i;
+					uint16_t *table;
+					uint16_t a, i;
 					int table_size_mask;
 					int shift;
 				public:
 					genindA(int size_L2);
 					~genindA();
-					Uint16 raw16();
+					uint16_t raw16();
 					void walk_state(StateWalkingObject *);
 					std::string get_name() const;
 				};
@@ -163,42 +163,42 @@ namespace PractRand {
 					// 0*:34, 1:30, 2:34, 3:39, 4:42
 					int shift;
 					int table_size_mask;
-					Uint16 *table;
-					Uint16 a, b, i;
+					uint16_t *table;
+					uint16_t a, b, i;
 				public:
 					genindB(int size_L2);
 					~genindB();
-					Uint16 raw16();
+					uint16_t raw16();
 					void walk_state(StateWalkingObject *);
 					std::string get_name() const;
 				};
 				class genindC : public vRNG16 {
 					//split pool, bits fed in to the accumulator is limited to tsL2 per output
 					// 1*:23, 2:31, 3:36, 4:42
-					Uint16 *table;
-					Sint16 left;
-					Uint16 a;
+					uint16_t *table;
+					int16_t left;
+					uint16_t a;
 					int table_size_L2;
 				public:
-					Uint16 raw16() {
+					uint16_t raw16() {
 						if (left >= 0) return table[left--];
 						else return refill();
 					}
 					genindC(int size_L2);
 					~genindC();
-					Uint16 refill();
+					uint16_t refill();
 					void walk_state(StateWalkingObject *);
 					std::string get_name() const;
 				};
 				class genindD : public vRNG16 {
 					//fairly solid, RC4-style
 					// 2:25, 3:27, 4:30, 5:32, 6:35, 7:37, 8:39, 9:41, 10:43
-					Uint16 *table;
-					Uint16 a, i;
-					Uint16 mask;
-					Uint16 table_size_L2;
+					uint16_t *table;
+					uint16_t a, i;
+					uint16_t mask;
+					uint16_t table_size_L2;
 				public:
-					Uint16 raw16();
+					uint16_t raw16();
 					genindD(int size_L2);
 					~genindD();
 					void walk_state(StateWalkingObject *);
@@ -207,13 +207,13 @@ namespace PractRand {
 				class genindE : public vRNG16 {
 					//split pool
 					// 1:33, 2:39, 3:46
-					Uint16 *table1;
-					Uint16 *table2;
-					Uint16 a, i;
-					Uint16 mask;
-					Uint16 table_size_L2;
+					uint16_t *table1;
+					uint16_t *table2;
+					uint16_t a, i;
+					uint16_t mask;
+					uint16_t table_size_L2;
 				public:
-					Uint16 raw16();
+					uint16_t raw16();
 					genindE(int size_L2);
 					~genindE();
 					void walk_state(StateWalkingObject *);
@@ -222,13 +222,13 @@ namespace PractRand {
 				class genindF : public vRNG16 {
 					//split pool
 					// 1:28, 2:34, 3:37, 4:40, 5:45
-					Uint16 *table1;
-					Uint16 *table2;
-					Uint16 a, i;
-					Uint16 mask;
-					Uint16 table_size_L2;
+					uint16_t *table1;
+					uint16_t *table2;
+					uint16_t a, i;
+					uint16_t mask;
+					uint16_t table_size_L2;
 				public:
-					Uint16 raw16();
+					uint16_t raw16();
 					genindF(int size_L2);
 					~genindF();
 					void walk_state(StateWalkingObject *);

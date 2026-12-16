@@ -15,7 +15,7 @@ namespace PractRand {
 	namespace RNGs {
 		namespace Polymorphic {
 			namespace NotRecommended {
-				Uint8 lfsr_medium::raw8() {
+				uint8_t lfsr_medium::raw8() {
 					if (used < SIZE) return cbuf[used++];
 					for (int i = 0; i < LAG; i++) {
 						cbuf[i] ^= cbuf[i+(SIZE-LAG)] ^ table1[cbuf[i+1]] ^ table2[cbuf[i+2]];
@@ -36,10 +36,10 @@ namespace PractRand {
 				}
 				lfsr_medium::lfsr_medium() {
 					used = 0;
-					Uint8 vartaps = 1+2;//255 - 16;
-					for (Uint32 i = 0; i < 256; i++) {
-						Uint8 low = 0;
-						Uint8 high = 0;
+					uint8_t vartaps = 1+2;//255 - 16;
+					for (uint32_t i = 0; i < 256; i++) {
+						uint8_t low = 0;
+						uint8_t high = 0;
 						for (int b = 0; b < 8; b++) {
 							if ((vartaps >> b) & 1) {
 								low ^= i >> b;
@@ -51,9 +51,9 @@ namespace PractRand {
 					}
 				}
 
-				//Mitchell-Moore: LFib32(Uint32, 55, 24, ADD)
-				Uint32 mm32::raw32() {
-					Uint32 tmp;
+				//Mitchell-Moore: LFib32(uint32_t, 55, 24, ADD)
+				uint32_t mm32::raw32() {
+					uint32_t tmp;
 					tmp = cbuf[index1] += cbuf[index2];
 					if ( ++index1 == 55 ) index1 = 0;
 					if ( ++index2 == 55 ) index2 = 0;
@@ -67,9 +67,9 @@ namespace PractRand {
 					index2 = index1 - 24;
 					if (index2 >= 55) index2 += 55;//it's an unsigned value
 				}
-				//Mitchell-Moore modified: LFib16(Uint32, 55, 24, ADD) >> 16
-				Uint16 mm16of32::raw16() {
-					Uint32 tmp;
+				//Mitchell-Moore modified: LFib16(uint32_t, 55, 24, ADD) >> 16
+				uint16_t mm16of32::raw16() {
+					uint32_t tmp;
 					tmp = cbuf[index1] += cbuf[index2];
 					if ( ++index1 == 55 ) index1 = 0;
 					if ( ++index2 == 55 ) index2 = 0;
@@ -83,9 +83,9 @@ namespace PractRand {
 					index2 = index1 - 24;
 					if (index2 >= 55) index2 += 55;//it's an unsigned value
 				}
-				//Mitchell-Moore modified: LFib32(Uint32, 55, 24, ADD) >> 16
-				Uint32 mm32_awc::raw32() {
-					Uint32 tmp1, tmp2, tmp3;
+				//Mitchell-Moore modified: LFib32(uint32_t, 55, 24, ADD) >> 16
+				uint32_t mm32_awc::raw32() {
+					uint32_t tmp1, tmp2, tmp3;
 					tmp1 = cbuf[index1];
 					tmp2 = cbuf[index2];
 					tmp3 = tmp1 + tmp2 + carry;
@@ -106,9 +106,9 @@ namespace PractRand {
 					if (index2 >= 55) index2 += 55;//it's an unsigned value
 					carry &= 1;
 				}
-				//Mitchell-Moore modified: LFib32(Uint32, 55, 24, ADC) >> 16
-				Uint16 mm16of32_awc::raw16() {
-					Uint32 tmp1, tmp2, tmp3;
+				//Mitchell-Moore modified: LFib32(uint32_t, 55, 24, ADC) >> 16
+				uint16_t mm16of32_awc::raw16() {
+					uint32_t tmp1, tmp2, tmp3;
 					tmp1 = cbuf[index1];
 					tmp2 = cbuf[index2];
 					tmp3 = tmp1 + tmp2 + carry;
@@ -117,7 +117,7 @@ namespace PractRand {
 					if ((tmp3 == tmp1) && tmp2) carry = 1;
 					if (++index1 == 55) index1 = 0;
 					if (++index2 == 55) index2 = 0;
-					return Uint16(tmp3);
+					return uint16_t(tmp3);
 				}
 				std::string mm16of32_awc::get_name() const { return "mm16of32_awc"; }
 				void mm16of32_awc::walk_state(StateWalkingObject *walker) {
@@ -131,9 +131,9 @@ namespace PractRand {
 				}
 
 				//used by Marsaglia in KISS4691 (2010)
-				Uint32 mwc4691::raw32() {
+				uint32_t mwc4691::raw32() {
 					index = (index < 4691-1) ? index + 1 : 0;
-					Uint32 x, t;
+					uint32_t x, t;
 					x = cbuf[index];
 					t = (x << 13) + carry + x;
 					carry = (x>>19) + (t<=x);
@@ -149,8 +149,8 @@ namespace PractRand {
 				}
 
 				//
-				Uint32 cbuf_accum::raw32() {
-					Uint32 tmp = cbuf[--index];
+				uint32_t cbuf_accum::raw32() {
+					uint32_t tmp = cbuf[--index];
 					accum = ((accum << 11) | (accum >> 21)) + ~tmp;
 					cbuf[index] = accum;
 					if (!index) index = L;
@@ -164,8 +164,8 @@ namespace PractRand {
 					if (index >= L) index %= L;
 					if (!index) index = L;
 				}
-				Uint32 cbuf_accum_big::raw32() {
-					Uint32 tmp = cbuf[--index];
+				uint32_t cbuf_accum_big::raw32() {
+					uint32_t tmp = cbuf[--index];
 					accum = ((accum << 11) | (accum >> 21)) + ~tmp;
 					cbuf[index] = accum;
 					if (!index) index = L;
@@ -179,8 +179,8 @@ namespace PractRand {
 					if (index >= L) index %= L;
 					if (!index) index = L;
 				}
-				Uint32 cbuf_2accum_small::raw32() {
-					Uint32 tmp = cbuf[--index] + accum2;
+				uint32_t cbuf_2accum_small::raw32() {
+					uint32_t tmp = cbuf[--index] + accum2;
 					accum2 += accum1;
 					enum { SHIFT = 11 };// 3,11 for small, 12,11 for medium
 					accum1 = ((accum1 << SHIFT) | (accum1 >> (32-SHIFT))) ^ tmp;
@@ -204,8 +204,8 @@ namespace PractRand {
 					if (index >= L) index %= L;
 					if (!index) index = L;
 				}
-				Uint32 cbuf_2accum::raw32() {
-					Uint32 tmp = cbuf[--index] + accum2;
+				uint32_t cbuf_2accum::raw32() {
+					uint32_t tmp = cbuf[--index] + accum2;
 					accum2 += accum1;
 					accum1 = ((accum1 << 11) | (accum1 >> 21)) ^ tmp;
 					cbuf[index] = accum2;
@@ -221,8 +221,8 @@ namespace PractRand {
 					if (index >= L) index %= L;
 					if (!index) index = L;
 				}
-				Uint32 dual_cbuf_small::raw32() {
-					Uint32 tmp1, tmp2;
+				uint32_t dual_cbuf_small::raw32() {
+					uint32_t tmp1, tmp2;
 					tmp1 = cbuf1[--index1];
 					tmp2 = cbuf2[--index2];
 					cbuf1[index1] = tmp1 + tmp2;
@@ -242,8 +242,8 @@ namespace PractRand {
 					if (index2 > L2) index2 %= L2;
 					if (!index2) index2 = L2;
 				}
-				Uint32 dual_cbuf::raw32() {
-					Uint32 tmp1, tmp2;
+				uint32_t dual_cbuf::raw32() {
+					uint32_t tmp1, tmp2;
 					tmp1 = cbuf1[--index1];
 					tmp2 = cbuf2[--index2];
 					cbuf1[index1] = tmp1 + tmp2;
@@ -263,8 +263,8 @@ namespace PractRand {
 					if (index2 > L2) index2 %= L2;
 					if (!index2) index2 = L2;
 				}
-				Uint32 dual_cbuf_big::raw32() {
-					Uint32 tmp1, tmp2;
+				uint32_t dual_cbuf_big::raw32() {
+					uint32_t tmp1, tmp2;
 					tmp1 = cbuf1[--index1];
 					tmp2 = cbuf2[--index2];
 					cbuf1[index1] = tmp1 + tmp2;
@@ -284,8 +284,8 @@ namespace PractRand {
 					if (index2 > L2) index2 %= L2;
 					if (!index2) index2 = L2;
 				}
-				Uint32 dual_cbufa_small::raw32() {
-					Uint32 tmp1, tmp2;
+				uint32_t dual_cbufa_small::raw32() {
+					uint32_t tmp1, tmp2;
 					tmp1 = cbuf1[--index1];
 					tmp2 = cbuf2[--index2];
 					accum = ((accum << 11) | (accum >> 21)) + tmp1;
@@ -307,8 +307,8 @@ namespace PractRand {
 					if ( !index1 ) index1 = L1;
 					if ( !index2 ) index2 = L2;
 				}
-				Uint32 dual_cbuf_accum::raw32() {
-					Uint32 tmp1, tmp2;
+				uint32_t dual_cbuf_accum::raw32() {
+					uint32_t tmp1, tmp2;
 					tmp1 = cbuf1[--index1];
 					tmp2 = cbuf2[--index2];
 					accum = ((accum << 11) | (accum >> 21)) + tmp1;
@@ -331,11 +331,11 @@ namespace PractRand {
 					if (!index2) index2 = L2;
 				}
 
-				Uint16 cbuf3tap_small::raw16() {
+				uint16_t cbuf3tap_small::raw16() {
 					index = (index + 1) & (LENGTH - 1);
-					Uint16 tmp1 = cbuf[index];
-					Uint16 tmp2 = cbuf[index ^ (LENGTH / 2)];
-					Uint16 tmp3 = cbuf[(index + 3) & (LENGTH - 1)];
+					uint16_t tmp1 = cbuf[index];
+					uint16_t tmp2 = cbuf[index ^ (LENGTH / 2)];
+					uint16_t tmp3 = cbuf[(index + 3) & (LENGTH - 1)];
 					cbuf[index] = rotate16(tmp2 + tmp3, 12) ^ rotate16(tmp1 + tmp2, 5);
 					return tmp1;
 				}
@@ -345,11 +345,11 @@ namespace PractRand {
 					index &= LENGTH - 1;
 					for (int i = 0; i < LENGTH; i++) walker->handle(cbuf[i]);
 				}
-				Uint16 cbuf3tap::raw16() {
+				uint16_t cbuf3tap::raw16() {
 					index = (index + 1) & (LENGTH - 1);
-					Uint16 tmp1 = cbuf[index];
-					Uint16 tmp2 = cbuf[index ^ (LENGTH / 2)];
-					Uint16 tmp3 = cbuf[(index + 3) & (LENGTH - 1)];
+					uint16_t tmp1 = cbuf[index];
+					uint16_t tmp2 = cbuf[index ^ (LENGTH / 2)];
+					uint16_t tmp3 = cbuf[(index + 3) & (LENGTH - 1)];
 					cbuf[index] = rotate16(tmp2 + tmp3, 12) ^ rotate16(tmp1 + tmp2, 5);
 					return tmp1;
 				}
@@ -359,11 +359,11 @@ namespace PractRand {
 					index &= LENGTH - 1;
 					for (int i = 0; i < LENGTH; i++) walker->handle(cbuf[i]);
 				}
-				Uint16 cbuf3tap_big::raw16() {
+				uint16_t cbuf3tap_big::raw16() {
 					index = (index + 1) & (LENGTH - 1);
-					Uint16 tmp1 = cbuf[index];
-					Uint16 tmp2 = cbuf[index ^ (LENGTH / 2)];
-					Uint16 tmp3 = cbuf[(index + 3) & (LENGTH - 1)];
+					uint16_t tmp1 = cbuf[index];
+					uint16_t tmp2 = cbuf[index ^ (LENGTH / 2)];
+					uint16_t tmp3 = cbuf[(index + 3) & (LENGTH - 1)];
 					cbuf[index] = rotate16(tmp2 + tmp3, 12) ^ rotate16(tmp1 + tmp2, 5);
 					return tmp1;
 				}
@@ -374,11 +374,11 @@ namespace PractRand {
 					for (int i = 0; i < LENGTH; i++) walker->handle(cbuf[i]);
 				}
 
-				Uint16 cbufa2tap_small::raw16() {
+				uint16_t cbufa2tap_small::raw16() {
 					index &= LENGTH - 1;
 					accum += accum << 3;
-					Uint16 tmp1 = cbuf[index];
-					Uint16 tmp2 = cbuf[index ^ (LENGTH / 2)];
+					uint16_t tmp1 = cbuf[index];
+					uint16_t tmp2 = cbuf[index ^ (LENGTH / 2)];
 					accum = rotate16(accum, 8) ^ (tmp1 + tmp2);
 					cbuf[index] = accum;
 					index--;
@@ -390,13 +390,13 @@ namespace PractRand {
 					walker->handle(accum);
 					for (int i = 0; i < LENGTH; i++) walker->handle(cbuf[i]);
 				}
-				Uint16 cbufa2tap::raw16() {
+				uint16_t cbufa2tap::raw16() {
 					// L	2	4	8	16	32	64
 					// Q	22	26	33	35	40	>41
 					index &= LENGTH - 1;
 					accum += accum << 3;
-					Uint16 tmp1 = cbuf[index];
-					Uint16 tmp2 = cbuf[index ^ (LENGTH / 2)];
+					uint16_t tmp1 = cbuf[index];
+					uint16_t tmp2 = cbuf[index ^ (LENGTH / 2)];
 					accum = rotate16(accum, 8) ^ (tmp1 + tmp2);
 					cbuf[index] = accum;
 					index--;
@@ -408,11 +408,11 @@ namespace PractRand {
 					walker->handle(accum);
 					for (int i = 0; i < LENGTH; i++) walker->handle(cbuf[i]);
 				}
-				Uint16 cbufa2tap_big::raw16() {
+				uint16_t cbufa2tap_big::raw16() {
 					index &= LENGTH - 1;
 					accum += accum << 3;
-					Uint16 tmp1 = cbuf[index];
-					Uint16 tmp2 = cbuf[index ^ (LENGTH / 2)];
+					uint16_t tmp1 = cbuf[index];
+					uint16_t tmp2 = cbuf[index ^ (LENGTH / 2)];
 					accum = rotate16(accum, 8) ^ (tmp1 + tmp2);
 					cbuf[index] = accum;
 					index--;
@@ -427,7 +427,7 @@ namespace PractRand {
 
 
 
-				Uint32 ranrot32small::raw32() {
+				uint32_t ranrot32small::raw32() {
 					/*if (position < LAG1) return buffer[position++];
 					for (unsigned long i = 0; i < LAG2; i++) {
 						buffer[i] =
@@ -461,7 +461,7 @@ namespace PractRand {
 					for (int i = 0; i < LAG1; i++) walker->handle(buffer[i]);
 					if (position >= LAG1) position %= LAG1;
 				}
-				Uint32 ranrot32::raw32() {
+				uint32_t ranrot32::raw32() {
 					if (position) return buffer[--position];
 					for (long i = LAG1 - 1; i >= LAG1 - LAG2; i--) {
 						buffer[i] =
@@ -482,7 +482,7 @@ namespace PractRand {
 					for (int i = 0; i < LAG1; i++) walker->handle(buffer[i]);
 					if (position >= LAG1) position %= LAG1;
 				}
-				Uint32 ranrot32big::raw32() {
+				uint32_t ranrot32big::raw32() {
 					if (position) return buffer[--position];
 					for (long i = LAG1 - 1; i >= LAG1 - LAG2; i--) {
 						buffer[i] =
@@ -503,19 +503,19 @@ namespace PractRand {
 					for (int i = 0; i < LAG1; i++) walker->handle(buffer[i]);
 					if (position >= LAG1) position %= LAG1;
 				}
-				Uint32 ranrot3tap32small::func(Uint32 a, Uint32 b, Uint32 c) {
+				uint32_t ranrot3tap32small::func(uint32_t a, uint32_t b, uint32_t c) {
 					return rotate(a, ROT1) + rotate(b, ROT2) + rotate(c, ROT3);//30 @ 7/5, 36 @ 11/7, 36 @ 17/9
 				}
-				Uint32 ranrot3tap32small::raw32() {
+				uint32_t ranrot3tap32small::raw32() {
 					if (position) return buffer[--position];
-					/*Uint32 old = buffer[LAG1 - 1];
+					/*uint32_t old = buffer[LAG1 - 1];
 					for (unsigned long i = 0; i < LAG2; i++) {
 						buffer[i] = old = func(buffer[i + LAG1 - LAG1], buffer[i + LAG1 - LAG2], old);
 					}
 					for (unsigned long i = LAG2; i < LAG1; i++) {
 						buffer[i] = old = func(buffer[i], buffer[i - LAG2], old);
 					}*/
-					Uint32 old = buffer[0];
+					uint32_t old = buffer[0];
 					for (long i = LAG1 - 1; i >= LAG1 - LAG2; i--) {
 						buffer[i] = old = func(buffer[i], buffer[i + LAG2 - LAG1], old);
 					}
@@ -531,12 +531,12 @@ namespace PractRand {
 					for (int i = 0; i < LAG1; i++) walker->handle(buffer[i]);
 					if (position >= LAG1) position %= LAG1;
 				}
-				Uint32 ranrot3tap32::func(Uint32 a, Uint32 b, Uint32 c) {
+				uint32_t ranrot3tap32::func(uint32_t a, uint32_t b, uint32_t c) {
 					return rotate(a, ROT1) + rotate(b, ROT2) + rotate(c, ROT3);//30 @ 7/5, 36 @ 11/7, 36 @ 17/9
 				}
-				Uint32 ranrot3tap32::raw32() {
+				uint32_t ranrot3tap32::raw32() {
 					if (position) return buffer[--position];
-					Uint32 old = buffer[0];
+					uint32_t old = buffer[0];
 					for (long i = LAG1 - 1; i >= LAG1 - LAG2; i--) {
 						buffer[i] = old = func(buffer[i], buffer[i + LAG2 - LAG1], old);
 					}
@@ -552,12 +552,12 @@ namespace PractRand {
 					for (int i = 0; i < LAG1; i++) walker->handle(buffer[i]);
 					if (position >= LAG1) position %= LAG1;
 				}
-				Uint32 ranrot3tap32big::func(Uint32 a, Uint32 b, Uint32 c) {
+				uint32_t ranrot3tap32big::func(uint32_t a, uint32_t b, uint32_t c) {
 					return rotate(a, ROT1) + rotate(b, ROT2) + rotate(c, ROT3);//30 @ 7/5, 36 @ 11/7, 36 @ 17/9
 				}
-				Uint32 ranrot3tap32big::raw32() {
+				uint32_t ranrot3tap32big::raw32() {
 					if (position) return buffer[--position];
-					Uint32 old = buffer[0];
+					uint32_t old = buffer[0];
 					for (long i = LAG1 - 1; i >= LAG1 - LAG2; i--) {
 						buffer[i] = old = func(buffer[i], buffer[i + LAG2 - LAG1], old);
 					}
@@ -573,13 +573,13 @@ namespace PractRand {
 					for (int i = 0; i < LAG1; i++) walker->handle(buffer[i]);
 					if (position >= LAG1) position %= LAG1;
 				}
-				Uint32 ranrot32hetsmall::func(Uint32 a, Uint32 b, Uint32 c) {
+				uint32_t ranrot32hetsmall::func(uint32_t a, uint32_t b, uint32_t c) {
 					a = rotate(a, ROT1); b = rotate(b, ROT2); c = rotate(c, ROT3);
 					return (a + b) ^ c;
 				}
-				Uint32 ranrot32hetsmall::raw32() {
+				uint32_t ranrot32hetsmall::raw32() {
 					if (position) return buffer[--position];
-					Uint32 old = buffer[0];
+					uint32_t old = buffer[0];
 					for (long i = LAG1 - 1; i >= LAG1 - LAG2; i--) {
 						buffer[i] = old = func(buffer[i], buffer[i + LAG2 - LAG1], old);
 					}
@@ -595,13 +595,13 @@ namespace PractRand {
 					for (int i = 0; i < LAG1; i++) walker->handle(buffer[i]);
 					if (position >= LAG1) position %= LAG1;
 				}
-				Uint32 ranrot32het::func(Uint32 a, Uint32 b, Uint32 c) {
+				uint32_t ranrot32het::func(uint32_t a, uint32_t b, uint32_t c) {
 					a = rotate(a, ROT1); b = rotate(b, ROT2); c = rotate(c, ROT3);
 					return (a + b) ^ c;
 				}
-				Uint32 ranrot32het::raw32() {
+				uint32_t ranrot32het::raw32() {
 					if (position) return buffer[--position];
-					Uint32 old = buffer[0];
+					uint32_t old = buffer[0];
 					for (long i = LAG1 - 1; i >= LAG1 - LAG2; i--) {
 						buffer[i] = old = func(buffer[i], buffer[i + LAG2 - LAG1], old);
 					}
@@ -617,13 +617,13 @@ namespace PractRand {
 					for (int i = 0; i < LAG1; i++) walker->handle(buffer[i]);
 					if (position >= LAG1) position %= LAG1;
 				}
-				Uint32 ranrot32hetbig::func(Uint32 a, Uint32 b, Uint32 c) {
+				uint32_t ranrot32hetbig::func(uint32_t a, uint32_t b, uint32_t c) {
 					a = rotate(a, ROT1); b = rotate(b, ROT2); c = rotate(c, ROT3);
 					return (a + b) ^ c;
 				}
-				Uint32 ranrot32hetbig::raw32() {
+				uint32_t ranrot32hetbig::raw32() {
 					if (position) return buffer[--position];
-					Uint32 old = buffer[0];
+					uint32_t old = buffer[0];
 					for (long i = LAG1 - 1; i >= LAG1 - LAG2; i--) {
 						buffer[i] = old = func(buffer[i], buffer[i + LAG2 - LAG1], old);
 					}
@@ -640,8 +640,8 @@ namespace PractRand {
 					if (position >= LAG1) position %= LAG1;
 				}
 
-				Uint16 fibmul16of32::raw16() {
-					if (position < LAG1) return Uint16(buffer[position++] >> 16);
+				uint16_t fibmul16of32::raw16() {
+					if (position < LAG1) return uint16_t(buffer[position++] >> 16);
 					for (unsigned long i = 0; i < LAG2; i++) {
 						buffer[i] = buffer[i] * buffer[i+LAG1-LAG2];
 					}
@@ -649,7 +649,7 @@ namespace PractRand {
 						buffer[i] = buffer[i] * buffer[i-LAG2];
 					}
 					position = 0;
-					return Uint16(buffer[position++] >> 16);
+					return uint16_t(buffer[position++] >> 16);
 				}
 				std::string fibmul16of32::get_name() const {return "fibmul16of32";}
 				void fibmul16of32::walk_state(StateWalkingObject *walker) {
@@ -658,8 +658,8 @@ namespace PractRand {
 					if (position >= LAG1) position %= LAG1;
 					for (int i = 0; i < LAG1; i++) buffer[i] |= 1;
 				}
-				Uint32 fibmul32of64::raw32() {
-					if (position < LAG1) return Uint32(buffer[position++] >> 32);
+				uint32_t fibmul32of64::raw32() {
+					if (position < LAG1) return uint32_t(buffer[position++] >> 32);
 					for (unsigned long i = 0; i < LAG2; i++) {
 						buffer[i] = buffer[i+LAG1-LAG1] * buffer[i+LAG1-LAG2];
 					}
@@ -667,7 +667,7 @@ namespace PractRand {
 						buffer[i] = buffer[i] * buffer[i-LAG2];
 					}
 					position = 0;
-					return Uint32(buffer[position++] >> 32);
+					return uint32_t(buffer[position++] >> 32);
 				}
 				std::string fibmul32of64::get_name() const {return "fibmul32of64";}
 				void fibmul32of64::walk_state(StateWalkingObject *walker) {
@@ -676,29 +676,29 @@ namespace PractRand {
 					if (position >= LAG1) position %= LAG1;
 					for (int i = 0; i < LAG1; i++) buffer[i] |= 1;
 				}
-				Uint16 fibmulmix16::raw16() {
+				uint16_t fibmulmix16::raw16() {
 					if (position < LAG1) return buffer[position++];
-					Uint16 prev = buffer[LAG1 - 1];
+					uint16_t prev = buffer[LAG1 - 1];
 					enum {
 						SH1  = 0
 						,SH2 = 0
 						,SH3 = 5
 					};
 					for (unsigned long i = 0; i < LAG2; i++) {
-						Uint16 a = buffer[i + LAG1 - LAG1];
-						Uint16 b = buffer[i + LAG1 - LAG2];
+						uint16_t a = buffer[i + LAG1 - LAG1];
+						uint16_t b = buffer[i + LAG1 - LAG2];
 						a = rotate16(a, SH1); b = rotate16(b, SH2); prev += rotate16(prev, SH3);
-						Uint16 product = a * (b | 1);
+						uint16_t product = a * (b | 1);
 						//product ^= product >> 8; // fixes BRank failure
 						prev ^= product;
 						//prev ^= prev >> 8; // does NOT fix BRank failure
 						buffer[i] = prev;
 					}
 					for (unsigned long i = LAG2; i < LAG1; i++) {
-						Uint16 a = buffer[i];
-						Uint16 b = buffer[i - LAG2];
+						uint16_t a = buffer[i];
+						uint16_t b = buffer[i - LAG2];
 						a = rotate16(a, SH1); b = rotate16(b, SH2); prev += rotate16(prev, SH3);
-						Uint16 product = a * (b | 1);
+						uint16_t product = a * (b | 1);
 						//product ^= product >> 8; // fixes BRank failure
 						prev ^= product;
 						//prev ^= prev >> 8; // does NOT fix BRank failure
@@ -713,29 +713,29 @@ namespace PractRand {
 					for (int i = 0; i < LAG1; i++) walker->handle(buffer[i]);
 					if (position >= LAG1) position %= LAG1;
 				}
-				Uint32 fibmulmix32::raw32() {
+				uint32_t fibmulmix32::raw32() {
 					if (position < LAG1) return buffer[position++];
-					Uint32 prev = buffer[LAG1 - 1];
+					uint32_t prev = buffer[LAG1 - 1];
 					enum {
 						SH1 = 3
 						, SH2 = 5
 						, SH3 = 19
 					};
 					for (unsigned long i = 0; i < LAG2; i++) {
-						Uint32 a = buffer[i + LAG1 - LAG1];
-						Uint32 b = buffer[i + LAG1 - LAG2];
+						uint32_t a = buffer[i + LAG1 - LAG1];
+						uint32_t b = buffer[i + LAG1 - LAG2];
 						a = rotate32(a, SH1); b = rotate32(b, SH2); prev += rotate32(prev, SH3);
-						Uint32 product = a * (b | 1);
+						uint32_t product = a * (b | 1);
 						//product ^= product >> 16; // fixes BRank failure
 						prev ^= product;
 						//prev ^= prev >> 16; // does NOT fix BRank failure
 						buffer[i] = prev;
 					}
 					for (unsigned long i = LAG2; i < LAG1; i++) {
-						Uint32 a = buffer[i];
-						Uint32 b = buffer[i - LAG2];
+						uint32_t a = buffer[i];
+						uint32_t b = buffer[i - LAG2];
 						a = rotate32(a, SH1); b = rotate32(b, SH2); prev += rotate32(prev, SH3);
-						Uint32 product = a * (b | 1);
+						uint32_t product = a * (b | 1);
 						//product ^= product >> 16; // fixes BRank failure
 						prev ^= product;
 						//prev ^= prev >> 16; // does NOT fix BRank failure
@@ -752,7 +752,7 @@ namespace PractRand {
 				}
 
 
-				Uint32 mt19937_unhashed::raw32() {
+				uint32_t mt19937_unhashed::raw32() {
 					return implementation.untempered_raw32();
 				}
 				std::string mt19937_unhashed::get_name() const {return "mt19937_unhashed";}
@@ -764,7 +764,7 @@ namespace PractRand {
 					for (int i = 0; i < 9; i++) buffer[i] = state[i];
 					for (int i = 0; i < quality; i++) {
 						// chacha/salsa use 4x4 matrix of 32 bit values, here I'll use a 3x3 matrix of 8 bit values to reduce quality
-						Uint8 tmp, offset;
+						uint8_t tmp, offset;
 						offset = 0;
 						tmp = buffer[0 + offset];
 						buffer[0 + offset] = buffer[1 + offset] + buffer[2 + offset];
@@ -814,7 +814,7 @@ namespace PractRand {
 						PRstd			10	13	15	16	18	27	35						8 outputs per buffer
 					*/
 				}
-				Uint8 chacha_weakenedA::advance_and_refill_helper() {
+				uint8_t chacha_weakenedA::advance_and_refill_helper() {
 					if (!++state[0]) if (!++state[4]) if (!++state[8]) if (!++state[3]) if (!++state[7]) if (!++state[2]) ++state[6];//cycle length is 2**56 times however many outputs are read from each buffer
 					refill();
 					bufpos = 1;
@@ -848,7 +848,7 @@ namespace PractRand {
 						PRstd		10	12	11	12	15	18	22	27	35	42
 					*/
 				}
-				Uint8 chacha_weakenedB::advance_and_refill_helper() {
+				uint8_t chacha_weakenedB::advance_and_refill_helper() {
 					if (!++state[0]) if (!++state[1]) if (!++state[2]) if (!++state[3]) if (!++state[4]) if (!++state[5]) ++state[6];//cycle length is 2**56 times however many outputs are read from each buffer
 					refill();
 					bufpos = 1;

@@ -7,7 +7,7 @@ namespace PractRand {
 			virtual void init( PractRand::RNGs::vRNG *known_good );
 			virtual std::string get_name() const;// {return std::string("Gap16");}
 			//virtual double get_result();
-			//virtual double result_to_pvalue ( Uint64 blocks, double r );
+			//virtual double result_to_pvalue ( uint64_t blocks, double r );
 			virtual void get_results ( std::vector<TestResult> &results );
 
 			virtual void test_blocks(TestBlock *data, int numblocks);
@@ -16,7 +16,7 @@ namespace PractRand {
 				SIZE1 = 1<<9, //handles very short lags, tracks sets of (1 << SET1_SHIFT) gaps
 				SIZE2 = 1<<14, //handles medium lags, tracks each set of (1 << SET2_SHIFT) gaps
 				SIZE3 = 1<<14, //handles very long, very rare lags, tracks each set of (1 << SET3_SHIFT) gaps (VERY rare cases go to extreme_lags instead)
-				SET1_SHIFT = 0,//prior to v0.95, settings were: {18:1,17:2,17:3,Uint8} ; now considering {8:0,16:3,16:5,Uint8} and {8:0,14:5,14:6,Uint16}
+				SET1_SHIFT = 0,//prior to v0.95, settings were: {18:1,17:2,17:3,uint8_t} ; now considering {8:0,16:3,16:5,uint8_t} and {8:0,14:5,14:6,uint16_t}
 				SET2_SHIFT = 5,
 				SET3_SHIFT = 7
 			};
@@ -30,11 +30,11 @@ namespace PractRand {
 						then bits 13-20 would be the psueudo floating point
 						anything 1<<20 and 1<<24 would go to a 3rd path, and anything over 1<<24 would go to extreme_lags
 			*/
-			FixedSizeCount<Uint16, SIZE1 + SIZE2 + SIZE3> counts;
-			std::vector<Uint32> extreme_lags;
-			void increment_lag(Uint32 lag);
+			FixedSizeCount<uint16_t, SIZE1 + SIZE2 + SIZE3> counts;
+			std::vector<uint32_t> extreme_lags;
+			void increment_lag(uint32_t lag);
 			bool autofail;
-			Uint32 last[65536];
+			uint32_t last[65536];
 			int warmup;
 		};
 
@@ -62,16 +62,16 @@ namespace PractRand {
 				SIZE = 1 << INDEX_BITS,
 			};
 			struct Entry {
-				Uint64 value;
-				Uint64 position;
+				uint64_t value;
+				uint64_t position;
 			};
 			Entry *last;
 			Entry *first;
-			Uint64 counts[NUM_DISTANCE_BUCKETS * MATCH_LEVELS];
+			uint64_t counts[NUM_DISTANCE_BUCKETS * MATCH_LEVELS];
 			long warmup1, warmup2;
-			long distance_to_bucket(Uint64 gap_value);
-			void bucket_to_distance_range(long distance_bucket, Uint64 &min_distance, Uint64 &max_distance);//inclusive on both sides
-			//void handle_gap(Uint64 gap_value);
+			long distance_to_bucket(uint64_t gap_value);
+			void bucket_to_distance_range(long distance_bucket, uint64_t &min_distance, uint64_t &max_distance);//inclusive on both sides
+			//void handle_gap(uint64_t gap_value);
 		};
 		/*
 			lessons from LimitedGap64Prototype:
@@ -122,18 +122,18 @@ namespace PractRand {
 				MATCH_LEVELS = 32
 			};
 			struct Entry {
-				Uint64 check;
-				Uint64 position;
+				uint64_t check;
+				uint64_t position;
 			};
 			struct Platter {
 				Entry *last;
 				Entry *first;
-				Uint64 counts[NUM_DISTANCE_BUCKETS * MATCH_LEVELS];
+				uint64_t counts[NUM_DISTANCE_BUCKETS * MATCH_LEVELS];
 			};
 			long warmup1, warmup2;
-			long distance_to_bucket(Uint64 gap_value);
-			void bucket_to_distance_range(long distance_bucket, Uint64 &min_distance, Uint64 &max_distance);//inclusive on both sides
-			//void handle_gap(Uint64 gap_value);
+			long distance_to_bucket(uint64_t gap_value);
+			void bucket_to_distance_range(long distance_bucket, uint64_t &min_distance, uint64_t &max_distance);//inclusive on both sides
+			//void handle_gap(uint64_t gap_value);
 		};
 
 		class GapUniversal1 : public TestBaseclass {
@@ -158,12 +158,12 @@ namespace PractRand {
 		protected:
 			static const double expected_log_gap;
 			static const double gap_log2_variance;
-			Uint64 last[65536];
+			uint64_t last[65536];
 			enum {WARMUP = 10 * 65536};
 			double log_gap_sum;
-			Uint64 num_gaps;
+			uint64_t num_gaps;
 			long warmup;
-			void handle_gap(Uint64 gap_value);
+			void handle_gap(uint64_t gap_value);
 		};
 		class GapUniversal2 : public TestBaseclass {
 		/*
@@ -226,16 +226,16 @@ namespace PractRand {
 			enum { DUMMY_VALUE32 = 0xFFffFFfful };
 			static const double expected_inverse;
 			static const double gap_log2_variance;
-			Uint32 last[65536];
+			uint32_t last[65536];
 			double gap_product;
 			long gap_product_extracted_L2;
-			Uint64 num_gaps;
+			uint64_t num_gaps;
 			int warmup;
 			bool autofail;
-			Uint32 first[65536];
-			Uint8 state[65536];
+			uint32_t first[65536];
+			uint8_t state[65536];
 			void normalize();
-			void handle_gap(Uint32 gap_value);
+			void handle_gap(uint32_t gap_value);
 		};
 
 		class GapUniversal3 : public TestBaseclass {
@@ -251,14 +251,14 @@ namespace PractRand {
 		protected:
 			enum { DUMMY_VALUE32 = 0xFFffFFfful };
 			enum { LOW_BITS = 8 };
-			Uint32 last[65536];
+			uint32_t last[65536];
 			struct LBI {
 				double gap_product;
 				double expected_gap_inverse;
 				long gap_product_extracted_L2;
-				Uint64 hits;
+				uint64_t hits;
 			} low_bit_indexed_data[1 << LOW_BITS];
-			Uint64 count_pow2;
+			uint64_t count_pow2;
 			double freq_probs[1 << LOW_BITS];
 			double mean_lg[1 << LOW_BITS];
 			double variances[1 << LOW_BITS];
@@ -268,8 +268,8 @@ namespace PractRand {
 			void handle_gap(long gap_value);
 			int warmup;
 			bool autofail;
-			Uint32 first[65536];
-			Uint8 state[65536];
+			uint32_t first[65536];
+			uint8_t state[65536];
 		};
 	}//Tests
 }//PractRand

@@ -61,13 +61,13 @@ double get_time_period() { return 1.0 / CLOCKS_PER_SEC; }
 
 #include "dummy_rng.h"
 
-void print_128bit_hex(Uint64 low, Uint64 high) {
+void print_128bit_hex(uint64_t low, uint64_t high) {
 	//two complications:
 	//1. printing things as longs in 32 bit chunks - I don't want to assume llx support, and while I'm willing to assume long is at least 32 bits I don't want to assume anything more specific
 	//2. I don't want to print more digits than necessary
-	if (high >> 32) std::printf("0x%lx%08lx%08lx%08lx", long(high >> 32), long(Uint32(high)), long(low >> 32), long(Uint32(low)));
-	else if (high) std::printf("0x%lx%08lx%08lx", long(high), long(low >> 32), long(Uint32(low)));
-	else if (low >> 32) std::printf("0x%lx%08lx", long(low >> 32), long(Uint32(low)));
+	if (high >> 32) std::printf("0x%lx%08lx%08lx%08lx", long(high >> 32), long(uint32_t(high)), long(low >> 32), long(uint32_t(low)));
+	else if (high) std::printf("0x%lx%08lx%08lx", long(high), long(low >> 32), long(uint32_t(low)));
+	else if (low >> 32) std::printf("0x%lx%08lx", long(low >> 32), long(uint32_t(low)));
 	else std::printf("0x%lx", long(low));
 }
 
@@ -408,7 +408,7 @@ double print_result(const PractRand::TestResult &result, bool print_header = fal
 #include "SeedingTester.h"
 
 const char *seed_str = NULL;
-Uint64 seed_low, seed_high;
+uint64_t seed_low, seed_high;
 
 void show_checkpoint(TestManager &tman, int mode, double time, bool smart_thresholds, double threshold, bool end_on_failure, bool do_metatest, int table_format) {
 	double metatest_result = 0;
@@ -425,14 +425,14 @@ void show_checkpoint(TestManager &tman, int mode, double time, bool smart_thresh
 	std::printf("\n");
 
 	std::printf("length= ");
-	Uint64 length = tman.get_blocks_so_far() * Tests::TestBlock::SIZE;
+	uint64_t length = tman.get_blocks_so_far() * Tests::TestBlock::SIZE;
 	double log2b = std::log(double(length)) / std::log(2.0);
 	const char *unitstr[6] = {"kilobyte", "megabyte", "gigabyte", "terabyte", "petabyte", "exabyte"};
 	int units = int(std::floor(log2b / 10)) - 1;
 	if (units < 0 || units > 5) {std::printf("internal error: length out of bounds?\n");std::exit(1);}
 	if (length & (length-1))
 		std::printf("%.3f %ss", length * std::pow(0.5,units*10.0+10), unitstr[units] );
-	else std::printf("%.0f %s%s", length * std::pow(0.5,units*10.0+10), unitstr[units], length != (Uint64(1024)<<(units*10)) ? "s" : "" );
+	else std::printf("%.0f %s%s", length * std::pow(0.5,units*10.0+10), unitstr[units], length != (uint64_t(1024)<<(units*10)) ? "s" : "" );
 	if (length & (length-1)) std::printf(" (2^%.3f", log2b - (mode?3:0)); else std::printf(" (2^%.0f", log2b - (mode?3:0));
 	const char *mode_unit_names[3] = {"bytes", "seeds", "entropy strings"};
 	std::printf(" %s), time= ", mode_unit_names[mode]);
@@ -582,10 +582,10 @@ double interpret_length(const std::string &lengthstr, bool normal_mode) {
 	if (pos != lengthstr.size()) return 0;
 	return value * scale;
 }
-bool interpret_seed(const std::string &seedstr, Uint64 &seed_low, Uint64 &seed_high) {
+bool interpret_seed(const std::string &seedstr, uint64_t &seed_low, uint64_t &seed_high) {
 	//would prefer strtol, but that is insufficiently portable when it has to handle 64 bit values
 	//and now it's 128 bit values, so even less so
-	Uint64 value_low = 0, value_high = 0;
+	uint64_t value_low = 0, value_high = 0;
 	int position = 0;
 	int used_characters = 0;
 	if (seedstr.length() >= 3 && seedstr[0] == '0' && seedstr[1] == 'x') position = 2;
@@ -1054,7 +1054,7 @@ int main(int argc, char **argv) {
 #endif
 	enum {TL_MIN = 1, TL_MAX = 2, TL_SHOW = 3};//, TL_FLAG_UNSPECIFIED_UNITS = 16};
 	std::map<double,int> show_times;
-	std::map<Uint64,int> show_datas;
+	std::map<uint64_t,int> show_datas;
 	double show_min = -2.0;
 	double show_max = 1ull << 45;
 	//walking parameters a second time to force the mode to be known prior to finding the test lengths
@@ -1078,13 +1078,13 @@ int main(int argc, char **argv) {
 			double length = interpret_length(argv[++i], !mode);
 			if (length >= 0 && length < Tests::TestBlock::SIZE) { std::printf("invalid test length: %s\n", argv[i]); std::exit(0); }
 			if (length < 0) show_times[-length] = TL_SHOW;
-			else show_datas[Uint64(length) / Tests::TestBlock::SIZE] = TL_SHOW;
+			else show_datas[uint64_t(length) / Tests::TestBlock::SIZE] = TL_SHOW;
 		}
 	}
 	if (show_min < 0) show_times[-show_min] = TL_MIN;
-	else show_datas[Uint64(show_min) / Tests::TestBlock::SIZE] = TL_MIN;
+	else show_datas[uint64_t(show_min) / Tests::TestBlock::SIZE] = TL_MIN;
 	if (show_max < 0) show_times[-show_max] = TL_MAX;
-	else show_datas[Uint64(show_max) / Tests::TestBlock::SIZE] = TL_MAX;
+	else show_datas[uint64_t(show_max) / Tests::TestBlock::SIZE] = TL_MAX;
 
 	std::time_t start_time = std::time(NULL);
 	TimeUnit start_clock = get_time();
@@ -1110,7 +1110,7 @@ int main(int argc, char **argv) {
 
 		//rng.reset(new Seeder_MetaRNG(rng.release()));
 		if (!seeding_bits) {
-			Uint64 low, high;
+			uint64_t low, high;
 			rng->get_maximum_seed(low, high);
 			if (!low && !high) {//no metadata available
 				seeding_bits = 128;
@@ -1136,25 +1136,25 @@ int main(int argc, char **argv) {
 			std::exit(0);
 		}
 		rng->reset_entropy();
-		Uint64 a = rng->raw64();
+		uint64_t a = rng->raw64();
 		rng->reset_entropy();
-		Uint64 b = rng->raw64();
+		uint64_t b = rng->raw64();
 		if (a != b) {
 			std::printf("entropy pooling RNG \"%s\" failed basic check 1.\naborting\n", rng->get_name().c_str());
 			std::exit(0);
 		}
-		Uint64 s64 = known_good.raw64();
+		uint64_t s64 = known_good.raw64();
 		rng->reset_entropy();
 		rng->add_entropy64(s64);
-		Uint64 c1 = rng->raw64();
-		Uint64 c2 = rng->raw64();
+		uint64_t c1 = rng->raw64();
+		uint64_t c2 = rng->raw64();
 		rng->reset_entropy();
 		rng->add_entropy64(s64);
-		Uint64 d = rng->raw64();
+		uint64_t d = rng->raw64();
 		rng->reset_entropy();
 		rng->add_entropy64(s64+1);
-		Uint64 e1 = rng->raw64();
-		Uint64 e2 = rng->raw64();
+		uint64_t e1 = rng->raw64();
+		uint64_t e2 = rng->raw64();
 		if (c1 != d) {
 			std::printf("entropy pooling RNG \"%s\" failed basic check 2.\naborting\n", rng->get_name().c_str());
 			std::exit(0);
@@ -1211,17 +1211,17 @@ int main(int argc, char **argv) {
 #endif
 	tman->reset(rng.get());
 
-	Uint64 blocks_tested = 0;
+	uint64_t blocks_tested = 0;
 	bool already_shown = false;
-	Uint64 next_power_of_2 = 1;
+	uint64_t next_power_of_2 = 1;
 	bool showing_powers_of_2 = false;
 	double time_passed = 0;
 	while (true) {
-		Uint64 blocks_to_test = next_power_of_2 - blocks_tested;
+		uint64_t blocks_to_test = next_power_of_2 - blocks_tested;
 		enum {MAX_BLOCKS = 256 * 1024};
 		if (blocks_to_test > MAX_BLOCKS) blocks_to_test = MAX_BLOCKS;
 		while (!show_datas.empty()) {
-			Uint64 data_checkpoint = show_datas.begin()->first - blocks_tested;
+			uint64_t data_checkpoint = show_datas.begin()->first - blocks_tested;
 			if (data_checkpoint) {
 				if (data_checkpoint < blocks_to_test) blocks_to_test = data_checkpoint;
 				break;

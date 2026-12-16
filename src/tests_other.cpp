@@ -44,7 +44,7 @@ using namespace PractRand::Internals;
 static long double gap_probs(int first, int last, long double chance_of_not_gap1) {
 	return std::pow(chance_of_not_gap1, (long double)first) - std::pow(chance_of_not_gap1, (long double)last + 1);
 }
-static long double gap_probs64(Uint64 first, Uint64 last, long double chance_of_not_gap1) {
+static long double gap_probs64(uint64_t first, uint64_t last, long double chance_of_not_gap1) {
 	return std::pow(chance_of_not_gap1, (long double)first) - std::pow(chance_of_not_gap1, (long double)last + 1);
 }
 static long double gap_expected(long double chance_of_gap1 = 1.0 / 65536) {
@@ -116,7 +116,7 @@ static long double gap_log2_variance(long double chance_of_gap1 = 1.0 / 65536) {
 	return var;
 }
 
-static void truncate_table_bits(Uint64 *counts, double *probs, int old_bits, int new_bits) {
+static void truncate_table_bits(uint64_t *counts, double *probs, int old_bits, int new_bits) {
 	int ns = 1 << new_bits;
 	int os = 1 << old_bits;
 	if (probs) for (int i = ns; i < os; i++) {
@@ -133,12 +133,12 @@ static void truncate_table_bits(Uint64 *counts, double *probs, int old_bits, int
 	}
 }
 class TableIndexMasker {
-	Uint32 lookup0[256];
-	Uint32 lookup1[256];
-	Uint32 lookup2[256];
-	Uint32 lookup3[256];
+	uint32_t lookup0[256];
+	uint32_t lookup1[256];
+	uint32_t lookup2[256];
+	uint32_t lookup3[256];
 public:
-	void set_mask(int old_bits, Uint32 mask) {
+	void set_mask(int old_bits, uint32_t mask) {
 		int bit_to_bit_lookup[32];
 		int new_bit = 0;
 		for (int old_bit = 0; old_bit < 32; old_bit++) {
@@ -146,27 +146,27 @@ public:
 			else bit_to_bit_lookup[old_bit] = -1;
 		}
 		for (int i = 0; i < 256; i++) {
-			Uint32 transformed = 0;
-			for (int b = 0; b < 8; b++) if (i & (1 << b)) transformed |= Uint32(i) << bit_to_bit_lookup[b + 0];
+			uint32_t transformed = 0;
+			for (int b = 0; b < 8; b++) if (i & (1 << b)) transformed |= uint32_t(i) << bit_to_bit_lookup[b + 0];
 			lookup0[i] = transformed;
 		}
 		for (int i = 0; i < 256; i++) {
-			Uint32 transformed = 0;
-			for (int b = 0; b < 8; b++) if (i & (1 << b)) transformed |= Uint32(i) << bit_to_bit_lookup[b + 8];
+			uint32_t transformed = 0;
+			for (int b = 0; b < 8; b++) if (i & (1 << b)) transformed |= uint32_t(i) << bit_to_bit_lookup[b + 8];
 			lookup1[i] = transformed;
 		}
 		for (int i = 0; i < 256; i++) {
-			Uint32 transformed = 0;
-			for (int b = 0; b < 8; b++) if (i & (1 << b)) transformed |= Uint32(i) << bit_to_bit_lookup[b + 16];
+			uint32_t transformed = 0;
+			for (int b = 0; b < 8; b++) if (i & (1 << b)) transformed |= uint32_t(i) << bit_to_bit_lookup[b + 16];
 			lookup2[i] = transformed;
 		}
 		for (int i = 0; i < 256; i++) {
-			Uint32 transformed = 0;
-			for (int b = 0; b < 8; b++) if (i & (1 << b)) transformed |= Uint32(i) << bit_to_bit_lookup[b + 24];
+			uint32_t transformed = 0;
+			for (int b = 0; b < 8; b++) if (i & (1 << b)) transformed |= uint32_t(i) << bit_to_bit_lookup[b + 24];
 			lookup3[i] = transformed;
 		}
 	}
-	Uint32 transform_index(Uint32 old_index) { return lookup0[Uint8(old_index >> 0)] | lookup1[Uint8(old_index >> 8)] | lookup2[Uint8(old_index >> 16)] | lookup3[Uint8(old_index >> 24)]; }
+	uint32_t transform_index(uint32_t old_index) { return lookup0[uint8_t(old_index >> 0)] | lookup1[uint8_t(old_index >> 8)] | lookup2[uint8_t(old_index >> 16)] | lookup3[uint8_t(old_index >> 24)]; }
 };
 
 
@@ -184,7 +184,7 @@ void PractRand::Tests::Gap16::init( PractRand::RNGs::vRNG *known_good ) {
 	warmup = 65536;
 	extreme_lags.clear();
 }
-void PractRand::Tests::Gap16::increment_lag(Uint32 lag) {
+void PractRand::Tests::Gap16::increment_lag(uint32_t lag) {
 	//if (lag < 1<<24) {index = (lag >> lookup_shift[lag>>16]) + lookup_offset[lag>>16];}
 	//if (lag < (SIZE1 << SET1_SHIFT)) {//this should be true about 99.97% of the time
 	//	counts.increment(lag >> SET1_SHIFT);
@@ -208,24 +208,24 @@ void PractRand::Tests::Gap16::test_blocks(TestBlock *data, int numblocks) {
 		data += 64;
 		numblocks -= 64;
 	}
-	Uint32 ofs = Uint32(blocks_tested) * (TestBlock::SIZE / 2);
+	uint32_t ofs = uint32_t(blocks_tested) * (TestBlock::SIZE / 2);
 	unsigned long max = TestBlock::SIZE * numblocks / 2;
-	Uint32 max2 = ofs + max;
-	Uint16 *base = &data[0].as16[0];
+	uint32_t max2 = ofs + max;
+	uint16_t *base = &data[0].as16[0];
 	if (warmup) while (ofs != max2) {//warmup should last about 1.5 megabytes, but be highly variable
-		Uint16 a = *(base++);
-		Uint32 prior = last[a];
+		uint16_t a = *(base++);
+		uint32_t prior = last[a];
 		last[a] = ++ofs;
 		if (prior) {
-			Uint32 lag = ofs - prior - 1;
+			uint32_t lag = ofs - prior - 1;
 			if (lag < (SIZE1 << SET1_SHIFT)) counts.increment(lag >> SET1_SHIFT);
 			else increment_lag(lag);
 		}
 		else warmup--;
 	}
 	else while (ofs != max2) {
-		Uint16 a;
-		Uint32 prior, lag;
+		uint16_t a;
+		uint32_t prior, lag;
 
 		a = *(base++);
 		prior = last[a];
@@ -237,31 +237,31 @@ void PractRand::Tests::Gap16::test_blocks(TestBlock *data, int numblocks) {
 		a = *(base++);
 		prior = last[a];
 		last[a] = ++ofs;
-		lag = Uint32(ofs - prior - 1);
+		lag = uint32_t(ofs - prior - 1);
 		if (lag < (SIZE1 << SET1_SHIFT)) counts.increment(lag >> SET1_SHIFT);
 		else increment_lag(lag);
 
 		a = *(base++);
 		prior = last[a];
 		last[a] = ++ofs;
-		lag = Uint32(ofs - prior - 1);
+		lag = uint32_t(ofs - prior - 1);
 		if (lag < (SIZE1 << SET1_SHIFT)) counts.increment(lag >> SET1_SHIFT);
 		else increment_lag(lag);
 
 		a = *(base++);
 		prior = last[a];
 		last[a] = ++ofs;
-		lag = Uint32(ofs - prior - 1);
+		lag = uint32_t(ofs - prior - 1);
 		if (lag < (SIZE1 << SET1_SHIFT)) counts.increment(lag >> SET1_SHIFT);
 		else increment_lag(lag);
 	}
-	Uint64 oblocks = blocks_tested;
+	uint64_t oblocks = blocks_tested;
 	blocks_tested += numblocks;
 	if ((oblocks>>19) != (blocks_tested>>19)) {//once every 512 megabytes or so... prevent overflow
 		if (warmup) autofail = true;
 		for (int i = 0; i < 65536; i++) {
-			Uint32 n = last[i];
-			if (Uint32(ofs - n) > 0x18000000) {
+			uint32_t n = last[i];
+			if (uint32_t(ofs - n) > 0x18000000) {
 				autofail = true;
 			}
 		}
@@ -314,9 +314,9 @@ void PractRand::Tests::Gap16::get_results( std::vector<TestResult> &results ) {
 		probs[i] /= 1 - lopped;
 	}
 
-	const Uint64 *count_ = counts.get_array();
-	std::vector<Uint64> count; count.resize(TSIZE);
-	Uint64 total_counts = 0;
+	const uint64_t *count_ = counts.get_array();
+	std::vector<uint64_t> count; count.resize(TSIZE);
+	uint64_t total_counts = 0;
 	for (int i = 0; i < TSIZE; i++) {
 		count[i] = count_[i];
 		total_counts += count[i];
@@ -369,7 +369,7 @@ void PractRand::Tests::Gap16::get_results( std::vector<TestResult> &results ) {
 	results.push_back(TestResult(get_name() + ":C", r_rarity, r_rarity, TestResult::TYPE_BAD_S, 0.5));
 	//results.push_back(TestResult(get_name() + ":D", r_uniformity, r_uniformity, TestResult::TYPE_BAD_S, 0.5));
 }
-/*double PractRand::Tests::Gap16::result_to_pvalue ( Uint64 blocks, double r ) {
+/*double PractRand::Tests::Gap16::result_to_pvalue ( uint64_t blocks, double r ) {
 	if (1) {//very crude aproximation:
 		if (r < -9) return 1.0;
 		if (r < -7) return 0.99999;
@@ -440,27 +440,27 @@ void PractRand::Tests::GapUniversal1::init(PractRand::RNGs::vRNG *known_good) {
 		std::exit(0);
 	}
 }
-void PractRand::Tests::GapUniversal1::handle_gap(Uint64 gap_value) {
+void PractRand::Tests::GapUniversal1::handle_gap(uint64_t gap_value) {
 	log_gap_sum += std::log2(double(gap_value)) - expected_log_gap;
 	num_gaps += 1;
 }
 void PractRand::Tests::GapUniversal1::test_blocks(TestBlock *data, int numblocks) {
-	Uint64 ofs = blocks_tested * (TestBlock::SIZE / 2);
-	Uint64 max = TestBlock::SIZE * numblocks / 2;
-	Uint64 max2 = ofs + max;
-	Uint16 *base = &data[0].as16[0];
+	uint64_t ofs = blocks_tested * (TestBlock::SIZE / 2);
+	uint64_t max = TestBlock::SIZE * numblocks / 2;
+	uint64_t max2 = ofs + max;
+	uint16_t *base = &data[0].as16[0];
 	while (warmup && ofs != max2) {
-		Uint16 a = *(base++);
+		uint16_t a = *(base++);
 		last[a] = ++ofs;
 		warmup -= 1;
 	}
 	while (ofs != max2) {
-		Uint16 a = *(base++);
-		Uint64 prior = last[a];
+		uint16_t a = *(base++);
+		uint64_t prior = last[a];
 		last[a] = ++ofs;
 		handle_gap(ofs - prior);
 	}
-	Uint64 oblocks = blocks_tested;
+	uint64_t oblocks = blocks_tested;
 	blocks_tested += numblocks;
 }
 void PractRand::Tests::GapUniversal1::get_results(std::vector<TestResult> &results) {
@@ -493,18 +493,18 @@ void PractRand::Tests::GapUniversal2::normalize() {
 	gap_product = std::frexp(gap_product, &n);
 	gap_product_extracted_L2 += n;
 }
-void PractRand::Tests::GapUniversal2::handle_gap(Uint32 gap_value) {
+void PractRand::Tests::GapUniversal2::handle_gap(uint32_t gap_value) {
 	gap_product *= gap_value * expected_inverse;
 }
 void PractRand::Tests::GapUniversal2::test_blocks(TestBlock *data, int numblocks) {
 	if (autofail) return;
-	Uint32 ofs = Uint32(blocks_tested) * (TestBlock::SIZE / 2);
+	uint32_t ofs = uint32_t(blocks_tested) * (TestBlock::SIZE / 2);
 	unsigned long max = TestBlock::SIZE * numblocks / 2;
-	Uint32 max2 = ofs + max;
-	Uint16 *base = &data[0].as16[0];
+	uint32_t max2 = ofs + max;
+	uint16_t *base = &data[0].as16[0];
 	if (warmup) while (ofs != max2) {
-		Uint16 a;
-		Uint32 prior, lag;
+		uint16_t a;
+		uint32_t prior, lag;
 
 		a = *(base++);
 		ofs += 1;
@@ -516,7 +516,7 @@ void PractRand::Tests::GapUniversal2::test_blocks(TestBlock *data, int numblocks
 			}
 			else if (state[a] == 1) {
 				last[a] = ofs;
-				handle_gap( Uint32(ofs - first[a]));
+				handle_gap( uint32_t(ofs - first[a]));
 				state[a] = 2;
 				warmup -= 1;
 			}
@@ -526,42 +526,42 @@ void PractRand::Tests::GapUniversal2::test_blocks(TestBlock *data, int numblocks
 		}
 		else {
 			last[a] = ofs;
-			handle_gap(Uint32(ofs - prior));
+			handle_gap(uint32_t(ofs - prior));
 		}
 		if (!(ofs & 63)) normalize();
 	}
 	else while (ofs != max2) {
-		Uint16 a;
-		Uint32 prior;
+		uint16_t a;
+		uint32_t prior;
 
 		a = *(base++);
 		prior = last[a];
 		last[a] = ++ofs;
-		handle_gap(Uint32(ofs - prior));
+		handle_gap(uint32_t(ofs - prior));
 
 		a = *(base++);
 		prior = last[a];
 		last[a] = ++ofs;
-		handle_gap(Uint32(ofs - prior));
+		handle_gap(uint32_t(ofs - prior));
 
 		a = *(base++);
 		prior = last[a];
 		last[a] = ++ofs;
-		handle_gap(Uint32(ofs - prior));
+		handle_gap(uint32_t(ofs - prior));
 
 		a = *(base++);
 		prior = last[a];
 		last[a] = ++ofs;
-		handle_gap(Uint32(ofs - prior));
+		handle_gap(uint32_t(ofs - prior));
 
 		if (!(ofs & 63)) normalize();
 	}
-	Uint64 oblocks = blocks_tested;
+	uint64_t oblocks = blocks_tested;
 	blocks_tested += numblocks;
 	if ((oblocks >> 19) != (blocks_tested >> 19)) {//once every 512 megabytes or so... prevent overflow
 		for (int i = 0; i < 65536; i++) {
-			Uint32 n = last[i];
-			if (Uint32(ofs - n) > 0x18000000) {
+			uint32_t n = last[i];
+			if (uint32_t(ofs - n) > 0x18000000) {
 				autofail = true;
 			}
 			if (first[i] == DUMMY_VALUE32) autofail = true;
@@ -575,11 +575,11 @@ void PractRand::Tests::GapUniversal2::get_results(std::vector<TestResult> &resul
 	}
 	if (!blocks_tested) return;
 	normalize();
-	Uint64 base_length = blocks_tested * TestBlock::SIZE / sizeof(Uint16);
-	Uint64 running_gap = 0;
-	Uint64 first_extra_gap = 0;
+	uint64_t base_length = blocks_tested * TestBlock::SIZE / sizeof(uint16_t);
+	uint64_t running_gap = 0;
+	uint64_t first_extra_gap = 0;
 	double extra_lg = 0;
-	Uint64 extra_hits = 0;
+	uint64_t extra_hits = 0;
 	for (int i = 0; i < 65536; i++) {
 		if (state[i] == 0) {
 			running_gap += base_length;
@@ -587,25 +587,25 @@ void PractRand::Tests::GapUniversal2::get_results(std::vector<TestResult> &resul
 		else {
 			if (!first_extra_gap) {
 				first_extra_gap = running_gap + first[i];
-				if (state[i] == 1) running_gap = Uint32(base_length - first[i]);
-				else if (state[i] == 2) running_gap = Uint32(base_length - last[i]);
+				if (state[i] == 1) running_gap = uint32_t(base_length - first[i]);
+				else if (state[i] == 2) running_gap = uint32_t(base_length - last[i]);
 			}
 			else if (state[i] == 1) {
-				Uint64 g = running_gap + first[i];
+				uint64_t g = running_gap + first[i];
 				extra_lg += std::log2(g * expected_inverse);
 				extra_hits++;
-				running_gap = Uint32(base_length - first[i]);
+				running_gap = uint32_t(base_length - first[i]);
 			}
 			else if (state[i] == 2) {
-				Uint64 g = running_gap + first[i];
+				uint64_t g = running_gap + first[i];
 				extra_lg += std::log2(g * expected_inverse);
 				extra_hits++;
-				running_gap = Uint32(base_length - last[i]);
+				running_gap = uint32_t(base_length - last[i]);
 			}
 		}
 	}
 	if (true) {
-		Uint64 g = running_gap + first_extra_gap;
+		uint64_t g = running_gap + first_extra_gap;
 		extra_lg += std::log2(g * expected_inverse);
 		extra_hits++;
 	}
@@ -732,13 +732,13 @@ void PractRand::Tests::GapUniversal3::handle_gap(long gap_value) {
 }
 void PractRand::Tests::GapUniversal3::test_blocks(TestBlock *data, int numblocks) {
 	if (autofail) return;
-	Uint32 ofs = Uint32(blocks_tested) * (TestBlock::SIZE / 2);
+	uint32_t ofs = uint32_t(blocks_tested) * (TestBlock::SIZE / 2);
 	unsigned long max = TestBlock::SIZE * numblocks / 2;
-	Uint32 max2 = ofs + max;
-	Uint16 *base = &data[0].as16[0];
+	uint32_t max2 = ofs + max;
+	uint16_t *base = &data[0].as16[0];
 	if (warmup) while (ofs != max2) {
-		Uint16 a;
-		Uint32 prior, lag;
+		uint16_t a;
+		uint32_t prior, lag;
 
 		a = *(base++);
 		ofs += 1;
@@ -750,7 +750,7 @@ void PractRand::Tests::GapUniversal3::test_blocks(TestBlock *data, int numblocks
 			}
 			else if (state[a] == 1) {
 				last[a] = ofs;
-				handle_gap(Uint32(ofs - first[a]));
+				handle_gap(uint32_t(ofs - first[a]));
 				state[a] = 2;
 				warmup -= 1;
 			}
@@ -760,39 +760,39 @@ void PractRand::Tests::GapUniversal3::test_blocks(TestBlock *data, int numblocks
 		}
 		else {
 			last[a] = ofs;
-			handle_gap(Uint32(ofs - prior));
+			handle_gap(uint32_t(ofs - prior));
 		}
 	}
 	else while (ofs != max2) {
-		Uint16 a;
-		Uint32 prior;
+		uint16_t a;
+		uint32_t prior;
 
 		a = *(base++);
 		prior = last[a];
 		last[a] = ++ofs;
-		handle_gap(Uint32(ofs - prior));
+		handle_gap(uint32_t(ofs - prior));
 
 		a = *(base++);
 		prior = last[a];
 		last[a] = ++ofs;
-		handle_gap(Uint32(ofs - prior));
+		handle_gap(uint32_t(ofs - prior));
 
 		a = *(base++);
 		prior = last[a];
 		last[a] = ++ofs;
-		handle_gap(Uint32(ofs - prior));
+		handle_gap(uint32_t(ofs - prior));
 
 		a = *(base++);
 		prior = last[a];
 		last[a] = ++ofs;
-		handle_gap(Uint32(ofs - prior));
+		handle_gap(uint32_t(ofs - prior));
 	}
-	Uint64 oblocks = blocks_tested;
+	uint64_t oblocks = blocks_tested;
 	blocks_tested += numblocks;
 	if ((oblocks >> 19) != (blocks_tested >> 19)) {//once every 512 megabytes or so... prevent overflow
 		for (int i = 0; i < 65536; i++) {
-			Uint32 n = last[i];
-			if (Uint32(ofs - n) > 0x18000000) {
+			uint32_t n = last[i];
+			if (uint32_t(ofs - n) > 0x18000000) {
 				autofail = true;
 			}
 			if (first[i] == DUMMY_VALUE32) autofail = true;
@@ -808,12 +808,12 @@ void PractRand::Tests::GapUniversal3::get_results(std::vector<TestResult> &resul
 	for (int i = 0; i < (1 << LOW_BITS); i++) {
 		normalize(low_bit_indexed_data[i]);
 	}
-	Uint64 base_length = blocks_tested * TestBlock::SIZE / sizeof(Uint16);
-	Sint64 _base_length = 0; for (int i = 0; i < (1 << LOW_BITS); i++) _base_length += low_bit_indexed_data[i].hits;
+	uint64_t base_length = blocks_tested * TestBlock::SIZE / sizeof(uint16_t);
+	int64_t _base_length = 0; for (int i = 0; i < (1 << LOW_BITS); i++) _base_length += low_bit_indexed_data[i].hits;
 	LBI rollback_data[1 << LOW_BITS];
 	for (int i = 0; i < (1 << LOW_BITS); i++) rollback_data[i] = low_bit_indexed_data[i];
-	Uint64 running_gap = 0;
-	Uint64 first_extra_gap = 0;
+	uint64_t running_gap = 0;
+	uint64_t first_extra_gap = 0;
 	//for (int i = 0; i < (1 << LOW_BITS); i++) {extra_lg[i] = 0; extra_hits[i] = 0;}
 	for (int i = 0; i < 65536; i++) {
 		if (state[i] == 0) {
@@ -822,23 +822,23 @@ void PractRand::Tests::GapUniversal3::get_results(std::vector<TestResult> &resul
 		else {
 			if (!first_extra_gap) {
 				first_extra_gap = running_gap + first[i];
-				if (state[i] == 1) running_gap = Uint32(base_length - first[i]);
-				else if (state[i] == 2) running_gap = Uint32(base_length - last[i]);
+				if (state[i] == 1) running_gap = uint32_t(base_length - first[i]);
+				else if (state[i] == 2) running_gap = uint32_t(base_length - last[i]);
 			}
 			else if (state[i] == 1) {
-				Uint64 g = running_gap + first[i];
+				uint64_t g = running_gap + first[i];
 				handle_gap(g);
-				running_gap = Uint32(base_length - first[i]);
+				running_gap = uint32_t(base_length - first[i]);
 			}
 			else if (state[i] == 2) {
-				Uint64 g = running_gap + first[i];
+				uint64_t g = running_gap + first[i];
 				handle_gap(g);
-				running_gap = Uint32(base_length - last[i]);
+				running_gap = uint32_t(base_length - last[i]);
 			}
 		}
 	}
 	if (true) {
-		Uint64 g = running_gap + first_extra_gap;
+		uint64_t g = running_gap + first_extra_gap;
 		handle_gap(g);
 	}
 
@@ -847,7 +847,7 @@ void PractRand::Tests::GapUniversal3::get_results(std::vector<TestResult> &resul
 	if (target_lowbits > LOW_BITS) target_lowbits = LOW_BITS;
 	std::vector<double> reduced_lg; reduced_lg.resize(1 << target_lowbits, 0);
 	std::vector<double> reduced_variance; reduced_variance.resize(1 << target_lowbits, 0);
-	std::vector<Uint64> reduced_hits; reduced_hits.resize(1 << target_lowbits, 0);
+	std::vector<uint64_t> reduced_hits; reduced_hits.resize(1 << target_lowbits, 0);
 	//std::vector<double> reduced_lg_bias; reduced_lg_bias.resize(1 << target_lowbits, 0);
 
 	for (int i = 0; i < (1 << LOW_BITS); i++) {
@@ -859,7 +859,7 @@ void PractRand::Tests::GapUniversal3::get_results(std::vector<TestResult> &resul
 
 	double single_lg = 0;
 	double single_variance = 0;
-	Uint64 single_hits = 0;
+	uint64_t single_hits = 0;
 	double single_lg_bias = 0;
 	for (int i = 0; i < (1 << LOW_BITS); i++) {
 		single_lg += low_bit_indexed_data[i].gap_product_extracted_L2 + std::log2(low_bit_indexed_data[i].gap_product);
@@ -928,10 +928,10 @@ void PractRand::Tests::LimitedBigGapPrototype::init(PractRand::RNGs::vRNG *known
 	if (!first) first = new PractRand::Tests::LimitedBigGapPrototype::Entry[1ull << INDEX_BITS];
 	if (!first) issue_error("LimitedBigGapPrototype - failed to allocated memory block 2");
 	for (long i = 0; i < SIZE; i++) {
-		last[i].position = Uint64(Sint64(-1));
-		last[i].value = Uint64(Sint64(-1));
-		first[i].position = Uint64(Sint64(-1));
-		first[i].value = Uint64(Sint64(-1));
+		last[i].position = uint64_t(int64_t(-1));
+		last[i].value = uint64_t(int64_t(-1));
+		first[i].position = uint64_t(int64_t(-1));
+		first[i].value = uint64_t(int64_t(-1));
 	}
 	for (long i = 0; i < NUM_DISTANCE_BUCKETS * MATCH_LEVELS; i++) counts[i] = 0;
 	warmup1 = warmup2 = 1 << INDEX_BITS;
@@ -941,11 +941,11 @@ void PractRand::Tests::LimitedBigGapPrototype::deinit() {
 	delete[] last;
 	delete[] first;
 }
-long PractRand::Tests::LimitedBigGapPrototype::distance_to_bucket(Uint64 gap_value) {
+long PractRand::Tests::LimitedBigGapPrototype::distance_to_bucket(uint64_t gap_value) {
 	long rv = ilog2_64(gap_value);
 	return rv;
 }
-void PractRand::Tests::LimitedBigGapPrototype::bucket_to_distance_range(long distance_bucket, Uint64 &min_distance, Uint64 &max_distance) {
+void PractRand::Tests::LimitedBigGapPrototype::bucket_to_distance_range(long distance_bucket, uint64_t &min_distance, uint64_t &max_distance) {
 	//inclusive on both sides
 
 	min_distance = 1ull << distance_bucket;
@@ -958,20 +958,20 @@ void PractRand::Tests::LimitedBigGapPrototype::test_blocks(TestBlock *data, int 
 		numblocks -= 65536;
 	}
 	if (!numblocks) return;
-	Uint64 base_position = blocks_tested * (TestBlock::SIZE / sizeof(Uint64));
-	long max = numblocks * (TestBlock::SIZE / sizeof(Uint64));
+	uint64_t base_position = blocks_tested * (TestBlock::SIZE / sizeof(uint64_t));
+	long max = numblocks * (TestBlock::SIZE / sizeof(uint64_t));
 	for (long pos = 0; pos < max; pos++) {
-		Uint64 cur = data->as64[pos];
+		uint64_t cur = data->as64[pos];
 		if (cur & ((1 << ZERO_BITS) - 1)) continue;
 		//if (TOTAL_BITS < 64) cur &= (1ull << TOTAL_BITS) - 1;
 		long index = long(cur >> ZERO_BITS) & (SIZE - 1);
 		Entry &e = last[index];
-		Uint64 full_position = base_position + pos;
-		Uint64 trimmed_value = cur >> (ZERO_BITS + INDEX_BITS);
-		Uint64 prev_pos, prev_value;
-		if (e.position == Uint64(Sint64(-1))) {
+		uint64_t full_position = base_position + pos;
+		uint64_t trimmed_value = cur >> (ZERO_BITS + INDEX_BITS);
+		uint64_t prev_pos, prev_value;
+		if (e.position == uint64_t(int64_t(-1))) {
 			Entry &e2 = first[index];
-			if (e2.position == Uint64(Sint64(-1))) {
+			if (e2.position == uint64_t(int64_t(-1))) {
 				// first occurance
 				e2.position = full_position;
 				e2.value = trimmed_value;
@@ -993,9 +993,9 @@ void PractRand::Tests::LimitedBigGapPrototype::test_blocks(TestBlock *data, int 
 		e.position = full_position;
 		e.value = trimmed_value;
 
-		Uint64 gap_distance = full_position - prev_pos;
+		uint64_t gap_distance = full_position - prev_pos;
 		long distance_bucket = distance_to_bucket(gap_distance);
-		Uint64 mismatch = prev_value ^ trimmed_value;
+		uint64_t mismatch = prev_value ^ trimmed_value;
 		long match_bits = count_low_zeroes64(mismatch);
 		long match_level = match_bits >> CHECK_COUNT_SHIFT;
 		if (match_level > MAX_MATCH_LEVEL) match_level = MAX_MATCH_LEVEL;
@@ -1006,7 +1006,7 @@ void PractRand::Tests::LimitedBigGapPrototype::test_blocks(TestBlock *data, int 
 	blocks_tested += numblocks;
 }
 void PractRand::Tests::LimitedBigGapPrototype::get_results(std::vector<TestResult> &results) {
-	Uint64 position = blocks_tested * (TestBlock::SIZE / sizeof(Uint64));
+	uint64_t position = blocks_tested * (TestBlock::SIZE / sizeof(uint64_t));
 	enum {
 		GAP_BITS = ZERO_BITS + INDEX_BITS,
 	};
@@ -1026,7 +1026,7 @@ void PractRand::Tests::LimitedBigGapPrototype::get_results(std::vector<TestResul
 			instead I'd like to do a chi-squared test on the distribution of 0/1/2+ occurances, and merge the result with the g[0+] test.
 	*/
 
-	Uint64 total_count = 0;
+	uint64_t total_count = 0;
 	for (long i = 0; i < NUM_DISTANCE_BUCKETS * MATCH_LEVELS; i++) total_count += counts[i];
 
 	double expected_count = double(position) / (1ull << ZERO_BITS);
@@ -1042,7 +1042,7 @@ void PractRand::Tests::LimitedBigGapPrototype::get_results(std::vector<TestResul
 		//std::printf("LBGP: tcount: %lld   warmup: %lld   log2(pos): %f\n", total_count, warmup, std::log2(double(position)));
 	}
 
-	Uint64 match_level_counts[MATCH_LEVELS];
+	uint64_t match_level_counts[MATCH_LEVELS];
 	for (long i = 0; i < MATCH_LEVELS; i++) match_level_counts[i] = 0;
 	for (long i = 0; i < NUM_DISTANCE_BUCKETS * MATCH_LEVELS; i++) match_level_counts[i & (MATCH_LEVELS - 1)] += counts[i];
 	double match_level_prob_ratio = 1ull << (1 << CHECK_COUNT_SHIFT);
@@ -1056,7 +1056,7 @@ void PractRand::Tests::LimitedBigGapPrototype::get_results(std::vector<TestResul
 		}
 		prob_table[MATCH_LEVELS-1] += remaining;
 		long cat = MATCH_LEVELS;
-		Uint64 tmp_counts[MATCH_LEVELS];
+		uint64_t tmp_counts[MATCH_LEVELS];
 		for (long i = 0; i < MATCH_LEVELS; i++) tmp_counts[i] = match_level_counts[i];
 		cat = simplify_prob_table(cat, expected_count / 1000.0, prob_table, tmp_counts, true, true);
 		double chis = g_test(cat, prob_table, tmp_counts);
@@ -1069,7 +1069,7 @@ void PractRand::Tests::LimitedBigGapPrototype::get_results(std::vector<TestResul
 		double base_gap_prob = ((1ull << GAP_BITS) - 1) / double(1ull << GAP_BITS);//the probability that a random gap distance is greater than 1
 		int max_cat = NUM_DISTANCE_BUCKETS;
 		for (long i = 0; i < NUM_DISTANCE_BUCKETS; i++) {
-			Uint64 min_dist, max_dist;
+			uint64_t min_dist, max_dist;
 			bucket_to_distance_range(i, min_dist, max_dist);
 			prob_table[i] = gap_probs64(min_dist - 1, max_dist - 1, base_gap_prob);//distances are counted weirdly atm, maybe because Gap16 stored them efficiently or something
 			double mid_dist_ratio = position / ((double(min_dist) + double(max_dist)) * 0.5);
@@ -1091,7 +1091,7 @@ void PractRand::Tests::LimitedBigGapPrototype::get_results(std::vector<TestResul
 			if (expected_at_match_level < 1000) continue;
 			double tmp_probs[NUM_DISTANCE_BUCKETS];
 			for (long i = 0; i < NUM_DISTANCE_BUCKETS; i++) tmp_probs[i] = prob_table[i];
-			Uint64 tmp_counts[NUM_DISTANCE_BUCKETS];
+			uint64_t tmp_counts[NUM_DISTANCE_BUCKETS];
 			for (long i = 0; i < NUM_DISTANCE_BUCKETS; i++) {
 				tmp_counts[i] = counts[(i << MATCH_LEVELS_L2) + match_level];
 				// also adding in all higher match levels:
@@ -1126,19 +1126,19 @@ void PractRand::Tests::LimitedBigGapPrototype::get_results(std::vector<TestResul
 	double base_gap_prob = ((1ull << GAP_BITS) - 1) / double(1ull << GAP_BITS);
 	double prob_table[64];
 	double total_prob;
-	Uint64 tmp_counts[64];
+	uint64_t tmp_counts[64];
 	for (long i = 0; i < 64; i++) {
 		//sanity checking distance buckets
-		Uint64 firstdist = 1ull << i;
-		Uint64 lastdist = (firstdist << 1) - 1;
+		uint64_t firstdist = 1ull << i;
+		uint64_t lastdist = (firstdist << 1) - 1;
 		if (distance_to_bucket(firstdist) != i) issue_error();
 		if (distance_to_bucket(lastdist) != i) issue_error();
 		if (firstdist > 1 && distance_to_bucket(firstdist - 1) == i) issue_error();
 		if (lastdist + 1 != 0 && distance_to_bucket(lastdist + 1) == i) issue_error();
 	}
 	for (long i = 0; i < 64; i++) {
-		Uint64 firstdist = 1ull << i;
-		Uint64 lastdist = (firstdist << 1) - 1;
+		uint64_t firstdist = 1ull << i;
+		uint64_t lastdist = (firstdist << 1) - 1;
 		prob_table[i] = gap_probs64(firstdist, lastdist, base_gap_prob);
 		tmp_counts[i] = hit_counts[i];
 		/*if (lastdist >= position) {
@@ -1159,8 +1159,8 @@ void PractRand::Tests::LimitedBigGapPrototype::get_results(std::vector<TestResul
 	results.push_back(TestResult("LG64P:hitdist", norm, norm, TestResult::TYPE_RAW_NORMAL, 1.0));
 
 	for (long i = 0; i < 64; i++) {
-		Uint64 firstdist = 1ull << i;
-		Uint64 lastdist = (firstdist << 1) - 1;
+		uint64_t firstdist = 1ull << i;
+		uint64_t lastdist = (firstdist << 1) - 1;
 		prob_table[i] = gap_probs64(firstdist, lastdist, base_gap_prob);
 		tmp_counts[i] = miss_counts[i];
 	}
@@ -1173,8 +1173,8 @@ void PractRand::Tests::LimitedBigGapPrototype::get_results(std::vector<TestResul
 	if (CHECK_BITS < 1) return;
 	double prob_table2[64];
 	for (long i = 0; i < 64; i++) {
-		Uint64 firstdist = 1ull << i;
-		Uint64 lastdist = (firstdist << 1) - 1;
+		uint64_t firstdist = 1ull << i;
+		uint64_t lastdist = (firstdist << 1) - 1;
 		prob_table2[i] = (miss_counts[i] + hit_counts[i]) / double(total_hits + total_misses);
 		tmp_counts[i] = hit_counts[i];
 	}
@@ -1249,7 +1249,7 @@ void PractRand::Tests::DistC7::test_blocks(TestBlock *data, int numblocks) {
 		}
 	}
 	if (odd) issue_error("DC7 - odd should be false post-warmup, right?");
-	Uint32 index = last_index;
+	uint32_t index = last_index;
 	switch (unitsL) {
 		case 0: {//8bit
 				if (ENABLE_8_BIT_BYPASS) for (; i < max;) {
@@ -1326,7 +1326,7 @@ void PractRand::Tests::DistC7::test_blocks(TestBlock *data, int numblocks) {
 void PractRand::Tests::DistC7::get_results(std::vector<TestResult> &results) {
 	long initial_results_size = results.size();
 	long old_results_size;
-	Uint64 tmp = blocks_tested;
+	uint64_t tmp = blocks_tested;
 	blocks_tested >>= 1;
 	if (blocks_tested) {
 		old_results_size = results.size();
@@ -1337,9 +1337,9 @@ void PractRand::Tests::DistC7::get_results(std::vector<TestResult> &results) {
 		if (results.size() == old_results_size + 1) results.back().name += ":odd";
 	}
 	blocks_tested = tmp;
-	const Uint64 *evens = counts.get_array();
-	const Uint64 *odds = odd_counts.get_array();
-	VariableSizeCount<Uint8> tmp_counts; tmp_counts.set_size(size);
+	const uint64_t *evens = counts.get_array();
+	const uint64_t *odds = odd_counts.get_array();
+	VariableSizeCount<uint8_t> tmp_counts; tmp_counts.set_size(size);
 	for (int i = 0; i < size; i++) tmp_counts.force_count(i, evens[i] + odds[i]);
 	old_results_size = results.size();
 	counts.swap_array(tmp_counts); DistC6::get_results(results); counts.swap_array(tmp_counts);
@@ -1359,17 +1359,17 @@ PractRand::Tests::BCFN_MT::BCFN_MT( int unitsL2_, int tbits_ ) {
 	unitsL2 = unitsL2_;
 	tbits = tbits_;
 }
-static std::vector<int> BCFN_MT_calculate_thresholds(int max_thresholds, Uint64 shift, int word_bits_L2, double target_fraction = 1.0/3) {
-	Uint64 word_bits = 1ull << word_bits_L2;
+static std::vector<int> BCFN_MT_calculate_thresholds(int max_thresholds, uint64_t shift, int word_bits_L2, double target_fraction = 1.0/3) {
+	uint64_t word_bits = 1ull << word_bits_L2;
 	std::vector<int> rv;
 	rv.push_back(1);
 	if (word_bits <= 16384) {
 		std::vector<double> pdf, cdf;
 		Tests::get_hamming_weight_chances(1 << word_bits_L2, pdf, cdf);
-		Uint64 n = word_bits/2;
+		uint64_t n = word_bits/2;
 		double target = cdf[n-1] * target_fraction;
 		int max = n >> shift;
-		for (Uint64 i = 1; i <= max; i++) {
+		for (uint64_t i = 1; i <= max; i++) {
 			double cur = cdf[n-(i << shift)];
 			if (cur >= target) continue;
 			rv.push_back(i<<shift);
@@ -1378,13 +1378,13 @@ static std::vector<int> BCFN_MT_calculate_thresholds(int max_thresholds, Uint64 
 		}
 	}
 	else {
-		Uint64 n = word_bits/2;
+		uint64_t n = word_bits/2;
 		double target = (0.5 - 0.5 * Tests::calculate_center_bit_combination_chance(word_bits_L2)) * target_fraction;
 		int max = n >> shift;
 		double mean = word_bits/2.0;
 		double dev = sqrt(word_bits * 0.5 * 0.5);
 		double delta = 1.0 / dev;
-		for (Uint64 i = 1; i < max; i++) {
+		for (uint64_t i = 1; i < max; i++) {
 			int ti = n+1-i;
 			double norm = (ti - mean) / dev;
 			double cur = Tests::math_normaldist_to_pvalue(norm + 0.5 * delta);
@@ -1528,7 +1528,7 @@ void PractRand::Tests::BCFN_MT::get_results(std::vector<TestResult> &results) {
 		0.0062333780055594//16 Kbit
 	};
 	const double ref_chance = 1 - chance_skipped[5];
-	std::vector<Uint64> tempcount; tempcount.resize(1<<tbits);
+	std::vector<uint64_t> tempcount; tempcount.resize(1<<tbits);
 	std::vector<double> probs; probs.resize(1<<tbits);
 	for (int level = 0; level < LEVELS; level++) {
 		counts[level].flush();
@@ -1675,7 +1675,7 @@ void PractRand::Tests::BCFN_FF::get_results(std::vector<TestResult> &results) {
 	const double ref_chance = 1 - chance_skipped[5];
 
 	const double ref_chance_unbalanced = 1 - calculate_center_bit_combination_chance(5);
-	std::vector<Uint64> tempcount; tempcount.resize(1 << tbits);
+	std::vector<uint64_t> tempcount; tempcount.resize(1 << tbits);
 	std::vector<double> probs; probs.resize(1 << tbits);
 	double overall_raw = 0;
 	double overall_bins = 0;
@@ -1789,7 +1789,7 @@ void PractRand::Tests::BCFN_FF::get_results(std::vector<TestResult> &results) {
 
 	for (int level = 0; level < LEVELS; level++) {
 		//now the counts2 stuff:
-		Uint64 total = 0;
+		uint64_t total = 0;
 		for (int i = 0; i < COUNTS2_SIZE; i++) total += counts2[level][i];
 		total += extreme_counts2[level].size();
 		if (!total) continue;
@@ -1801,7 +1801,7 @@ void PractRand::Tests::BCFN_FF::get_results(std::vector<TestResult> &results) {
 				std::vector<double> pdf, cdf;
 				get_hamming_weight_chances(1 << num_bits_L2, pdf, cdf);
 				double probs[COUNTS2_SIZE+2];
-				Uint64 counts2_dup[COUNTS2_SIZE+2];
+				uint64_t counts2_dup[COUNTS2_SIZE+2];
 				for (int i = 0; i < COUNTS2_SIZE; i++) {
 					counts2_dup[i+1] = counts2[level][i];
 					int min = (i - COUNTS2_SIZE/2) << shifts[level];
@@ -1822,7 +1822,7 @@ void PractRand::Tests::BCFN_FF::get_results(std::vector<TestResult> &results) {
 				else {
 					probs[0] = pdf[((-COUNTS2_SIZE/2) << shifts[level]) + n - 1];
 					probs[COUNTS2_SIZE+1] = pdf[((-COUNTS2_SIZE/2) << shifts[level]) + n - 1];
-					Uint64 lc = 0, hc = 0;
+					uint64_t lc = 0, hc = 0;
 					for (
 				}*/
 				double samples = blocks_tested * TestBlock::SIZE * pow(0.5, level+unitsL2) - tbits + 1;
@@ -2199,17 +2199,17 @@ void PractRand::Tests::FPMulti::Platter::reset(PractRand::RNGs::vRNG *known_good
 	//coup_count.reset_counts();
 	//last_coup = 0;
 }
-void PractRand::Tests::FPMulti::process(Uint64 position, unsigned long e, unsigned long sig) {
+void PractRand::Tests::FPMulti::process(uint64_t position, unsigned long e, unsigned long sig) {
 	Platter &p = platter[e];
 	p.total_count++;
 
 	if (1) {
 		unsigned long gap_sig = sig >> (BASE_SIG_BITS - GAP_SIG_BITS);
-		Uint64 old_pos = p.gap_global_history[gap_sig];
+		uint64_t old_pos = p.gap_global_history[gap_sig];
 		p.gap_global_history[gap_sig] = position;// & 0x7FffFFffFFffFFffull;
 		//enum { WARMUP_SETS = 2 };//
 		//if (!p.gap_warmed_up) {
-		//	Uint64 warmup_distance = WARMUP_SETS << (e + GAP_SIG_BITS);
+		//	uint64_t warmup_distance = WARMUP_SETS << (e + GAP_SIG_BITS);
 		//	if (position >= warmup_distance) p.gap_warmed_up = true;
 		//}
 		//if (p.gap_warmed_up) {
@@ -2285,7 +2285,7 @@ E=90 A=10: 8e-27
 				p.gap_first_hits_example_product *= std::ceil((1ull << (e - (e == MAX_EXP) ? 1 : 0)) * -std::log(internal_rng->randlf(0.001, 0.999))) * p.gap_expected_inverse;
 
 				//p.gap_warmed_up += 1;//
-				//Uint64 warmup_distance = WARMUP_SETS << (e + GAP_SIG_BITS);
+				//uint64_t warmup_distance = WARMUP_SETS << (e + GAP_SIG_BITS);
 				//g += (g - warmup_distance) * 1.5;
 				//g += std::pow(2.0, e + GAP_SIG_BITS); // * 0.63212056;//
 				*/
@@ -2324,7 +2324,7 @@ E=90 A=10: 8e-27
 			for (int i = 0; i < COUP_MASK_SIZE; i++) if (~p.coup_mask[i]) done = false;
 			if (done) {
 				for (int i = 0; i < COUP_MASK_SIZE; i++) p.coup_mask[i] = 0;
-				Sint64 delta = p.total_count - p.last_coup;
+				int64_t delta = p.total_count - p.last_coup;
 				p.last_coup = p.total_count;
 				delta -= 1 << COUP_SIG_BITS;
 				if (delta < 0) issue_error("FPM:C: impossible");
@@ -2353,7 +2353,7 @@ std::string PractRand::Tests::FPMulti::get_name() const {
 	return "FPM";
 }
 void PractRand::Tests::FPMulti::get_results(std::vector<TestResult> &results) {
-	Uint64 total_samples = blocks_tested * (TestBlock::SIZE / sizeof(Uint64));
+	uint64_t total_samples = blocks_tested * (TestBlock::SIZE / sizeof(uint64_t));
 
 	if (1) {// gap test preliminary work checking for autofail
 		for (int e = 0; e <= MAX_EXP && !autofail; e++) {
@@ -2409,10 +2409,10 @@ void PractRand::Tests::FPMulti::get_results(std::vector<TestResult> &results) {
 			3.423713034019782,
 			3.423713803681121
 		};
-		Uint64 total_gap_hits = 0;
+		uint64_t total_gap_hits = 0;
 		double total_gap_product_L2 = 0;
 		double total_gap_product_L2_adjusted_variance = 0;
-		Uint64 total_gap_first_hits = 0;
+		uint64_t total_gap_first_hits = 0;
 		double total_gap_first_hit_product_L2 = 0;
 		double total_gap_first_hit_product_L2_adjusted_variance = 0;
 
@@ -2517,8 +2517,8 @@ void PractRand::Tests::FPMulti::get_results(std::vector<TestResult> &results) {
 				freq_all_tail_prob += std::pow(0.5, p + 1 - (p == MAX_EXP) - skip_platters);
 				continue;
 			}
-			std::vector<Uint64> counts_vec;
-			const Uint64 *counts = platter[p].freq_count.get_array();
+			std::vector<uint64_t> counts_vec;
+			const uint64_t *counts = platter[p].freq_count.get_array();
 			if (ebits < FREQ_SIG_BITS) {
 				counts_vec.resize(1 << FREQ_SIG_BITS);
 				for (int i = 0; i < 1 << FREQ_SIG_BITS; i++) counts_vec[i] = counts[i];
@@ -2557,7 +2557,7 @@ void PractRand::Tests::FPMulti::get_results(std::vector<TestResult> &results) {
 			else results.push_back(TestResult(get_name() + ":F:all", all_norm, all_norm, TestResult::TYPE_RAW_NORMAL, .25));
 		}
 		if (total_samples > 320) {//frequency, cross-platter
-			std::vector<Uint64> cross_counts; cross_counts.resize(MAX_EXP + 1);
+			std::vector<uint64_t> cross_counts; cross_counts.resize(MAX_EXP + 1);
 			for (int p = skip_platters; p <= MAX_EXP; p++) cross_counts[p] = platter[p].total_count;
 			std::vector<double> cross_probs; cross_probs.resize(MAX_EXP + 1);
 			for (int p = skip_platters; p <= MAX_EXP; p++) cross_probs[p] = std::pow(0.5, p + 1 - (p == MAX_EXP) - skip_platters);
@@ -2565,10 +2565,10 @@ void PractRand::Tests::FPMulti::get_results(std::vector<TestResult> &results) {
 				for (int p = skip_platters; p <= MAX_EXP; p++) {
 					std::printf("%2d:", p);
 					if (cross_counts[p] >> 32) {
-						std::printf("%8X", Uint32(cross_counts[p] >> 32));
-						std::printf("%08X", Uint32(cross_counts[p]));
+						std::printf("%8X", uint32_t(cross_counts[p] >> 32));
+						std::printf("%08X", uint32_t(cross_counts[p]));
 					}
-					else std::printf("        %8X", Uint32(cross_counts[p]));
+					else std::printf("        %8X", uint32_t(cross_counts[p]));
 					std::printf("    %.15f\n", cross_probs[p]);
 				}
 			}
@@ -2579,10 +2579,10 @@ void PractRand::Tests::FPMulti::get_results(std::vector<TestResult> &results) {
 				for (int p = skip_platters; p < bins; p++) {
 					std::printf("%2d:", p);
 					if (cross_counts[p] >> 32) {
-						std::printf("%8X", Uint32(cross_counts[p] >> 32));
-						std::printf("%08X", Uint32(cross_counts[p]));
+						std::printf("%8X", uint32_t(cross_counts[p] >> 32));
+						std::printf("%08X", uint32_t(cross_counts[p]));
 					}
-					else std::printf("        %8X", Uint32(cross_counts[p]));
+					else std::printf("        %8X", uint32_t(cross_counts[p]));
 					std::printf("    %.15f\n", cross_probs[p]);
 				}
 			}
@@ -2594,11 +2594,11 @@ void PractRand::Tests::FPMulti::get_results(std::vector<TestResult> &results) {
 }
 void PractRand::Tests::FPMulti::test_blocks(TestBlock *data, int numblocks) {
 	unsigned long end = numblocks << (TestBlock::SIZE_L2 - 3);
-	Uint64 offset = (blocks_tested << (TestBlock::SIZE_L2 - 3)) + 1;
-	//Uint64 *base_addr = &data[0].as64[-offset]; //we can optimize things slightly once we're more confident in this
+	uint64_t offset = (blocks_tested << (TestBlock::SIZE_L2 - 3)) + 1;
+	//uint64_t *base_addr = &data[0].as64[-offset]; //we can optimize things slightly once we're more confident in this
 	if (autofail) return;
 	for (unsigned long i = 0; i < end; i++) {
-		Uint64 raw = data[0].as64[i];
+		uint64_t raw = data[0].as64[i];
 		unsigned long e = count_low_zeroes64(raw);
 		unsigned long sig;
 		if (e < MAX_EXP) {
@@ -2612,25 +2612,25 @@ void PractRand::Tests::FPMulti::test_blocks(TestBlock *data, int numblocks) {
 	}
 #if 0
 	//unsigned long stride_bits = 1 << stride_bits_L2;
-	//Uint32 skip_mask = ((1 << skip_platters) - 1) << (32 - skip_platters);
+	//uint32_t skip_mask = ((1 << skip_platters) - 1) << (32 - skip_platters);
 
-	Uint32 skip_mask = (1 << skip_platters) - 1;
+	uint32_t skip_mask = (1 << skip_platters) - 1;
 	base_position = blocks_tested * (8 * TestBlock::SIZE >> stride_bits_L2);
 
 	if (stride_bits_L2 >= 5) {//long stride
 		long stride32 = 1 << (stride_bits_L2 - 5);
 		long max = numblocks * (TestBlock::SIZE / 4) - 1 - (stride32 - 1);
 		for (long i = blocks_tested ? -1 : 0; i < max; i += stride32) {
-			Uint32 cur = data->as32[i];
+			uint32_t cur = data->as32[i];
 			if (cur & skip_mask) continue;
 			unsigned long e = count_low_zeroes32(cur);
 			unsigned long sig;
 			if (e < 32 - BASE_SIG_BITS) process(platter[e], cur >> (e + 1),  i);
 			else {
-				//Uint64 cur2 = cur | (Uint64(reverse_bits32(data->as32[i + 1])) << 32);
-				Uint64 cur2 = cur | (Uint64(data->as32[i + 1]) << 32);
-				if (e == 32) e += count_low_zeroes32(Uint32(cur2 >> 32));
-				if (e < MAX_EXP) process(platter[e], Uint32(cur2 >> (e + 1)), i);
+				//uint64_t cur2 = cur | (uint64_t(reverse_bits32(data->as32[i + 1])) << 32);
+				uint64_t cur2 = cur | (uint64_t(data->as32[i + 1]) << 32);
+				if (e == 32) e += count_low_zeroes32(uint32_t(cur2 >> 32));
+				if (e < MAX_EXP) process(platter[e], uint32_t(cur2 >> (e + 1)), i);
 				else process(platter[MAX_EXP], cur2 >> MAX_EXP, i);
 			}
 		}
@@ -2638,7 +2638,7 @@ void PractRand::Tests::FPMulti::test_blocks(TestBlock *data, int numblocks) {
 	else {//short stride
 		long max = numblocks * (TestBlock::SIZE / 4) - 1;
 		long start;
-		Uint32 cur,next;
+		uint32_t cur,next;
 		if (blocks_tested) {
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Warray-bounds"
@@ -2654,13 +2654,13 @@ void PractRand::Tests::FPMulti::test_blocks(TestBlock *data, int numblocks) {
 			//...so we have a special case just for the first possible sample (unoptimized)
 			unsigned long e = count_low_zeroes32(cur);
 			if (e == 32) e += count_low_zeroes32(next);
-			if (e < MAX_EXP) process(platter[e], Uint32(data->as64[0] >> (e + 1)), 1);
-			else process(platter[MAX_EXP], Uint32(data->as64[0] >> MAX_EXP), 1);
+			if (e < MAX_EXP) process(platter[e], uint32_t(data->as64[0] >> (e + 1)), 1);
+			else process(platter[MAX_EXP], uint32_t(data->as64[0] >> MAX_EXP), 1);
 		}
 		if (stride_bits_L2 == 4) {
 			enum { STRIDE_BITS = 16 };
 			for (long i = start; i < max; i ++) {
-				Uint32 word = next;
+				uint32_t word = next;
 				next = data->as32[i + 1];//we need 3 32-bit values to slide a 64 bit window across them
 
 				unsigned long e, sig;
@@ -2669,13 +2669,13 @@ void PractRand::Tests::FPMulti::test_blocks(TestBlock *data, int numblocks) {
 				cur |= word << (32 - STRIDE_BITS);
 				word >>= STRIDE_BITS;// it's easier to keep cur and word up to date as the window slides, but next rarely gets used
 				if (!(cur & skip_mask)) {
-					Uint32 n = (i << 1) + 0;
+					uint32_t n = (i << 1) + 0;
 					e = count_low_zeroes32(cur);
 					if (e < 32 - BASE_SIG_BITS) process(platter[e], cur >> (e + 1), n);
 					else {
-						Uint64 cur2 = cur | (Uint64(word) << 32) | (Uint64(next) << (64 - STRIDE_BITS));
-						if (e == 32) e += count_low_zeroes32(Uint32(cur2 >> 32));
-						if (e < MAX_EXP) process(platter[e], Uint32(cur2 >> (e + 1)), n);
+						uint64_t cur2 = cur | (uint64_t(word) << 32) | (uint64_t(next) << (64 - STRIDE_BITS));
+						if (e == 32) e += count_low_zeroes32(uint32_t(cur2 >> 32));
+						if (e < MAX_EXP) process(platter[e], uint32_t(cur2 >> (e + 1)), n);
 						else process(platter[MAX_EXP], cur2 >> MAX_EXP, n);
 					}
 				}
@@ -2684,15 +2684,15 @@ void PractRand::Tests::FPMulti::test_blocks(TestBlock *data, int numblocks) {
 				cur |= word << (32 - STRIDE_BITS);
 				//word >>= STRIDE_BITS; // should now be zero, no longer useful
 				if (!(cur & skip_mask)) {
-					Uint32 n = (i << 1) + 1;
+					uint32_t n = (i << 1) + 1;
 					cur |= next << (32 - STRIDE_BITS);
 					e = count_low_zeroes32(cur);
 					if (e < 32 - BASE_SIG_BITS) process(platter[e], cur >> (e + 1), n);
 					else {
-						//Uint64 cur2 = cur | (Uint64(word) << 32) | (Uint64(next) << (64 - STRIDE_BITS * 2)); // word is now zero, ignore it
-						Uint64 cur2 = cur | (Uint64(next) << (64 - STRIDE_BITS * 2));
-						if (e == 32) e += count_low_zeroes32(Uint32(cur2 >> 32));
-						if (e < MAX_EXP) process(platter[e], Uint32(cur2 >> (e + 1)), n);
+						//uint64_t cur2 = cur | (uint64_t(word) << 32) | (uint64_t(next) << (64 - STRIDE_BITS * 2)); // word is now zero, ignore it
+						uint64_t cur2 = cur | (uint64_t(next) << (64 - STRIDE_BITS * 2));
+						if (e == 32) e += count_low_zeroes32(uint32_t(cur2 >> 32));
+						if (e < MAX_EXP) process(platter[e], uint32_t(cur2 >> (e + 1)), n);
 						else process(platter[MAX_EXP], cur2 >> MAX_EXP, n);
 					}
 				}
@@ -2703,7 +2703,7 @@ void PractRand::Tests::FPMulti::test_blocks(TestBlock *data, int numblocks) {
 		else if (stride_bits_L2 == 3) {
 			enum { STRIDE_BITS = 8 };
 			for (long i = start; i < max32; i += 1) {
-				Uint32 word = data->as32[i];
+				uint32_t word = data->as32[i];
 				for (unsigned long sub_word = 0; sub_word < 32 / STRIDE_BITS; sub_word++) {
 					cur >>= STRIDE_BITS;
 					cur |= word << (32 - STRIDE_BITS);
@@ -2712,9 +2712,9 @@ void PractRand::Tests::FPMulti::test_blocks(TestBlock *data, int numblocks) {
 					unsigned long sig;
 					if (e < 32 - BASE_SIG_BITS) platter[e].process(cur >> (e + 1));
 					else {
-						Uint64 cur2 = cur | (Uint64(word) << 32) | (Uint64(data->as32[i + 1]) << (64 - (sub_word + 1) * STRIDE_BITS));//
-						if (e == 32) e += count_low_zeroes32(Uint32(cur2 >> 32));
-						if (e < MAX_EXP) platter[e].process(Uint32(cur2 >> (e + 1)));
+						uint64_t cur2 = cur | (uint64_t(word) << 32) | (uint64_t(data->as32[i + 1]) << (64 - (sub_word + 1) * STRIDE_BITS));//
+						if (e == 32) e += count_low_zeroes32(uint32_t(cur2 >> 32));
+						if (e < MAX_EXP) platter[e].process(uint32_t(cur2 >> (e + 1)));
 						else platter[MAX_EXP].process(cur2 >> MAX_EXP);
 					}
 				}
@@ -2723,7 +2723,7 @@ void PractRand::Tests::FPMulti::test_blocks(TestBlock *data, int numblocks) {
 		else if (stride_bits_L2 == 2) {
 			enum { STRIDE_BITS = 4 };
 			for (long i = start; i < max32; i += 1) {
-				Uint32 word = data->as32[i];
+				uint32_t word = data->as32[i];
 				for (unsigned long sub_word = 0; sub_word < 32 / STRIDE_BITS; sub_word++) {
 					cur >>= STRIDE_BITS;
 					cur |= word << (32 - STRIDE_BITS);
@@ -2732,9 +2732,9 @@ void PractRand::Tests::FPMulti::test_blocks(TestBlock *data, int numblocks) {
 					unsigned long sig;
 					if (e < 32 - BASE_SIG_BITS) platter[e].process(cur >> (e + 1));
 					else {
-						Uint64 cur2 = cur | (Uint64(word) << 32) | (Uint64(data->as32[i + 1]) << (64 - (sub_word + 1) * STRIDE_BITS));//
-						if (e == 32) e += count_low_zeroes32(Uint32(cur2 >> 32));
-						if (e < MAX_EXP) platter[e].process(Uint32(cur2 >> (e + 1)));
+						uint64_t cur2 = cur | (uint64_t(word) << 32) | (uint64_t(data->as32[i + 1]) << (64 - (sub_word + 1) * STRIDE_BITS));//
+						if (e == 32) e += count_low_zeroes32(uint32_t(cur2 >> 32));
+						if (e < MAX_EXP) platter[e].process(uint32_t(cur2 >> (e + 1)));
 						else platter[MAX_EXP].process(cur2 >> MAX_EXP);
 					}
 				}
@@ -2757,8 +2757,8 @@ std::string Tests::Birthday32::get_name() const {
 	return "BDay32";
 }
 void PractRand::Tests::Birthday32::get_results(std::vector<TestResult> &results) {
-	Uint64 counts2[MAX_DUPLICATES];
-	Uint64 total = 0;
+	uint64_t counts2[MAX_DUPLICATES];
+	uint64_t total = 0;
 	for (int i = 0; i < MAX_DUPLICATES; i++) {
 		counts2[i] = counts[i];
 		total += counts2[i];
@@ -2785,16 +2785,16 @@ void PractRand::Tests::Birthday32::flush_buffer() {
 		SORTHELP_SIZE_L2 = BUFFER_SIZE_L2 - 3,
 		SORTHELP_SIZE = 1 << SORTHELP_SIZE_L2
 	};
-	Uint32 sort_helper[SORTHELP_SIZE + 1];
-	std::memset(sort_helper, 0, (SORTHELP_SIZE + 1) * sizeof(Uint32));
+	uint32_t sort_helper[SORTHELP_SIZE + 1];
+	std::memset(sort_helper, 0, (SORTHELP_SIZE + 1) * sizeof(uint32_t));
 	for (int i = 0; i < BUFFER_SIZE; i++) sort_helper[1 + (buffer[i] >> (32 - SORTHELP_SIZE_L2))]++;
 	int running_total = 0;
 	for (int i = 2; i <= SORTHELP_SIZE; i++) {
 		sort_helper[i] += sort_helper[i-1];
 	}
-	Uint32 sorted_buffer[BUFFER_SIZE];
+	uint32_t sorted_buffer[BUFFER_SIZE];
 	for (int i = 0; i < BUFFER_SIZE; i++) {
-		Uint32 value = buffer[i];
+		uint32_t value = buffer[i];
 		int hi = value >> (32 - SORTHELP_SIZE_L2);
 		sorted_buffer[sort_helper[hi]++] = value;
 	}
@@ -2806,7 +2806,7 @@ void PractRand::Tests::Birthday32::flush_buffer() {
 			old = end;
 		}
 	}
-	Uint32 deltas[BUFFER_SIZE - 1];//possibly some sort of mask could work better instead?
+	uint32_t deltas[BUFFER_SIZE - 1];//possibly some sort of mask could work better instead?
 	for (int i = 0; i < BUFFER_SIZE - 1; i++) deltas[i] = sorted_buffer[i + 1] - sorted_buffer[i];
 	//tired of trying to write optimized sorting, just doing it the easy way now:
 	std::sort(&deltas[0], &deltas[BUFFER_SIZE - 1]);
@@ -2817,11 +2817,11 @@ void PractRand::Tests::Birthday32::flush_buffer() {
 }
 void PractRand::Tests::Birthday32::test_blocks(TestBlock *data, int numblocks) {
 	while (numblocks) {
-		Uint32 *ptr = &buffer[num_buffered];
+		uint32_t *ptr = &buffer[num_buffered];
 		if (false) buffer[num_buffered++] = data[0].as32[0];
 		else {
 			std::memcpy(&buffer[num_buffered], &data[0].as32[0], TestBlock::SIZE);
-			num_buffered += TestBlock::SIZE / sizeof(Uint32);
+			num_buffered += TestBlock::SIZE / sizeof(uint32_t);
 		}
 		if (num_buffered == BUFFER_SIZE) flush_buffer();
 		numblocks--;
@@ -2830,20 +2830,20 @@ void PractRand::Tests::Birthday32::test_blocks(TestBlock *data, int numblocks) {
 }
 
 
-void PractRand::Tests::Birthday64::_weird_sort64(Uint64 *base, long length) {
+void PractRand::Tests::Birthday64::_weird_sort64(uint64_t *base, long length) {
 	if (!length) return;
-	Uint64 ends[64 + 1];
+	uint64_t ends[64 + 1];
 	for (long i = 0; i <= 64; i++) ends[i] = 0;
 	for (long i = 0; i < length; i++) ends[count_ones64(base[i])]++;
 	for (long i = 1; i <= 64; i++) ends[i] += ends[i - 1];
-	Uint64 starts[64 + 1];
+	uint64_t starts[64 + 1];
 	starts[0] = 0;
 	for (long i = 1; i <= 64; i++) starts[i] = ends[i-1];
 	long hw = 0;
 	while (!ends[hw]) hw++;
 	long i = 0;
 	while (true) {
-		Uint64 v = base[i];
+		uint64_t v = base[i];
 		long bc = count_ones64(v);
 		long i2 = starts[bc]++;
 		if (i2 > i) {
@@ -2865,15 +2865,15 @@ void PractRand::Tests::Birthday64::_weird_sort64(Uint64 *base, long length) {
 		if (i < ends[hw]) std::sort(&base[i], &base[ends[hw]]);
 	}
 }
-void PractRand::Tests::Birthday64::_histogram_in_place_sort64(Uint64 *buffer, long length, long bits_already, Uint32 region_counts[1 << SORT_HELPER_BITS]) {
+void PractRand::Tests::Birthday64::_histogram_in_place_sort64(uint64_t *buffer, long length, long bits_already, uint32_t region_counts[1 << SORT_HELPER_BITS]) {
 	if (length <= 1) return;
 	if (length < (4 << SORT_HELPER_BITS) || 64 - bits_already - SORT_HELPER_BITS < SORT_HELPER_BITS) {
 		std::sort(&buffer[0], &buffer[length]);
 		return;
 	}
-	Uint64 total = 0;
-	Uint32 region_bases[(1 << SORT_HELPER_BITS) + 1];
-	Uint32 region_bases2[(1 << SORT_HELPER_BITS) + 1];
+	uint64_t total = 0;
+	uint32_t region_bases[(1 << SORT_HELPER_BITS) + 1];
+	uint32_t region_bases2[(1 << SORT_HELPER_BITS) + 1];
 	long shift = 64 - SORT_HELPER_BITS - bits_already;
 	region_bases[0] = 0;
 	region_bases2[0] = 0;
@@ -2891,7 +2891,7 @@ void PractRand::Tests::Birthday64::_histogram_in_place_sort64(Uint64 *buffer, lo
 			region++;
 			continue;
 		}
-		Uint64 value = buffer[index];
+		uint64_t value = buffer[index];
 		long ri = (value >> shift) & ((1 << SORT_HELPER_BITS) - 1);
 		if (ri == region) {
 			region_counts[region]--;
@@ -2902,7 +2902,7 @@ void PractRand::Tests::Birthday64::_histogram_in_place_sort64(Uint64 *buffer, lo
 
 		while (true) {
 			long index2 = region_bases[ri];
-			Uint64 value2 = buffer[index2];
+			uint64_t value2 = buffer[index2];
 			long ri2 = (value2 >> shift) & ((1 << SORT_HELPER_BITS) - 1);
 			if (ri2 == ri) {
 				region_counts[ri]--;
@@ -2940,17 +2940,17 @@ void PractRand::Tests::Birthday64::_histogram_in_place_sort64(Uint64 *buffer, lo
 		}
 	}
 }
-void PractRand::Tests::Birthday64::_histogram_in_place_sort64(Uint64 *base, long length) {
+void PractRand::Tests::Birthday64::_histogram_in_place_sort64(uint64_t *base, long length) {
 	if (length <= 1) return;
 	/*if (bits_already >= 64 - SORT_HELPER_BITS) {// - no longer applies since bits_already is assumed to be zero
 		std::sort(&base[0], &base[length]);
 		return;
 	}//*/
-	Uint32 region_count[1 << SORT_HELPER_BITS];
+	uint32_t region_count[1 << SORT_HELPER_BITS];
 	std::memset(region_count, 0, sizeof(region_count[0])* (1 << SORT_HELPER_BITS));
 	long shift = 64 - SORT_HELPER_BITS;// -bits_already;
-	//Uint64 any_1s = 0, all_1s = 0xFFffFFffFFffFFffull;//for debuging only, disable in release - no longer applies since bits_already is assumed to be zero
-	for (Uint64 *cur = base; cur < &base[length]; cur++) {
+	//uint64_t any_1s = 0, all_1s = 0xFFffFFffFFffFFffull;//for debuging only, disable in release - no longer applies since bits_already is assumed to be zero
+	for (uint64_t *cur = base; cur < &base[length]; cur++) {
 		long ri = (*cur >> shift);// &((1 << SORT_HELPER_BITS) - 1);
 		region_count[ri]++;
 		//any_1s |= *cur; all_1s &= *cur;//for debuging only, disable in release - no longer applies since bits_already is assumed to be zero
@@ -2958,18 +2958,18 @@ void PractRand::Tests::Birthday64::_histogram_in_place_sort64(Uint64 *base, long
 	//if ((any_1s ^ all_1s) >> bits_already) issue_error("_histogram_sort64 - bits_already not already sorted");//for debuging only, disable in release - no longer applies since bits_already is assumed to be zero
 	_histogram_in_place_sort64(base, length, 0, region_count);
 }
-void PractRand::Tests::Birthday64::_histogram_sort64(Uint64 *buffer, long length, long bits_already, Uint32 region_counts[1 << SORT_HELPER_BITS]) {
+void PractRand::Tests::Birthday64::_histogram_sort64(uint64_t *buffer, long length, long bits_already, uint32_t region_counts[1 << SORT_HELPER_BITS]) {
 	if (length <= 1) return;
-	std::vector<Uint64> copied_buffer; copied_buffer.resize(length);
+	std::vector<uint64_t> copied_buffer; copied_buffer.resize(length);
 	std::memcpy(&copied_buffer[0], &buffer[0], sizeof(buffer[0]) * length);
-	Uint32 region_bases[(1 << SORT_HELPER_BITS) + 1];
+	uint32_t region_bases[(1 << SORT_HELPER_BITS) + 1];
 	long shift = 64 - SORT_HELPER_BITS - bits_already;
 	region_bases[0] = 0;
 	for (long i = 0; i < (1 << SORT_HELPER_BITS); i++) {
 		region_bases[i + 1] = region_bases[i] + region_counts[i];
 	}
 	for (long i = 0; i < length; i++) {
-		Uint64 value = copied_buffer[i];
+		uint64_t value = copied_buffer[i];
 		long ri = (value >> shift) & ((1 << SORT_HELPER_BITS) - 1);
 		buffer[region_bases[ri]++] = value;
 	}
@@ -2984,7 +2984,7 @@ void PractRand::Tests::Birthday64::_histogram_sort64(Uint64 *buffer, long length
 		if (len > (32 << SORT_HELPER_BITS)) {
 			std::memset(region_counts, 0, sizeof(region_counts[0])* (1 << SORT_HELPER_BITS));
 			for (long i = begin; i < end; i++) {
-				Uint64 value = buffer[i];
+				uint64_t value = buffer[i];
 				long ri2 = (value >> shift) & ((1 << SORT_HELPER_BITS) - 1);
 				region_counts[ri2]++;
 			}
@@ -2994,11 +2994,11 @@ void PractRand::Tests::Birthday64::_histogram_sort64(Uint64 *buffer, long length
 		begin = end;
 	}
 }
-void PractRand::Tests::Birthday64::_histogram_sort64(Uint64 *base, long length) {
-	Uint32 region_count[1 << SORT_HELPER_BITS];
+void PractRand::Tests::Birthday64::_histogram_sort64(uint64_t *base, long length) {
+	uint32_t region_count[1 << SORT_HELPER_BITS];
 	std::memset(region_count, 0, sizeof(region_count[0])* (1 << SORT_HELPER_BITS));
 	long shift = 64 - SORT_HELPER_BITS;// -bits_already;
-	for (Uint64 *cur = base; cur < &base[length]; cur++) {
+	for (uint64_t *cur = base; cur < &base[length]; cur++) {
 		long ri = (*cur >> shift);
 		region_count[ri]++;
 	}
@@ -3015,8 +3015,8 @@ std::string Tests::Birthday64::get_name() const {
 	return "BDay64";
 }
 void PractRand::Tests::Birthday64::get_results(std::vector<TestResult> &results) {
-	Uint64 counts2[MAX_DUPLICATES];
-	Uint64 total = 0;
+	uint64_t counts2[MAX_DUPLICATES];
+	uint64_t total = 0;
 	for (int i = 0; i < MAX_DUPLICATES; i++) {
 		counts2[i] = counts[i];
 		total += counts2[i];
@@ -3061,14 +3061,14 @@ void PractRand::Tests::Birthday64::flush_buffer() {
 	//std::printf("\nlog2(mean)=%.6f   log2(low)=%.6f   log2(high)=%.6f\n", std::log2(mean), std::log2(low), std::log2(high));
 	*/
 	int duplicates = 0;
-	//std::vector<std::pair<Uint64, Uint64> > repeated_values;
+	//std::vector<std::pair<uint64_t, uint64_t> > repeated_values;
 	for (int i = 0; i < BUFFER_SIZE - 2; i++) {
 		if (buffer[i] == buffer[i + 1]) {
 			//run found
 			int first = i;
 			while (i < BUFFER_SIZE - 2 && buffer[i] == buffer[i + 1]) i++;
 			int run_len = i - first + 1;
-			//repeated_values.push_back(std::pair<Uint64, Uint64>(buffer[i], run_len));
+			//repeated_values.push_back(std::pair<uint64_t, uint64_t>(buffer[i], run_len));
 			duplicates += run_len - 1;
 		}
 	}
@@ -3078,7 +3078,7 @@ void PractRand::Tests::Birthday64::flush_buffer() {
 		if (repeated_values[i].second > 2)
 			std::printf("  num = %2d   log2(value) = %.6f   value = %13.0f\n\n", int(repeated_values[i].second), double(std::log2(repeated_values[i].first)), double(repeated_values[i].first));
 		//auto it = dup_value_counts.find()
-		Uint64 total = dup_value_counts[repeated_values[i].first] += repeated_values[i].second + (1ull << 32);
+		uint64_t total = dup_value_counts[repeated_values[i].first] += repeated_values[i].second + (1ull << 32);
 		if (total > repeated_values[i].second) std::printf("  num = %2d   log2(value) = %.6f   value = %13.0f (combined from %d passes)\n\n", int(total), double(std::log2(repeated_values[i].first)), double(repeated_values[i].first), int(total >> 32));
 	}
 	*/
@@ -3087,21 +3087,21 @@ void PractRand::Tests::Birthday64::flush_buffer() {
 }
 void PractRand::Tests::Birthday64::test_blocks(TestBlock *data, int numblocks) {
 	while (numblocks) {
-		Uint64 *ptr = &buffer[num_buffered];
+		uint64_t *ptr = &buffer[num_buffered];
 		std::memcpy(&buffer[num_buffered], &data[0].as64[0], TestBlock::SIZE);
-		num_buffered += TestBlock::SIZE / sizeof(Uint64);
+		num_buffered += TestBlock::SIZE / sizeof(uint64_t);
 		if (num_buffered == BUFFER_SIZE) flush_buffer();
 		numblocks--;
 		data++;
 	}
 }
 
-void PractRand::Tests::BirthdayHelpers::histogram_sort_and_copy(i128 *buffer, i128 *dest, Uint64 length, long bits_already, Uint64 regions[1 << SORT_HELPER_BITS]) {
+void PractRand::Tests::BirthdayHelpers::histogram_sort_and_copy(i128 *buffer, i128 *dest, uint64_t length, long bits_already, uint64_t regions[1 << SORT_HELPER_BITS]) {
 	long shift = 64 - SORT_HELPER_BITS - bits_already;
 	for (long i = 1; i < (1 << SORT_HELPER_BITS); i++) {
 		regions[i] += regions[i - 1];
 	}
-	for (Uint64 i = 0; i < length; i++) {
+	for (uint64_t i = 0; i < length; i++) {
 		long bin = (buffer[i].high >> shift) & ((1 << SORT_HELPER_BITS) - 1);
 		dest[regions[bin]++] = buffer[i];
 	}
@@ -3112,32 +3112,32 @@ void PractRand::Tests::BirthdayHelpers::histogram_sort_and_copy(i128 *buffer, i1
 	regions[0] = 0;
 	bits_already += SORT_HELPER_BITS;
 	for (long i = 0; i < (1 << SORT_HELPER_BITS); i++) {
-		Uint64 sublength = regions[i + 1] - regions[i];
+		uint64_t sublength = regions[i + 1] - regions[i];
 		histogram_in_place_sort128(dest + regions[i], sublength, bits_already);
 	}
-	for (Uint64 i = 0; i < length; i++) buffer[i] = dest[i];
+	for (uint64_t i = 0; i < length; i++) buffer[i] = dest[i];
 }
-void PractRand::Tests::BirthdayHelpers::histogram_sort_and_copy(i128 *buffer, i128 *dest, Uint64 length, long bits_already) {
-	Uint64 regions[(1 << SORT_HELPER_BITS) + 1];
+void PractRand::Tests::BirthdayHelpers::histogram_sort_and_copy(i128 *buffer, i128 *dest, uint64_t length, long bits_already) {
+	uint64_t regions[(1 << SORT_HELPER_BITS) + 1];
 	for (long i = 0; i < (1 << SORT_HELPER_BITS); i++) regions[i] = 0;
 	long shift = 64 - SORT_HELPER_BITS - bits_already;
-	for (Uint64 i = 0; i < length; i++) {
+	for (uint64_t i = 0; i < length; i++) {
 		long bin = (buffer[i].high >> shift) & ((1 << SORT_HELPER_BITS) - 1);
 		regions[1 + bin]++;
 	}
 	histogram_sort_and_copy(buffer, dest, length, bits_already, regions);
 }
-void PractRand::Tests::BirthdayHelpers::radix_sort_and_copy(i128 *buffer, i128 *dest, Uint64 length, long bits_already) {
+void PractRand::Tests::BirthdayHelpers::radix_sort_and_copy(i128 *buffer, i128 *dest, uint64_t length, long bits_already) {
 	if (length <= 1) return;
 	enum {COMBINED_PASSES = 3};
-	Uint64 regions[COMBINED_PASSES << SORT_HELPER_BITS];
+	uint64_t regions[COMBINED_PASSES << SORT_HELPER_BITS];
 	if (true) {//count frequencies for each pass
 		for (long i = 0; i < (COMBINED_PASSES << SORT_HELPER_BITS); i++) regions[i] = 0;
 		long shift = 64 - SORT_HELPER_BITS - bits_already;
-		Uint64 already_check_mask = ((1ull << bits_already) - 1) << (64 - bits_already);//debuging check, remove sometime
-		Uint64 already_check_value = buffer[0].high & already_check_mask;//debuging check, remove sometime
-		for (Uint64 i = 0; i < length; i++) {
-			Uint64 value = buffer[i].high;
+		uint64_t already_check_mask = ((1ull << bits_already) - 1) << (64 - bits_already);//debuging check, remove sometime
+		uint64_t already_check_value = buffer[0].high & already_check_mask;//debuging check, remove sometime
+		for (uint64_t i = 0; i < length; i++) {
+			uint64_t value = buffer[i].high;
 			if ((value & already_check_mask) != already_check_value) issue_error();//debuging check, remove sometime
 			value <<= bits_already;
 
@@ -3151,9 +3151,9 @@ void PractRand::Tests::BirthdayHelpers::radix_sort_and_copy(i128 *buffer, i128 *
 	}
 	if (true) {//convert from frequency counts to destination regions
 		for (long region_base = 0; region_base < (COMBINED_PASSES << SORT_HELPER_BITS); region_base += (1 << SORT_HELPER_BITS)) {
-			Uint64 sum = 0;
+			uint64_t sum = 0;
 			for (long i = 1; i < (1 << SORT_HELPER_BITS); i++) {
-				Uint64 new_sum = sum + regions[region_base + i];
+				uint64_t new_sum = sum + regions[region_base + i];
 				regions[region_base + i] = sum;
 				sum = new_sum;
 			}
@@ -3162,8 +3162,8 @@ void PractRand::Tests::BirthdayHelpers::radix_sort_and_copy(i128 *buffer, i128 *
 	long shift = 64 - COMBINED_PASSES * SORT_HELPER_BITS - bits_already;
 	for (long dimension = COMBINED_PASSES - 1; dimension >= 0; dimension--) {
 		// now the actual sorting passes, least significant first
-		Uint64 *region_base = &regions[dimension << SORT_HELPER_BITS];
-		for (Uint64 i = 0; i < length; i++) {
+		uint64_t *region_base = &regions[dimension << SORT_HELPER_BITS];
+		for (uint64_t i = 0; i < length; i++) {
 			long bin = (buffer[i].high >> shift) & ((1 << SORT_HELPER_BITS) - 1);
 			dest[region_base[bin]++] = buffer[i];
 		}
@@ -3172,11 +3172,11 @@ void PractRand::Tests::BirthdayHelpers::radix_sort_and_copy(i128 *buffer, i128 *
 		i128 *tmp = buffer; buffer = dest; dest = tmp;
 	}
 	// now the copy and recursive sorting in case that wasn't enough:
-	Uint64 sorted_mask = Uint64(0) - Uint64((1ull << (64 - SORT_HELPER_BITS * COMBINED_PASSES - bits_already)) - 1);
-	Uint64 run_value = buffer[0].high & sorted_mask;
-	Uint64 run_length = 0;
+	uint64_t sorted_mask = uint64_t(0) - uint64_t((1ull << (64 - SORT_HELPER_BITS * COMBINED_PASSES - bits_already)) - 1);
+	uint64_t run_value = buffer[0].high & sorted_mask;
+	uint64_t run_length = 0;
 	for (long i = 1; i < (1 << SORT_HELPER_BITS); i++) {
-		Uint64 value = buffer[i].high & sorted_mask;
+		uint64_t value = buffer[i].high & sorted_mask;
 		if (value == run_value) run_length++;//run continuing
 		else {
 			run_value = value;
@@ -3184,7 +3184,7 @@ void PractRand::Tests::BirthdayHelpers::radix_sort_and_copy(i128 *buffer, i128 *
 				dest[i - 1] = buffer[i - 1];
 			}
 			else {//run ends, needs internal sorting and a multiple-copy
-				Uint64 start_index = i - run_length - 1;
+				uint64_t start_index = i - run_length - 1;
 				std::sort(&buffer[start_index], &buffer[i]);
 				std::copy(&buffer[start_index], &buffer[i], &dest[start_index]);
 				run_length = 0;
@@ -3192,24 +3192,24 @@ void PractRand::Tests::BirthdayHelpers::radix_sort_and_copy(i128 *buffer, i128 *
 		}
 	}
 }
-void PractRand::Tests::BirthdayHelpers::histogram_in_place_sort128(i128 *base, Uint64 length, long bits_already) {
-	Uint64 freq_counts[1 << SORT_HELPER_BITS];
+void PractRand::Tests::BirthdayHelpers::histogram_in_place_sort128(i128 *base, uint64_t length, long bits_already) {
+	uint64_t freq_counts[1 << SORT_HELPER_BITS];
 	for (long i = 0; i < (1 << SORT_HELPER_BITS); i++) freq_counts[i] = 0;
 	long shift = 64 - SORT_HELPER_BITS - bits_already;
-	for (Uint64 i = 0; i < length; i++) {
+	for (uint64_t i = 0; i < length; i++) {
 		freq_counts[(base[i].high >> shift) & ((1ull << SORT_HELPER_BITS) - 1)]++;
 	}
 	histogram_in_place_sort128(base, length, bits_already, freq_counts);
 }
-void PractRand::Tests::BirthdayHelpers::histogram_in_place_sort128(i128 *buffer, Uint64 length, long bits_already, Uint64 region_counts[1 << SORT_HELPER_BITS]) {
+void PractRand::Tests::BirthdayHelpers::histogram_in_place_sort128(i128 *buffer, uint64_t length, long bits_already, uint64_t region_counts[1 << SORT_HELPER_BITS]) {
 	if (length <= 1) return;
 	if (length < (4 << SORT_HELPER_BITS) || bits_already >= 64 - SORT_HELPER_BITS) {
 		std::sort(&buffer[0], &buffer[length]);
 		return;
 	}
-	Uint64 total = 0;
-	Uint32 region_bases[(1 << SORT_HELPER_BITS) + 1];
-	Uint32 region_bases2[(1 << SORT_HELPER_BITS) + 1];
+	uint64_t total = 0;
+	uint32_t region_bases[(1 << SORT_HELPER_BITS) + 1];
+	uint32_t region_bases2[(1 << SORT_HELPER_BITS) + 1];
 	long shift = 64 - SORT_HELPER_BITS - bits_already;
 	region_bases[0] = 0;
 	region_bases2[0] = 0;
@@ -3281,7 +3281,7 @@ void PractRand::Tests::BirthdayHelpers::histogram_in_place_sort128(i128 *buffer,
 		}
 	}
 }
-void PractRand::Tests::BirthdayHelpers::_sorted_deltas_of_sorted_values(i128 *base, long length_L2, Uint64 freq_counts[1 << SORT_HELPER_BITS]) {
+void PractRand::Tests::BirthdayHelpers::_sorted_deltas_of_sorted_values(i128 *base, long length_L2, uint64_t freq_counts[1 << SORT_HELPER_BITS]) {
 	if (length_L2 < 1) issue_error();
 	long length = 1 << length_L2;
 	if (false) {// both sortings use regular algorithms
@@ -3310,7 +3310,7 @@ void PractRand::Tests::BirthdayHelpers::_sorted_deltas_of_sorted_values(i128 *ba
 		std::memset(freq_counts, 0, sizeof(freq_counts[0]) << SORT_HELPER_BITS);
 		std::vector<i128> spills;
 		long shift = 64 - SORT_HELPER_BITS - length_L2 + SAFETY_MARGIN;
-		for (Uint64 i = 0; i < length - 1; i++) {
+		for (uint64_t i = 0; i < length - 1; i++) {
 			i128 delta = base[i + 1] - base[i];
 			base[i] = delta;
 			long ri = delta.high >> shift;
@@ -3342,7 +3342,7 @@ void PractRand::Tests::BirthdayHelpers::_sorted_deltas_of_sorted_values(i128 *ba
 		std::memset(freq_counts, 0, sizeof(freq_counts[0]) << SORT_HELPER_BITS);
 		std::vector<i128> spills;
 		long shift = 64 - SORT_HELPER_BITS - length_L2 + SAFETY_MARGIN;
-		for (Uint64 i = 0; i < length - 1; i++) {
+		for (uint64_t i = 0; i < length - 1; i++) {
 			i128 delta = base[i + 1] - base[i];
 			base[i] = delta;
 			long ri = delta.high >> shift;
@@ -3366,23 +3366,23 @@ void PractRand::Tests::BirthdayHelpers::_sorted_deltas_of_sorted_values(i128 *ba
 }
 void PractRand::Tests::BirthdayHelpers::_sorted_deltas_of_sorted_values(i128 *base, long length_L2) {
 	if (length_L2 < 1) issue_error();
-	Uint64 length = 1 << length_L2;
-	Uint64 freq_counts[1 << SORT_HELPER_BITS];
+	uint64_t length = 1 << length_L2;
+	uint64_t freq_counts[1 << SORT_HELPER_BITS];
 	for (long i = 0; i < (1 << SORT_HELPER_BITS); i++) freq_counts[i] = 0;
-	for (Uint64 i = 0; i < length; i++) {
+	for (uint64_t i = 0; i < length; i++) {
 		freq_counts[base[i].high >> (64 - SORT_HELPER_BITS)]++;
 	}
 	_sorted_deltas_of_sorted_values(base, length_L2, freq_counts);
 }
-void PractRand::Tests::BirthdayHelpers::histogram_in_place_sort64(Uint64 *buffer, Uint64 length, long bits_already, Uint64 region_counts[1 << SORT_HELPER_BITS]) {
+void PractRand::Tests::BirthdayHelpers::histogram_in_place_sort64(uint64_t *buffer, uint64_t length, long bits_already, uint64_t region_counts[1 << SORT_HELPER_BITS]) {
 	if (length <= 1) return;
 	if (length < (4 << SORT_HELPER_BITS) || 64 - bits_already - SORT_HELPER_BITS < SORT_HELPER_BITS) {
 		std::sort(&buffer[0], &buffer[length]);
 		return;
 	}
-	Uint64 total = 0;
-	Uint32 region_bases[(1 << SORT_HELPER_BITS) + 1];
-	Uint32 region_bases2[(1 << SORT_HELPER_BITS) + 1];
+	uint64_t total = 0;
+	uint32_t region_bases[(1 << SORT_HELPER_BITS) + 1];
+	uint32_t region_bases2[(1 << SORT_HELPER_BITS) + 1];
 	long shift = 64 - SORT_HELPER_BITS - bits_already;
 	region_bases[0] = 0;
 	region_bases2[0] = 0;
@@ -3401,7 +3401,7 @@ void PractRand::Tests::BirthdayHelpers::histogram_in_place_sort64(Uint64 *buffer
 			if (region >= (1 << SORT_HELPER_BITS)) break;
 			continue;
 		}
-		Uint64 value = buffer[index];
+		uint64_t value = buffer[index];
 		long ri = (value >> shift) & ((1 << SORT_HELPER_BITS) - 1);
 		if (ri == region) {
 			region_counts[region]--;
@@ -3411,7 +3411,7 @@ void PractRand::Tests::BirthdayHelpers::histogram_in_place_sort64(Uint64 *buffer
 
 		while (true) {
 			long index2 = region_bases[ri];
-			Uint64 value2 = buffer[index2];
+			uint64_t value2 = buffer[index2];
 			long ri2 = (value2 >> shift) & ((1 << SORT_HELPER_BITS) - 1);
 			if (ri2 == ri) {
 				region_counts[ri]--;
@@ -3449,23 +3449,23 @@ void PractRand::Tests::BirthdayHelpers::histogram_in_place_sort64(Uint64 *buffer
 		}
 	}
 }
-void PractRand::Tests::BirthdayHelpers::histogram_in_place_sort64(Uint64 *buffer, Uint64 length, long bits_already) {
+void PractRand::Tests::BirthdayHelpers::histogram_in_place_sort64(uint64_t *buffer, uint64_t length, long bits_already) {
 	if (length <= 1) return;
-	Uint64 region_count[1 << SORT_HELPER_BITS];
+	uint64_t region_count[1 << SORT_HELPER_BITS];
 	std::memset(region_count, 0, sizeof(region_count[0]) * (1 << SORT_HELPER_BITS));
 	long shift = 64 - SORT_HELPER_BITS - bits_already;
-	for (Uint64 *cur = buffer, *end = &buffer[length]; cur < end; cur++) {
+	for (uint64_t *cur = buffer, *end = &buffer[length]; cur < end; cur++) {
 		long ri = (*cur >> shift) & ((1 << SORT_HELPER_BITS) - 1);
 		region_count[ri]++;
 	}
 	histogram_in_place_sort64(buffer, length, bits_already, region_count);
 }
-void PractRand::Tests::BirthdayHelpers::histogram_sort_and_copy64(Uint64 *buffer, Uint64 *dest, Uint64 length, long bits_already, Uint64 freq_counts[1 << SORT_HELPER_BITS]) {
+void PractRand::Tests::BirthdayHelpers::histogram_sort_and_copy64(uint64_t *buffer, uint64_t *dest, uint64_t length, long bits_already, uint64_t freq_counts[1 << SORT_HELPER_BITS]) {
 	long shift = 64 - SORT_HELPER_BITS - bits_already;
 	for (long i = 1; i < (1 << SORT_HELPER_BITS); i++) {
 		freq_counts[i] += freq_counts[i - 1];
 	}
-	for (Uint64 i = 0; i < length; i++) {
+	for (uint64_t i = 0; i < length; i++) {
 		long bin = (buffer[i] >> shift) & ((1 << SORT_HELPER_BITS) - 1);
 		dest[freq_counts[bin]++] = buffer[i];
 	}
@@ -3476,32 +3476,32 @@ void PractRand::Tests::BirthdayHelpers::histogram_sort_and_copy64(Uint64 *buffer
 	freq_counts[0] = 0;
 	bits_already += SORT_HELPER_BITS;
 	for (long i = 0; i < (1 << SORT_HELPER_BITS); i++) {
-		Uint64 sublength = freq_counts[i + 1] - freq_counts[i];
+		uint64_t sublength = freq_counts[i + 1] - freq_counts[i];
 		histogram_in_place_sort64(dest + freq_counts[i], sublength, bits_already);
 	}
-	for (Uint64 i = 0; i < length; i++) buffer[i] = dest[i];
+	for (uint64_t i = 0; i < length; i++) buffer[i] = dest[i];
 }
-void PractRand::Tests::BirthdayHelpers::histogram_sort_and_copy64(Uint64 *buffer, Uint64 *dest, Uint64 length, long bits_already) {
-	Uint64 regions[(1 << SORT_HELPER_BITS) + 1];
+void PractRand::Tests::BirthdayHelpers::histogram_sort_and_copy64(uint64_t *buffer, uint64_t *dest, uint64_t length, long bits_already) {
+	uint64_t regions[(1 << SORT_HELPER_BITS) + 1];
 	for (long i = 0; i < (1 << SORT_HELPER_BITS); i++) regions[i] = 0;
 	long shift = 64 - SORT_HELPER_BITS - bits_already;
-	for (Uint64 i = 0; i < length; i++) {
+	for (uint64_t i = 0; i < length; i++) {
 		long bin = (buffer[i] >> shift) & ((1 << SORT_HELPER_BITS) - 1);
 		regions[1 + bin]++;
 	}
 	histogram_sort_and_copy64(buffer, dest, length, bits_already, regions);
 }
-void PractRand::Tests::BirthdayHelpers::radix_sort_and_copy64(Uint64 *buffer, Uint64 *dest, Uint64 length, long bits_already) {
+void PractRand::Tests::BirthdayHelpers::radix_sort_and_copy64(uint64_t *buffer, uint64_t *dest, uint64_t length, long bits_already) {
 	if (length <= 1) return;
 	enum { COMBINED_PASSES = 3 };
-	Uint64 regions[COMBINED_PASSES << SORT_HELPER_BITS];
+	uint64_t regions[COMBINED_PASSES << SORT_HELPER_BITS];
 	if (true) {//count frequencies for each pass
 		for (long i = 0; i < (COMBINED_PASSES << SORT_HELPER_BITS); i++) regions[i] = 0;
 		long shift = 64 - SORT_HELPER_BITS - bits_already;
-		Uint64 already_check_mask = ((1ull << bits_already) - 1) << (64 - bits_already);//debuging check, remove sometime
-		Uint64 already_check_value = buffer[0] & already_check_mask;//debuging check, remove sometime
-		for (Uint64 i = 0; i < length; i++) {
-			Uint64 value = buffer[i];
+		uint64_t already_check_mask = ((1ull << bits_already) - 1) << (64 - bits_already);//debuging check, remove sometime
+		uint64_t already_check_value = buffer[0] & already_check_mask;//debuging check, remove sometime
+		for (uint64_t i = 0; i < length; i++) {
+			uint64_t value = buffer[i];
 			if ((value & already_check_mask) != already_check_value) issue_error();//debuging check, remove sometime
 			value <<= bits_already;
 
@@ -3515,9 +3515,9 @@ void PractRand::Tests::BirthdayHelpers::radix_sort_and_copy64(Uint64 *buffer, Ui
 	}
 	if (true) {//convert from frequency counts to destination regions
 		for (long region_base = 0; region_base < (COMBINED_PASSES << SORT_HELPER_BITS); region_base += (1 << SORT_HELPER_BITS)) {
-			Uint64 sum = 0;
+			uint64_t sum = 0;
 			for (long i = 1; i < (1 << SORT_HELPER_BITS); i++) {
-				Uint64 new_sum = sum + regions[region_base + i];
+				uint64_t new_sum = sum + regions[region_base + i];
 				regions[region_base + i] = sum;
 				sum = new_sum;
 			}
@@ -3526,21 +3526,21 @@ void PractRand::Tests::BirthdayHelpers::radix_sort_and_copy64(Uint64 *buffer, Ui
 	long shift = 64 - COMBINED_PASSES * SORT_HELPER_BITS - bits_already;
 	for (long dimension = COMBINED_PASSES - 1; dimension >= 0; dimension--) {
 		// now the actual sorting passes, least significant first
-		Uint64 *region_base = &regions[dimension << SORT_HELPER_BITS];
-		for (Uint64 i = 0; i < length; i++) {
+		uint64_t *region_base = &regions[dimension << SORT_HELPER_BITS];
+		for (uint64_t i = 0; i < length; i++) {
 			long bin = (buffer[i] >> shift) & ((1 << SORT_HELPER_BITS) - 1);
 			dest[region_base[bin]++] = buffer[i];
 		}
 
 		shift += SORT_HELPER_BITS;
-		Uint64 *tmp = buffer; buffer = dest; dest = tmp;
+		uint64_t *tmp = buffer; buffer = dest; dest = tmp;
 	}
 	// now the copy and recursive sorting in case that wasn't enough:
-	Uint64 sorted_mask = Uint64(0) - Uint64((1ull << (64 - SORT_HELPER_BITS * COMBINED_PASSES - bits_already)) - 1);
-	Uint64 run_value = buffer[0] & sorted_mask;
-	Uint64 run_length = 0;
+	uint64_t sorted_mask = uint64_t(0) - uint64_t((1ull << (64 - SORT_HELPER_BITS * COMBINED_PASSES - bits_already)) - 1);
+	uint64_t run_value = buffer[0] & sorted_mask;
+	uint64_t run_length = 0;
 	for (long i = 1; i < (1 << SORT_HELPER_BITS); i++) {
-		Uint64 value = buffer[i] & sorted_mask;
+		uint64_t value = buffer[i] & sorted_mask;
 		if (value == run_value) run_length++;//run continuing
 		else {
 			run_value = value;
@@ -3548,7 +3548,7 @@ void PractRand::Tests::BirthdayHelpers::radix_sort_and_copy64(Uint64 *buffer, Ui
 				dest[i - 1] = buffer[i - 1];
 			}
 			else {//run ends, needs internal sorting and a multiple-copy
-				Uint64 start_index = i - run_length - 1;
+				uint64_t start_index = i - run_length - 1;
 				std::sort(&buffer[start_index], &buffer[i]);
 				std::copy(&buffer[start_index], &buffer[i], &dest[start_index]);
 				run_length = 0;
@@ -3556,26 +3556,26 @@ void PractRand::Tests::BirthdayHelpers::radix_sort_and_copy64(Uint64 *buffer, Ui
 		}
 	}
 }
-bool PractRand::Tests::BirthdayHelpers::count_low16_duplicates(Uint64 *buffer, Uint64 length, Uint64 &_count) {
+bool PractRand::Tests::BirthdayHelpers::count_low16_duplicates(uint64_t *buffer, uint64_t length, uint64_t &_count) {
 	enum {
 		BITS = 16,
 		WORD_BITS_L2 = 6,
 		WORD_BITS = 1 << WORD_BITS_L2,
 		ARRAY_BITS = 1ull << BITS,
 	};
-	Uint64 bitmask[ARRAY_BITS / WORD_BITS];// that's 8 kilobytes for 16 bits
+	uint64_t bitmask[ARRAY_BITS / WORD_BITS];// that's 8 kilobytes for 16 bits
 	std::memset(bitmask, 0, ARRAY_BITS / 8);
 	long count = 0;
-	Uint64 ored;
-	Uint64 *end = buffer + length;
-	for (; buffer != end; buffer++) {Uint64 current = *buffer;
-	//for (Uint64 i = 0; i < length; i++) {Uint64 current = buffer[i];
+	uint64_t ored;
+	uint64_t *end = buffer + length;
+	for (; buffer != end; buffer++) {uint64_t current = *buffer;
+	//for (uint64_t i = 0; i < length; i++) {uint64_t current = buffer[i];
 		ored |= current;
 		long low16 = current  & (ARRAY_BITS - 1);
 		long shift = low16 & 63;
 		long index = low16 >> WORD_BITS_L2;
-		Uint64 shifted = 1ull << shift;
-		Uint64 &indexed = bitmask[index];
+		uint64_t shifted = 1ull << shift;
+		uint64_t &indexed = bitmask[index];
 		if (indexed & shifted) count++;
 		indexed |= shifted;
 	}
@@ -3610,17 +3610,17 @@ std::string Tests::BirthdayLambda1::get_name() const {
 	buf << "BDayL1(" << buffer_size_L2 << ")";
 	return buf.str();
 }
-static double largest_spacing_cdf(Uint64 N, double value) {
+static double largest_spacing_cdf(uint64_t N, double value) {
 	long double invN = 1.0 / N;
 	if (value < invN) return 0;
 	if (value > 1) return 1;
 	long double invX = 1.0 / value;
-	Uint64 mink, maxk;
+	uint64_t mink, maxk;
 	bool invert_result;
 	if (invX > N / 2) { mink = int(invX + 1); maxk = N; invert_result = true; }
 	else { mink = 1; maxk = int(invX); invert_result = false; }
 	long double p = 0, pp = 0;
-	for (Uint64 k = mink; k <= maxk; k++) {
+	for (uint64_t k = mink; k <= maxk; k++) {
 		long double term = (((k - 1) & 1) ? -1 : 0);
 		term *= std::pow(1 - k * value, N - 1);
 		if (k > N) issue_error();//multiply by zero otherwise, but I don't think that should happen?
@@ -3673,8 +3673,8 @@ void PractRand::Tests::BirthdayLambda1::get_results(std::vector<TestResult> &res
 		// would be better passed through calibration, but this will do for now
 	}
 }
-Uint64 PractRand::Tests::BirthdayLambda1::flush_buffer() {
-	const Uint64 buffer_size = 1ull << buffer_size_L2;
+uint64_t PractRand::Tests::BirthdayLambda1::flush_buffer() {
+	const uint64_t buffer_size = 1ull << buffer_size_L2;
 	if (num_buffered != buffer_size) issue_error("BirthdayLamda1::flush_buffer - buffer not full?");
 	num_buffered = 0;
 	if (autofail) return 0;
@@ -3687,7 +3687,7 @@ Uint64 PractRand::Tests::BirthdayLambda1::flush_buffer() {
 	std::vector<i128> spills;
 	i128 largest; largest.high = largest.low = 0;
 	long shift = 64 - SORT_HELPER_BITS - buffer_size_L2 + SAFETY_MARGIN;
-	for (Uint64 i = 0; i < buffer_size - 1; i++) {
+	for (uint64_t i = 0; i < buffer_size - 1; i++) {
 		i128 delta = buffer[i + 1] - buffer[i];
 		buffer[i] = delta;
 		if (DO_LARGEST_SPACING && largest < delta) {
@@ -3714,15 +3714,15 @@ Uint64 PractRand::Tests::BirthdayLambda1::flush_buffer() {
 		if (largest_spacing_p > longest_spacing) longest_spacing = largest_spacing_p;
 	}
 
-	//std::vector<std::pair<i128, Uint64> > repeated_values;
-	Uint64 rv = 0;
+	//std::vector<std::pair<i128, uint64_t> > repeated_values;
+	uint64_t rv = 0;
 	for (int i = 0; i < buffer_size - 2; i++) {
 		if (buffer[i] == buffer[i + 1]) {
 			//run found
 			int first = i;
 			while (i < buffer_size - 2 && buffer[i] == buffer[i + 1]) i++;
 			int run_len = i - first + 1;
-			//repeated_values.push_back(std::pair<Uint64, Uint64>(sorted_buffer[i], run_len));
+			//repeated_values.push_back(std::pair<uint64_t, uint64_t>(sorted_buffer[i], run_len));
 			rv += run_len - 1;
 		}
 	}
@@ -3733,7 +3733,7 @@ Uint64 PractRand::Tests::BirthdayLambda1::flush_buffer() {
 void PractRand::Tests::BirthdayLambda1::test_blocks(TestBlock *data, int numblocks) {
 	if (autofail) return;
 
-	Uint64 mask_high = Uint64(Sint64(-1)), mask_low;
+	uint64_t mask_high = uint64_t(int64_t(-1)), mask_low;
 	if (bits_to_use < 64) {
 		mask_low = 0;
 		mask_high <<= (64 - bits_to_use);
@@ -3747,8 +3747,8 @@ void PractRand::Tests::BirthdayLambda1::test_blocks(TestBlock *data, int numbloc
 
 	while (numblocks) {
 		i128 *dest = &buffer[num_buffered];
-		Uint64 *cur = &data[0].as64[0];
-		Uint64 *end = &data[1].as64[0];
+		uint64_t *cur = &data[0].as64[0];
+		uint64_t *end = &data[1].as64[0];
 		enum { LOW = 0, HIGH = 1 };//that's kind of endian-ist, but the tests generally don't bother dealing with such issues
 		for (; cur != end; cur += 2, dest++) {
 			dest->low = cur[LOW] & mask_low;
@@ -3781,17 +3781,17 @@ std::string Tests::BirthdaySystematic128::get_name() const {
 	return buf.str();
 }
 void PractRand::Tests::BirthdaySystematic128::do_incomplete_buffer() {
-	const Uint64 buffer_size = 1ull << buffer_size_L2;
-	const Uint64 half_buffer_size = buffer_size >> 1;
+	const uint64_t buffer_size = 1ull << buffer_size_L2;
+	const uint64_t half_buffer_size = buffer_size >> 1;
 	if (expected_duplicates) issue_error("BirthdaySystematic128 - do_incomplete_buffer should not be called after a full sample");
 	if (num_buffered > half_buffer_size) issue_error("BirthdaySystematic128 - do_incomplete_buffer should not be called with a buffer this full");
 
 	already_sorted = 0;
-	Uint64 num_unsorted = num_buffered - already_sorted;
+	uint64_t num_unsorted = num_buffered - already_sorted;
 	if (num_unsorted) {
 		if (already_sorted) {
 			BirthdayHelpers::histogram_in_place_sort128(&buffer[already_sorted], num_unsorted);
-			Uint64 p1 = 0, p2 = already_sorted, p3 = half_buffer_size, max = half_buffer_size + num_buffered;
+			uint64_t p1 = 0, p2 = already_sorted, p3 = half_buffer_size, max = half_buffer_size + num_buffered;
 			while (true) {
 				if (p1 == already_sorted) {
 					while (p2 < num_buffered) buffer[p3++] = buffer[p2++];
@@ -3817,7 +3817,7 @@ void PractRand::Tests::BirthdaySystematic128::do_incomplete_buffer() {
 			std::copy(&buffer[half_buffer_size], &buffer[half_buffer_size + num_buffered], &buffer[0]);
 		}
 		else {
-			Uint64 region_counts[1 << BirthdayHelpers::SORT_HELPER_BITS];
+			uint64_t region_counts[1 << BirthdayHelpers::SORT_HELPER_BITS];
 			std::copy(&sort_helper_counts[0], &sort_helper_counts[1 << SORT_HELPER_BITS], &region_counts[0]);
 			BirthdayHelpers::histogram_in_place_sort128(buffer, num_buffered, 0, region_counts);
 			std::copy(&buffer[0], &buffer[num_buffered], &buffer[half_buffer_size]);
@@ -3828,15 +3828,15 @@ void PractRand::Tests::BirthdaySystematic128::do_incomplete_buffer() {
 		std::copy(&buffer[0], &buffer[num_buffered], &buffer[half_buffer_size]);
 	}
 	//now we should all be sorted, plus the second half of the buffer should contain a redundant copy of the data - that's why we can't do this if more than half the buffer is full already
-//	Uint64 effective_num_buffered = num_buffered;
+//	uint64_t effective_num_buffered = num_buffered;
 //	int effective_bufsize_L2 = 10;
 	if (num_buffered < 64) return;
 	//while ((2ull << effective_bufsize_L2) < num_buffered) effective_bufsize_L2++;
 	double log2_of_buffer_size = std::log(double(num_buffered)) / std::log(2.0);
 	long bits_per_sample = std::floor(3 * log2_of_buffer_size - 2);
 	if (bits_per_sample > bits_to_use) issue_error();
-	//const Uint64 effective_buffer_size = 1ull << effective_bufsize_L2;
-	Uint64 high_mask = 0xFFffFFffFFffFFffull, low_mask;
+	//const uint64_t effective_buffer_size = 1ull << effective_bufsize_L2;
+	uint64_t high_mask = 0xFFffFFffFFffFFffull, low_mask;
 	if (bits_per_sample == 128) low_mask = high_mask;
 	else if (bits_per_sample > 64) low_mask = high_mask << (128 - bits_per_sample);
 	else if (bits_per_sample == 64) low_mask = 0;
@@ -3846,7 +3846,7 @@ void PractRand::Tests::BirthdaySystematic128::do_incomplete_buffer() {
 	}
 	buffer[half_buffer_size].low &= low_mask;
 	buffer[half_buffer_size].high &= high_mask;
-	for (Uint64 i = 1; i < num_buffered; i++) {
+	for (uint64_t i = 1; i < num_buffered; i++) {
 		//buffer[half_buffer_size + i].low = buffer[i].low & low_mask;
 		//buffer[half_buffer_size + i].high = buffer[i].high & high_mask;
 		buffer[half_buffer_size + i].low &= low_mask;
@@ -3854,8 +3854,8 @@ void PractRand::Tests::BirthdaySystematic128::do_incomplete_buffer() {
 		buffer[half_buffer_size + i - 1] = buffer[half_buffer_size + i] - buffer[half_buffer_size + i - 1];
 	}
 	BirthdayHelpers::histogram_in_place_sort128(&buffer[half_buffer_size], num_buffered - 1);
-	Uint64 dup = 0;
-	for (Uint64 i = 1; i < num_buffered - 1; i++) {
+	uint64_t dup = 0;
+	for (uint64_t i = 1; i < num_buffered - 1; i++) {
 		if (buffer[half_buffer_size + i] == buffer[half_buffer_size + i - 1]) dup++;
 	}
 	incomplete_duplicates = dup;
@@ -3872,7 +3872,7 @@ void PractRand::Tests::BirthdaySystematic128::get_results(std::vector<TestResult
 	double total_actual_duplicates = BirthdayLambda1::duplicates;
 	if (!total_expected_duplicates) {// we have not yet completed a full pass
 		if (!num_buffered) return;;
-		const Uint64 half_buffer_size = 1ull << (buffer_size_L2 - 1);
+		const uint64_t half_buffer_size = 1ull << (buffer_size_L2 - 1);
 		if (already_sorted < half_buffer_size && already_sorted < num_buffered) {
 			// we have not yet completed a half-pass, and we lack an up-to-date incomplete assessment, so do a fresh one
 			do_incomplete_buffer();
@@ -3913,7 +3913,7 @@ void PractRand::Tests::BirthdaySystematic128::get_results(std::vector<TestResult
 	double norm2 = score / std::sqrt(double(total_expected_duplicates));
 	results.push_back(TestResult(buf.str(), norm2, math_normaldist_to_pvalue(-norm2), TestResult::TYPE_BAD_P, 0.125));
 }
-double PractRand::Tests::BirthdaySystematic128::evaluate_score(double lambda, Uint64 num_duplicates) {
+double PractRand::Tests::BirthdaySystematic128::evaluate_score(double lambda, uint64_t num_duplicates) {
 	long SIZE = lambda * 2 + std::sqrt(lambda) * 5 + 5;
 	std::vector<double> probs; probs.resize(SIZE);
 	for (int i = 0; i < SIZE; i++) probs[i] = math_poisson_pmf(lambda, i);
@@ -3932,8 +3932,8 @@ double PractRand::Tests::BirthdaySystematic128::evaluate_score(double lambda, Ui
 
 	return (-std::log(math_poisson_pmf(lambda, num_duplicates)) - mean) / dev;
 }
-Uint64 PractRand::Tests::BirthdaySystematic128::flush_buffer() {
-	Uint64 dups = BirthdayLambda1::flush_buffer();
+uint64_t PractRand::Tests::BirthdaySystematic128::flush_buffer() {
+	uint64_t dups = BirthdayLambda1::flush_buffer();
 	if (autofail) return dups;
 
 	if (expected_duplicates == 1) score = 0;
@@ -3942,7 +3942,7 @@ Uint64 PractRand::Tests::BirthdaySystematic128::flush_buffer() {
 }
 void PractRand::Tests::BirthdaySystematic128::test_blocks(TestBlock *data, int numblocks) {
 	if (autofail) return;
-	Uint64 mask_high = Uint64(Sint64(-1)), mask_low;
+	uint64_t mask_high = uint64_t(int64_t(-1)), mask_low;
 	if (bits_to_use < 64) {
 		mask_low = 0;
 		mask_high <<= (64 - bits_to_use);
@@ -3958,8 +3958,8 @@ void PractRand::Tests::BirthdaySystematic128::test_blocks(TestBlock *data, int n
 	}
 	while (numblocks) {
 		i128 *dest = &buffer[num_buffered];
-		Uint64 *cur = &data[0].as64[0];
-		Uint64 *end = &data[1].as64[0];
+		uint64_t *cur = &data[0].as64[0];
+		uint64_t *end = &data[1].as64[0];
 		enum { LOW = 0, HIGH = 1 };//that's kind of endian-ist, but the tests generally don't bother dealing with such issues
 		for (; cur != end; cur += 2, dest++) {
 			dest->low = cur[LOW] & mask_low;
@@ -3970,7 +3970,7 @@ void PractRand::Tests::BirthdaySystematic128::test_blocks(TestBlock *data, int n
 		num_buffered += TestBlock::SIZE / sizeof(i128);
 		if (num_buffered >> buffer_size_L2) {
 			flush_buffer();
-			mask_high = Uint64(Sint64(-1));
+			mask_high = uint64_t(int64_t(-1));
 			if (bits_to_use < 64) {
 				mask_low = 0;
 				mask_high <<= (64 - bits_to_use);
@@ -4019,7 +4019,7 @@ void PractRand::Tests::BirthdayAlt::_lookup_constants(int table_size_L2,long dou
 	struct PerSizeEmpiricalData {
 		double mean;
 		double dev;
-		Uint64 samples;
+		uint64_t samples;
 	};
 	if (table_size_L2 < 6) issue_error("BirthdayAlt::_lookup_constants: table_size_L2 too low");
 	if (table_size_L2 >= 32) issue_error("BirthdayAlt::_lookup_constants: table_size_L2 too high");
@@ -4115,7 +4115,7 @@ void PractRand::Tests::BirthdayAlt::flush_buffer() {
 		for (int i = 6; i <= 29; i++) {
 			long double old;
 			_lookup_constants(i, &old, NULL, NULL);
-			Uint64 bufsize = 1ull << i;
+			uint64_t bufsize = 1ull << i;
 			long double preadj = std::pow(2.0, 128.0 - i) / (bufsize - 1);
 			//long double revised = ;
 		}
@@ -4139,8 +4139,8 @@ void PractRand::Tests::BirthdayAlt::test_blocks(TestBlock *data, int numblocks) 
 	if (!filter_bits) {
 		while (numblocks) {
 			i128 *dest = &buffer[num_buffered];
-			Uint64 *cur = &data[0].as64[0];
-			Uint64 *end = &data[1].as64[0];
+			uint64_t *cur = &data[0].as64[0];
+			uint64_t *end = &data[1].as64[0];
 			enum { LOW = 0, HIGH = 1 };//that's kind of endian-ist, but the tests generally don't bother dealing with such issues
 			for (; cur != end; cur += 2, dest++) {
 				dest->low = cur[LOW];
@@ -4161,13 +4161,13 @@ void PractRand::Tests::BirthdayAlt::test_blocks(TestBlock *data, int numblocks) 
 		long shift = 64 - SORT_HELPER_BITS - filter_bits;
 		i128 *dest = &buffer[num_buffered];
 		i128 *dest_end = &buffer[num_buffered];
-		Uint64 *cur = &data[0].as64[0];
-		Uint64 *end = &data[numblocks].as64[0];
+		uint64_t *cur = &data[0].as64[0];
+		uint64_t *end = &data[numblocks].as64[0];
 		enum { LOW = 0, HIGH = 1 };//that's kind of endian-ist, but the tests generally don't bother dealing with such issues
 		for (; cur != end; cur += 2) {
 			dest->low = cur[LOW];
 			dest->high = cur[HIGH];
-			Uint64 ri = dest->high >> shift;
+			uint64_t ri = dest->high >> shift;
 			if (ri >= ((1 << SORT_HELPER_BITS) - 1)) continue;
 			sort_helper_counts[ri]++;
 			dest++;
@@ -4271,8 +4271,8 @@ static std::vector<double> get_Pat5_prob_sub_table(int base_bits, int shift, int
 }
 void PractRand::Tests::Pat5::get_results(std::vector<TestResult> &results) {
 	if (!blocks_tested) return;
-	const Uint64 *_counts = counts.get_array();
-	Uint64 total_opportunities = blocks_tested * TestBlock::SIZE / sizeof(Word) - PATTERN_WIDTH + 1;
+	const uint64_t *_counts = counts.get_array();
+	uint64_t total_opportunities = blocks_tested * TestBlock::SIZE / sizeof(Word) - PATTERN_WIDTH + 1;
 	enum { TOTAL_SIZE = 1 << TABLE_SIZE_L2, TOTAL_PATTERNS = 1 << PATTERN_INDEX_BITS };
 	enum { BASE_SIZE = TOTAL_SIZE / TOTAL_PATTERNS };
 	std::vector<double> base_probs; base_probs.resize(BASE_SIZE);
@@ -4296,14 +4296,14 @@ void PractRand::Tests::Pat5::get_results(std::vector<TestResult> &results) {
 	}
 	if (true) {
 		enum { INCLUDE_NON_MATCHES = 0 };// 0 or 1
-		std::vector<Uint64> counts2; counts2.resize(TOTAL_SIZE + INCLUDE_NON_MATCHES);
+		std::vector<uint64_t> counts2; counts2.resize(TOTAL_SIZE + INCLUDE_NON_MATCHES);
 		std::vector<double> probs2; probs2.resize(TOTAL_SIZE + INCLUDE_NON_MATCHES);
 		std::copy(&_counts[0], &_counts[TOTAL_SIZE], &counts2[0]);
 		double any_match_prob = std::pow(0.5, INCLUDE_NON_MATCHES ? ZERO_FILTER_BITS : 0);
 		double specific_match_prob = any_match_prob * std::pow(0.5, PATTERN_INDEX_BITS);
 		if (INCLUDE_NON_MATCHES) probs2[TOTAL_SIZE] = 1 - any_match_prob;
 		for (int i = 0; i < TOTAL_SIZE; i++) probs2[i] = base_probs[i & (BASE_SIZE - 1)] * specific_match_prob;
-		Sint64 total_matches = 0;
+		int64_t total_matches = 0;
 		for (int i = 0; i < TOTAL_PATTERNS; i++) total_matches += patterns[i].total_count;
 		if (total_matches < 100) return;
 		if (INCLUDE_NON_MATCHES) counts2[TOTAL_SIZE] = total_opportunities - total_matches;
@@ -4321,7 +4321,7 @@ void PractRand::Tests::Pat5::get_results(std::vector<TestResult> &results) {
 	for (int pi = 0; pi < TOTAL_PATTERNS; pi++) {
 		if (patterns[pi].total_count < 30) continue;
 		std::vector<double> local_probs = base_probs;
-		std::vector<Uint64> local_counts; local_counts.resize(BASE_SIZE);
+		std::vector<uint64_t> local_counts; local_counts.resize(BASE_SIZE);
 		std::copy(&_counts[pi * BASE_SIZE], &_counts[pi * BASE_SIZE + BASE_SIZE], &local_counts[0]);
 		if (true) {
 			double rarity = Tests::rarity_test(BASE_SIZE, &local_probs[0], &local_counts[0], false, true);
@@ -4344,7 +4344,7 @@ void PractRand::Tests::Pat5::get_results(std::vector<TestResult> &results) {
 	double weight = std::pow(2.0, 1.0 - unitsL / 2.0);
 	if (unitsL != 0) weight *= 0.75;
 	if (size < 1024 * 128) weight *= 0.5;
-	Uint64 min_len = calibration_manager.get_minimum_length(get_name());
+	uint64_t min_len = calibration_manager.get_minimum_length(get_name());
 	if (min_len && min_len <= blocks_tested) {
 		TestCalibrationData *calib = calibration_manager.get_calibration_data(get_name(), blocks_tested);
 		double suspicion = calib->sample_to_suspicion(r) * -1;//negation to make the normal failure type occur at 0 instead of 1
@@ -4390,7 +4390,7 @@ void PractRand::Tests::CoupGap::get_results(std::vector<TestResult> &results) {
 	if (blocks_tested >= 256) {
 		probs.resize(65536);
 		for (int i = 0; i < 65536; i++) probs[i] = 1 / 65536.0;
-		const Uint64 *counts_ = count_syms_by_oldest_sym.get_array();
+		const uint64_t *counts_ = count_syms_by_oldest_sym.get_array();
 		const double *probs_ = &probs[0];
 		double raw = g_test(65536, probs_, counts_);
 		raw = (raw - 3 * 65536) / (256 * 32);
@@ -4402,16 +4402,16 @@ void PractRand::Tests::CoupGap::get_results(std::vector<TestResult> &results) {
 void PractRand::Tests::CoupGap::test_blocks(TestBlock *data, int numblocks) {
 	if (autofail) return;
 	int i;
-	Uint32 ofs = Uint32(blocks_tested) * TestBlock::SIZE;
+	uint32_t ofs = uint32_t(blocks_tested) * TestBlock::SIZE;
 	int max = TestBlock::SIZE * numblocks;
 	for (i = 0; i < max; i++, ofs++) {
 		unsigned long sym = data[0].as8[i];
-//		Uint32 last_pos = last_sym_pos[sym];
+//		uint32_t last_pos = last_sym_pos[sym];
 
 		if (symbols_ready == 256) {
-//			Uint32 oldest_age = ofs - last_sym_pos[oldest_sym] - 256;
+//			uint32_t oldest_age = ofs - last_sym_pos[oldest_sym] - 256;
 //			if (oldest_age > MAX_OLDEST_AGE-1) oldest_age = MAX_OLDEST_AGE-1;
-//			Uint32 current_age = ofs - last_pos - 1;
+//			uint32_t current_age = ofs - last_pos - 1;
 //			if (current_age > MAX_CURRENT_AGE-1) current_age = MAX_CURRENT_AGE-1;
 			count_syms_by_oldest_sym.increment(sym * 256 + oldest_sym);
 //			count_gaps_by_oldest_sym.increment(oldest_sym + (current_age << 8));
@@ -4426,10 +4426,10 @@ void PractRand::Tests::CoupGap::test_blocks(TestBlock *data, int numblocks) {
 		if (oldest_sym == sym) {
 			oldest_sym = next_younger_sym[sym];
 		}
-		next_younger_sym[youngest_sym] = Uint8(sym);
+		next_younger_sym[youngest_sym] = uint8_t(sym);
 		youngest_sym = sym;
 	}
-	Uint64 oblocks = blocks_tested;
+	uint64_t oblocks = blocks_tested;
 	blocks_tested += numblocks;
 //	if ((oblocks>>17) != (blocks_tested>>17)) {//once every 128 megabytes or so... prevent overflow
 //		for (i = 0; i < 256; i++) {
@@ -4477,8 +4477,8 @@ void PractRand::Tests::NearSeq::init(PractRand::RNGs::vRNG *known_good) {
 	for (int x = 0; x < MAX_CORE_DISTANCES; x++) sum_extra_distances[x] = 0;
 
 	int table_size = 1 << BITS_PER_BLOCK;
-	lookup_table = new Uint8[table_size];
-	lookup_table2 = new Uint8[table_size];
+	lookup_table = new uint8_t[table_size];
+	lookup_table2 = new uint8_t[table_size];
 	for (int i = 0; i < table_size; i++) {
 		int bits = count_ones16(i);
 		if (bits > BITS_PER_BLOCK / 2) {
@@ -4508,15 +4508,15 @@ std::string PractRand::Tests::NearSeq::get_name() const {
 void PractRand::Tests::NearSeq::get_results(std::vector<TestResult> &results) {
 	//if (blocks_tested < 1 << 24) return;
 
-	Uint64 total_count = 0;
+	uint64_t total_count = 0;
 	for (int i = 0; i < MAX_CORE_DISTANCES; i++) total_count += core_distances[i];
 	if (!total_count) return;
-	Uint64 target_threshold = (total_count * 9) / 10;
-	Uint64 total_so_far = 0;
+	uint64_t target_threshold = (total_count * 9) / 10;
+	uint64_t total_so_far = 0;
 	int run_high = MAX_CORE_DISTANCES - 1;
 	while (true) {
-		Uint64 run_sum = sum_extra_distances[run_high];
-		Uint64 run_count = core_distances[run_high];
+		uint64_t run_sum = sum_extra_distances[run_high];
+		uint64_t run_count = core_distances[run_high];
 		if (!run_count) {
 			run_high--;
 			continue;
@@ -4529,9 +4529,9 @@ void PractRand::Tests::NearSeq::get_results(std::vector<TestResult> &results) {
 				run_sum += sum_extra_distances[i];
 			}
 		}
-		Uint64 total_bits = run_count * (SEQUENCE_BITS - CORE_SEQUENCE_BITS);
+		uint64_t total_bits = run_count * (SEQUENCE_BITS - CORE_SEQUENCE_BITS);
 		double variance = 0.5 * 0.5 * total_bits;
-		double value = ((Sint64(run_sum << 1) - Sint64(total_bits)) * 0.5) / std::sqrt(variance);
+		double value = ((int64_t(run_sum << 1) - int64_t(total_bits)) * 0.5) / std::sqrt(variance);
 		std::ostringstream os;
 		os << get_name() << ":[" << run_low << "-" << run_high << "](" << run_count << ")";
 		results.push_back(TestResult(os.str(), value, math_normaldist_to_suspicion(-value), total_bits > 4000 ? TestResult::TYPE_GOOD_S : TestResult::TYPE_BAD_S, 0.1));
@@ -4543,12 +4543,12 @@ void PractRand::Tests::NearSeq::get_results(std::vector<TestResult> &results) {
 	}
 
 	/*double leftover_sum = 0;
-	Uint64 leftover_count = 0;
+	uint64_t leftover_count = 0;
 	int lowest = 0;
 	for (int i = 0; i < MAX_CORE_DISTANCES; i++) {
 		enum {EXTRA_BITS = SEQUENCE_BITS - CORE_SEQUENCE_BITS };
 		double sum = leftover_sum + sum_extra_distances[i];//binomial distribution
-		Uint64 count = leftover_count + core_distances[i];
+		uint64_t count = leftover_count + core_distances[i];
 		double total_bits = count * EXTRA_BITS;
 		double variance = 0.5 * 0.5 * total_bits;
 		if (variance < 1) variance = 1;
@@ -4599,7 +4599,7 @@ int PractRand::Tests::NearSeq::is_core_good(const Word *core) const {
 }
 int PractRand::Tests::NearSeq::core_to_index(const Word *core) const {
 	int index = 0;
-	Uint8 flags = 0;
+	uint8_t flags = 0;
 	Word w = core[0];
 	enum {LOOP1_MAX = WORD_BITS > CORE_SEQUENCE_BITS ? BLOCKS_PER_CORE : WORD_BITS / BITS_PER_BLOCK };
 	int obit = 0;
@@ -4813,7 +4813,7 @@ void PractRand::Tests::NearSeq2::init(PractRand::RNGs::vRNG *known_good) {
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wshift-count-overflow"
 	if (!lookup_table1) {
-		lookup_table3 = new Uint8[MAX_TOTAL_HDIST + 1];
+		lookup_table3 = new uint8_t[MAX_TOTAL_HDIST + 1];
 		for (int i = 0; i <= MAX_TOTAL_HDIST; i++) {
 			int bin = (MAX_TOTAL_HDIST - i) >> HDIST_BIN_SHIFT;
 			if (bin >= HDIST_BINS) bin = HDIST_BINS - 1;
@@ -4823,8 +4823,8 @@ void PractRand::Tests::NearSeq2::init(PractRand::RNGs::vRNG *known_good) {
 		for (int i = 0; i <= MAX_TOTAL_HDIST; i++) hdist_bin_probs[get_hdist_bin(i)] += full_probs[i];
 
 		if (BITS_PER_BLOCK <= MAX_LOOKUP_L2) {//index directly with block value
-			lookup_table1 = new Sint8[1 << BITS_PER_BLOCK];
-			lookup_table2 = new Uint8[1 << BITS_PER_BLOCK];
+			lookup_table1 = new int8_t[1 << BITS_PER_BLOCK];
+			lookup_table2 = new uint8_t[1 << BITS_PER_BLOCK];
 			for (int i = 0; i < (1 << BITS_PER_BLOCK); i++) {
 				int h = count_ones32(i);
 				int v1, v2;
@@ -4845,8 +4845,8 @@ void PractRand::Tests::NearSeq2::init(PractRand::RNGs::vRNG *known_good) {
 			}
 		}
 		else {//block value too large, index with block hamming weight instead
-			lookup_table1 = new Sint8[BITS_PER_BLOCK + 1];
-			lookup_table2 = new Uint8[BITS_PER_BLOCK + 1];
+			lookup_table1 = new int8_t[BITS_PER_BLOCK + 1];
+			lookup_table2 = new uint8_t[BITS_PER_BLOCK + 1];
 			for (int h = 0; h <= BITS_PER_BLOCK; h++) {
 				int v1, v2;
 				if (h >= BITS_PER_BLOCK - MAX_HDIST_PER_BLOCK) {
@@ -4889,7 +4889,7 @@ bool PractRand::Tests::NearSeq2::is_word_bad(Word word) const {
 	if (BITS_PER_BLOCK > WORD_BITS) issue_error();
 	if (WORD_BITS % BITS_PER_BLOCK) issue_error();
 	if (EXTRA1_PARTIAL_WORD_BITS) issue_error();
-	Sint8 is_bad = 0;
+	int8_t is_bad = 0;
 	for (int i = 0; i < WORD_BITS / BITS_PER_BLOCK; i++) {
 		Word block = word;
 #pragma GCC diagnostic push
@@ -4904,7 +4904,7 @@ bool PractRand::Tests::NearSeq2::is_word_bad(Word word) const {
 bool PractRand::Tests::NearSeq2::is_core_bad(const Word *core) const {
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wshift-count-overflow"
-	Sint8 is_bad = 0;
+	int8_t is_bad = 0;
 	if (CORE_WORDS == 1) {
 		Word w = core[0];
 		for (int i = 0; i < BLOCKS_PER_CORE; i++) {
@@ -5088,8 +5088,8 @@ int PractRand::Tests::NearSeq2::get_hdist_bin(int hdist) const {
 	//this could be done with a lookup table for more speed, but I think it's not called much so there's no point
 	return lookup_table3[hdist];
 }
-void PractRand::Tests::NearSeq2::count_ones_distribution(Word bits, Uint64 *counts, int num) {
-	Uint64 *end = counts + num;
+void PractRand::Tests::NearSeq2::count_ones_distribution(Word bits, uint64_t *counts, int num) {
+	uint64_t *end = counts + num;
 	while (counts < end) {
 		if (bits & 1) (*counts)++;
 		bits >>= 1;
@@ -5108,11 +5108,11 @@ void PractRand::Tests::NearSeq2::get_results(std::vector<TestResult> &results) {
 		3. distribution between buckets, and invalid cores
 	*/
 
-	Uint64 total_cores = blocks_tested * (TestBlock::SIZE / sizeof(Word)) - (CORE_WORDS + EXTRA1_FULL_WORDS - 1);
+	uint64_t total_cores = blocks_tested * (TestBlock::SIZE / sizeof(Word)) - (CORE_WORDS + EXTRA1_FULL_WORDS - 1);
 	//if (total_cores != _total_cores) issue_error();
-	Uint64 total_valid_cores = 0; for (int b = 0; b < NUM_BUCKETS; b++) for (int i = 0; i <= MAX_TOTAL_HDIST; i++) total_valid_cores += buckets[b].core_hdist[i];
+	uint64_t total_valid_cores = 0; for (int b = 0; b < NUM_BUCKETS; b++) for (int i = 0; i <= MAX_TOTAL_HDIST; i++) total_valid_cores += buckets[b].core_hdist[i];
 	//if (total_valid_cores != _total_valid_cores) issue_error();
-	Uint64 total_invalid_cores = total_cores - total_valid_cores;
+	uint64_t total_invalid_cores = total_cores - total_valid_cores;
 	//if (total_invalid_cores != _total_invalid_cores) issue_error();
 
 	double expected_valid_cores = total_cores * prob_of_valid_core;
@@ -5126,7 +5126,7 @@ void PractRand::Tests::NearSeq2::get_results(std::vector<TestResult> &results) {
 		cores_valid.add_category(total_valid_cores, prob_of_valid_core);
 		cores_valid.finalize();
 
-		Uint64 counts[2] = { total_invalid_cores, total_valid_cores };
+		uint64_t counts[2] = { total_invalid_cores, total_valid_cores };
 		double probs[2] = { 1 - prob_of_valid_core, prob_of_valid_core };
 		double raw1 = cores_valid.get_result();
 		double raw2 = g_test(2, probs, counts);
@@ -5150,7 +5150,7 @@ void PractRand::Tests::NearSeq2::get_results(std::vector<TestResult> &results) {
 	}
 
 	if (expected_valid_cores > 60 && total_cores > 300) {// this merges all buckets together and looks at the hdist distribution for the merger
-		Uint64 hdist_counts[MAX_TOTAL_HDIST + 2];
+		uint64_t hdist_counts[MAX_TOTAL_HDIST + 2];
 		for (int i = 0; i <= MAX_TOTAL_HDIST; i++) hdist_counts[i] = 0;
 		for (int b = 0; b < NUM_BUCKETS; b++) {
 			for (int i = 0; i <= MAX_TOTAL_HDIST; i++) hdist_counts[i] += buckets[b].core_hdist[i];
@@ -5172,9 +5172,9 @@ void PractRand::Tests::NearSeq2::get_results(std::vector<TestResult> &results) {
 	}
 
 	if (total_valid_cores > NUM_BUCKETS * 5) {// here we look at distribution between buckets at each hdist (including all lower hdists), skipping some hdists to prevent excessive numbers of pvalues
-		Uint64 total_count = 0;
-		Uint64 counts[NUM_BUCKETS];
-		Uint64 threshold = NUM_BUCKETS * 5;
+		uint64_t total_count = 0;
+		uint64_t counts[NUM_BUCKETS];
+		uint64_t threshold = NUM_BUCKETS * 5;
 		for (int i = 0; i < NUM_BUCKETS; i++) counts[i] = 0;
 		for (int h = 0; h <= MAX_TOTAL_HDIST; h++) {
 			for (int b = 0; b < NUM_BUCKETS; b++) {
@@ -5198,8 +5198,8 @@ void PractRand::Tests::NearSeq2::get_results(std::vector<TestResult> &results) {
 		double worst_p;
 		double total_score = 0;
 		for (int b = 0; b < NUM_BUCKETS; b++) {
-			Uint64 total = 0;
-			Uint64 counts[MAX_TOTAL_HDIST + 1];
+			uint64_t total = 0;
+			uint64_t counts[MAX_TOTAL_HDIST + 1];
 			double bucket_score = 0;
 			for (int h = 0; h <= MAX_TOTAL_HDIST; h++) {
 				counts[h] = buckets[b].core_hdist[h];
@@ -5251,12 +5251,12 @@ void PractRand::Tests::NearSeq2::get_results(std::vector<TestResult> &results) {
 		Entry low, high;
 		low.n = 999999999;
 		high.n = -999999999;
-		Uint64 num_entries = 0;
+		uint64_t num_entries = 0;
 		double chi_squared = 0;
 		double chi_squared_DoF = 0;
 		for (int bi = 0; bi < NUM_BUCKETS; bi++) {
 			for (int hb = 0; hb < HDIST_BINS; hb++) {
-				Uint64 sum_counts = 0;
+				uint64_t sum_counts = 0;
 				//long h = 0;
 				//for (; get_hdist_bin(h) < hb; h++) ;
 				//for (; h <= MAX_TOTAL_HDIST && get_hdist_bin(h) == hb; h++) sum_counts += buckets[bi].core_hdist[h];
@@ -5264,7 +5264,7 @@ void PractRand::Tests::NearSeq2::get_results(std::vector<TestResult> &results) {
 				if (sum_counts < 9000) continue;
 				num_entries += EXTRA1_BITS;
 				for (int eb = 0; eb < EXTRA1_BITS; eb++) {
-					Uint64 counts[2] = { buckets[bi].extra_counts[hb][eb], sum_counts - buckets[bi].extra_counts[hb][eb] };
+					uint64_t counts[2] = { buckets[bi].extra_counts[hb][eb], sum_counts - buckets[bi].extra_counts[hb][eb] };
 					chi_squared += g_test_flat(2, counts);
 					chi_squared_DoF += 1;
 					double raw = buckets[bi].extra_counts[hb][eb] - 0.5 * sum_counts;
@@ -5366,7 +5366,7 @@ void PractRand::Tests::NearSeq2::test_blocks(TestBlock *data, int numblocks) {
 			Bucket &bucket = buckets[bucket_index];
 			bucket.core_hdist[hdist]++;
 			int hdist_bin = get_hdist_bin(hdist);
-			Uint64 *extra_pos = &bucket.extra_counts[hdist_bin][0];
+			uint64_t *extra_pos = &bucket.extra_counts[hdist_bin][0];
 			for (int i = 1; i <= EXTRA1_FULL_WORDS / 2; i++) {
 				count_ones_distribution(core[-i], extra_pos);
 				extra_pos += WORD_BITS;
@@ -5404,7 +5404,7 @@ void PractRand::Tests::NearSeq2::test_blocks(TestBlock *data, int numblocks) {
 			Bucket &bucket = buckets[bucket_index];
 			bucket.core_hdist[hdist]++;
 			int hdist_bin = get_hdist_bin(hdist);
-			Uint64 *extra_pos = &bucket.extra_counts[hdist_bin][0];
+			uint64_t *extra_pos = &bucket.extra_counts[hdist_bin][0];
 			for (int i = 1; i <= EXTRA1_FULL_WORDS / 2; i++) {
 				count_ones_distribution(core[-i], extra_pos);
 				extra_pos += WORD_BITS;
@@ -5665,8 +5665,8 @@ long PractRand::Tests::NearSeq3::PerSizeData::do_scoring(ScoringData &data, bool
 		//attempting now
 		//pausing: more low-hanging fruit elsewhere in this function
 		/*long total_pairpairs = 0;
-		std::vector<Sint32> closest_distance;
-		std::vector<Sint32> emperical;
+		std::vector<int32_t> closest_distance;
+		std::vector<int32_t> emperical;
 		std::vector<Word> closest_pre; closest_pre.resize(block_size * count);
 		std::vector<Word> closest_core;
 		std::vector<Word> closest_post; closest_pre.resize(block_size * count);
@@ -5774,8 +5774,8 @@ void PractRand::Tests::NearSeq3::PerSizeData::handle_sample(long weight, Word *p
 	count += 1;
 }
 void PractRand::Tests::NearSeq3::test_blocks(TestBlock *data, int numblocks) {
-	//Uint64 offset = blocks_tested;
-	//Uint64 margin_needed =
+	//uint64_t offset = blocks_tested;
+	//uint64_t margin_needed =
 
 	enum { HALF_BLOCK = TestBlock::SIZE / sizeof(Word) / 2 };
 #pragma GCC diagnostic push
@@ -5790,7 +5790,7 @@ void PractRand::Tests::NearSeq3::test_blocks(TestBlock *data, int numblocks) {
 	enum {
 		FAST_SIZES = 5
 	};
-	Uint32 threshold[FAST_SIZES];
+	uint32_t threshold[FAST_SIZES];
 	for (long i = 0; i < FAST_SIZES; i++) threshold[i] = per_size_data[i].threshold;
 
 	while (p != end) {
@@ -5945,9 +5945,9 @@ void PractRand::Tests::NearSeq3::deinit() {
 
 void PractRand::Tests::LHWSCN::sample_to_counts(unsigned long level, Word *sample, long *counts) {
 	const unsigned long N = 1 << level;
-	Uint8 __assert_wordsize__[sizeof(Word) == 8*sizeof(Uint8) ? 1 : -1]; //this code assumes that Word is 64 bits atm
-	const Uint64 xc[6] = { 0x5555555555555555ull, 0x3333333333333333ull, 0x0F0F0F0F0F0F0F0Full, 0x00FF00FF00FF00FFull, 0x0000FFFF0000FFFFull, 0x00000000FFFFFFFFull };
-	Uint8 hw[1 << MAX_LEVELS];
+	uint8_t __assert_wordsize__[sizeof(Word) == 8*sizeof(uint8_t) ? 1 : -1]; //this code assumes that Word is 64 bits atm
+	const uint64_t xc[6] = { 0x5555555555555555ull, 0x3333333333333333ull, 0x0F0F0F0F0F0F0F0Full, 0x00FF00FF00FF00FFull, 0x0000FFFF0000FFFFull, 0x00000000FFFFFFFFull };
+	uint8_t hw[1 << MAX_LEVELS];
 	long thw = 0;
 	for (unsigned long i = 0; i < N; i++) thw += hw[i] = count_ones64(sample[i]);
 	for (unsigned long i = 0; i < 6 + level; i++) counts[i] = 0;
@@ -6064,9 +6064,9 @@ void PractRand::Tests::Coup16::test_blocks(TestBlock *data, int numblocks) {
 	while (numblocks) {
 		int blocks_to_use = 128 - (blocks_tested & 127);
 		if (blocks_to_use > numblocks) blocks_to_use = numblocks;
-		int max = blocks_to_use * (TestBlock::SIZE / sizeof(Uint16));
+		int max = blocks_to_use * (TestBlock::SIZE / sizeof(uint16_t));
 		for (int i = 0; i < max; i++) {
-			Uint16 word = data[0].as16[i];
+			uint16_t word = data[0].as16[i];
 			flags[word >> 5] |= 1 << (word & 31);
 		}
 		blocks_tested += blocks_to_use;
@@ -6084,10 +6084,10 @@ void PractRand::Tests::Coup16::test_blocks(TestBlock *data, int numblocks) {
 	}
 }
 void PractRand::Tests::Coup16::get_results(std::vector<TestResult> &results) {
-	//static Uint64 print_at = 128 << 13;
+	//static uint64_t print_at = 128 << 13;
 	//if (blocks_tested < print_at) return;
 	//print_at <<= 1;
-	const Uint64 *count = counts.get_array();
+	const uint64_t *count = counts.get_array();
 	const double expected_mean = 41426.652943388356 - 1 + 0.185;// plus or minus about 0.001?... actually the value I got empirically was 0.184979, but it 0.185 was so close and so much prettier
 	const double expected_deviation = 79.81665;// plus or minus about 0.001? - these valuse were obtained from a 1280 TB test run
 	double eebar = 0.001;
@@ -6123,7 +6123,7 @@ void PractRand::Tests::Coup16::get_results(std::vector<TestResult> &results) {
 		results.push_back(TestResult(get_name() + ":A", norm, norm, TestResult::TYPE_RAW_NORMAL, 0.01));
 	}
 	if (total > 100) {
-		Uint64 counts2[3000];
+		uint64_t counts2[3000];
 		for (int i = 0; i < 3000; i++) counts2[i] = counts[i+40000];
 		int cat = simplify_prob_table(3000, total * 1.0, &probs[0], &counts2[0], true, false);
 		double chisqr = g_test(cat, &probs[0], &counts2[0]);
@@ -6175,8 +6175,8 @@ void PractRand::Tests::Coup32::init(PractRand::RNGs::vRNG *known_good) {
 std::string PractRand::Tests::Coup32::get_name() const {
 	return "Coup32";
 }
-void PractRand::Tests::Coup32::handle_set_completion(Uint64 position) {
-	Uint64 distance = position - set_start_position;
+void PractRand::Tests::Coup32::handle_set_completion(uint64_t position) {
+	uint64_t distance = position - set_start_position;
 	set_start_position = position;
 	num_complete_sets += 1;
 	filled_words = 0;
@@ -6186,8 +6186,8 @@ void PractRand::Tests::Coup32::handle_set_completion(Uint64 position) {
 }
 void PractRand::Tests::Coup32::test_blocks(TestBlock *data, int numblocks) {
 	while (numblocks) {
-		for (long i = 0; i < TestBlock::SIZE / sizeof(Uint32); i++) {
-			Uint32 c = data->as32[i];
+		for (long i = 0; i < TestBlock::SIZE / sizeof(uint32_t); i++) {
+			uint32_t c = data->as32[i];
 			std::size_t index = c >> BITMAP_WORD_BITS_L2;
 			BitmapWord raised_bit = BitmapWord(1) << (c & ((BitmapWord(1) << BITMAP_WORD_BITS_L2) - 1));
 			BitmapWord old_word = bitmap[index];
@@ -6196,7 +6196,7 @@ void PractRand::Tests::Coup32::test_blocks(TestBlock *data, int numblocks) {
 			if (new_word == ~BitmapWord(0) && new_word != old_word) {
 				filled_words += 1;
 				if (filled_words == 1ull << (32 - BITMAP_WORD_BITS_L2)) {
-					Uint64 pos = blocks_tested * (TestBlock::SIZE / sizeof(Uint32)) + i;
+					uint64_t pos = blocks_tested * (TestBlock::SIZE / sizeof(uint32_t)) + i;
 					handle_set_completion(pos);
 				}
 			}
@@ -6227,11 +6227,11 @@ void PractRand::Tests::DistFreq4::get_results(std::vector<TestResult> &results) 
 	int num_sweeps = blocks_tested / blocks_per;
 	if (num_sweeps < TSIZE * 100) return;
 	int DoF = ((1 << (SIZE1 + SIZE2)) - 1) << (POSITIONS1_L2 + POSITIONS2_L2);
-	const Uint64 *counts_ = counts.get_array();
+	const uint64_t *counts_ = counts.get_array();
 	double chisqr = g_test_flat(1 << TOTAL_INDEX_BITS, counts_);
 	double norm = math_chisquared_to_normal(chisqr, DoF);
 	results.push_back(TestResult(get_name() + ":all", norm, norm, TestResult::TYPE_RAW_NORMAL, 0.01));
-	Uint64 counts2[TSIZE];
+	uint64_t counts2[TSIZE];
 	double highest1 = -9999999;
 	int highest_pos1 = 0;
 	double highest2 = -9999999;
@@ -6279,14 +6279,14 @@ void PractRand::Tests::DistFreq4::test_blocks(TestBlock *data, int numblocks) {
 		numblocks -= blocks_till_next;
 		for (int pos1 = 0; pos1 < 1 << POSITIONS1_L2; pos1++) {
 			int bits_used = pos1 * ALIGNMENT1;
-			Uint32 first = data[0].as32[bits_used >> 5] >> (bits_used & 31);
-			Uint32 base_index = (pos1 << (TOTAL_INDEX_BITS - POSITIONS1_L2)) + ((first & ((1 << SIZE1) - 1)) << (TOTAL_INDEX_BITS - POSITIONS1_L2 - SIZE1));
+			uint32_t first = data[0].as32[bits_used >> 5] >> (bits_used & 31);
+			uint32_t base_index = (pos1 << (TOTAL_INDEX_BITS - POSITIONS1_L2)) + ((first & ((1 << SIZE1) - 1)) << (TOTAL_INDEX_BITS - POSITIONS1_L2 - SIZE1));
 			bits_used += SIZE1;
 			if (ALIGNMENT1 % ALIGNMENT2 || SIZE1 % ALIGNMENT2) { bits_used = bits_used + ALIGNMENT2 - 1; bits_used &= 65535 ^ (ALIGNMENT2 - 1); }
 			enum { ALIGNMENTS_PER_WORD = 32 / ALIGNMENT2 };
 			int end_index = base_index + (1 << (TOTAL_INDEX_BITS - POSITIONS1_L2 - SIZE1));
 			if (bits_used & 31) {//partial word
-				Uint32 second = data[0].as32[bits_used >> 5];
+				uint32_t second = data[0].as32[bits_used >> 5];
 				second >>= bits_used & 31;
 				while (bits_used & 31) {
 					counts.increment(base_index + (second & ((1 << SIZE2) - 1)));
@@ -6297,7 +6297,7 @@ void PractRand::Tests::DistFreq4::test_blocks(TestBlock *data, int numblocks) {
 			}
 			int words_used = bits_used >> 5;
 			while (base_index <= end_index - (ALIGNMENTS_PER_WORD << SIZE2)) {
-				Uint32 second = data[0].as32[words_used];
+				uint32_t second = data[0].as32[words_used];
 				for (int i = 0; i < ALIGNMENTS_PER_WORD; i++) {
 					counts.increment(base_index + (second & ((1 << SIZE2) - 1)));
 					second >>= ALIGNMENT2;
@@ -6306,7 +6306,7 @@ void PractRand::Tests::DistFreq4::test_blocks(TestBlock *data, int numblocks) {
 				words_used++;
 			}
 			if (base_index < end_index) {//partial word
-				Uint32 second = data[0].as32[bits_used >> 5];
+				uint32_t second = data[0].as32[bits_used >> 5];
 				while (base_index < end_index) {
 					counts.increment(base_index + (second & ((1 << SIZE2) - 1)));
 					second >>= ALIGNMENT2;
@@ -6343,7 +6343,7 @@ std::string PractRand::Tests::TripleFreq::get_name() const {
 	return buf.str();
 }
 void PractRand::Tests::TripleFreq::get_results(std::vector<TestResult> &results) {
-	const Uint64 *counts_ = counts.get_array();
+	const uint64_t *counts_ = counts.get_array();
 	enum {
 		SECTOR_SIZE = 1 << SIZE3,
 		PATTERN_SIZE = 1 << (SIZE3 + SIZE2 + SIZE1),
@@ -6363,9 +6363,9 @@ void PractRand::Tests::TripleFreq::get_results(std::vector<TestResult> &results)
 			so... we just reorder them here... slowing down results reporting and using twice as much memory during results reporting
 	*/
 	if (!regions_tested) return;
-	std::vector<Uint64> counts2;//re-ordered for better testability
+	std::vector<uint64_t> counts2;//re-ordered for better testability
 	counts2.resize(TOTAL_SIZE);
-	Uint64 *counts2_ = &counts2[0];
+	uint64_t *counts2_ = &counts2[0];
 	int num_regions = regions_tested;
 	if (num_regions > NUMBER_OF_REGIONS) num_regions = NUMBER_OF_REGIONS;
 	int max = num_regions * REGION_SIZE;
@@ -6374,7 +6374,7 @@ void PractRand::Tests::TripleFreq::get_results(std::vector<TestResult> &results)
 		new_sector_base |= sector_base & (TOTAL_SIZE - REGION_SIZE);//position 2
 		new_sector_base |= (sector_base & (((1 << POSITIONS3_L2) - 1) << SIZE3)) << (REGION_INDEX_BITS - POSITIONS3_L2 - SIZE3);//position 3
 		//for (int i = 0; i < (1 << SIZE3); i++) counts2_[new_sector_base + i] = counts_[sector_base];//window 3
-		std::memcpy(counts2_ + new_sector_base, counts_ + sector_base, sizeof(Uint64) << SIZE3);
+		std::memcpy(counts2_ + new_sector_base, counts_ + sector_base, sizeof(uint64_t) << SIZE3);
 	}
 	double worst_sector_n = 0;
 	int worst_sector_index = -1;
@@ -6384,9 +6384,9 @@ void PractRand::Tests::TripleFreq::get_results(std::vector<TestResult> &results)
 		if (x >= regions_tested) break;
 		//subtest 1
 		for (int y = 0; y < REGION_SIZE >> SIZE3; y++) {
-			Uint64 sum = 0;
-			Uint32 sector_index = y + (x << (REGION_INDEX_BITS - SIZE3));
-			const Uint64 *sector = counts2_ + (sector_index << SIZE3);
+			uint64_t sum = 0;
+			uint32_t sector_index = y + (x << (REGION_INDEX_BITS - SIZE3));
+			const uint64_t *sector = counts2_ + (sector_index << SIZE3);
 			for (int z = 0; z < (1 << SIZE3); z++) sum += sector[z];
 			if (sum < (10 << SIZE3)) continue;
 			double chisquared = g_test_flat(1 << SIZE3, sector);
@@ -6428,9 +6428,9 @@ void PractRand::Tests::TripleFreq::get_results(std::vector<TestResult> &results)
 		results.push_back(TestResult(buf.str(), n, n, TestResult::TYPE_RAW_NORMAL, 0.01));
 	}
 }
-static Uint64 read_64_misaligned(const Uint64 *source, int bit_pos) {
+static uint64_t read_64_misaligned(const uint64_t *source, int bit_pos) {
 	int i = bit_pos >> 6;
-	Uint64 rv = source[i];
+	uint64_t rv = source[i];
 	int b = bit_pos & 63;
 	if (b) {
 		rv >>= b;
@@ -6444,19 +6444,19 @@ void PractRand::Tests::TripleFreq::test_blocks(TestBlock *data, int numblocks) {
 		data += blocks_till_next_pass;
 		numblocks -= blocks_till_next_pass;
 		for (int pos1 = 0; pos1 < passes_at_once; pos1++) {
-			Uint64 window1 = read_64_misaligned(data[0].as64, pos1 * BASE_ALIGNMENT);
+			uint64_t window1 = read_64_misaligned(data[0].as64, pos1 * BASE_ALIGNMENT);
 
 			int p2i = regions_tested & ((1 << POSITIONS2_L2) - 1);
-			Uint64 window2 = read_64_misaligned(data[0].as64, pos1 * BASE_ALIGNMENT + SIZE1 + p2i * WINDOW_ALIGNMENT);
+			uint64_t window2 = read_64_misaligned(data[0].as64, pos1 * BASE_ALIGNMENT + SIZE1 + p2i * WINDOW_ALIGNMENT);
 
-			Uint32 base_index = p2i;
+			uint32_t base_index = p2i;
 			base_index <<= SIZE1; base_index |= window1 & ((1 << SIZE1) - 1);
 			base_index <<= SIZE2; base_index |= window2 & ((1 << SIZE2) - 1);
 			base_index <<= SIZE3 + POSITIONS3_L2;
 			int position = pos1 * BASE_ALIGNMENT + SIZE1 + p2i * WINDOW_ALIGNMENT + SIZE2;
 			enum { N = (64 + WINDOW_ALIGNMENT - SIZE3) / WINDOW_ALIGNMENT };
 			for (int p3in = 0; p3in < (1 << POSITIONS3_L2) / N; p3in++) {
-				Uint64 window3 = read_64_misaligned(data[0].as64, position);
+				uint64_t window3 = read_64_misaligned(data[0].as64, position);
 				for (int x = 0; x < N; x++) {
 					counts.increment(base_index + (window3 & ((1 << SIZE3) - 1)));
 					base_index += 1 << SIZE3;
@@ -6465,7 +6465,7 @@ void PractRand::Tests::TripleFreq::test_blocks(TestBlock *data, int numblocks) {
 				position += WINDOW_ALIGNMENT * N;
 			}
 			if ((1 << POSITIONS3_L2) % N) {//the left-overs
-				Uint64 window3 = read_64_misaligned(data[0].as64, position);
+				uint64_t window3 = read_64_misaligned(data[0].as64, position);
 				for (int x = 0; x < ((1 << POSITIONS3_L2) % N); x++) {
 					counts.increment(base_index + (window3 & ((1 << SIZE3) - 1)));
 					base_index += 1 << SIZE3;
@@ -6500,10 +6500,10 @@ std::string PractRand::Tests::TripleMirrorFreq::get_name() const {
 	return buf.str();
 }
 void PractRand::Tests::TripleMirrorFreq::get_results(std::vector<TestResult> &results) {
-	const Uint64 *counts_ = counts.get_array();
+	const uint64_t *counts_ = counts.get_array();
 	int repeat_blocks = get_blocks_to_repeat();
 	if (blocks_tested < repeat_blocks) return;
-	Sint64 passes = ((blocks_tested - repeat_blocks) / blocks_per_pass) * passes_at_once;
+	int64_t passes = ((blocks_tested - repeat_blocks) / blocks_per_pass) * passes_at_once;
 	double E = passes * std::pow(0.5, SIZE1 + SIZE2 + SIZE3);
 	if (E < 10) return;
 	int worst_position = -1;
@@ -6556,8 +6556,8 @@ void PractRand::Tests::TripleMirrorFreq::test_blocks(TestBlock *data, int numblo
 			long ofs = BLOCK_STEP * TestBlock::SIZE - pos_code * POSITION_ALIGN;
 			for (long base_pos = -passes_at_once * BASE_ALIGN; base_pos < 0; base_pos += BASE_ALIGN) {
 				unsigned long index = base_index;
-				//Uint8 a = data[-BLOCK_STEP].as8[base_pos + 0], b = data[0].as8[base_pos + pos], c = data[-2 * BLOCK_STEP].as8[base_pos - pos];
-				Uint8 a = data[0].as8[base_pos - 0], b = data[0].as8[base_pos - ofs], c = data[0].as8[base_pos - ofs - ofs];// if BLOCK_STEP is used
+				//uint8_t a = data[-BLOCK_STEP].as8[base_pos + 0], b = data[0].as8[base_pos + pos], c = data[-2 * BLOCK_STEP].as8[base_pos - pos];
+				uint8_t a = data[0].as8[base_pos - 0], b = data[0].as8[base_pos - ofs], c = data[0].as8[base_pos - ofs - ofs];// if BLOCK_STEP is used
 				//b -= a; a -= c; // nope.  these hurt more than they help, typically
 				index |= ((unsigned long)(a & ((1 << SIZE1) - 1))) << (SIZE2 + SIZE3);
 				index |= ((unsigned long)(b & ((1 << SIZE2) - 1))) << (SIZE3);
@@ -6594,7 +6594,7 @@ std::string PractRand::Tests::TripleMirrorFreqN::get_name() const {
 	return buf.str();
 }
 void PractRand::Tests::TripleMirrorFreqN::get_results(std::vector<TestResult> &results) {
-	const Uint64 *counts_ = counts.get_array();
+	const uint64_t *counts_ = counts.get_array();
 	for (int level = minimum_level; level < MAX_LEVELS; level++) {
 		if ((blocks_tested >> level) < 12 << (SIZE1 + SIZE2 + SIZE3)) return;
 
@@ -6609,7 +6609,7 @@ void PractRand::Tests::TripleMirrorFreqN::get_results(std::vector<TestResult> &r
 		buf << level_name << ":wl";
 		results.push_back(TestResult(buf.str(), all_n, all_n, TestResult::TYPE_RAW_NORMAL, 0.01));
 	}
-/*	Sint64 passes = ((blocks_tested - repeat_blocks) / blocks_per_pass) * passes_at_once;
+/*	int64_t passes = ((blocks_tested - repeat_blocks) / blocks_per_pass) * passes_at_once;
 	double E = passes * std::pow(0.5, SIZE1 + SIZE2 + SIZE3);
 	if (E < 10) return;
 	int worst_position = -1;
@@ -6661,7 +6661,7 @@ void PractRand::Tests::TripleMirrorFreqN::test_blocks(TestBlock *data, int numbl
 				saved_blocks[level + MAX_LEVELS] = data[0].as64[0];
 			}
 			else {
-				Uint64 old0, old1;
+				uint64_t old0, old1;
 				if (ostate == 2) {
 					old0 = saved_blocks[level];
 					old1 = saved_blocks[level + MAX_LEVELS];
@@ -6723,10 +6723,10 @@ std::string PractRand::Tests::TripleMirrorCoup::get_name() const {
 	return buf.str();
 }
 void PractRand::Tests::TripleMirrorCoup::get_results(std::vector<TestResult> &results) {
-	const Uint64 *counts_ = counts.get_array();
+	const uint64_t *counts_ = counts.get_array();
 	int repeat_blocks = get_blocks_to_repeat();
 	if (blocks_tested < repeat_blocks) return;
-	Sint64 passes = ((blocks_tested - repeat_blocks) / blocks_per_pass) * passes_at_once;
+	int64_t passes = ((blocks_tested - repeat_blocks) / blocks_per_pass) * passes_at_once;
 	double E = passes * std::pow(0.5, SIZE1 + SIZE2 + SIZE3);
 	if (E < 10) return;
 	int worst_position = -1;
@@ -6780,8 +6780,8 @@ void PractRand::Tests::TripleMirrorCoup::test_blocks(TestBlock *data, int numblo
 			long ofs = BLOCK_STEP * TestBlock::SIZE - pos_code * POSITION_ALIGN;
 			for (long base_pos = -passes_at_once * BASE_ALIGN; base_pos < 0; base_pos += BASE_ALIGN) {
 				unsigned long index = base_index;
-				//Uint8 a = data[-BLOCK_STEP].as8[base_pos + 0], b = data[0].as8[base_pos + pos], c = data[-2 * BLOCK_STEP].as8[base_pos - pos];
-				Uint8 a = data->as8[base_pos - 0], b = data->as8[base_pos - ofs], c = data->as8[base_pos - ofs - ofs];// if BLOCK_STEP is used
+				//uint8_t a = data[-BLOCK_STEP].as8[base_pos + 0], b = data[0].as8[base_pos + pos], c = data[-2 * BLOCK_STEP].as8[base_pos - pos];
+				uint8_t a = data->as8[base_pos - 0], b = data->as8[base_pos - ofs], c = data->as8[base_pos - ofs - ofs];// if BLOCK_STEP is used
 				//b -= a; a -= c; // nope.  these hurt more than they help, typically
 				index |= ((unsigned long)(a & ((1 << SIZE1) - 1))) << (SIZE2 + SIZE3);
 				index |= ((unsigned long)(b & ((1 << SIZE2) - 1))) << (SIZE3);
@@ -6845,7 +6845,7 @@ void PractRand::Tests::SimpleClassifyWord::init(PractRand::RNGs::vRNG *known_goo
 	current = 0;
 	warmup = OVERLAP_WINDOW - 1;
 	for (int i = 0; i < 1 << CODE_BITS; i++) {
-		Uint32 r = i & 1;
+		uint32_t r = i & 1;
 		for (int x = 1; x < CODE_BITS; x++) r |= ((i >> x) & 1) << (x * OVERLAP_WINDOW);
 		reorder_code[i] = r;
 	}
@@ -6859,11 +6859,11 @@ void PractRand::Tests::SimpleClassifyWord::get_results(std::vector<TestResult> &
 	double expected_total = blocks_tested * (TestBlock::SIZE / 2) - (OVERLAP_WINDOW - 1);
 	std::vector<double> probs;
 	probs.resize(1 << TOTAL_BITS);
-	std::vector<Uint64> tmp_counts;
+	std::vector<uint64_t> tmp_counts;
 	tmp_counts.resize(1 << TOTAL_BITS);
 	counts.flush();
-	Uint64 tsize = 1ull << TOTAL_BITS;
-	Uint64 observed_total = 0;
+	uint64_t tsize = 1ull << TOTAL_BITS;
+	uint64_t observed_total = 0;
 	for (int i = 0; i < tsize; i++) {
 		double p = 1.0;
 		enum { SINGLE_CODE_MASK = (1 << CODE_BITS) - 1 };
@@ -6877,59 +6877,59 @@ void PractRand::Tests::SimpleClassifyWord::get_results(std::vector<TestResult> &
 		tmp_counts[i] = counts[reordered_index];
 		observed_total += tmp_counts[i];
 	}
-	Uint64 reduced_size1 = tsize;
+	uint64_t reduced_size1 = tsize;
 	//to do: shrink the overlap window here if the test was too short
 
-	Uint64 reduced_size2 = simplify_prob_table(reduced_size1, blocks_tested * (TestBlock::SIZE / 2) / 25000.0,
+	uint64_t reduced_size2 = simplify_prob_table(reduced_size1, blocks_tested * (TestBlock::SIZE / 2) / 25000.0,
 		&probs[0], &tmp_counts[0], true, true);
 	double r = g_test(reduced_size2, &probs[0], &tmp_counts[0]);
 	double n = math_chisquared_to_normal(r, reduced_size2 - 1);
 	results.push_back(TestResult(get_name(), n, 0, TestResult::TYPE_RAW_NORMAL, 0.1));
 }
-Uint8 PractRand::Tests::SimpleClassifyWord::word_to_code(Uint16 word) {
-	Uint8 byte0 = word & 255;
-	Uint8 byte1 = word >> 8;
-	Uint8 intermediate0 = lookup_half[byte0];
-	Uint8 intermediate1 = lookup_half[byte1];
-	Uint8 merged = intermediate0 + (intermediate1 << 4);
-	Uint8 code = second_lookup[merged];
+uint8_t PractRand::Tests::SimpleClassifyWord::word_to_code(uint16_t word) {
+	uint8_t byte0 = word & 255;
+	uint8_t byte1 = word >> 8;
+	uint8_t intermediate0 = lookup_half[byte0];
+	uint8_t intermediate1 = lookup_half[byte1];
+	uint8_t merged = intermediate0 + (intermediate1 << 4);
+	uint8_t code = second_lookup[merged];
 	return code;
 	//return second_lookup[lookup_half[word & 255] | (lookup_half[word >> 8] << 4)];
 }
-Uint32 PractRand::Tests::SimpleClassifyWord::word_to_reordered_code(Uint16 word) {
-	Uint8 byte0 = word & 255;
-	Uint8 byte1 = word >> 8;
-	Uint8 intermediate0 = lookup_half[byte0];
-	Uint8 intermediate1 = lookup_half[byte1];
-	Uint8 merged = intermediate0 + (intermediate1 << 4);
+uint32_t PractRand::Tests::SimpleClassifyWord::word_to_reordered_code(uint16_t word) {
+	uint8_t byte0 = word & 255;
+	uint8_t byte1 = word >> 8;
+	uint8_t intermediate0 = lookup_half[byte0];
+	uint8_t intermediate1 = lookup_half[byte1];
+	uint8_t merged = intermediate0 + (intermediate1 << 4);
 	if (true) {
-		Uint8 code = second_lookup[merged];
-		Uint32 reordered = reorder_code[code];
+		uint8_t code = second_lookup[merged];
+		uint32_t reordered = reorder_code[code];
 		return reordered;
 	}
 	else {
-		Uint32 reordered = reordered_second_lookup[merged];
+		uint32_t reordered = reordered_second_lookup[merged];
 		return reordered;
 	}
 }
 void PractRand::Tests::SimpleClassifyWord::test_blocks(TestBlock *data, int numblocks) {
-	Uint16 *pos = data->as16;
-	Uint16 *end = pos + numblocks * (TestBlock::SIZE / 2);
+	uint16_t *pos = data->as16;
+	uint16_t *end = pos + numblocks * (TestBlock::SIZE / 2);
 	if (pos == end) return;
 
 	blocks_tested += numblocks;
 
 	while (warmup) {
-		Uint16 word = *(pos++);
-		Uint32 reordered_code = word_to_reordered_code(word);
+		uint16_t word = *(pos++);
+		uint32_t reordered_code = word_to_reordered_code(word);
 		current <<= 1;
 		current &= reorder_mask;
 		current |= reordered_code;
 		warmup--;
 	}
 	while (pos < end) {
-		Uint16 word = *(pos++);
-		Uint32 reordered_code = word_to_reordered_code(word);
+		uint16_t word = *(pos++);
+		uint32_t reordered_code = word_to_reordered_code(word);
 		current <<= 1;
 		current &= reorder_mask;
 		current |= reordered_code;
@@ -7748,7 +7748,7 @@ static const double _lperm16_ratio[] = {// 32768 / 2 array elements ; from 1 pet
 	0.33798840, 0.34510993, 0.35643682, 0.38575104, 0.37029208, 0.40305350, 0.45040664, 0.50002851, //16376-16383
 };
 typedef int _compile_time_check_lperm16_ratios[sizeof(_lperm16_ratio) / sizeof(_lperm16_ratio[0]) == 16384 ? 1 : -1];
-static int _lperm16_8(const Uint8 data[16]) {
+static int _lperm16_8(const uint8_t data[16]) {
 	//single words
 	int bit0 = (data[0] < data[1]), bit1 = (data[2] < data[3]), bit3 = (data[4] < data[5]), bit4 = (data[6] < data[7]);
 	int bit7 = (data[8] < data[9]), bit8 = (data[10] < data[11]), bit10 = (data[12] < data[13]), bit11 = (data[14] < data[15]);
@@ -7758,7 +7758,7 @@ static int _lperm16_8(const Uint8 data[16]) {
 	int bit6 = (data[3] < data[7]), bit13 = (data[11] < data[15]), bit14 = (data[7] < data[15]);
 	return bit0 | (bit1 << 1) | (bit2 << 2) | (bit3 << 3) | (bit4 << 4) | (bit5 << 5) | (bit6 << 6) | (bit7 << 7) | (bit8 << 8) | (bit9 << 9) | (bit10 << 10) | (bit11 << 11) | (bit12 << 12) | (bit13 << 13) | (bit14 << 14);
 }
-static int _lperm16_16(const Uint16 data[16]) {
+static int _lperm16_16(const uint16_t data[16]) {
 	//single words
 	int bit0 = (data[0] < data[1]), bit1 = (data[2] < data[3]), bit3 = (data[4] < data[5]), bit4 = (data[6] < data[7]);
 	int bit7 = (data[8] < data[9]), bit8 = (data[10] < data[11]), bit10 = (data[12] < data[13]), bit11 = (data[14] < data[15]);
@@ -7768,7 +7768,7 @@ static int _lperm16_16(const Uint16 data[16]) {
 	int bit6 = (data[3] < data[7]), bit13 = (data[11] < data[15]), bit14 = (data[7] < data[15]);
 	return bit0 | (bit1 << 1) | (bit2 << 2) | (bit3 << 3) | (bit4 << 4) | (bit5 << 5) | (bit6 << 6) | (bit7 << 7) | (bit8 << 8) | (bit9 << 9) | (bit10 << 10) | (bit11 << 11) | (bit12 << 12) | (bit13 << 13) | (bit14 << 14);
 }
-static int _lperm16_32(const Uint32 data[16]) {
+static int _lperm16_32(const uint32_t data[16]) {
 	//single words
 	int bit0 = (data[0] < data[1]), bit1 = (data[2] < data[3]), bit3 = (data[4] < data[5]), bit4 = (data[6] < data[7]);
 	int bit7 = (data[8] < data[9]), bit8 = (data[10] < data[11]), bit10 = (data[12] < data[13]), bit11 = (data[14] < data[15]);
@@ -7778,7 +7778,7 @@ static int _lperm16_32(const Uint32 data[16]) {
 	int bit6 = (data[3] < data[7]), bit13 = (data[11] < data[15]), bit14 = (data[7] < data[15]);
 	return bit0 | (bit1 << 1) | (bit2 << 2) | (bit3 << 3) | (bit4 << 4) | (bit5 << 5) | (bit6 << 6) | (bit7 << 7) | (bit8 << 8) | (bit9 << 9) | (bit10 << 10) | (bit11 << 11) | (bit12 << 12) | (bit13 << 13) | (bit14 << 14);
 }
-static int _lperm16_64(const Uint64 data[16]) {
+static int _lperm16_64(const uint64_t data[16]) {
 	//single words
 	int bit0 = (data[0] < data[1]), bit1 = (data[2] < data[3]), bit3 = (data[4] < data[5]), bit4 = (data[6] < data[7]);
 	int bit7 = (data[8] < data[9]), bit8 = (data[10] < data[11]), bit10 = (data[12] < data[13]), bit11 = (data[14] < data[15]);
@@ -7788,7 +7788,7 @@ static int _lperm16_64(const Uint64 data[16]) {
 	int bit6 = (data[3] < data[7]), bit13 = (data[11] < data[15]), bit14 = (data[7] < data[15]);
 	return bit0 | (bit1 << 1) | (bit2 << 2) | (bit3 << 3) | (bit4 << 4) | (bit5 << 5) | (bit6 << 6) | (bit7 << 7) | (bit8 << 8) | (bit9 << 9) | (bit10 << 10) | (bit11 << 11) | (bit12 << 12) | (bit13 << 13) | (bit14 << 14);
 }
-static int _lperm8_8(const Uint8 data[8]) {
+static int _lperm8_8(const uint8_t data[8]) {
 	//single words
 	int bit0 = (data[0] < data[1]), bit1 = (data[2] < data[3]), bit3 = (data[4] < data[5]), bit4 = (data[6] < data[7]);
 	//double words
@@ -7830,8 +7830,8 @@ void PractRand::Tests::LPerm16::get_results(std::vector<TestResult> &results) {
 	int lperm8_incomparable[128];
 	for (int i = 0; i < 128; i++) lperm8_chances[i] = 0;
 	for (int i = 0; i < fact8; i++) {
-		Uint8 rawperm[8];
-		Uint8 used = 0;
+		uint8_t rawperm[8];
+		uint8_t used = 0;
 		if (i == 1736) {
 			std::printf("");
 		}
@@ -7895,10 +7895,10 @@ void PractRand::Tests::LPerm16::get_results(std::vector<TestResult> &results) {
 	/*
 		lperm8 chances are exact, but lperm16 chances are a crude approximation
 	*/
-	/*const Uint64 *counts_ = lperm_counts.get_array();
+	/*const uint64_t *counts_ = lperm_counts.get_array();
 	double odds_sum[60] = { 0 };
 	double odds_sum2[60] = { 0 };
-	Uint64 odds_count[60] = { 0 };
+	uint64_t odds_count[60] = { 0 };
 	for (int i = 0; i < LPERM_BUCKETS / 2; i++) {
 		int low = i & 127;
 		int high = (i >> 7) & 127;
@@ -7948,7 +7948,7 @@ void PractRand::Tests::LPerm16::get_results(std::vector<TestResult> &results) {
 		lperm16_chances[i + LPERM_BUCKETS/2] = base_chance * (1 - _lperm16_ratio[i]);
 	}
 
-	const Uint64 *counts_ = lperm_counts.get_array();
+	const uint64_t *counts_ = lperm_counts.get_array();
 	double chisqr = g_test(LPERM_BUCKETS, &lperm16_chances[0], counts_);
 	//double chisqr = g_test_flat(LPERM_BUCKETS, counts_);
 	double n = math_chisquared_to_normal(chisqr, LPERM_BUCKETS - 1);
@@ -8050,8 +8050,8 @@ void PractRand::Tests::LPerm16A::get_results(std::vector<TestResult> &results) {
 	int lperm8_incomparable[128];
 	for (int i = 0; i < 128; i++) lperm8_chances[i] = 0;
 	for (int i = 0; i < fact8; i++) {
-		Uint8 rawperm[8];
-		Uint8 used = 0;
+		uint8_t rawperm[8];
+		uint8_t used = 0;
 		if (i == 1736) {
 			std::printf("");
 		}
@@ -8104,7 +8104,7 @@ void PractRand::Tests::LPerm16A::get_results(std::vector<TestResult> &results) {
 		lperm16_chances[i + LPERM_BUCKETS/2] = base_chance * (1 - _lperm16_ratio[i]);
 	}
 
-	const Uint64 *counts_ = lperm_counts.get_array();
+	const uint64_t *counts_ = lperm_counts.get_array();
 	double chisqr = g_test(LPERM_BUCKETS, &lperm16_chances[0], counts_);
 	//double chisqr = g_test_flat(LPERM_BUCKETS, counts_);
 	double n = math_chisquared_to_normal(chisqr, LPERM_BUCKETS - 1);
@@ -8121,28 +8121,28 @@ void PractRand::Tests::LPerm16A::test_blocks(TestBlock *data, int numblocks) {
 			//int perms_per_block = !passes_at_once ? (8 * TestBlock::SIZE / word_bits / 16) : passes_at_once;
 			int perms_per_block = !passes_at_once ? ((8 * TestBlock::SIZE) >> 7) : passes_at_once;
 			for (int pos = 0; pos < perms_per_block; pos++) {
-				int code = _generic_lperm16(&data[0].as8[pos * 16], _laperm16_compare_functor<Uint8>());
+				int code = _generic_lperm16(&data[0].as8[pos * 16], _laperm16_compare_functor<uint8_t>());
 				lperm_counts.increment(code);
 			}
 		}
 		if (word_bits == 16) {
 			int perms_per_block = !passes_at_once ? ((8 * TestBlock::SIZE) >> 8) : passes_at_once;
 			for (int pos = 0; pos < perms_per_block; pos++) {
-				int code = _generic_lperm16(&data[0].as16[pos * 16], _laperm16_compare_functor<Uint16>());
+				int code = _generic_lperm16(&data[0].as16[pos * 16], _laperm16_compare_functor<uint16_t>());
 				lperm_counts.increment(code);
 			}
 		}
 		if (word_bits == 32) {
 			int perms_per_block = !passes_at_once ? ((8 * TestBlock::SIZE) >> 9) : passes_at_once;
 			for (int pos = 0; pos < perms_per_block; pos++) {
-				int code = _generic_lperm16(&data[0].as32[pos * 16], _laperm16_compare_functor<Uint32>());
+				int code = _generic_lperm16(&data[0].as32[pos * 16], _laperm16_compare_functor<uint32_t>());
 				lperm_counts.increment(code);
 			}
 		}
 		if (word_bits == 64) {
 			int perms_per_block = !passes_at_once ? ((8 * TestBlock::SIZE) >> 10) : passes_at_once;
 			for (int pos = 0; pos < perms_per_block; pos++) {
-				int code = _generic_lperm16(&data[0].as64[pos * 16], _laperm16_compare_functor<Uint64>());
+				int code = _generic_lperm16(&data[0].as64[pos * 16], _laperm16_compare_functor<uint64_t>());
 				lperm_counts.increment(code);
 			}
 		}
@@ -8247,10 +8247,10 @@ Tests::TestBaseclass *PractRand::Tests::Transforms::multiplex::get_child  (int i
 //std::string PractRand::Tests::Transforms::multiplex::get_child_name  (int index) const {return subtests[index]->get_name();}
 //double      PractRand::Tests::Transforms::multiplex::get_child_result(int index) {return subtests[index]->get_result();}
 
-Uint64 PractRand::Tests::Transforms::multiplex::get_blocks_passed_through(int index) const {
+uint64_t PractRand::Tests::Transforms::multiplex::get_blocks_passed_through(int index) const {
 	return blocks_already;
 }
-Uint64 PractRand::Tests::Transforms::switching::get_blocks_passed_through(int index) const {
+uint64_t PractRand::Tests::Transforms::switching::get_blocks_passed_through(int index) const {
 	return blocks_already_per[index];
 }
 
@@ -8258,7 +8258,7 @@ Uint64 PractRand::Tests::Transforms::switching::get_blocks_passed_through(int in
 PractRand::Tests::Transforms::switching::switching(
 	const char *name_,
 	const ListOfTests &testlist,
-	std::vector<Uint64> lengths_)
+	std::vector<uint64_t> lengths_)
 :
 	multiplex(name_, testlist),
 	lengths(lengths_),
@@ -8275,7 +8275,7 @@ PractRand::Tests::Transforms::switching::switching(
 PractRand::Tests::Transforms::switching::switching(
 	const char *name_,
 	const ListOfTests &testlist,
-	Uint64 length)
+	uint64_t length)
 :
 	multiplex(name_, testlist)
 {
@@ -8293,14 +8293,14 @@ void PractRand::Tests::Transforms::switching::init( RNGs::vRNG *known_good ) {
 	multiplex::init(known_good);
 }
 void PractRand::Tests::Transforms::switching::test_blocks( TestBlock *data, int numblocks_ ) {
-	Uint64 numblocks = numblocks_;
+	uint64_t numblocks = numblocks_;
 	if (phase + numblocks < lengths[which]) {
 		phase += numblocks;
 		subtests.tests[which]->test_blocks(data, numblocks_);
 		return;
 	}
-	Uint64 part = lengths[which] - phase;
-	subtests.tests[which]->test_blocks(data, Uint32(part));
+	uint64_t part = lengths[which] - phase;
+	subtests.tests[which]->test_blocks(data, uint32_t(part));
 	phase = 0;
 	if (++which == subtests.tests.size()) which = 0;
 	data += part;

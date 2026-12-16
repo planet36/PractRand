@@ -25,23 +25,23 @@ namespace PractRand {
 			//precalcs:
 			int bits_per_sample;
 			int size;
-			Uint32 mask_pre;
-			Uint32 lookup_table[ENABLE_8_BIT_BYPASS ? 256 : 65];//reorder_bits(reorder_codes(transform_bitcount( X ))) or reorder_bits(reorder_codes(transform_bitcount(count_bits8( X ))))
-			Uint8 reorder_codes_table[64];
-			Uint8 unreorder_codes_table[64];
+			uint32_t mask_pre;
+			uint32_t lookup_table[ENABLE_8_BIT_BYPASS ? 256 : 65];//reorder_bits(reorder_codes(transform_bitcount( X ))) or reorder_bits(reorder_codes(transform_bitcount(count_bits8( X ))))
+			uint8_t reorder_codes_table[64];
+			uint8_t unreorder_codes_table[64];
 			//state:
 			int warmup;
-			Uint32 last_index;
-			VariableSizeCount<Uint8> counts;
+			uint32_t last_index;
+			VariableSizeCount<uint8_t> counts;
 			//internal helpers:
 			virtual int transform_bitcount ( int bit_count ) const ;
-			static Uint32 _reorder_bits ( Uint32 rcode, int bits_per_sample, int length ) ;
-			Uint32 reorder_bits( Uint32 rcode ) const {return _reorder_bits(rcode, bits_per_sample, length);}
-			Uint32 unreorder_bits ( Uint32 rbcode ) const {return _reorder_bits(rbcode, length, bits_per_sample);}
-			Uint32 reorder_codes   ( Uint32 code ) const {return reorder_codes_table[code];}
-			Uint32 unreorder_codes ( Uint32 rcode ) const {return unreorder_codes_table[rcode];}
+			static uint32_t _reorder_bits ( uint32_t rcode, int bits_per_sample, int length ) ;
+			uint32_t reorder_bits( uint32_t rcode ) const {return _reorder_bits(rcode, bits_per_sample, length);}
+			uint32_t unreorder_bits ( uint32_t rbcode ) const {return _reorder_bits(rbcode, length, bits_per_sample);}
+			uint32_t reorder_codes   ( uint32_t code ) const {return reorder_codes_table[code];}
+			uint32_t unreorder_codes ( uint32_t rcode ) const {return unreorder_codes_table[rcode];}
 			void generate_reorder_codes ();
-			Uint32 _advance_index ( Uint32 index, int rbcode ) const {
+			uint32_t _advance_index ( uint32_t index, int rbcode ) const {
 				if (ENABLE_REORDER)
 					return ((index & mask_pre) << 1) | rbcode ;
 				else
@@ -67,7 +67,7 @@ namespace PractRand {
 			//precalcs:
 			//state:
 			bool odd;
-			VariableSizeCount<Uint8> odd_counts;
+			VariableSizeCount<uint8_t> odd_counts;
 			//internal helpers:
 		};
 		class SimpleClassifyWord : public TestBaseclass {
@@ -85,18 +85,18 @@ namespace PractRand {
 
 			virtual void test_blocks(TestBlock *data, int numblocks);
 		protected:
-			Uint8 word_to_code(Uint16 word);
-			Uint32 word_to_reordered_code(Uint16 word);
+			uint8_t word_to_code(uint16_t word);
+			uint32_t word_to_reordered_code(uint16_t word);
 			enum { CODE_BITS = 3, OVERLAP_WINDOW = 8, TOTAL_BITS = CODE_BITS * OVERLAP_WINDOW };
-			Uint32 current;
-			Uint8 lookup_half[256];
-			Uint32 reordered_second_lookup[256];
-			Uint8 second_lookup[256];
-			Uint32 reorder_code[1 << CODE_BITS];
-			Uint32 warmup;
-			Uint32 reorder_mask;
+			uint32_t current;
+			uint8_t lookup_half[256];
+			uint32_t reordered_second_lookup[256];
+			uint8_t second_lookup[256];
+			uint32_t reorder_code[1 << CODE_BITS];
+			uint32_t warmup;
+			uint32_t reorder_mask;
 			double root_probs[8];
-			FixedSizeCount<Uint16, 1 << TOTAL_BITS> counts;
+			FixedSizeCount<uint16_t, 1 << TOTAL_BITS> counts;
 		};
 	}//Tests
 }//PractRand

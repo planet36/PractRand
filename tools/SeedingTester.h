@@ -4,12 +4,12 @@
 public:
 	PractRand::RNGs::Polymorphic::hc256 known_good;
 	PractRand::RNGs::vRNG *base_rng;
-	Uint64 current_seed;
-	Uint64 seed_mask;
+	uint64_t current_seed;
+	uint64_t seed_mask;
 	int seed_bits;
 
-	std::set<Uint64> unordered_history;
-	std::deque<Uint64> history;
+	std::set<uint64_t> unordered_history;
+	std::deque<uint64_t> history;
 	unsigned int history_limit;
 
 	void clear_history() {
@@ -29,13 +29,13 @@ public:
 		current_seed = known_good.raw64() & seed_mask;
 		record_seed(current_seed);
 	}
-	void seed(PractRand::Uint64 s) {
+	void seed(uint64_t s) {
 		clear_history();
 		known_good.seed(s);
 		current_seed = known_good.raw64() & seed_mask;
 		record_seed(current_seed);
 	}
-	bool record_seed(Uint64 new_seed) {
+	bool record_seed(uint64_t new_seed) {
 		if (!unordered_history.insert(new_seed).second) return false;
 		current_seed = new_seed;
 		history.push_back(current_seed);
@@ -46,10 +46,10 @@ public:
 		return true;
 	}
 	void evolve_seed() {
-		Uint64 bits_to_try = seed_mask;
+		uint64_t bits_to_try = seed_mask;
 		while (true) {
-			Uint64 bit = 1ull << known_good.randi32(seed_bits);
-			Uint64 new_seed = current_seed ^ bit;
+			uint64_t bit = 1ull << known_good.randi32(seed_bits);
+			uint64_t new_seed = current_seed ^ bit;
 			if (record_seed(new_seed)) return;
 			bits_to_try &= ~bit;
 			if (!bits_to_try) {// no possible seed exists at hamming distance 1, try higher hamming distances
@@ -61,9 +61,9 @@ public:
 			}
 		}
 	}
-	Uint64 raw64() {
+	uint64_t raw64() {
 		base_rng->seed(current_seed);
-		Uint64 rv = base_rng->raw64();
+		uint64_t rv = base_rng->raw64();
 		evolve_seed();
 		return rv;
 	}
@@ -97,11 +97,11 @@ public:
 	//	despite the name, this calls the regular seed function, NOT seed_fast
 	PractRand::RNGs::Polymorphic::hc256 known_good;
 	PractRand::RNGs::vRNG *base_rng;
-	Uint64 current_seed;
-	Uint64 seed_mask;
+	uint64_t current_seed;
+	uint64_t seed_mask;
 	int seed_bits;
 
-	typedef Uint16 HashType;
+	typedef uint16_t HashType;
 	enum {
 		HISTORY_SIZE_L2 = 6,
 		HISTORY_SIZE = 1 << HISTORY_SIZE_L2,
@@ -109,11 +109,11 @@ public:
 		HASHTABLE_SIZE = 1 << (HASHTABLE_BITS - 6),
 		MAX_HASHTABLE_BITS = 8 * sizeof(HashType)
 	};
-	typedef Uint8 _compile_time_assertion[HASHTABLE_BITS <= MAX_HASHTABLE_BITS ? 1 : -1];//if this is an error, then HashType needs to be a bigger integer type (about 10 lines up from here)
-	Uint32 warmup;
-	Uint32 index;
+	typedef uint8_t _compile_time_assertion[HASHTABLE_BITS <= MAX_HASHTABLE_BITS ? 1 : -1];//if this is an error, then HashType needs to be a bigger integer type (about 10 lines up from here)
+	uint32_t warmup;
+	uint32_t index;
 	HashType ordered_history[HISTORY_SIZE];//history is kept in hashed format - we don't really need full details
-	Uint64 unordered_history[HASHTABLE_SIZE];//and unordered history is the actual hashtable
+	uint64_t unordered_history[HASHTABLE_SIZE];//and unordered history is the actual hashtable
 
 	void clear_history() {
 		index = 0;
@@ -132,13 +132,13 @@ public:
 		current_seed = known_good.raw64() & seed_mask;
 		record_seed(current_seed);
 	}
-	void seed(Uint64 seed_low, Uint64 seed_high) {
+	void seed(uint64_t seed_low, uint64_t seed_high) {
 		clear_history();
 		known_good.seed(seed_low, seed_high);
 		current_seed = known_good.raw64() & seed_mask;
 		record_seed(current_seed);
 	}
-	HashType calculate_hash(Uint64 seed) {
+	HashType calculate_hash(uint64_t seed) {
 		seed *= 0x9e3779b97f4a7c15ull; // hope the system has fast 64 bit multiplication, otherwise this isn't much of an optimization
 		seed = (seed >> 32) | (seed << 32);
 		seed *= 0x9e3779b97f4a7c15ull;
@@ -146,32 +146,32 @@ public:
 		seed *= 0x9e3779b97f4a7c15ull;
 		return HashType(seed >> (64 - HASHTABLE_BITS));
 	}
-	bool record_seed(Uint64 new_seed) {
+	bool record_seed(uint64_t new_seed) {
 		HashType hash = calculate_hash(new_seed);
-		Uint64 &packed_word = unordered_history[hash >> 6];
-		Uint64 bit = 1ull << (hash & 63);
+		uint64_t &packed_word = unordered_history[hash >> 6];
+		uint64_t bit = 1ull << (hash & 63);
 		if (packed_word & bit) return false; // checked if the new hash is available
 		packed_word |= bit; // reserve the new hash
 		current_seed = new_seed;
 
-		Uint32 masked_index = index++ & (HISTORY_SIZE - 1);
+		uint32_t masked_index = index++ & (HISTORY_SIZE - 1);
 		HashType old_hash = ordered_history[masked_index];
 		ordered_history[masked_index] = hash;
 		if (warmup) { // check if there is an old hash that needs to be removed
 			warmup -= 1;
 		}
 		else {
-			Uint64 &old_packed_word = unordered_history[old_hash >> 6];
-			Uint64 old_bit = 1ull << (old_hash & 63);
+			uint64_t &old_packed_word = unordered_history[old_hash >> 6];
+			uint64_t old_bit = 1ull << (old_hash & 63);
 			old_packed_word &= ~old_bit; // the old hash is now removed
 		}
 		return true;
 	}
 	void evolve_seed() {
-		Uint64 bits_to_try = seed_mask;
+		uint64_t bits_to_try = seed_mask;
 		while (true) {
-			Uint64 bit = 1ull << known_good.randi32(seed_bits);
-			Uint64 new_seed = current_seed ^ bit;
+			uint64_t bit = 1ull << known_good.randi32(seed_bits);
+			uint64_t new_seed = current_seed ^ bit;
 			if (record_seed(new_seed)) return;
 			bits_to_try &= ~bit;
 			if (!bits_to_try) {// no possible seed exists at hamming distance 1, try higher hamming distances
@@ -183,9 +183,9 @@ public:
 			}
 		}
 	}
-	Uint64 raw64() {
+	uint64_t raw64() {
 		base_rng->seed(current_seed);
-		Uint64 rv = base_rng->raw64();
+		uint64_t rv = base_rng->raw64();
 		evolve_seed();
 		return rv;
 	}
@@ -215,11 +215,11 @@ public:
 	//	Same thing, but 128 bit seed support this time
 	PractRand::RNGs::Polymorphic::hc256 known_good;
 	PractRand::RNGs::vRNG *base_rng;
-	//Uint64 current_seed_low, current_seed_high;
-	//Uint64 seed_mask_low, seed_mask_high;
+	//uint64_t current_seed_low, current_seed_high;
+	//uint64_t seed_mask_low, seed_mask_high;
 	int seed_bits;
 
-	typedef Uint16 HashType;
+	typedef uint16_t HashType;
 	enum {
 		HISTORY_SIZE_L2 = 6,
 		HISTORY_SIZE = 1 << HISTORY_SIZE_L2,
@@ -227,11 +227,11 @@ public:
 		HASHTABLE_SIZE = 1 << (HASHTABLE_BITS - 6),
 		MAX_HASHTABLE_BITS = 8 * sizeof(HashType)
 	};
-	typedef Uint8 _compile_time_assertion[HASHTABLE_BITS <= MAX_HASHTABLE_BITS ? 1 : -1];//if this is an error, then HashType needs to be a bigger integer type (about 10 lines up from here)
-	Uint32 warmup;
-	Uint32 index;
+	typedef uint8_t _compile_time_assertion[HASHTABLE_BITS <= MAX_HASHTABLE_BITS ? 1 : -1];//if this is an error, then HashType needs to be a bigger integer type (about 10 lines up from here)
+	uint32_t warmup;
+	uint32_t index;
 	struct SeedType {
-		Uint64 low, high;
+		uint64_t low, high;
 		SeedType &operator^=(const SeedType &other) { low ^= other.low; high ^= other.high; return *this; }
 		SeedType &operator&=(const SeedType &other) { low &= other.low; high &= other.high; return *this; }
 		//SeedType operator~() { SeedType rv; rv.low = ~low; rv.high = ~high; return rv; }
@@ -240,7 +240,7 @@ public:
 	};
 	SeedType current_seed, seed_mask;
 	HashType ordered_history[HISTORY_SIZE];//history is kept in hashed format - we don't really need full details
-	Uint64 unordered_history[HASHTABLE_SIZE];//and unordered history is the actual hashtable
+	uint64_t unordered_history[HASHTABLE_SIZE];//and unordered history is the actual hashtable
 
 	void clear_history() {
 		index = 0;
@@ -268,7 +268,7 @@ public:
 		current_seed &= seed_mask;
 		record_seed(current_seed);
 	}
-	void seed(Uint64 seed_low, Uint64 seed_high) {
+	void seed(uint64_t seed_low, uint64_t seed_high) {
 		clear_history();
 		known_good.seed(seed_low, seed_high);
 		current_seed.low = known_good.raw64();
@@ -277,8 +277,8 @@ public:
 		record_seed(current_seed);
 	}
 	HashType calculate_hash(SeedType seed) {
-		Uint64 hash2 = seed.high * 0x854DF6C09CF0E321ull; // hope the system has fast 64 bit multiplication, otherwise this sucks
-		Uint64 hash1 = seed.low * 0x9e3779b97f4a7c15ull;
+		uint64_t hash2 = seed.high * 0x854DF6C09CF0E321ull; // hope the system has fast 64 bit multiplication, otherwise this sucks
+		uint64_t hash1 = seed.low * 0x9e3779b97f4a7c15ull;
 		hash1 ^= hash2;
 		hash1 ^= (hash2 << 32) | (hash2 >> 32);
 		hash1 *= 0x9e3779b97f4a7c15ull;
@@ -288,21 +288,21 @@ public:
 	}
 	bool record_seed(SeedType new_seed) {
 		HashType hash = calculate_hash(new_seed);
-		Uint64 &packed_word = unordered_history[hash >> 6];//hashtable
-		Uint64 bit = 1ull << (hash & 63);
+		uint64_t &packed_word = unordered_history[hash >> 6];//hashtable
+		uint64_t bit = 1ull << (hash & 63);
 		if (packed_word & bit) return false; // checked if the new hash is available
 		packed_word |= bit; // reserve the new hash
 		current_seed = new_seed;
 
-		Uint32 masked_index = index++ & (HISTORY_SIZE - 1);
+		uint32_t masked_index = index++ & (HISTORY_SIZE - 1);
 		HashType old_hash = ordered_history[masked_index];
 		ordered_history[masked_index] = hash;
 		if (warmup) { // check if there is an old hash that needs to be removed
 			warmup -= 1;
 		}
 		else {
-			Uint64 &old_packed_word = unordered_history[old_hash >> 6];
-			Uint64 old_bit = 1ull << (old_hash & 63);
+			uint64_t &old_packed_word = unordered_history[old_hash >> 6];
+			uint64_t old_bit = 1ull << (old_hash & 63);
 			old_packed_word &= ~old_bit; // the old hash is now removed
 		}
 		return true;
@@ -342,9 +342,9 @@ public:
 			}
 		}
 	}
-	Uint64 raw64() {
+	uint64_t raw64() {
 		base_rng->seed(current_seed.low, current_seed.high);
-		Uint64 rv = base_rng->raw64();
+		uint64_t rv = base_rng->raw64();
 		evolve_seed();
 		return rv;
 	}
@@ -379,11 +379,11 @@ public:
 	void autoseed() {
 		base_rng->autoseed();
 	}
-	void seed(Uint64 seed_low, Uint64 seed_high) {
+	void seed(uint64_t seed_low, uint64_t seed_high) {
 		base_rng->seed(seed_low, 0);
 	}
-	Uint64 raw64() {
-		Uint64 rv = base_rng->raw64();
+	uint64_t raw64() {
+		uint64_t rv = base_rng->raw64();
 		base_rng->seed(rv, 0);
 		return rv;
 	}
@@ -407,20 +407,20 @@ public:
 
 class EntropyPool_MetaRNG : public PractRand::RNGs::vRNG64 {
 public:
-	typedef PractRand::Uint64 Transform;
+	typedef uint64_t Transform;
 	PractRand::RNGs::Polymorphic::hc256 known_good;
 	PractRand::RNGs::vRNG *base_entropy_pool;
 	unsigned int min_length, max_length;
 	unsigned int history_length;
-	std::vector<Uint8> current_seed;
+	std::vector<uint8_t> current_seed;
 	Transform last_transform;
-	std::multiset<Uint64> unordered_history;//hashes only
-	std::deque<std::pair<std::multiset<Uint64>::iterator, Transform> > history;//hashes first, then transform applied - newest at front
+	std::multiset<uint64_t> unordered_history;//hashes only
+	std::deque<std::pair<std::multiset<uint64_t>::iterator, Transform> > history;//hashes first, then transform applied - newest at front
 
 	//what it should be: (but the current version is good enough)
-	//std::map<Uint64,Uint64> unordered_history;// hashes -> positions;
-	//std::deque<std::pair<std::map<Uint64,Uint64>::iterator,Transform> > history;//hashes first, then transform applied - newest at front
-	//Uint64 position;//starts at 0, incremented after every entropy string
+	//std::map<uint64_t,uint64_t> unordered_history;// hashes -> positions;
+	//std::deque<std::pair<std::map<uint64_t,uint64_t>::iterator,Transform> > history;//hashes first, then transform applied - newest at front
+	//uint64_t position;//starts at 0, incremented after every entropy string
 
 	EntropyPool_MetaRNG(PractRand::RNGs::vRNG *base_entropy_pool_, int min_length_, int max_length_) : known_good(PractRand::SEED_NONE), base_entropy_pool(base_entropy_pool_), min_length(min_length_), max_length(max_length_), history_length(16384) {
 		//int len = (min_length + max_length) / 2;
@@ -436,31 +436,31 @@ public:
 		current_seed.resize(len);
 		for (int i = 0; i < len; i++) current_seed[i] = known_good.raw8();
 	}
-	void seed(Uint64 seed_low, Uint64 seed_high) {
+	void seed(uint64_t seed_low, uint64_t seed_high) {
 		known_good.seed(seed_low, seed_high);
 		int len = (min_length + max_length) / 2;
 		current_seed.resize(len);
 		for (int i = 0; i < len; i++) current_seed[i] = known_good.raw8();
 	}
-	Transform pick_random_transform(const std::vector<Uint8> &message) {
+	Transform pick_random_transform(const std::vector<uint8_t> &message) {
 		while (true) {
 			if (known_good.rand_float() < 0.999) {//toggle bit
-				return known_good.rand_i32(message.size() * 8) + (Uint64(0) << 56);
+				return known_good.rand_i32(message.size() * 8) + (uint64_t(0) << 56);
 			}
 			if (known_good.rand_float() < 0.50) {//insertion
 				if (message.size() >= max_length) continue;
 				//low 8 bits = value to insert ; next 28 bits = position to insert at ; top 8 bits = action type
-				Uint64 position = known_good.rand_i32(message.size() + 1);
-				return known_good.raw8() + (position << 8) + (Uint64(1) << 56);
+				uint64_t position = known_good.rand_i32(message.size() + 1);
+				return known_good.raw8() + (position << 8) + (uint64_t(1) << 56);
 			}
 			else {//deletion
 				if (message.size() <= min_length) continue;
-				Uint64 position = known_good.rand_i32(message.size());
-				return message[position] + (position << 8) + (Uint64(2) << 56);
+				uint64_t position = known_good.rand_i32(message.size());
+				return message[position] + (position << 8) + (uint64_t(2) << 56);
 			}
 		}
 	}
-	void apply_transform(std::vector<Uint8> &message, Transform transform) {
+	void apply_transform(std::vector<uint8_t> &message, Transform transform) {
 		//toggle bit, add byte at end, add byte at begining, remove byte at end, remove byte at begining
 		//adds or removals must include the data added or removed in addition to the action
 		switch (transform >> 56) {
@@ -493,20 +493,20 @@ public:
 			std::exit(1);
 		}
 	}
-	void apply_inverse_transform(std::vector<Uint8> &message, Transform transform) {
+	void apply_inverse_transform(std::vector<uint8_t> &message, Transform transform) {
 		switch (transform >> 56) {
 		case 0://reverse a toggle bit by doing the same thing
 			apply_transform(message, transform);
 			break;
 		case 1://reverse an insertion with a deletion
-			apply_transform(message, transform + (Uint64(1) << 56));
+			apply_transform(message, transform + (uint64_t(1) << 56));
 			break;
 		case 2://reverse a deletion with an insertion
-			apply_transform(message, transform - (Uint64(1) << 56));
+			apply_transform(message, transform - (uint64_t(1) << 56));
 			break;
 		}
 	}
-	PractRand::Uint64 hash_message(const std::vector<Uint8> &message) {
+	uint64_t hash_message(const std::vector<uint8_t> &message) {
 		base_entropy_pool->reset_entropy();
 		if (!message.empty())
 			base_entropy_pool->add_entropy_N(&message[0], message.size());
@@ -520,14 +520,14 @@ public:
 			history.pop_back();
 		}
 	}
-	int hamming_distance(const Uint8 *message1, const Uint8 *message2, int n) {
-		Uint32 sum = 0;
+	int hamming_distance(const uint8_t *message1, const uint8_t *message2, int n) {
+		uint32_t sum = 0;
 		for (int i = 0; i < n; i++) sum += PractRand::Internals::count_ones8(message1[i] ^ message2[i]);
 		return sum;
 	}
-	bool check_conflict(const std::vector<Uint8> &message) {
-		std::vector<Uint8> rewound = current_seed;
-		for (std::deque<std::pair<std::multiset<Uint64>::iterator, Transform> >::iterator it = history.begin(); it != history.end(); it++) {
+	bool check_conflict(const std::vector<uint8_t> &message) {
+		std::vector<uint8_t> rewound = current_seed;
+		for (std::deque<std::pair<std::multiset<uint64_t>::iterator, Transform> >::iterator it = history.begin(); it != history.end(); it++) {
 			//if (message.size() == rewound.size() && !std::memcmp(&message[0], &rewound[0], message.size())) {
 			if (message.size() == rewound.size() && !hamming_distance(&message[0], &rewound[0], message.size())) {
 				return true;
@@ -539,23 +539,23 @@ public:
 	void evolve_seed() {
 		while (true) {
 			Transform t = pick_random_transform(current_seed);
-			std::vector<Uint8> new_seed = current_seed;
+			std::vector<uint8_t> new_seed = current_seed;
 			apply_transform(new_seed, t);
-			Uint64 hash = hash_message(new_seed);
-			std::pair<std::multiset<Uint64>::iterator, std::multiset<Uint64>::iterator> sitr = unordered_history.equal_range(hash);
+			uint64_t hash = hash_message(new_seed);
+			std::pair<std::multiset<uint64_t>::iterator, std::multiset<uint64_t>::iterator> sitr = unordered_history.equal_range(hash);
 			if (sitr.first == sitr.second || !check_conflict(new_seed)) {//no conflicts
 				current_seed.swap(new_seed);
-				std::multiset<Uint64>::iterator it;
+				std::multiset<uint64_t>::iterator it;
 				if (sitr.first == unordered_history.end()) it = unordered_history.insert(hash);
 				else it = unordered_history.insert(--sitr.first, hash);
-				history.push_front(std::pair<std::multiset<Uint64>::iterator, Transform>(it, t));
+				history.push_front(std::pair<std::multiset<uint64_t>::iterator, Transform>(it, t));
 				check_history_length();
 				return;
 			}
 		}
 	}
-	PractRand::Uint64 raw64() {
-		PractRand::Uint64 rv = hash_message(current_seed);
+	uint64_t raw64() {
+		uint64_t rv = hash_message(current_seed);
 		evolve_seed();
 		return rv;
 	}

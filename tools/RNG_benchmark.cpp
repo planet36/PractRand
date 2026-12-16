@@ -51,7 +51,7 @@ double benchmark_seeding(/*PractRand::RNGs::vRNG *rng*/) {
 	int clock1, clock2;
 	while ((clock1 = clock()) == clock0) ;
 
-	Uint64 sum = 0;
+	uint64_t sum = 0;
 	int j = 0;
 	do {
 		rng->seed(known_fast.raw64());
@@ -152,10 +152,10 @@ union DataBlock {
 		SIZE_L2 = 10,
 		SIZE = 1<<SIZE_L2
 	};
-	Uint8  as8 [SIZE  ];
-	Uint16 as16[SIZE/2];
-	Uint32 as32[SIZE/4];
-	Uint64 as64[SIZE/8];
+	uint8_t  as8 [SIZE  ];
+	uint16_t as16[SIZE/2];
+	uint32_t as32[SIZE/4];
+	uint64_t as64[SIZE/8];
 };
 #define DECLARE_EP_BENCH_FUNC(bits) double benchmark_entropy_pool_ ## bits (PractRand::RNGs::vRNG &entropy_pool, DataBlock *data) {\
 	enum {NUM_CLOCKS_TO_TEST = int(CLOCKS_PER_SEC * .15) + 1};\
@@ -171,7 +171,7 @@ union DataBlock {
 	double amount = j / 1024.0;\
 	double rate = amount / delta;\
 	entropy_pool.flush_buffers();\
-	Uint64 a = entropy_pool.raw64() & entropy_pool.raw64();\
+	uint64_t a = entropy_pool.raw64() & entropy_pool.raw64();\
 	if (a == 0) printf("unlikely!");\
 	return rate;\
 }
@@ -193,7 +193,7 @@ double benchmark_entropy_pool_N (PractRand::RNGs::vRNG &entropy_pool, DataBlock 
 	double amount = j / 1024.0;
 	double rate = amount / delta;
 	entropy_pool.flush_buffers();
-	Uint64 a = entropy_pool.raw64() & entropy_pool.raw64();
+	uint64_t a = entropy_pool.raw64() & entropy_pool.raw64();
 	if (a == 0) printf("unlikely!");
 	return rate;
 }
@@ -201,7 +201,7 @@ void benchmark_random_access_rngs() {
 	enum {NUM_CLOCKS_TO_TEST = int(CLOCKS_PER_SEC * .15) + 1};
 	RNGs::Polymorphic::isaac64x256 rng(PractRand::SEED_AUTO);
 	DataBlock data;
-	for (unsigned int i = 0; i < DataBlock::SIZE / sizeof(Uint64); i++) data.as64[i] = rng.raw64();
+	for (unsigned int i = 0; i < DataBlock::SIZE / sizeof(uint64_t); i++) data.as64[i] = rng.raw64();
 	RNGs::Polymorphic::arbee poly_arbee;
 	RNGs::Polymorphic::sha2_based_pool sha2_based;
 #define POLYPERF(a) {printf("  %s\n", a.get_name().c_str() ); printf("    add_entropy8  :%6.1f MB/s\n    add_entropy16 :%6.1f MB/s\n    add_entropy32 :%6.1f MB/s\n    add_entropy64 :%6.1f MB/s\n    add_entropy_N :%6.1f MB/s\n", benchmark_entropy_pool_8(a, &data), benchmark_entropy_pool_16(a, &data), benchmark_entropy_pool_32(a, &data), benchmark_entropy_pool_64(a, &data), benchmark_entropy_pool_N(a, &data));}
@@ -212,7 +212,7 @@ void benchmark_entropy_pool_input() {
 	enum {NUM_CLOCKS_TO_TEST = int(CLOCKS_PER_SEC * .15) + 1};
 	RNGs::Polymorphic::isaac64x256 rng(PractRand::SEED_AUTO);
 	DataBlock data;
-	for (unsigned int i = 0; i < DataBlock::SIZE / sizeof(Uint64); i++) data.as64[i] = rng.raw64();
+	for (unsigned int i = 0; i < DataBlock::SIZE / sizeof(uint64_t); i++) data.as64[i] = rng.raw64();
 	RNGs::Polymorphic::arbee poly_arbee;
 	RNGs::Polymorphic::sha2_based_pool sha2_based;
 #define POLYPERF(a) {printf("  %s\n", a.get_name().c_str() ); printf("    add_entropy8  :%6.1f MB/s\n    add_entropy16 :%6.1f MB/s\n    add_entropy32 :%6.1f MB/s\n    add_entropy64 :%6.1f MB/s\n    add_entropy_N :%6.1f MB/s\n", benchmark_entropy_pool_8(a, &data), benchmark_entropy_pool_16(a, &data), benchmark_entropy_pool_32(a, &data), benchmark_entropy_pool_64(a, &data), benchmark_entropy_pool_N(a, &data));}

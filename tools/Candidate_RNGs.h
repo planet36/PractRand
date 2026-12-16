@@ -95,9 +95,9 @@ public:\
 	enum {OUTPUT_BITS = ImplementationType ::OUTPUT_BITS,FLAGS = ImplementationType ::FLAGS};\
 	polymorphic_ ## rng ## bits (PractRand::SEED_NONE_TYPE) {}\
 	polymorphic_ ## rng ## bits (PractRand::SEED_AUTO_TYPE) {autoseed();}\
-	polymorphic_ ## rng ## bits (Uint64 seed_value) {seed(seed_value);}\
+	polymorphic_ ## rng ## bits (uint64_t seed_value) {seed(seed_value);}\
 	ImplementationType implementation;\
-	Uint ## bits raw ## bits () {return implementation.raw ## bits ();}\
+	uint ## bits ## _t raw ## bits () {return implementation.raw ## bits ();}\
 	void walk_state(StateWalkingObject *walker) {implementation.walk_state(walker);}\
 	std::string get_name() const {return std::string(#rng) + #bits ;}\
 };
@@ -109,9 +109,9 @@ public:\
 	ImplementationType implementation; \
 	polymorphic_ ## rng ## bits(PractRand::SEED_NONE_TYPE) {}\
 	polymorphic_ ## rng ## bits (PractRand::SEED_AUTO_TYPE) {autoseed();}\
-	polymorphic_ ## rng ## bits (Uint64 seed_value) {implementation.seed(seed_value);}\
-	void seed(Uint64 seed_value) {implementation.seed(seed_value);}\
-	Uint ## bits raw ## bits () {return implementation.raw ## bits ();}\
+	polymorphic_ ## rng ## bits (uint64_t seed_value) {implementation.seed(seed_value);}\
+	void seed(uint64_t seed_value) {implementation.seed(seed_value);}\
+	uint ## bits ## _t raw ## bits () {return implementation.raw ## bits ();}\
 	void walk_state(StateWalkingObject *walker) {implementation.walk_state(walker);}\
 	std::string get_name() const {return std::string(#rng) + #bits ;}\
 };
@@ -163,10 +163,10 @@ public:
 		if (position > LAG1) position = 0;
 	}
 };
-class raw_ranrot_variant64 : public _RanrotVariant<Uint64,45,24,0,0,29> {public: Uint64 raw64() {return _raw_native();}};
-class raw_ranrot_variant32 : public _RanrotVariant<Uint32,45,24,0,0,13> {public: Uint32 raw32() {return _raw_native();}};
-class raw_ranrot_variant16 : public _RanrotVariant<Uint16,45,24,0,0, 5> {public: Uint16 raw16() {return _raw_native();}};
-class raw_ranrot_variant8  : public _RanrotVariant<Uint8 ,45,24,0,0, 3> {public: Uint8  raw8 () {return _raw_native();}};
+class raw_ranrot_variant64 : public _RanrotVariant<uint64_t,45,24,0,0,29> {public: uint64_t raw64() {return _raw_native();}};
+class raw_ranrot_variant32 : public _RanrotVariant<uint32_t,45,24,0,0,13> {public: uint32_t raw32() {return _raw_native();}};
+class raw_ranrot_variant16 : public _RanrotVariant<uint16_t,45,24,0,0, 5> {public: uint16_t raw16() {return _raw_native();}};
+class raw_ranrot_variant8  : public _RanrotVariant<uint8_t ,45,24,0,0, 3> {public: uint8_t  raw8 () {return _raw_native();}};
 POLYMORPHIC_CANDIDATE(ranrot_variant, 64)
 POLYMORPHIC_CANDIDATE(ranrot_variant, 32)
 POLYMORPHIC_CANDIDATE(ranrot_variant, 16)
@@ -417,12 +417,12 @@ public:
 		c = old;
 		return a;//*/
 		/*
-		Uint64 tmp; // some portability problems, and speed is... adequate but not get, and it's both small and irreversible... but adequate for some purposes at 64 bit, and it's literally one register of state, two opcodes of execution, there's advantages to that sometimes
+		uint64_t tmp; // some portability problems, and speed is... adequate but not get, and it's both small and irreversible... but adequate for some purposes at 64 bit, and it's literally one register of state, two opcodes of execution, there's advantages to that sometimes
 		a = _wide_multiply(a, K, &tmp);
 		a ^= old;
 		return a;//*/
 		/*
-		Uint64 tmp; // some porttability problems again, but now it has quality
+		uint64_t tmp; // some porttability problems again, but now it has quality
 		old = _wide_multiply(a, K, &tmp);
 		a = b ^ tmp;
 		b = old;
@@ -463,10 +463,10 @@ public:
 		c |= 1;
 	}
 };
-class raw_VeryFast64 : public _VeryFast<Uint64,29,9,3> {public: Uint64 raw64() {return _raw_native();}};//why are these so slow in the Light-Weight performance tests?
-class raw_VeryFast32 : public _VeryFast<Uint32,13,7,3> {public: Uint32 raw32() {return _raw_native();}};
-class raw_VeryFast16 : public _VeryFast<Uint16, 7,3,2> {public: Uint16 raw16() {return _raw_native();}};
-class raw_VeryFast8  : public _VeryFast<Uint8 , 3,2,2> {public: Uint8  raw8 () {return _raw_native();}};
+class raw_VeryFast64 : public _VeryFast<uint64_t,29,9,3> {public: uint64_t raw64() {return _raw_native();}};//why are these so slow in the Light-Weight performance tests?
+class raw_VeryFast32 : public _VeryFast<uint32_t,13,7,3> {public: uint32_t raw32() {return _raw_native();}};
+class raw_VeryFast16 : public _VeryFast<uint16_t, 7,3,2> {public: uint16_t raw16() {return _raw_native();}};
+class raw_VeryFast8  : public _VeryFast<uint8_t , 3,2,2> {public: uint8_t  raw8 () {return _raw_native();}};
 POLYMORPHIC_CANDIDATE(VeryFast, 64)
 POLYMORPHIC_CANDIDATE(VeryFast, 32)
 POLYMORPHIC_CANDIDATE(VeryFast, 16)
@@ -674,7 +674,7 @@ public:
 		//		sum:64nc:19..24					195				194							191												.
 		return a;
 	}
-	void _seed(Uint64 s) {enum { SEEDING_ROUNDS = (OUTPUT_BITS == 64) ? 24 : ((OUTPUT_BITS == 32) ? 24 : ((OUTPUT_BITS == 16) ? 16 : ((OUTPUT_BITS == 8) ? 12 : -1))) };
+	void _seed(uint64_t s) {enum { SEEDING_ROUNDS = (OUTPUT_BITS == 64) ? 24 : ((OUTPUT_BITS == 32) ? 24 : ((OUTPUT_BITS == 16) ? 16 : ((OUTPUT_BITS == 8) ? 12 : -1))) };
 		//16 bit: 9/10/12/16
 		//32 bit: 15/18/21/24
 		//64 bit: ?
@@ -699,54 +699,54 @@ public:
 	32 bit: 25,8,3
 	64 bit: 25,12,3
 */
-class raw_sfc_alternative8  : public _sfc_alternative<Uint8 , 3, 2,1> { public: Uint8  raw8() {return _raw_native();} void seed(Uint64 s) {_seed(s);};};
-class raw_sfc_alternative16 : public _sfc_alternative<Uint16, 7, 3,2> {public: Uint16 raw16() {return _raw_native();} void seed(Uint64 s) {_seed(s);};};
-class raw_sfc_alternative32 : public _sfc_alternative<Uint32,25, 8,3> {public: Uint32 raw32() {return _raw_native();} void seed(Uint64 s) {_seed(s);};};
-class raw_sfc_alternative64 : public _sfc_alternative<Uint64,25,12,3>{public: Uint64 raw64() {return _raw_native();} void seed(Uint64 s) {_seed(s);};};
+class raw_sfc_alternative8  : public _sfc_alternative<uint8_t , 3, 2,1> { public: uint8_t  raw8() {return _raw_native();} void seed(uint64_t s) {_seed(s);};};
+class raw_sfc_alternative16 : public _sfc_alternative<uint16_t, 7, 3,2> {public: uint16_t raw16() {return _raw_native();} void seed(uint64_t s) {_seed(s);};};
+class raw_sfc_alternative32 : public _sfc_alternative<uint32_t,25, 8,3> {public: uint32_t raw32() {return _raw_native();} void seed(uint64_t s) {_seed(s);};};
+class raw_sfc_alternative64 : public _sfc_alternative<uint64_t,25,12,3>{public: uint64_t raw64() {return _raw_native();} void seed(uint64_t s) {_seed(s);};};
 SEEDED_POLYMORPHIC_CANDIDATE(sfc_alternative, 64)
 SEEDED_POLYMORPHIC_CANDIDATE(sfc_alternative, 32)
 SEEDED_POLYMORPHIC_CANDIDATE(sfc_alternative, 16)
 SEEDED_POLYMORPHIC_CANDIDATE(sfc_alternative, 8)
 
 /*#include <intrin.h>
-static Uint32 bswap32a(Uint32 v) {v = (v << 16) | (v >> 16); v = ((v & 0xff00ff00) >> 8) | ((v & 0x00ff00ff) << 8); return v;}
-static Uint32 bswap32b(Uint32 v) {union {Uint32 whole; Uint8 parts[4];};whole=v; parts[0]^=parts[3];parts[3]^=parts[0];parts[0]^=parts[3]; parts[1]^=parts[2];parts[2]^=parts[1];parts[1]^=parts[2]; return whole;}
-static Uint32 bswap32c(Uint32 v) {union {Uint32 whole; Uint8 parts[4];};whole=v; Uint8 tmp=parts[0];parts[0]=parts[3];parts[3]=tmp; tmp=parts[1];parts[1]=parts[2];parts[2]=tmp; return whole;}
-static Uint32 bswap32d(Uint32 v) {return _byteswap_ulong(v);}
-static Uint32 bswap32e(Uint32 v) {__asm {mov eax, v} __asm {bswap eax}}*/
+static uint32_t bswap32a(uint32_t v) {v = (v << 16) | (v >> 16); v = ((v & 0xff00ff00) >> 8) | ((v & 0x00ff00ff) << 8); return v;}
+static uint32_t bswap32b(uint32_t v) {union {uint32_t whole; uint8_t parts[4];};whole=v; parts[0]^=parts[3];parts[3]^=parts[0];parts[0]^=parts[3]; parts[1]^=parts[2];parts[2]^=parts[1];parts[1]^=parts[2]; return whole;}
+static uint32_t bswap32c(uint32_t v) {union {uint32_t whole; uint8_t parts[4];};whole=v; uint8_t tmp=parts[0];parts[0]=parts[3];parts[3]=tmp; tmp=parts[1];parts[1]=parts[2];parts[2]=tmp; return whole;}
+static uint32_t bswap32d(uint32_t v) {return _byteswap_ulong(v);}
+static uint32_t bswap32e(uint32_t v) {__asm {mov eax, v} __asm {bswap eax}}*/
 
 
-/*static Uint64 bswap64a(Uint64 v) {v = (v << 32) | (v >> 32); v = ((v & 0xff00ff00ff00ff00) >> 8) | ((v & 0x00ff00ff00ff00ff) << 8); v = ((v & 0xffff0000ffff0000) >> 16) | ((v & 0x0000ffff0000ffff) << 16); return v;}
-static Uint64 bswap64b(Uint64 v) {
-	union {Uint64 whole; Uint8 parts[8];};whole=v;
+/*static uint64_t bswap64a(uint64_t v) {v = (v << 32) | (v >> 32); v = ((v & 0xff00ff00ff00ff00) >> 8) | ((v & 0x00ff00ff00ff00ff) << 8); v = ((v & 0xffff0000ffff0000) >> 16) | ((v & 0x0000ffff0000ffff) << 16); return v;}
+static uint64_t bswap64b(uint64_t v) {
+	union {uint64_t whole; uint8_t parts[8];};whole=v;
 	parts[0]^=parts[7];parts[7]^=parts[0];parts[0]^=parts[7];
 	parts[1]^=parts[6];parts[6]^=parts[1];parts[1]^=parts[6];
 	parts[2]^=parts[5];parts[5]^=parts[2];parts[2]^=parts[5];
 	parts[3]^=parts[4];parts[4]^=parts[3];parts[3]^=parts[4];
 	return whole;
 }
-static Uint64 bswap64c(Uint64 v) {
-	union {Uint64 whole; Uint8 parts[8];};whole=v;
-	Uint8 tmp=parts[0];parts[0]=parts[7];parts[7]=tmp;
+static uint64_t bswap64c(uint64_t v) {
+	union {uint64_t whole; uint8_t parts[8];};whole=v;
+	uint8_t tmp=parts[0];parts[0]=parts[7];parts[7]=tmp;
 	tmp=parts[1];parts[1]=parts[6];parts[6]=tmp;
 	tmp=parts[2];parts[2]=parts[5];parts[5]=tmp;
 	tmp=parts[3];parts[3]=parts[4];parts[4]=tmp;
 	return whole;
 }
-static Uint64 bswap64d(Uint64 v) {return __builtin_bswap64(v);}
-static Uint64 bswap64e(Uint64 v) {
+static uint64_t bswap64d(uint64_t v) {return __builtin_bswap64(v);}
+static uint64_t bswap64e(uint64_t v) {
 	__asm__("bswap %0" : "+r" (v) : "0" (v) );
 	return v;
 }//*/
 
 
-template<typename Word, int rotate_bits, Uint64 K_>
+template<typename Word, int rotate_bits, uint64_t K_>
 class _mcx {
 	//Word a, b, c, d, e, f, g, h, i;
-	//Uint64 a64, b64, c64;
-	Uint32 state_0, state_1, state_2, state_3;
-	Uint32 lfsr_0, lfsr_1, lfsr_01;
-	Uint32 cycle;
+	//uint64_t a64, b64, c64;
+	uint32_t state_0, state_1, state_2, state_3;
+	uint32_t lfsr_0, lfsr_1, lfsr_01;
+	uint32_t cycle;
 public:
 	enum {
 		OUTPUT_TYPE = PractRand::RNGs::OUTPUT_TYPES::NORMAL_1,
@@ -756,12 +756,12 @@ public:
 	Word rotate(Word value, int bits) {return (value << bits) | (value >> (OUTPUT_BITS - bits));}
 	Word lfsr(Word n, Word m) {return (n >> 1) ^ (-(n & 1) & m);}
 	Word _raw_native() {
-		Uint32 save = state_0 ^ (state_0 << 13);
+		uint32_t save = state_0 ^ (state_0 << 13);
 		state_0 = state_1;
 		state_1 = state_2;
 		state_2 = state_3;
 		state_3 = state_3 ^ (state_3 >> 17) ^ (save ^ (save >> 7));//*/
-		/*Uint32 save = state_0;
+		/*uint32_t save = state_0;
 		state_0 = state_1;
 		state_1 = state_2 ^ (state_2 >> 7);
 		state_2 = state_3 ^ (state_3 << 13);
@@ -781,7 +781,7 @@ public:
 		//b = c + (c << SHIFT3);//1 TB
 		//c = old + rotate(c,SHIFT1);//important!
 		//return old;
-		/*Uint64 rv;
+		/*uint64_t rv;
 		asm (
 			"lea (%1, %2), %0\n"
 			"mov %2, %1\n"
@@ -794,7 +794,7 @@ public:
 			://clobbers
 		);*/
 		//return rv;//*/
-		/*Uint64 rv;
+		/*uint64_t rv;
 		asm (
 			"mov    0(%%rdi), %%rax \n"
 			"mov    8(%%rdi), %%rbx \n"
@@ -819,16 +819,16 @@ public:
 		);
 		return rv;//*/
 
-//	printf("%8x%8x\n", Uint32(Candidates::bswap64e(0x123456789abcdefull)>>32), Uint32(Candidates::bswap64e(0x123456789abcdefull)));
-		/*Uint64 x = b;
+//	printf("%8x%8x\n", uint32_t(Candidates::bswap64e(0x123456789abcdefull)>>32), uint32_t(Candidates::bswap64e(0x123456789abcdefull)));
+		/*uint64_t x = b;
 		x *= K;
-		Uint32 old_a = a;
+		uint32_t old_a = a;
 		a += K;
 		b += old_a + (a < K);
-		x = Uint32(x) ^ Uint32(x >> 32) ^ old_a;
+		x = uint32_t(x) ^ uint32_t(x >> 32) ^ old_a;
 		x *= K;
-		return Uint32(x) + Uint32(x >> 32) + old_a;*/
-		//Uint64 rv;
+		return uint32_t(x) + uint32_t(x >> 32) + old_a;*/
+		//uint64_t rv;
 		/*asm volatile (
 			"mov    8(%%rdi), %%rax \n"
 			"movabs $0x6595a395a1ec531b, %%rcx \n"
@@ -873,16 +873,16 @@ public:
 		walker->handle(cycle);
 	}
 };
-//class raw_mcx16 : public _mcx<Uint16, 7,0x6595a395a1ec531b> {public: Uint16 raw16() {return _raw_native();}};
-class raw_mcx32 : public _mcx<Uint32,13,0x6595a395a1ec531b> {public: Uint32 raw32() {return _raw_native();}};
-//class raw_mcx64 : public _mcx<Uint64,27,0x6595a395a1ec531b> {public: Uint64 raw64() {return _raw_native();}};
+//class raw_mcx16 : public _mcx<uint16_t, 7,0x6595a395a1ec531b> {public: uint16_t raw16() {return _raw_native();}};
+class raw_mcx32 : public _mcx<uint32_t,13,0x6595a395a1ec531b> {public: uint32_t raw32() {return _raw_native();}};
+//class raw_mcx64 : public _mcx<uint64_t,27,0x6595a395a1ec531b> {public: uint64_t raw64() {return _raw_native();}};
 //POLYMORPHIC_CANDIDATE(mcx, 16)
 POLYMORPHIC_CANDIDATE(mcx, 32)
 //POLYMORPHIC_CANDIDATE(mcx, 64)
 
 class raw_siphash {
 public:
-	typedef Uint64 Word;
+	typedef uint64_t Word;
 	enum {
 		OUTPUT_TYPE = PractRand::RNGs::OUTPUT_TYPES::NORMAL_1,
 		OUTPUT_BITS = sizeof(Word)* 8,
@@ -1003,7 +1003,7 @@ public:
 		tmp << "SipHash" << (8 * sizeof(Word)) << "-" << ROUNDS_PER_INPUT << "-" << EXTRA_ROUNDS << "-" << ROUNDS_PER_OUTPUT;
 		return tmp.str();
 	}
-	void seed64(Uint64 seed) {
+	void seed64(uint64_t seed) {
 		SipHash hasher;
 		hasher.initstate();
 		hasher.feed_in_word(seed);
@@ -1028,9 +1028,9 @@ public:
 	enum { OUTPUT_BITS = ImplementationType::OUTPUT_BITS, FLAGS = ImplementationType::FLAGS };
 	polymorphic_siphash(PractRand::SEED_NONE_TYPE) {}
 	polymorphic_siphash(PractRand::SEED_AUTO_TYPE) { autoseed(); }
-	polymorphic_siphash(Uint64 seed_value) { seed(seed_value); }
+	polymorphic_siphash(uint64_t seed_value) { seed(seed_value); }
 	ImplementationType implementation;
-	Uint64 raw64() { return implementation.raw64(); }
+	uint64_t raw64() { return implementation.raw64(); }
 	void walk_state(StateWalkingObject *walker) { implementation.walk_state(walker); }
 	std::string get_name() const { return implementation.get_name(); }
 };

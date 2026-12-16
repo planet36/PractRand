@@ -13,8 +13,8 @@ namespace PractRand {
 	namespace RNGs {
 		namespace Polymorphic {
 			namespace NotRecommended {
-				Uint16 mmr16::raw16() {
-					Uint16 old = a;
+				uint16_t mmr16::raw16() {
+					uint16_t old = a;
 					a = b * 0x69ad;
 					b = rotate16(b, 7) ^ c;
 					c = rotate16(c, 5) + old;
@@ -26,8 +26,8 @@ namespace PractRand {
 					walker->handle(b);
 					walker->handle(c);
 				}
-				Uint32 mmr32::raw32() {
-					Uint32 old = a;
+				uint32_t mmr32::raw32() {
+					uint32_t old = a;
 					a = b * 0xAC4969AD;
 					b = rotate16(b, 13) ^ c;
 					c = rotate16(c, 9) + old;
@@ -40,10 +40,10 @@ namespace PractRand {
 					walker->handle(c);
 				}
 
-				Uint16 garthy16::raw16() {
+				uint16_t garthy16::raw16() {
 					if (!counter) scale += 2;
 					scale += 2;
-					Uint16 temp = value * scale;
+					uint16_t temp = value * scale;
 					value += ((temp << 7) | (temp >> 9)) ^ counter++;
 					return value;
 				}
@@ -52,10 +52,10 @@ namespace PractRand {
 					walker->handle(value); walker->handle(counter); walker->handle(scale);
 					scale |= 1;
 				}
-				Uint32 garthy32::raw32() {
+				uint32_t garthy32::raw32() {
 					if (!counter) scale += 2;
 					scale += 2;
-					Uint32 temp = value * scale;
+					uint32_t temp = value * scale;
 					value += ((temp << 13) | (temp >> 19)) ^ counter++;
 					return value;
 				}
@@ -65,9 +65,9 @@ namespace PractRand {
 					scale |= 1;
 				}
 
-				Uint16 binarymult16::raw16() {
+				uint16_t binarymult16::raw16() {
 					//with Bays-Durham shuffle (size 16) fails @ 32 GB
-					Uint16 old = a;
+					uint16_t old = a;
 					a = b * (c | 1);
 					b = c ^ (old >> 7);
 					c ^= old + d++;
@@ -77,8 +77,8 @@ namespace PractRand {
 				void binarymult16::walk_state(StateWalkingObject *walker) {
 					walker->handle(a); walker->handle(b); walker->handle(c); walker->handle(d);
 				}
-				Uint32 binarymult32::raw32() {
-					Uint32 old = a;
+				uint32_t binarymult32::raw32() {
+					uint32_t old = a;
 					a = b * (c | 1);
 					b = c ^ (old >> 13);
 					c ^= old + d++;
@@ -89,11 +89,11 @@ namespace PractRand {
 					walker->handle(a); walker->handle(b); walker->handle(c); walker->handle(d);
 				}
 
-				Uint16 rxmult16::raw16() {
+				uint16_t rxmult16::raw16() {
 					if (!a) { c++; if (!c) { c = 1; d += 2; } }
 					a = a * 0x9ad + d;
 					b = (((b << 7) | (b >> 9)) + a) ^ c;
-					Uint16 tmp = b * 5245;
+					uint16_t tmp = b * 5245;
 					tmp ^= tmp >> 8;
 					return tmp + a;
 				}
@@ -103,8 +103,8 @@ namespace PractRand {
 					d |= 1;
 				}
 
-				Uint64 multish2x64::raw64() {
-					Uint64 old = ~a;
+				uint64_t multish2x64::raw64() {
+					uint64_t old = ~a;
 					a = (a * 0xa536c4b9) + b;
 					b += (old << 21) | (old >> 43);
 					return old;
@@ -113,8 +113,8 @@ namespace PractRand {
 				void multish2x64::walk_state(StateWalkingObject *walker) {
 					walker->handle(a); walker->handle(b);
 				}
-				Uint32 multish3x32::raw32() {
-					Uint32 old = a;
+				uint32_t multish3x32::raw32() {
+					uint32_t old = a;
 					a = (b * 0xa536c4b9) + c++;
 					b = ((b << 7) | (b >> 25)) + old;
 					return old;
@@ -123,8 +123,8 @@ namespace PractRand {
 				void multish3x32::walk_state(StateWalkingObject *walker) {
 					walker->handle(a); walker->handle(b); walker->handle(c);
 				}
-				Uint16 multish4x16::raw16() {
-					Uint16 old = a;
+				uint16_t multish4x16::raw16() {
+					uint16_t old = a;
 					if (!c++) d++;
 					a = (b^d) * 0x96b9 + c;
 					b = ((b << 5) | (b >> 11)) ^ old;
@@ -135,8 +135,8 @@ namespace PractRand {
 					walker->handle(a); walker->handle(b); walker->handle(c); walker->handle(d);
 				}
 
-				Uint16 mwrca16::raw16() {
-					Uint16 old = a * 0xa395;
+				uint16_t mwrca16::raw16() {
+					uint16_t old = a * 0xa395;
 					a ^= rotate16(b, 8);
 					b = old;
 					return a + b;
@@ -146,8 +146,8 @@ namespace PractRand {
 					walker->handle(a);
 					walker->handle(b);
 				}
-				Uint32 mwrca32::raw32() {
-					Uint32 old = a * 0x5925a395;
+				uint32_t mwrca32::raw32() {
+					uint32_t old = a * 0x5925a395;
 					a ^= rotate32(b, 16);
 					b = old;
 					return a + b;
@@ -157,8 +157,8 @@ namespace PractRand {
 					walker->handle(a);
 					walker->handle(b);
 				}
-				Uint64 mwrca64::raw64() {
-					Uint64 old = a * 0x5925a395864b139dull;
+				uint64_t mwrca64::raw64() {
+					uint64_t old = a * 0x5925a395864b139dull;
 					a ^= rotate64(b, 32);
 					b = old;
 					return a + b;
@@ -169,8 +169,8 @@ namespace PractRand {
 					walker->handle(b);
 				}
 
-				Uint16 mwrcc16::raw16() {
-					Uint16 old = a * 0xa395;
+				uint16_t mwrcc16::raw16() {
+					uint16_t old = a * 0xa395;
 					a += counter++;
 					a ^= rotate16(b, 8);
 					b = old;
@@ -182,8 +182,8 @@ namespace PractRand {
 					walker->handle(b);
 					walker->handle(counter);
 				}
-				Uint32 mwrcc32::raw32() {
-					Uint32 old = a * 0x5925a395;
+				uint32_t mwrcc32::raw32() {
+					uint32_t old = a * 0x5925a395;
 					a += counter++;
 					a ^= rotate32(b, 16);
 					b = old;
@@ -196,8 +196,8 @@ namespace PractRand {
 					walker->handle(counter);
 				}
 
-				Uint16 mwrcca16::raw16() {
-					Uint16 old = a * 0xa395;
+				uint16_t mwrcca16::raw16() {
+					uint16_t old = a * 0xa395;
 					a += counter++;
 					a ^= rotate16(b, 8);
 					b = old;
@@ -209,8 +209,8 @@ namespace PractRand {
 					walker->handle(b);
 					walker->handle(counter);
 				}
-				Uint32 mwrcca32::raw32() {
-					Uint32 old = a * 0x5925a395;
+				uint32_t mwrcca32::raw32() {
+					uint32_t old = a * 0x5925a395;
 					a += counter++;
 					a ^= rotate32(b, 16);
 					b = old;
@@ -222,8 +222,8 @@ namespace PractRand {
 					walker->handle(b);
 					walker->handle(counter);
 				}
-				Uint64 mwrcca64::raw64() {
-					Uint64 old = a * 0x5925a395864b139dull;
+				uint64_t mwrcca64::raw64() {
+					uint64_t old = a * 0x5925a395864b139dull;
 					a += counter++;
 					a ^= rotate64(b, 32);
 					b = old;
@@ -236,8 +236,8 @@ namespace PractRand {
 					walker->handle(counter);
 				}
 
-				Uint16 old_mwlac16::raw16() {
-					Uint16 oa;
+				uint16_t old_mwlac16::raw16() {
+					uint16_t oa;
 					oa = a;
 					a = (b * 0x9785) ^ (a >> 7);
 					b = c + (oa >> 2);
@@ -249,8 +249,8 @@ namespace PractRand {
 				void old_mwlac16::walk_state(StateWalkingObject *walker) {
 					walker->handle(a); walker->handle(b); walker->handle(c); walker->handle(d);
 				}
-				Uint16 mwlac_varA::raw16() {
-					Uint16 oa;
+				uint16_t mwlac_varA::raw16() {
+					uint16_t oa;
 					oa = a * 0x9785;//   1001011110000101
 					a = b ^ rotate16(a, 7);
 					b += c;
@@ -261,8 +261,8 @@ namespace PractRand {
 				void mwlac_varA::walk_state(StateWalkingObject *walker) {
 					walker->handle(a); walker->handle(b); walker->handle(c);
 				}
-				Uint16 mwlac_varB::raw16() {
-					Uint16 oa;
+				uint16_t mwlac_varB::raw16() {
+					uint16_t oa;
 					oa = a * 0x9785;//   1001011110000101
 					b = rotate(b, 13);
 					a = b ^ rotate16(a, 7);
@@ -274,7 +274,7 @@ namespace PractRand {
 				void mwlac_varB::walk_state(StateWalkingObject *walker) {
 					walker->handle(a); walker->handle(b); walker->handle(c);
 				}
-				Uint16 mwlac_varC::raw16() {
+				uint16_t mwlac_varC::raw16() {
 					a *= 0x9785;//   1001011110000101
 					b = rotate16(b, 5);
 					c = rotate16(c, 13);
@@ -287,7 +287,7 @@ namespace PractRand {
 				void mwlac_varC::walk_state(StateWalkingObject *walker) {
 					walker->handle(a); walker->handle(b); walker->handle(c);
 				}
-				Uint16 mwlac_varD::raw16() {
+				uint16_t mwlac_varD::raw16() {
 					a += b;
 					b -= c;
 					c += a;
@@ -300,7 +300,7 @@ namespace PractRand {
 				void mwlac_varD::walk_state(StateWalkingObject *walker) {
 					walker->handle(a); walker->handle(b); walker->handle(c);
 				}
-				Uint16 mwlac_varE::raw16() {
+				uint16_t mwlac_varE::raw16() {
 					c ^= a;
 					a += b;
 					b -= c;
@@ -315,14 +315,14 @@ namespace PractRand {
 				void mwlac_varE::walk_state(StateWalkingObject *walker) {
 					walker->handle(a); walker->handle(b); walker->handle(c);
 				}
-				Uint16 mwlac_varF::raw16() {
+				uint16_t mwlac_varF::raw16() {
 					a += b;
 					b ^= c;
 					c += a;
 					a = rotate16(a, 7);
 					b = rotate16(b, 5);
 					c *= 0x9785;//   1001011110000101
-					Uint16 tmp = a;
+					uint16_t tmp = a;
 					a = b; b = c; c = tmp;
 					return a;
 				}
@@ -331,22 +331,22 @@ namespace PractRand {
 					walker->handle(a); walker->handle(b); walker->handle(c);
 				}
 
-				Uint32 mwc64x::raw32() {
-					Uint32 c = state >> 32;
-					Uint32 x = Uint32(state);
-					state = x * Uint64(4294883355U) + c;
+				uint32_t mwc64x::raw32() {
+					uint32_t c = state >> 32;
+					uint32_t x = uint32_t(state);
+					state = x * uint64_t(4294883355U) + c;
 					return x ^ c;
 				}
 				std::string mwc64x::get_name() const { return "mwc64x"; }
 				void mwc64x::walk_state(StateWalkingObject *walker) {
 					walker->handle(state);
 				}
-				Uint64 cxm64_varqual::raw64() {
-					const Uint64 K = 0x6595a395a1ec531b;
-					Uint64 tmp = high >> 32;
+				uint64_t cxm64_varqual::raw64() {
+					const uint64_t K = 0x6595a395a1ec531b;
+					uint64_t tmp = high >> 32;
 					low += K;
 					high += K + ((low < K) ? 1 : 0);
-					tmp ^= high ^ 0;//(Uint64)this;
+					tmp ^= high ^ 0;//(uint64_t)this;
 					for (int i = 1; i < num_mult; i++) {
 						tmp *= K;
 						tmp ^= tmp >> 32;
@@ -366,7 +366,7 @@ namespace PractRand {
 				}
 
 
-				Uint32 mo_Cmfr32::raw32() {
+				uint32_t mo_Cmfr32::raw32() {
 					state = ~(2911329625u * state); state = rotate32(state, 17);
 					return state;
 				}
@@ -374,7 +374,7 @@ namespace PractRand {
 				void mo_Cmfr32::walk_state(StateWalkingObject *walker) {
 					walker->handle(state);
 				}
-				Uint32 mo_Cmr32::raw32() {
+				uint32_t mo_Cmr32::raw32() {
 					state = 4031235431u * state; state = rotate32(state, 15);
 					return state;
 				}
@@ -382,17 +382,17 @@ namespace PractRand {
 				void mo_Cmr32::walk_state(StateWalkingObject *walker) {
 					walker->handle(state);
 				}
-				Uint32 mo_Cmr32of64::raw32() {
+				uint32_t mo_Cmr32of64::raw32() {
 					state = 38217494031235431ull * state; state = rotate64(state, 37);
-					return Uint32(state);
+					return uint32_t(state);
 				}
 				std::string mo_Cmr32of64::get_name() const { return "mo_Cmr32of64"; }
 				void mo_Cmr32of64::walk_state(StateWalkingObject *walker) {
 					walker->handle(state);
 				}
 
-				Uint32 murmlac32::raw32() {
-					Uint32 tmp = state1;
+				uint32_t murmlac32::raw32() {
+					uint32_t tmp = state1;
 					for (int i = 0; i < rounds; i++) {
 						tmp *= 4031235431u;
 						tmp ^= tmp >> 16;
@@ -410,8 +410,8 @@ namespace PractRand {
 					walker->handle(state1); walker->handle(state2);
 				}
 
-				Uint64 mulcr64::raw64() {
-					Uint64 rv = a * count;
+				uint64_t mulcr64::raw64() {
+					uint64_t rv = a * count;
 					a = rotate64(a, 24) + b;
 					count += 2;
 					b = rotate64(b, 37) ^ rv;
@@ -424,8 +424,8 @@ namespace PractRand {
 					walker->handle(count);
 					count |= 1;
 				}
-				Uint32 mulcr32::raw32() {
-					Uint32 rv = a * 2911329625u;
+				uint32_t mulcr32::raw32() {
+					uint32_t rv = a * 2911329625u;
 					a = b ^ count++;
 					b = rotate32(b, 11) + rv;
 					return rv;
@@ -436,8 +436,8 @@ namespace PractRand {
 					walker->handle(b);
 					walker->handle(count);
 				}
-				Uint16 mulcr16::raw16() {
-					Uint16 rv = a * 2911329625u;
+				uint16_t mulcr16::raw16() {
+					uint16_t rv = a * 2911329625u;
 					a = b ^ count++;
 					b = rotate16(b, 6) + rv;
 					return rv;
@@ -449,8 +449,8 @@ namespace PractRand {
 					walker->handle(count);
 				}
 
-				Uint8 mulcrax8::raw8() {
-					Uint8 rv = a * count_low;
+				uint8_t mulcrax8::raw8() {
+					uint8_t rv = a * count_low;
 					a = b ^ count_high;
 					b = rotate8(b, 3) + rv;
 					count_low += 2;
@@ -469,8 +469,8 @@ namespace PractRand {
 					count_low |= 1;
 					if (!count_high) count_high = 1;
 				}
-				Uint16 mulcrax16::raw16() {
-					Uint16 rv = a * count_low;
+				uint16_t mulcrax16::raw16() {
+					uint16_t rv = a * count_low;
 					a = b ^ count_high;
 					b = rotate16(b, 5) + rv;
 					count_low += 2;
@@ -489,8 +489,8 @@ namespace PractRand {
 					count_low |= 1;
 					if (!count_high) count_high = 1;
 				}
-				Uint32 mulcrax32::raw32() {
-					Uint32 rv = a * count_low;
+				uint32_t mulcrax32::raw32() {
+					uint32_t rv = a * count_low;
 					a = b ^ count_high;
 					b = rotate32(b, 13) + rv;
 					count_low += 2;
@@ -510,8 +510,8 @@ namespace PractRand {
 					if (!count_high) count_high = 1;
 				}
 
-				Uint16 mulcrx16::raw16() {
-					Uint16 rv = a;
+				uint16_t mulcrx16::raw16() {
+					uint16_t rv = a;
 					a = rotate16(a * count_low, 6) + count_high;
 					count_low += 2;
 					if (count_low == 1) {
@@ -528,8 +528,8 @@ namespace PractRand {
 					count_low |= 1;
 					if (!count_high) count_high = 1;
 				}
-				Uint32 mulcrx32::raw32() {
-					Uint32 rv = a;
+				uint32_t mulcrx32::raw32() {
+					uint32_t rv = a;
 					a = rotate32(a * count_low, 13) + count_high;
 					count_low += 2;
 					if (count_low == 1) {
@@ -546,8 +546,8 @@ namespace PractRand {
 					count_low |= 1;
 					if (!count_high) count_high = 1;
 				}
-				Uint64 mulcrx64::raw64() {
-					Uint64 rv = a;
+				uint64_t mulcrx64::raw64() {
+					uint64_t rv = a;
 					a = rotate64(a * count_low, 25) + count_high;
 					count_low += 2;
 					if (count_low == 1) {
@@ -564,8 +564,8 @@ namespace PractRand {
 					count_low |= 1;
 					if (!count_high) count_high = 1;
 				}
-				Uint16 varrotA::raw16() {
-					Uint16 tmp = rotate16(a + b, counter & 15);
+				uint16_t varrotA::raw16() {
+					uint16_t tmp = rotate16(a + b, counter & 15);
 					a = b + counter++;
 					b ^= c + (c << 3);
 					c = tmp;
@@ -579,8 +579,8 @@ namespace PractRand {
 					walker->handle(c);
 					walker->handle(counter);
 				}
-				Uint16 varrotB::raw16() {
-					Uint16 tmp = a + counter++;
+				uint16_t varrotB::raw16() {
+					uint16_t tmp = a + counter++;
 					a = b + rotate16(c, 5);
 					b = c ^ tmp;
 					c = rotate16(tmp, a & 15);
@@ -593,7 +593,7 @@ namespace PractRand {
 					walker->handle(c);
 					walker->handle(counter);
 				}
-				Uint32 varrotC::raw32() {
+				uint32_t varrotC::raw32() {
 					a = rotate(a, c & 31) + b;
 					b += c;
 					c ^= a;
@@ -606,7 +606,7 @@ namespace PractRand {
 					walker->handle(b);
 					walker->handle(c);
 				}
-				Uint16 varrotD::raw16() {
+				uint16_t varrotD::raw16() {
 					a += b;
 					b += c;
 					c ^= a;
@@ -620,7 +620,7 @@ namespace PractRand {
 					walker->handle(b);
 					walker->handle(c);
 				}
-				Uint16 varrotE::raw16() {
+				uint16_t varrotE::raw16() {
 					a += b;
 					b += c;
 					c = rotate(c, counter & 15) ^ (a + counter);
@@ -635,8 +635,8 @@ namespace PractRand {
 					walker->handle(c);
 					walker->handle(counter);
 				}
-				Uint16 varrotF::raw16() {
-					Uint16 old = a + b;
+				uint16_t varrotF::raw16() {
+					uint16_t old = a + b;
 					a = b + c;
 					b = c + counter++;
 					c = old;
@@ -651,12 +651,12 @@ namespace PractRand {
 					walker->handle(c);
 					walker->handle(counter);
 				}
-				Uint16 lxwm16::raw16() {
-					Uint32 tmp = a;
+				uint16_t lxwm16::raw16() {
+					uint32_t tmp = a;
 					tmp *= 0xB6C5ul;
 					a = (tmp >> 16) ^ b;
 					b = c;
-					c = Uint16(tmp);
+					c = uint16_t(tmp);
 					return b;
 				}
 				std::string lxwm16::get_name() const { return "lxwm16"; }
@@ -665,11 +665,11 @@ namespace PractRand {
 					walker->handle(b);
 					walker->handle(c);
 				}
-				Uint32 lxwm32::raw32() {
-					Uint64 tmp = a;
+				uint32_t lxwm32::raw32() {
+					uint64_t tmp = a;
 					tmp *= 0x79b9B6C5ull;
 					a = (tmp >> 32) ^ b;
-					b = Uint32(tmp);
+					b = uint32_t(tmp);
 					return a;
 				}
 				std::string lxwm32::get_name() const { return "lxwm32"; }
@@ -677,8 +677,8 @@ namespace PractRand {
 					walker->handle(a);
 					walker->handle(b);
 				}
-				Uint16 mrsf16::raw16() {
-					Uint16 old = a;
+				uint16_t mrsf16::raw16() {
+					uint16_t old = a;
 					a = b * 0xB635;
 					b = rotate16(b, 10) ^ old;
 					return old+a;//*/
@@ -688,16 +688,16 @@ namespace PractRand {
 					walker->handle(a);
 					walker->handle(b);
 				}
-				void mrsf16::seed(Uint64 s) {
+				void mrsf16::seed(uint64_t s) {
 					if (!s) s = (1ull << 32) - 1;
-					a = Uint16(s);
-					b = Uint16(s >> 16);
+					a = uint16_t(s);
+					b = uint16_t(s >> 16);
 					for (int i = 0; i < 16; i++) raw16();
 				}
-				Uint32 hierarchyA::raw32() {
-					const Uint64 K = 0x9e3779b97f4a7c15ull;
+				uint32_t hierarchyA::raw32() {
+					const uint64_t K = 0x9e3779b97f4a7c15ull;
 					c = c * b + 137;
-					Uint32 tmp = c ^ rotate32(c + a, 21);
+					uint32_t tmp = c ^ rotate32(c + a, 21);
 					if (!c) {
 						set_frame();
 					}
@@ -708,8 +708,8 @@ namespace PractRand {
 					return tmp;
 				}
 				void hierarchyA::set_frame() {
-					const Uint64 K = 0x9e3779b97f4a7c15ull;
-					Uint64 old;
+					const uint64_t K = 0x9e3779b97f4a7c15ull;
+					uint64_t old;
 					old = top_a * K;
 					top_a = top_b + top_c++;
 					top_b = rotate64(top_b, 21) ^ old;
@@ -724,14 +724,14 @@ namespace PractRand {
 					c = top_a + old;
 
 					b |= 1;
-					c = Internals::fast_forward_lcg32(Uint32(Sint32(-253)), 0, b, 137);
+					c = Internals::fast_forward_lcg32(uint32_t(int32_t(-253)), 0, b, 137);
 				}
 				std::string hierarchyA::get_name() const { return "hierarchyA"; }
 				void hierarchyA::walk_state(StateWalkingObject *walker) {
 					walker->handle(top_a); walker->handle(top_b); walker->handle(top_c);
 					if (walker->get_properties() & walker->FLAG_SEEDER) {
 						set_frame();
-						Uint16 how_far = 0;
+						uint16_t how_far = 0;
 						walker->handle(how_far);
 						how_far %= 253;
 						c = Internals::fast_forward_lcg32(how_far, c, b, 137);

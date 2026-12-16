@@ -21,7 +21,7 @@ extern "C" {
 
 
 //PractRand RNG to TestU01 adaptor
-static PractRand::Uint8 reverse_bits8[256];
+static uint8_t reverse_bits8[256];
 class PractRand_unif01_buffered_adaptor {
 	//the buffering is done for 64 bit RNGs
 	//since it doesn't hurt non-64-bit RNGs much I only bothered with the buffering implementation
@@ -29,18 +29,18 @@ class PractRand_unif01_buffered_adaptor {
 	PractRand::RNGs::PolymorphicRNG *real_rng;
 	static void init_reverse_bits() {
 		for (unsigned int i = 0; i < 256; i++) {
-			PractRand::Uint8 reversed = 0;
-			PractRand::Uint8 tmp = i;
+			uint8_t reversed = 0;
+			uint8_t tmp = i;
 			for (int b = 0; b < 8; b++) {
 				if (tmp & (1 << b)) reversed |= 1 << (b ^ 7);
 			}
 			reverse_bits8[i] = reversed;
 		}
 	}
-	static PractRand::Uint32 bit_reverse32(PractRand::Uint32 in) {
-		return (PractRand::Uint32(reverse_bits8[(in >> 0) & 255]) << 24) | (PractRand::Uint32(reverse_bits8[(in >> 8) & 255]) << 16) | (PractRand::Uint32(reverse_bits8[(in >> 16) & 255]) << 8) | (PractRand::Uint32(reverse_bits8[(in >> 24) & 255]) << 0);
+	static uint32_t bit_reverse32(uint32_t in) {
+		return (uint32_t(reverse_bits8[(in >> 0) & 255]) << 24) | (uint32_t(reverse_bits8[(in >> 8) & 255]) << 16) | (uint32_t(reverse_bits8[(in >> 16) & 255]) << 8) | (uint32_t(reverse_bits8[(in >> 24) & 255]) << 0);
 	}
-	static PractRand::Uint32 byte_reverse32(PractRand::Uint32 in) {
+	static uint32_t byte_reverse32(uint32_t in) {
 		return ((in & 255) << 24) | ((in & 0xff00) << 8) | ((in & 0xff0000) >> 8) | ((in & 0xff000000) >> 24);
 	}
 
@@ -127,9 +127,9 @@ void do_crush(PractRand::RNGs::vRNG *rng, int quality, int n = 1, int reversal_m
 	delete binding;
 }
 
-bool interpret_seed(const std::string &seedstr, PractRand::Uint64 &seed) {
+bool interpret_seed(const std::string &seedstr, uint64_t &seed) {
 	//would prefer strtol, but that is insufficiently portable when it has to handle 64 bit values
-	PractRand::Uint64 value = 0;
+	uint64_t value = 0;
 	int position = 0;
 	if (seedstr.length() >= 3 && seedstr[0] == '0' && seedstr[1] == 'x') position = 2;
 	while (position < seedstr.length()) {
@@ -187,7 +187,7 @@ arguments:
 		std::exit(1);
 	}
 
-	PractRand::Uint64 seed;
+	uint64_t seed;
 	bool unspecified_seed = true;
 	if (argc == 4 && strcmp(argv[3], "unspecified")) {
 		unspecified_seed = !interpret_seed(argv[3], seed);

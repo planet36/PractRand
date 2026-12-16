@@ -13,34 +13,34 @@ using namespace PractRand::Internals;
 
 //polymorphic:
 PRACTRAND__POLYMORPHIC_RNG_BASICS_C64(sfc64)
-void PractRand::RNGs::Polymorphic::sfc64::seed(Uint64 seed_low, Uint64 seed_high) { implementation.seed(seed_low, seed_high); }
-void PractRand::RNGs::Polymorphic::sfc64::seed_fast(Uint64 s) {implementation.seed_fast(s);}
+void PractRand::RNGs::Polymorphic::sfc64::seed(uint64_t seed_low, uint64_t seed_high) { implementation.seed(seed_low, seed_high); }
+void PractRand::RNGs::Polymorphic::sfc64::seed_fast(uint64_t s) {implementation.seed_fast(s);}
 std::string PractRand::RNGs::Polymorphic::sfc64::get_name() const {return "sfc64";}
 
 PRACTRAND__POLYMORPHIC_RNG_BASICS_C32(sfc32)
-void PractRand::RNGs::Polymorphic::sfc32::seed(Uint64 seed_low, Uint64 seed_high) { implementation.seed(seed_low, seed_high); }
-void PractRand::RNGs::Polymorphic::sfc32::seed_fast(Uint64 s) {implementation.seed_fast(s);}
+void PractRand::RNGs::Polymorphic::sfc32::seed(uint64_t seed_low, uint64_t seed_high) { implementation.seed(seed_low, seed_high); }
+void PractRand::RNGs::Polymorphic::sfc32::seed_fast(uint64_t s) {implementation.seed_fast(s);}
 std::string PractRand::RNGs::Polymorphic::sfc32::get_name() const {return "sfc32";}
 
 PRACTRAND__POLYMORPHIC_RNG_BASICS_C16(sfc16)
-void PractRand::RNGs::Polymorphic::sfc16::seed(Uint64 seed_low, Uint64 seed_high) { implementation.seed(seed_low, seed_high); }
-void PractRand::RNGs::Polymorphic::sfc16::seed_fast(Uint64 s) {implementation.seed_fast(s);}
+void PractRand::RNGs::Polymorphic::sfc16::seed(uint64_t seed_low, uint64_t seed_high) { implementation.seed(seed_low, seed_high); }
+void PractRand::RNGs::Polymorphic::sfc16::seed_fast(uint64_t s) {implementation.seed_fast(s);}
 std::string PractRand::RNGs::Polymorphic::sfc16::get_name() const {return "sfc16";}
 
 //raw:
-Uint16 PractRand::RNGs::Raw::sfc16::raw16() {
+uint16_t PractRand::RNGs::Raw::sfc16::raw16() {
 	enum {BARREL_SHIFT = 6, RSHIFT = 5, LSHIFT = 3};//good sets include {4,3,2},{6,5,2},{4,5,3},{6,5,3},{7,5,3}; older versions used {7,3,2}
-	Uint16 tmp = a + b + counter++;//49 / 8:30+ / 7:35 / 6:27 / 5:17
+	uint16_t tmp = a + b + counter++;//49 / 8:30+ / 7:35 / 6:27 / 5:17
 	a = b ^ (b >> RSHIFT);
 	b = c + (c << LSHIFT);
 	c = ((c << BARREL_SHIFT) | (c >> (16 - BARREL_SHIFT))) + tmp;
 	return tmp;
 }
-void PractRand::RNGs::Raw::sfc16::seed(Uint64 seed_low, Uint64 seed_high) {
+void PractRand::RNGs::Raw::sfc16::seed(uint64_t seed_low, uint64_t seed_high) {
 	// only the lowest 48 bits of the 128 bit seed are used
-	a = Uint16(seed_low);
-	b = Uint16(seed_low >> 16);
-	c = Uint16(seed_low >> 32);
+	a = uint16_t(seed_low);
+	b = uint16_t(seed_low >> 16);
+	c = uint16_t(seed_low >> 32);
 	counter = 1;
 	for (int i = 0; i < 10; i++) raw16();//10
 /*
@@ -55,10 +55,10 @@ _																	78	86	79	92?										86																				94?								95+			.
 _		8/10/10
 */
 }
-void PractRand::RNGs::Raw::sfc16::seed_fast(Uint64 s) {
-	a = Uint16(s);
-	b = Uint16(s >> 16);
-	c = Uint16(s >> 32);
+void PractRand::RNGs::Raw::sfc16::seed_fast(uint64_t s) {
+	a = uint16_t(s);
+	b = uint16_t(s >> 16);
+	c = uint16_t(s >> 32);
 	counter = 1;
 	for (int i = 0; i < 8; i++) raw16();
 }
@@ -68,26 +68,26 @@ void PractRand::RNGs::Raw::sfc16::walk_state(StateWalkingObject *walker) {
 	walker->handle(c);
 	walker->handle(counter);
 }
-Uint32 PractRand::RNGs::Raw::sfc32::raw32() {
+uint32_t PractRand::RNGs::Raw::sfc32::raw32() {
 	enum {BARREL_SHIFT = 21, RSHIFT = 9, LSHIFT = 3};//good sets include {21,9,3},{15,8,3}; older versions used {25,8,3} which wasn't as good
-	Uint32 tmp = a + b + counter++;
+	uint32_t tmp = a + b + counter++;
 	a = b ^ (b >> RSHIFT);
 	b = c + (c << LSHIFT);
 	c = ((c << BARREL_SHIFT) | (c >> (32-BARREL_SHIFT))) + tmp;
 	return tmp;
 }
-void PractRand::RNGs::Raw::sfc32::seed(Uint64 seed_low, Uint64 seed_high) {
-	a = Uint32(seed_low >> 0);
-	b = Uint32(seed_low >> 32);
-	c = Uint32(seed_high >> 0);
+void PractRand::RNGs::Raw::sfc32::seed(uint64_t seed_low, uint64_t seed_high) {
+	a = uint32_t(seed_low >> 0);
+	b = uint32_t(seed_low >> 32);
+	c = uint32_t(seed_high >> 0);
 	b ^= a; c ^= a;//a gets mixed in the slowest
 	counter = 1;
 	for (int i = 0; i < 12; i++) raw32();//12
 }
-void PractRand::RNGs::Raw::sfc32::seed_fast(Uint64 s) {
+void PractRand::RNGs::Raw::sfc32::seed_fast(uint64_t s) {
 	a = 0;
-	b = Uint32(s >> 0);
-	c = Uint32(s >> 32);
+	b = uint32_t(s >> 0);
+	c = uint32_t(s >> 32);
 	counter = 1;
 	for (int i = 0; i < 8; i++) raw32();//8
 }
@@ -97,15 +97,15 @@ void PractRand::RNGs::Raw::sfc32::walk_state(StateWalkingObject *walker) {
 	walker->handle(c);
 	walker->handle(counter);
 }
-Uint64 PractRand::RNGs::Raw::sfc64::raw64() {
+uint64_t PractRand::RNGs::Raw::sfc64::raw64() {
 	enum {BARREL_SHIFT = 25, RSHIFT = 11, LSHIFT = 3};//good sets include {30,13,3}, {24,11,3}, {25,12,3}, {21,11,3} ; older versions used {25,12,3}, which is decent
-	Uint64 tmp = a + b + counter++;
+	uint64_t tmp = a + b + counter++;
 	a = b ^ (b >> RSHIFT);
 	b = c + (c << LSHIFT);
 	c = ((c << BARREL_SHIFT) | (c >> (64-BARREL_SHIFT))) + tmp;
 	return tmp;
 }
-void PractRand::RNGs::Raw::sfc64::seed(Uint64 seed_low, Uint64 seed_high) {
+void PractRand::RNGs::Raw::sfc64::seed(uint64_t seed_low, uint64_t seed_high) {
 	a = seed_low;
 	b = seed_high;
 	c = ~a ^ b;
@@ -134,7 +134,7 @@ _				.								.		*				.		*
 _		8/12/18
 */
 }
-void PractRand::RNGs::Raw::sfc64::seed_fast(Uint64 s) {
+void PractRand::RNGs::Raw::sfc64::seed_fast(uint64_t s) {
 	a = b = c = s;
 	counter = 1;
 	for (int i = 0; i < 8; i++) raw64();

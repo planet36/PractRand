@@ -12,13 +12,13 @@ using namespace PractRand;
 
 //polymorphic:
 PRACTRAND__POLYMORPHIC_RNG_BASICS_C32(isaac32x256)
-void PractRand::RNGs::Polymorphic::isaac32x256::seed(Uint64 seed_low, Uint64 seed_high) { implementation.seed(seed_low, seed_high); }
+void PractRand::RNGs::Polymorphic::isaac32x256::seed(uint64_t seed_low, uint64_t seed_high) { implementation.seed(seed_low, seed_high); }
 void PractRand::RNGs::Polymorphic::isaac32x256::seed(vRNG *seeder_rng) { implementation.seed(seeder_rng); }
 void PractRand::RNGs::Polymorphic::isaac32x256::flush_buffers() { implementation.flush_buffers(); }
 std::string PractRand::RNGs::Polymorphic::isaac32x256::get_name() const {return "isaac32x256";}
 
 PRACTRAND__POLYMORPHIC_RNG_BASICS_C64(isaac64x256)
-void PractRand::RNGs::Polymorphic::isaac64x256::seed(Uint64 seed_low, Uint64 seed_high) {implementation.seed(seed_low, seed_high);}
+void PractRand::RNGs::Polymorphic::isaac64x256::seed(uint64_t seed_low, uint64_t seed_high) {implementation.seed(seed_low, seed_high);}
 void PractRand::RNGs::Polymorphic::isaac64x256::seed(vRNG *seeder_rng) { implementation.seed(seeder_rng); }
 void PractRand::RNGs::Polymorphic::isaac64x256::flush_buffers() { implementation.flush_buffers(); }
 std::string PractRand::RNGs::Polymorphic::isaac64x256::get_name() const {return "isaac64x256";}
@@ -27,7 +27,7 @@ std::string PractRand::RNGs::Polymorphic::isaac64x256::get_name() const {return 
 PractRand::RNGs::Raw::isaac32x256::~isaac32x256() {std::memset(this, 0, sizeof(*this));}
 PractRand::RNGs::Raw::isaac64x256::~isaac64x256() {std::memset(this, 0, sizeof(*this));}
 
-#define ind32(mm,x)  (*(Uint32 *)((Uint8 *)(mm) + ((x) & ((SIZE-1)<<2))))
+#define ind32(mm,x)  (*(uint32_t *)((uint8_t *)(mm) + ((x) & ((SIZE-1)<<2))))
 #define rngstep32(mix,a,b,mm,m,m2,r,x) \
 { \
   x = *m;  \
@@ -36,8 +36,8 @@ PractRand::RNGs::Raw::isaac64x256::~isaac64x256() {std::memset(this, 0, sizeof(*
   *(r++) = b = ind32(mm,y>>SIZE_L2) + x; \
 }
 void PractRand::RNGs::Raw::isaac32x256::_advance_state() {//do not change
-	Uint32 *m, *m2, *mend, *r;
-	Uint32 x, y;
+	uint32_t *m, *m2, *mend, *r;
+	uint32_t x, y;
 	m = state;
 	r = results;
 	b += ++c;
@@ -57,13 +57,13 @@ void PractRand::RNGs::Raw::isaac32x256::_advance_state() {//do not change
 	}
 	used = 0;
 }
-//Uint32 PractRand::RNGs::Raw::isaac32x256::raw32() {//LOCKED, do not change
+//uint32_t PractRand::RNGs::Raw::isaac32x256::raw32() {//LOCKED, do not change
 //	if ( used >= SIZE ) _advance_state();
 //	return results[used++];
 //}
-static void mix32x8(Uint32 t[8]) {
-	Uint32 &a = t[0], &b = t[1], &c = t[2], &d = t[3];
-	Uint32 &e = t[4], &f = t[5], &g = t[6], &h = t[7];
+static void mix32x8(uint32_t t[8]) {
+	uint32_t &a = t[0], &b = t[1], &c = t[2], &d = t[3];
+	uint32_t &e = t[4], &f = t[5], &g = t[6], &h = t[7];
 	a^=b<<11; d+=a; b+=c;
 	b^=c>>2;  e+=b; c+=d;
 	c^=d<<8;  f+=c; d+=e;
@@ -77,7 +77,7 @@ void PractRand::RNGs::Raw::isaac32x256::_seed(bool flag) {//LOCKED, do not chang
 	//the reference seeding algorithm for ISAAC
 	//not used directly by PractRand since it isn't a good match for any PractRand interface
 	//but the visible seeding methods map to this
-	Uint32 tmp[8];
+	uint32_t tmp[8];
 	a = b = c = 0;
 	for (int i = 0; i < 8; i++) tmp[i] = 0x9e3779b9UL;  // the golden ratio
 
@@ -108,19 +108,19 @@ void PractRand::RNGs::Raw::isaac32x256::_seed(bool flag) {//LOCKED, do not chang
 
 	used = SIZE;
 }
-void PractRand::RNGs::Raw::isaac32x256::seed(Uint32 s[256]) {//LOCKED, do not change
+void PractRand::RNGs::Raw::isaac32x256::seed(uint32_t s[256]) {//LOCKED, do not change
 	for (int i = 0; i < 256; i++) state[i] = s[i];
 	_seed(true);
 }
-void PractRand::RNGs::Raw::isaac32x256::seed(Uint64 seed_low, Uint64 seed_high) {//LOCKED, do not change
+void PractRand::RNGs::Raw::isaac32x256::seed(uint64_t seed_low, uint64_t seed_high) {//LOCKED, do not change
 	//changed in 0.85 to improve seeding quality
 	//and to make it more similar to the reference seeding algorithm
 	//(which can't be used directly since it takes a non-standard seed structure)
 	//changed in 0.96 to expand seed to 128 bits - seeds less than 2**64 should still produce the same results
-	state[0] = Uint32(seed_low);
-	state[1] = Uint32(seed_low >> 32);
-	state[2] = Uint32(seed_high);
-	state[3] = Uint32(seed_high >> 32);
+	state[0] = uint32_t(seed_low);
+	state[1] = uint32_t(seed_low >> 32);
+	state[2] = uint32_t(seed_high);
+	state[3] = uint32_t(seed_high >> 32);
 	for (int i = 4; i < SIZE; i++) state[i] = 0;
 	_seed(true);
 }
@@ -148,7 +148,7 @@ void PractRand::RNGs::Raw::isaac32x256::walk_state(StateWalkingObject *walker) {
 void PractRand::RNGs::Raw::isaac32x256::self_test() {
 	Raw::isaac32x256 rng;
 	rng.seed(0ul);
-	Uint64 checksum = 0;
+	uint64_t checksum = 0;
 	for (int i = 0; i < 8192; i++) {
 		checksum ^= checksum << 24;
 		checksum ^= checksum >> 27;
@@ -159,7 +159,7 @@ void PractRand::RNGs::Raw::isaac32x256::self_test() {
 
 
 
-#define ind64(mm,x)  (*(Uint64 *)((Uint8 *)(mm) + ((x) & ((SIZE-1)<<3))))
+#define ind64(mm,x)  (*(uint64_t *)((uint8_t *)(mm) + ((x) & ((SIZE-1)<<3))))
 #define rngstep64(mix,a,b,mm,m,m2,r,x) \
 { \
   x = *m;  \
@@ -169,8 +169,8 @@ void PractRand::RNGs::Raw::isaac32x256::self_test() {
 }
 void PractRand::RNGs::Raw::isaac64x256::_advance_state() {//do not change
 	// changed for version 0.96: the rngstep64 macro was implemented incorrectly, fixed now
-	Uint64 *m, *m2, *mend, *r;
-	Uint64 x, y;
+	uint64_t *m, *m2, *mend, *r;
+	uint64_t x, y;
 	m = state;
 	r = results;
 	b += ++c;
@@ -190,13 +190,13 @@ void PractRand::RNGs::Raw::isaac64x256::_advance_state() {//do not change
 	}
 	used = 0;
 }
-//Uint64 PractRand::RNGs::Raw::isaac64x256::raw64() {//LOCKED, do not change
+//uint64_t PractRand::RNGs::Raw::isaac64x256::raw64() {//LOCKED, do not change
 //	if ( used >= SIZE ) _advance_state();
 //	return results[used++];
 //}
-static void mix64x8(Uint64 t[8]) {
-	Uint64 &a = t[0], &b = t[1], &c = t[2], &d = t[3];
-	Uint64 &e = t[4], &f = t[5], &g = t[6], &h = t[7];
+static void mix64x8(uint64_t t[8]) {
+	uint64_t &a = t[0], &b = t[1], &c = t[2], &d = t[3];
+	uint64_t &e = t[4], &f = t[5], &g = t[6], &h = t[7];
 	a-=e; f^=h>>9;  h+=a;
 	b-=f; g^=a<<9;  a+=b;
 	c-=g; h^=b>>23; b+=c;
@@ -210,7 +210,7 @@ void PractRand::RNGs::Raw::isaac64x256::_seed(bool flag) {//LOCKED, do not chang
 	//the reference seeding algorithm for ISAAC64
 	//not used directly by PractRand since it isn't a good match for any PractRand interface
 	//but the visible seeding methods map to this
-	Uint64 tmp[8];
+	uint64_t tmp[8];
 	a = b = c = 0;
 	for (int i = 0; i < 8; i++) tmp[i] = 0x9e3779b97f4a7c13uLL;  // the golden ratio
 
@@ -241,11 +241,11 @@ void PractRand::RNGs::Raw::isaac64x256::_seed(bool flag) {//LOCKED, do not chang
 
 	used = SIZE;
 }
-void PractRand::RNGs::Raw::isaac64x256::seed(Uint64 s[256]) {//LOCKED, do not change
+void PractRand::RNGs::Raw::isaac64x256::seed(uint64_t s[256]) {//LOCKED, do not change
 	for (int i = 0; i < 256; i++) state[i] = s[i];
 	_seed(true);
 }
-void PractRand::RNGs::Raw::isaac64x256::seed(Uint64 seed_low, Uint64 seed_high) {//LOCKED, do not change
+void PractRand::RNGs::Raw::isaac64x256::seed(uint64_t seed_low, uint64_t seed_high) {//LOCKED, do not change
 	//changed in 0.85 to improve seeding quality
 	//changed in 0.96 to support 128 bit seeds (seeds that fit in 64 bits should still produce the same results)
 	//and to make it more similar to the reference seeding algorithm

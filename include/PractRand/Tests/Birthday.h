@@ -99,8 +99,8 @@ later:
 				BUFFER_SIZE = 1 << BUFFER_SIZE_L2,
 				MAX_DUPLICATES = 32
 			};
-			Uint32 buffer[1 << BUFFER_SIZE_L2];
-			Uint64 counts[MAX_DUPLICATES];
+			uint32_t buffer[1 << BUFFER_SIZE_L2];
+			uint64_t counts[MAX_DUPLICATES];
 			int num_buffered;
 			void flush_buffer();
 		public:
@@ -119,13 +119,13 @@ later:
 				MAX_DUPLICATES = 64,
 				SORT_HELPER_BITS = 10
 			};
-			Uint64 buffer[1 << BUFFER_SIZE_L2];
-			Uint64 counts[MAX_DUPLICATES];
-			static void _histogram_in_place_sort64(Uint64 *base, long length, long bits_already, Uint32 freq_counts[1 << SORT_HELPER_BITS]);
-			static void _histogram_in_place_sort64(Uint64 *base, long length);
-			static void _histogram_sort64(Uint64 *base, long length, long bits_already, Uint32 freq_counts[1 << SORT_HELPER_BITS]);
-			static void _histogram_sort64(Uint64 *base, long length);
-			static void _weird_sort64(Uint64 *base, long length);
+			uint64_t buffer[1 << BUFFER_SIZE_L2];
+			uint64_t counts[MAX_DUPLICATES];
+			static void _histogram_in_place_sort64(uint64_t *base, long length, long bits_already, uint32_t freq_counts[1 << SORT_HELPER_BITS]);
+			static void _histogram_in_place_sort64(uint64_t *base, long length);
+			static void _histogram_sort64(uint64_t *base, long length, long bits_already, uint32_t freq_counts[1 << SORT_HELPER_BITS]);
+			static void _histogram_sort64(uint64_t *base, long length);
+			static void _weird_sort64(uint64_t *base, long length);
 			int num_buffered;
 			void flush_buffer();
 		public:
@@ -140,8 +140,8 @@ later:
 		namespace BirthdayHelpers {
 			enum { SORT_HELPER_BITS = 8 };
 			struct i128 {
-				Uint64 low;
-				Uint64 high;
+				uint64_t low;
+				uint64_t high;
 				bool operator==(const i128 &other) const {
 					return high == other.high && low == other.low;
 				}
@@ -161,34 +161,34 @@ later:
 
 			// this is the fastest in-place sort I've tried so far
 			// in-place is important if I want to sort something huge without assuming I can allocate a comparable amount of memory to help with the sorting
-			void histogram_in_place_sort128(i128 *base, Uint64 length, long bits_already, Uint64 freq_counts[1 << SORT_HELPER_BITS]);
-			void histogram_in_place_sort128(i128 *base, Uint64 length, long bits_already = 0);
+			void histogram_in_place_sort128(i128 *base, uint64_t length, long bits_already, uint64_t freq_counts[1 << SORT_HELPER_BITS]);
+			void histogram_in_place_sort128(i128 *base, uint64_t length, long bits_already = 0);
 
 			// ..but sometimes I'm sorting smaller buffers, with pre-allocated regions to sort into..., so maybe another interface for that would help
-			void histogram_sort_and_copy(i128 *base, i128 *dest, Uint64 length, long bits_already, Uint64 freq_counts[1 << SORT_HELPER_BITS]);
-			void histogram_sort_and_copy(i128 *base, i128 *dest, Uint64 length, long bits_already = 0);
+			void histogram_sort_and_copy(i128 *base, i128 *dest, uint64_t length, long bits_already, uint64_t freq_counts[1 << SORT_HELPER_BITS]);
+			void histogram_sort_and_copy(i128 *base, i128 *dest, uint64_t length, long bits_already = 0);
 			//possibly faster algorithm for the same interface?
-			void radix_sort_and_copy(i128 *base, i128 *dest, Uint64 length, long bits_already = 0);
+			void radix_sort_and_copy(i128 *base, i128 *dest, uint64_t length, long bits_already = 0);
 
-			void _sorted_deltas_of_sorted_values(i128 *base, long length_L2, Uint64 freq_counts[1 << SORT_HELPER_BITS]);
+			void _sorted_deltas_of_sorted_values(i128 *base, long length_L2, uint64_t freq_counts[1 << SORT_HELPER_BITS]);
 			void _sorted_deltas_of_sorted_values(i128 *base, long length_L2);
 
-			void histogram_in_place_sort64(Uint64 *buffer, Uint64 length, long bits_already, Uint64 freq_counts[1 << SORT_HELPER_BITS]);
-			void histogram_in_place_sort64(Uint64 *buffer, Uint64 length, long bigs_alreaady = 0);
-			void histogram_sort_and_copy64(Uint64 *buffer, Uint64 *dest, Uint64 length, long bits_already, Uint64 freq_counts[1 << SORT_HELPER_BITS]);
-			void histogram_sort_and_copy64(Uint64 *buffer, Uint64 *dest, Uint64 length, long bigs_alreaady = 0);
-			void radix_sort_and_copy64(Uint64 *buffer, Uint64 *dest, Uint64 length, long bits_already = 0);
+			void histogram_in_place_sort64(uint64_t *buffer, uint64_t length, long bits_already, uint64_t freq_counts[1 << SORT_HELPER_BITS]);
+			void histogram_in_place_sort64(uint64_t *buffer, uint64_t length, long bigs_alreaady = 0);
+			void histogram_sort_and_copy64(uint64_t *buffer, uint64_t *dest, uint64_t length, long bits_already, uint64_t freq_counts[1 << SORT_HELPER_BITS]);
+			void histogram_sort_and_copy64(uint64_t *buffer, uint64_t *dest, uint64_t length, long bigs_alreaady = 0);
+			void radix_sort_and_copy64(uint64_t *buffer, uint64_t *dest, uint64_t length, long bits_already = 0);
 
-			bool count_low16_duplicates(Uint64 *buffer, Uint64 length, Uint64 &count);// untested and not used by anything yet ; returns true if every value was less than 2**16
+			bool count_low16_duplicates(uint64_t *buffer, uint64_t length, uint64_t &count);// untested and not used by anything yet ; returns true if every value was less than 2**16
 
-			//void _sorted_deltas_of_sorted_values(Uint64 *buffer, long length_L2, Uint64 freq_counts[1 << SORT_HELPER_BITS]);
-			//void _sorted_deltas_of_sorted_values(Uint64 *buffer, long length_L2);
+			//void _sorted_deltas_of_sorted_values(uint64_t *buffer, long length_L2, uint64_t freq_counts[1 << SORT_HELPER_BITS]);
+			//void _sorted_deltas_of_sorted_values(uint64_t *buffer, long length_L2);
 
-			//void _histogram_in_place_sort64(Uint64 *base, long length, long bits_already, Uint32 freq_counts[1 << SORT_HELPER_BITS]);
-			//void _histogram_in_place_sort64(Uint64 *base, long length);
-			//void _histogram_sort64(Uint64 *base, long length, long bits_already, Uint32 freq_counts[1 << SORT_HELPER_BITS]);
-			//void _histogram_sort64(Uint64 *base, long length);
-			//void _weird_sort64(Uint64 *base, long length);
+			//void _histogram_in_place_sort64(uint64_t *base, long length, long bits_already, uint32_t freq_counts[1 << SORT_HELPER_BITS]);
+			//void _histogram_in_place_sort64(uint64_t *base, long length);
+			//void _histogram_sort64(uint64_t *base, long length, long bits_already, uint32_t freq_counts[1 << SORT_HELPER_BITS]);
+			//void _histogram_sort64(uint64_t *base, long length);
+			//void _weird_sort64(uint64_t *base, long length);
 
 		};
 		class BirthdayLambda1 : public TestBaseclass {
@@ -200,12 +200,12 @@ later:
 				DO_LARGEST_SPACING = 1,
 			};
 			bool autofail;
-			Uint64 sort_helper_counts[1 << SORT_HELPER_BITS];
+			uint64_t sort_helper_counts[1 << SORT_HELPER_BITS];
 			//i128 buffer[1 << BUFFER_SIZE_L2];//can't have arrays this large inside a class due to object file or executable file format constraints
 			//std::vector<i128> buffer;// ... and the STL vector implementation I'm using throws some kind of exception if it exceeds about 4 GB or so
 			i128 *buffer;
-			Uint64 num_buffered;
-			virtual Uint64 flush_buffer();
+			uint64_t num_buffered;
+			virtual uint64_t flush_buffer();
 			double duplicates;
 			double expected_duplicates;
 			double longest_spacing;
@@ -232,12 +232,12 @@ later:
 				BUFSIZE_L2 = 22,
 				BUFSIZE = 1 << BUFSIZE_L2
 			};
-			Uint64 buffer[BUFSIZE];
-			Uint64 elements_buffered;
-			Uint64 num_sorted; // this many elements in the buffer are already sorted, starting at the beginning, potentially allowing optimization to the final sorting of its contents
-			Uint64 observed_duplicates;
+			uint64_t buffer[BUFSIZE];
+			uint64_t elements_buffered;
+			uint64_t num_sorted; // this many elements in the buffer are already sorted, starting at the beginning, potentially allowing optimization to the final sorting of its contents
+			uint64_t observed_duplicates;
 			double expected_duplicates;
-			Uint64 evaluate_buffer();
+			uint64_t evaluate_buffer();
 		public:
 			;
 		};*/
@@ -245,12 +245,12 @@ later:
 			// similar to BirthdayLambda1 above
 			// but if a result is requested before the first sample is ready, it will return a result for a partial buffer
 			// and attempts to have everything optimized for the possibility of that partial-buffer case
-			virtual Uint64 flush_buffer();
-			static Uint64 get_target_num_at_bufsize(int bufsize_L2_);
+			virtual uint64_t flush_buffer();
+			static uint64_t get_target_num_at_bufsize(int bufsize_L2_);
 			int already_sorted;//if this is half of (1ull << bufsize_L2) then incomplete_duplicates should hold
 
 			double score;//for scoring method 2
-			static double evaluate_score(double lambda, Uint64 duplicates);
+			static double evaluate_score(double lambda, uint64_t duplicates);
 
 			void do_incomplete_buffer();
 			double incomplete_duplicates;
@@ -277,14 +277,14 @@ later:
 			int num_buffered;
 			int buffer_size_L2;
 			int filter_bits;
-			Uint64 sort_helper_counts[1 << SORT_HELPER_BITS];
+			uint64_t sort_helper_counts[1 << SORT_HELPER_BITS];
 			bool autofail;
 			void flush_buffer();
 
 			double score_sum_log;
 			double score_sum_log2;
 			double score_sum_log_sqr;
-			Uint64 count;
+			uint64_t count;
 			static void _lookup_constants(int buffer_size_L2, long double *offset, long double *deviation, long double *samples);
 		public:
 			BirthdayAlt(int buffer_size_L2_, int filter_bits_ = 0);
@@ -326,30 +326,30 @@ later:
 				DISABLE_FILTERING = 0
 			};
 
-			Uint64 *buffer;
-			Uint64 num_buffered;
-			Uint64 num_sorted;
-			Uint64 buffer_size_L2;
-			Uint64 total_flushes;
-			Uint64 filter_check_mask;//any value that is non-zero when the upper 64 bits get anded by this gets discarded
+			uint64_t *buffer;
+			uint64_t num_buffered;
+			uint64_t num_sorted;
+			uint64_t buffer_size_L2;
+			uint64_t total_flushes;
+			uint64_t filter_check_mask;//any value that is non-zero when the upper 64 bits get anded by this gets discarded
 			long filter_bits;
 
 			double cur_lambda;
-			Uint64 cur_duplicates;
-			Uint64 cur_bday_bits;
+			uint64_t cur_duplicates;
+			uint64_t cur_bday_bits;
 			double old_lambda;
-			Uint64 old_duplicates;
+			uint64_t old_duplicates;
 
-			Uint64 skips_left;
-			const Uint64 skip_level;
+			uint64_t skips_left;
+			const uint64_t skip_level;
 			bool autofail;//currently there is no actual way to trigger this
 
-			static double calculate_poisson_suspicion(double lambda, Uint64 duplicates);
+			static double calculate_poisson_suspicion(double lambda, uint64_t duplicates);
 			void tighten_filter();//called by flush_buffer, when cur_lambda gets too high
 			void flush_buffer();//called when buffer is full
 			void update_partial_buffer_results();//called only on the very first buffer, before it fills
 		public:
-			BirthdaySystematic2(Uint8 skip_level, Uint8 buffer_size_L2_);
+			BirthdaySystematic2(uint8_t skip_level, uint8_t buffer_size_L2_);
 			~BirthdaySystematic2();
 			virtual void init(PractRand::RNGs::vRNG *known_good);
 			virtual std::string get_name() const;
@@ -378,30 +378,30 @@ later:
 				DISABLE_FILTERING = 0
 			};
 
-			Uint64 *buffer;
-			Uint64 num_buffered;
-			Uint64 num_sorted;
-			Uint64 buffer_size_L2;
-			Uint64 total_flushes;
-			Uint64 filter_check_mask;//any value that is non-zero when the upper 64 bits get anded by this gets discarded
+			uint64_t *buffer;
+			uint64_t num_buffered;
+			uint64_t num_sorted;
+			uint64_t buffer_size_L2;
+			uint64_t total_flushes;
+			uint64_t filter_check_mask;//any value that is non-zero when the upper 64 bits get anded by this gets discarded
 			long filter_bits;
 
 			double cur_lambda;
-			Uint64 cur_duplicates;
-			Uint64 cur_bday_bits;
+			uint64_t cur_duplicates;
+			uint64_t cur_bday_bits;
 			double old_lambda;
-			Uint64 old_duplicates;
+			uint64_t old_duplicates;
 
-			Uint64 skips_left;
-			const Uint64 skip_level;
+			uint64_t skips_left;
+			const uint64_t skip_level;
 			bool autofail;//currently there is no actual way to trigger this
 
-			static double calculate_poisson_suspicion(double lambda, Uint64 duplicates);
+			static double calculate_poisson_suspicion(double lambda, uint64_t duplicates);
 			void tighten_filter();//called by flush_buffer, when cur_lambda gets too high
 			void flush_buffer();//called when buffer is full
 			void update_partial_buffer_results();//called only on the very first buffer, before it fills
 		public:
-			BirthdaySystematic3(Uint8 skip_level, Uint8 buffer_size_L2_);
+			BirthdaySystematic3(uint8_t skip_level, uint8_t buffer_size_L2_);
 			~BirthdaySystematic3();
 			virtual void init(PractRand::RNGs::vRNG *known_good);
 			virtual std::string get_name() const;

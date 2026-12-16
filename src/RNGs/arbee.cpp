@@ -29,12 +29,12 @@ void PractRand::RNGs::Raw::arbee::reset_entropy() {
 	d = 11710998636947437130ull;
 	i = 8;
 }
-Uint64 PractRand::RNGs::Raw::arbee::raw64() {
+uint64_t PractRand::RNGs::Raw::arbee::raw64() {
 	// very loosely based upon the 3-rotate variation of the jsf64 algorithm
 
 	// the original:
 	/*
-	Uint64 e = a - rotate(b,7);
+	uint64_t e = a - rotate(b,7);
 	a = b ^ rotate(c, 13);
 	b = c + rotate(d, 37);
 	c = e + d;
@@ -47,14 +47,14 @@ Uint64 PractRand::RNGs::Raw::arbee::raw64() {
 	//  3. shift constants were adjusted to maximize performance in -ttseed64 mode, as that most closely approximates what we want for add_entropy calls.  In order to make this feasible, I reduced the number of output skipped in seeding down to 5 for a first pass, then 6 once I had a number of candidates.  I didn't test all possibilities exhaustively though, just maybe a few hundred of the more likely-seeming triples.
 	//			the resulting best shift triple was {21,39,28}, there was a tie for 2nd place between {13,5,34} and {43,24,29}, and a rough tie for 4th between {45,11,37} and {39,16,35}
 	//*
-	Uint64 e = a + rotate(b, 21);//21
+	uint64_t e = a + rotate(b, 21);//21
 	a = b ^ rotate(c, 39);//39
 	b = c + rotate(d, 28);//28
 	c = e + d + i++;
 	d = e + a;
 	return d;//*/
 }
-void PractRand::RNGs::Raw::arbee::seed(Uint64 seed1, Uint64 seed2) {
+void PractRand::RNGs::Raw::arbee::seed(uint64_t seed1, uint64_t seed2) {
 	a = c = seed1;
 	b = d = seed2;
 	i = 0;
@@ -70,8 +70,8 @@ void PractRand::RNGs::Raw::arbee::seed(Uint64 seed1, Uint64 seed2) {
 	*/
 }
 void PractRand::RNGs::Raw::arbee::seed(vRNG *rng) {
-	Uint64 seed1 = rng->raw64();
-	Uint64 seed2 = rng->raw64();
+	uint64_t seed1 = rng->raw64();
+	uint64_t seed2 = rng->raw64();
 	seed(seed1, seed2);
 }
 void PractRand::RNGs::Raw::arbee::autoseed() {
@@ -88,48 +88,48 @@ void PractRand::RNGs::Raw::arbee::walk_state(StateWalkingObject *walker) {
 	if (walker->is_seeder()) i = 0;
 }
 void PractRand::RNGs::Raw::arbee::add_entropy_N(const void *_data, size_t length) {
-	const Uint8 *data = (const Uint8*) _data;
+	const uint8_t *data = (const uint8_t*) _data;
 	while (length >= 8) {
-		Uint64 in = Uint64(*(data++));
-		in |= Uint64(*(data++)) << 8;
-		in |= Uint64(*(data++)) << 16;
-		in |= Uint64(*(data++)) << 24;
-		in |= Uint64(*(data++)) << 32;
-		in |= Uint64(*(data++)) << 40;
-		in |= Uint64(*(data++)) << 48;
-		in |= Uint64(*(data++)) << 56;
+		uint64_t in = uint64_t(*(data++));
+		in |= uint64_t(*(data++)) << 8;
+		in |= uint64_t(*(data++)) << 16;
+		in |= uint64_t(*(data++)) << 24;
+		in |= uint64_t(*(data++)) << 32;
+		in |= uint64_t(*(data++)) << 40;
+		in |= uint64_t(*(data++)) << 48;
+		in |= uint64_t(*(data++)) << 56;
 		add_entropy64(in);
 		length -= 8;
 	}
 	if (length >= 4) {
-		Uint32 in = Uint32(*(data++));
-		in |= Uint32(*(data++)) << 8;
-		in |= Uint32(*(data++)) << 16;
-		in |= Uint32(*(data++)) << 24;
+		uint32_t in = uint32_t(*(data++));
+		in |= uint32_t(*(data++)) << 8;
+		in |= uint32_t(*(data++)) << 16;
+		in |= uint32_t(*(data++)) << 24;
 		add_entropy32(in);
 		length -= 4;
 	}
 	if (length >= 2) {
-		Uint16 in = Uint16(*(data++));
-		in |= Uint16(*(data++)) << 8;
+		uint16_t in = uint16_t(*(data++));
+		in |= uint16_t(*(data++)) << 8;
 		add_entropy16(in);
 		length -= 2;
 	}
 	if (length) add_entropy8(*data);
 }
-void PractRand::RNGs::Raw::arbee::add_entropy8(Uint8 value) {
+void PractRand::RNGs::Raw::arbee::add_entropy8(uint8_t value) {
 	add_entropy16(value);
 }
-void PractRand::RNGs::Raw::arbee::add_entropy16(Uint16 value) {
+void PractRand::RNGs::Raw::arbee::add_entropy16(uint16_t value) {
 	b ^= value;
 	raw64();
 }
-void PractRand::RNGs::Raw::arbee::add_entropy32(Uint32 value) {
+void PractRand::RNGs::Raw::arbee::add_entropy32(uint32_t value) {
 	b ^= value;
 	d += value;
 	raw64();
 }
-void PractRand::RNGs::Raw::arbee::add_entropy64(Uint64 value) {
+void PractRand::RNGs::Raw::arbee::add_entropy64(uint64_t value) {
 	b ^= value;
 	d += value;
 	raw64();
@@ -141,40 +141,40 @@ void PractRand::RNGs::Raw::arbee::flush_buffers() {
 
 
 //polymorphic:
-Uint64 PractRand::RNGs::Polymorphic::arbee::get_flags() const {
+uint64_t PractRand::RNGs::Polymorphic::arbee::get_flags() const {
 	return FLAGS;
 }
 std::string PractRand::RNGs::Polymorphic::arbee::get_name() const {
 	return std::string("arbee");
 }
-Uint8  PractRand::RNGs::Polymorphic::arbee::raw8 () {
-	return Uint8(implementation.raw64());
+uint8_t  PractRand::RNGs::Polymorphic::arbee::raw8 () {
+	return uint8_t(implementation.raw64());
 }
-Uint16 PractRand::RNGs::Polymorphic::arbee::raw16() {
-	return Uint16(implementation.raw64());
+uint16_t PractRand::RNGs::Polymorphic::arbee::raw16() {
+	return uint16_t(implementation.raw64());
 }
-Uint32 PractRand::RNGs::Polymorphic::arbee::raw32() {
-	return Uint32(implementation.raw64());
+uint32_t PractRand::RNGs::Polymorphic::arbee::raw32() {
+	return uint32_t(implementation.raw64());
 }
-Uint64 PractRand::RNGs::Polymorphic::arbee::raw64() {
-	return Uint64(implementation.raw64());
+uint64_t PractRand::RNGs::Polymorphic::arbee::raw64() {
+	return uint64_t(implementation.raw64());
 }
 void PractRand::RNGs::Polymorphic::arbee::add_entropy_N(const void *data, size_t length) {
 	implementation.add_entropy_N(data, length);
 }
-void PractRand::RNGs::Polymorphic::arbee::add_entropy8 (Uint8  value) {
+void PractRand::RNGs::Polymorphic::arbee::add_entropy8 (uint8_t  value) {
 	implementation.add_entropy8 (value);
 }
-void PractRand::RNGs::Polymorphic::arbee::add_entropy16(Uint16 value) {
+void PractRand::RNGs::Polymorphic::arbee::add_entropy16(uint16_t value) {
 	implementation.add_entropy16(value);
 }
-void PractRand::RNGs::Polymorphic::arbee::add_entropy32(Uint32 value) {
+void PractRand::RNGs::Polymorphic::arbee::add_entropy32(uint32_t value) {
 	implementation.add_entropy32(value);
 }
-void PractRand::RNGs::Polymorphic::arbee::add_entropy64(Uint64 value) {
+void PractRand::RNGs::Polymorphic::arbee::add_entropy64(uint64_t value) {
 	implementation.add_entropy64(value);
 }
-void PractRand::RNGs::Polymorphic::arbee::seed(Uint64 seed_low, Uint64 seed_high) {
+void PractRand::RNGs::Polymorphic::arbee::seed(uint64_t seed_low, uint64_t seed_high) {
 	implementation.seed(seed_low, seed_high);
 }
 void PractRand::RNGs::Polymorphic::arbee::seed(vRNG *rng) {

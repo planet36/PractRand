@@ -11,7 +11,7 @@ namespace PractRand {
 					FLAGS = FLAG::USES_SPECIFIED | FLAG::USES_INDIRECTION | FLAG::USES_CYCLIC_BUFFER | FLAG::ENDIAN_SAFE
 				};
 			protected:
-				typedef Uint8 Word;
+				typedef uint8_t Word;
 				enum {
 					ITERATION_SIZE_L2 = 0,
 					ITERATION_SIZE = 1 << ITERATION_SIZE_L2,
@@ -22,8 +22,8 @@ namespace PractRand {
 				Word indirection_table, iteration_table;//with array size reduced to 1, no need to declare them as arrays anymore?
 				Word i, a, b, c;
 			public:
-				Uint8 raw8();
-				void seed(Uint64 seed_low, Uint64 seed_high = 0);
+				uint8_t raw8();
+				void seed(uint64_t seed_low, uint64_t seed_high = 0);
 				void walk_state(StateWalkingObject *walker);
 				//				static void self_test();
 			};
@@ -32,7 +32,7 @@ namespace PractRand {
 		namespace Polymorphic {
 			class efiix8min : public vRNG8 {
 				PRACTRAND__POLYMORPHIC_RNG_BASICS_H(efiix8min)
-				void seed(Uint64 s1, Uint64 s2 = 0);
+				void seed(uint64_t s1, uint64_t s2 = 0);
 			};
 		}
 		PRACTRAND__LIGHT_WEIGHT_RNG(efiix8min)

@@ -14,20 +14,20 @@ using namespace PractRand::Internals;
 
 //polymorphic:
 PRACTRAND__POLYMORPHIC_RNG_BASICS_C16(mrc16)
-void PractRand::RNGs::Polymorphic::mrc16::seed(Uint64 seed_low, Uint64 seed_high) { implementation.seed(seed_low, seed_high); }
+void PractRand::RNGs::Polymorphic::mrc16::seed(uint64_t seed_low, uint64_t seed_high) { implementation.seed(seed_low, seed_high); }
 std::string PractRand::RNGs::Polymorphic::mrc16::get_name() const { return "mrc16"; }
 PRACTRAND__POLYMORPHIC_RNG_BASICS_C32(mrc32)
-void PractRand::RNGs::Polymorphic::mrc32::seed(Uint64 seed_low, Uint64 seed_high) { implementation.seed(seed_low, seed_high); }
+void PractRand::RNGs::Polymorphic::mrc32::seed(uint64_t seed_low, uint64_t seed_high) { implementation.seed(seed_low, seed_high); }
 std::string PractRand::RNGs::Polymorphic::mrc32::get_name() const { return "mrc32"; }
 PRACTRAND__POLYMORPHIC_RNG_BASICS_C64(mrc64)
-void PractRand::RNGs::Polymorphic::mrc64::seed(Uint64 seed_low, Uint64 seed_high) { implementation.seed(seed_low, seed_high); }
+void PractRand::RNGs::Polymorphic::mrc64::seed(uint64_t seed_low, uint64_t seed_high) { implementation.seed(seed_low, seed_high); }
 std::string PractRand::RNGs::Polymorphic::mrc64::get_name() const { return "mrc64"; }
 
 //raw:
-Uint64 PractRand::RNGs::Raw::mrc64::raw64() {
-	Uint64 old;
+uint64_t PractRand::RNGs::Raw::mrc64::raw64() {
+	uint64_t old;
 	enum { SHIFT = 21 };// 21
-	const Uint64 K = 0x9e3779b97f4a7c15ull;
+	const uint64_t K = 0x9e3779b97f4a7c15ull;
 
 	//*
 	old = a * K; // this one is currently the official mrc64 algorithm, usable at 16, 32, and 64 bits
@@ -75,7 +75,7 @@ Uint64 PractRand::RNGs::Raw::mrc64::raw64() {
 	a ^= b;
 	return b;//*/
 }
-void PractRand::RNGs::Raw::mrc64::seed(Uint64 seed_low, Uint64 seed_high) {
+void PractRand::RNGs::Raw::mrc64::seed(uint64_t seed_low, uint64_t seed_high) {
 	a = seed_low;
 	b = seed_high;
 	counter = 1;
@@ -88,10 +88,10 @@ void PractRand::RNGs::Raw::mrc64::walk_state(StateWalkingObject *walker) {
 }
 
 
-Uint32 PractRand::RNGs::Raw::mrc32::raw32() {
-	Uint32 old;
+uint32_t PractRand::RNGs::Raw::mrc32::raw32() {
+	uint32_t old;
 	enum { SHIFT = 19 };
-	const Uint32 K = 0x7f4a7c15;
+	const uint32_t K = 0x7f4a7c15;
 
 	old = a * K; // this one is currently the official mrc32 algorithm
 	a = b + counter++;
@@ -110,26 +110,26 @@ Uint32 PractRand::RNGs::Raw::mrc32::raw32() {
 
 	// 1. fastest, passes output tests but has horrible avalanche properties
 	/*
-	Uint32 old = a + b;
+	uint32_t old = a + b;
 	a = (b * 0x7f4a7c15) ^ counter++;
 	b = rotate32(old, 19);
 	return a;//*/
 
 	// 2. much better avalanche properties, but is irreversible so cycle length is just ~2^48
 	/*
-	Uint32 old = a + b + counter++;
+	uint32_t old = a + b + counter++;
 	a = (b * 0x7f4a7c15) ^ rotate32(a, 12);
 	b = rotate32(old, 19);
 	return a;//*/
 
 	// 3. now reversible, but... notice that returning 'a' instead of 'old' makes it fail binary rank tests?  I'm not sure I trust it.
 	/*
-	Uint32 old = a + counter++;
+	uint32_t old = a + counter++;
 	a = (b * 0x7f4a7c15) ^ rotate32(a, 24);// output tests: 8:19, 9:19, 10:37, 11:37-, 12:37, 13:37, 14:37, 15:37, 16:37, 19:37, 21:36, 23:36, 24:37, 25:28, 26:29
 	b = old;// seeding tests (6 discarded): 8:24, 9:27, 10:27, 11:26, 12:26, 13:27, 14:24, 15:21, 16:9, 17:19, 18:18, 19:22, 20:22, 21:20, 22:23, 23:20, 24:17
 	return old;//*/
 }
-void PractRand::RNGs::Raw::mrc32::seed(Uint64 seed_low, Uint64 seed_high) {
+void PractRand::RNGs::Raw::mrc32::seed(uint64_t seed_low, uint64_t seed_high) {
 	a = seed_low;
 	b = seed_low >> 32;
 	counter = 1;
@@ -142,11 +142,11 @@ void PractRand::RNGs::Raw::mrc32::walk_state(StateWalkingObject *walker) {
 }
 
 
-Uint16 PractRand::RNGs::Raw::mrc16::raw16() {
-	Uint16 old;
+uint16_t PractRand::RNGs::Raw::mrc16::raw16() {
+	uint16_t old;
 	enum { SHIFT = 10 };
-	const Uint16 K = 0xA965ull; // 0xA965ull; // aka 1010100101100101
-	//const Uint16 K = 0xB4CDull; // 1011010011001101
+	const uint16_t K = 0xA965ull; // 0xA965ull; // aka 1010100101100101
+	//const uint16_t K = 0xB4CDull; // 1011010011001101
 
 	//testing different constants:
 	//0xA965ull multiplier
@@ -170,7 +170,7 @@ Uint16 PractRand::RNGs::Raw::mrc16::raw16() {
 	b = rotate16(b, SHIFT) ^ old;
 	return old + a;//*/
 }
-void PractRand::RNGs::Raw::mrc16::seed(Uint64 seed_low, Uint64 seed_high) {
+void PractRand::RNGs::Raw::mrc16::seed(uint64_t seed_low, uint64_t seed_high) {
 	a = seed_low;
 	b = seed_low >> 16;
 	counter = seed_low >> 32;

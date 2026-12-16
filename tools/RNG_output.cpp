@@ -41,10 +41,10 @@ using namespace PractRand;
 #include "dummy_rng.h"
 
 
-bool interpret_seed(const std::string &seedstr, Uint64 &seed) {
+bool interpret_seed(const std::string &seedstr, uint64_t &seed) {
 	//would prefer strtol, but that is insufficiently portable when it has to handle 64 bit values
-	Uint64 value = 0;
-	Uint64 position = 0;
+	uint64_t value = 0;
+	uint64_t position = 0;
 	if (seedstr.length() >= 3 && seedstr[0] == '0' && seedstr[1] == 'x') position = 2;
 	while (position < seedstr.length()) {
 		int c = seedstr[position++];
@@ -153,7 +153,7 @@ int main(int argc, char **argv) {
 	}
 
 	double _n = atof(argv[2]);//should be atol, but on 32 bit systems that's too limited
-	Uint64 n;
+	uint64_t n;
 	if (_n <= 0 || _n >= 18446744073709551616.0) {
 		if (!strcmp(argv[2], "name")) {
 			std::printf("%s\n", rng->get_name().c_str());
@@ -168,11 +168,11 @@ int main(int argc, char **argv) {
 			std::fprintf(stderr, "RNG_output ERROR: invalid number of output bytes\n"); print_usage(argv[0]);
 		}
 	}
-	else n = Uint64(_n);
+	else n = uint64_t(_n);
 
 	if (argc == 3) rng->autoseed();
 	else {
-		Uint64 seed;
+		uint64_t seed;
 		if (!interpret_seed(argv[3],seed)) {std::fprintf(stderr, "RNG_output ERROR: \"%s\" is not a valid 64 bit hexadecimal seed\n", argv[3]); std::exit(0);}
 		rng->seed(seed);
 	}
@@ -185,7 +185,7 @@ int main(int argc, char **argv) {
 #endif
 
 	enum {BUFFER_SIZE = 32};
-	//Uint64 buffer[BUFFER_SIZE];
+	//uint64_t buffer[BUFFER_SIZE];
 	PractRand::Tests::TestBlock buffer[BUFFER_SIZE];
 	while (n && !signaled) {
 		//for (int i = 0; i < BUFFER_SIZE; i++) buffer[i] = rng->raw64();
@@ -203,7 +203,7 @@ int main(int argc, char **argv) {
 		//std::cerr << "WARNING: Received signal " << signaled << ". Closing the application." << std::endl; // this was generating spurious error messages on linux
 	}
 	if (n && _n) {
-		std::cerr << "RNG_output ERROR: " << Uint64(_n) << " bytes were requested, but only " << (Uint64(_n) - n) << " bytes were written." << std::endl;
+		std::cerr << "RNG_output ERROR: " << uint64_t(_n) << " bytes were requested, but only " << (uint64_t(_n) - n) << " bytes were written." << std::endl;
 	}
 	delete rng;
 	return 0;

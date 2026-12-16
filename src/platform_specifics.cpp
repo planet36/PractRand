@@ -30,7 +30,7 @@ Two functions are performed that may need to use platform-specific functionality
 
 using namespace PractRand;
 
-Sint64 PractRand::Internals::high_resolution_time() {
+int64_t PractRand::Internals::high_resolution_time() {
 #if defined __GNUC__
 	return __rdtsc();
 #else
@@ -49,7 +49,7 @@ bool PractRand::Internals::add_entropy_automatically( PractRand::RNGs::vRNG *rng
 	{//unix (linux/bsd/osx/etc, all flavors supposedly)
 		//mostly safe to use even on platforms where it won't work
 		std::FILE *f;
-		Uint64 buf[N64];
+		uint64_t buf[N64];
 		if ((f = std::fopen("/dev/urandom", "rb"))) {
 			if (std::fread(buf,N64*sizeof(buf[0]),1,f) == 1) {
 				for (int i = 0; i < N64; i++) rng->add_entropy64(buf[i]);
@@ -67,7 +67,7 @@ bool PractRand::Internals::add_entropy_automatically( PractRand::RNGs::vRNG *rng
 	//disabled to avoid the possibility of blocking
 		if (millseconds && f = std::fopen("/dev/random", "rb")) {
 			//skip this if a good source was already found, because this can block
-			Uint64 buf[N64];
+			uint64_t buf[N64];
 			if(std::fread(buf,N64*sizeof(buf[0]),1,f)) {
 				for (int i = 0; i < N64; i++) rng->add_entropy64(buf[i]);
 				rng->flush_buffers();
@@ -80,11 +80,11 @@ bool PractRand::Internals::add_entropy_automatically( PractRand::RNGs::vRNG *rng
 #if 1
 	{//libc
 		//not much entropy, but we take what we can get
-		rng->add_entropy64((Uint64)std::time(NULL));
-		rng->add_entropy64((Uint64)std::clock());
-		rng->add_entropy64((Uint64)rng);
-		Uint64 *p = (Uint64*)std::malloc(sizeof(Uint64));
-		rng->add_entropy64((Uint64)p);
+		rng->add_entropy64((uint64_t)std::time(NULL));
+		rng->add_entropy64((uint64_t)std::clock());
+		rng->add_entropy64((uint64_t)rng);
+		uint64_t *p = (uint64_t*)std::malloc(sizeof(uint64_t));
+		rng->add_entropy64((uint64_t)p);
 		//rng->add_entropy64(*p);//commented to avoid issues with memory debuggers
 		free(p);
 	}
@@ -93,35 +93,35 @@ bool PractRand::Internals::add_entropy_automatically( PractRand::RNGs::vRNG *rng
 	return false;
 }
 
-Uint64 PractRand::Internals::issue_unique_identifier ( ) {
+uint64_t PractRand::Internals::issue_unique_identifier ( ) {
 #if 0
 #elif defined __GNUC__
-	static volatile Uint64 count = 0;
-	return __sync_fetch_and_add( &count, Uint64(1) );
+	static volatile uint64_t count = 0;
+	return __sync_fetch_and_add( &count, uint64_t(1) );
 #else
 	//ugly, but without more knowledge of the target system or more dependencies there's not much more that can be done
-	return (Uint64)std::malloc(1);
+	return (uint64_t)std::malloc(1);
 #endif
 }
 
 /*
 	//don't care about the units since it's only used as an entropy source
 	//however, rdtscp is to be avoided since not enough CPUs support it
-Uint64 PractRand::Internals::high_resolution_time() {
+uint64_t PractRand::Internals::high_resolution_time() {
 #if defined _MSC_VER && ( defined _M_IX86 || defined _M_X64 )
 	//intrinsic
 	return __rdtsc();
-	//Uint32 aux;
+	//uint32_t aux;
 	//return __rdtscp(&aux);
 #elif defined __GNUC__ && ( defined(__i386__) || defined(__x86_64__) )
 	//from wikipedia
-	Uint32 low, high;
+	uint32_t low, high;
 	__asm__ __volatile__("rdtsc" : "=a"(low), "=d"(high) :: "ecx" );
 	//__asm__ __volatile__("rdtscp" : "=a"(low), "=d"(high) :: "ecx" );
-	return (Uint64(high) << 32) | low;
+	return (uint64_t(high) << 32) | low;
 #elif defined __GNUC__ && defined(__powerpc__)
 	//from http://www.mcs.anl.gov/~kazutomo/rdtsc.html
-	Uint64 result = 0;
+	uint64_t result = 0;
 	unsigned long int upper, lower,tmp;
 	__asm__ volatile(
 		"0:                  \n"
@@ -145,7 +145,7 @@ Uint64 PractRand::Internals::high_resolution_time() {
 	//to do: figure out the appropriate preprocessor defines to check for gettimeofday
 
 	//very poor resolution, but we don't have a lot of alternatives at this point:
-	return (Uint64)std::clock();
+	return (uint64_t)std::clock();
 #endif
 }
 */

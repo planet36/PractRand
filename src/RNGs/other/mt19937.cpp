@@ -11,13 +11,13 @@ using namespace PractRand;
 
 //polymorphic:
 //PRACTRAND__POLYMORPHIC_RNG_BASICS_C32(mt19937)
-void PractRand::RNGs::Polymorphic::NotRecommended::mt19937::seed(Uint64 seed_low, Uint64 seed_high) { implementation.seed(seed_low, seed_high); }
-void PractRand::RNGs::Polymorphic::NotRecommended::mt19937::seed(Uint32 s[], int seed_length) { implementation.seed(s, seed_length); }
+void PractRand::RNGs::Polymorphic::NotRecommended::mt19937::seed(uint64_t seed_low, uint64_t seed_high) { implementation.seed(seed_low, seed_high); }
+void PractRand::RNGs::Polymorphic::NotRecommended::mt19937::seed(uint32_t s[], int seed_length) { implementation.seed(s, seed_length); }
 void PractRand::RNGs::Polymorphic::NotRecommended::mt19937::flush_buffers() { implementation.flush_buffers(); }
-Uint64 PractRand::RNGs::Polymorphic::NotRecommended::mt19937::get_flags() const { return implementation.FLAGS; }
+uint64_t PractRand::RNGs::Polymorphic::NotRecommended::mt19937::get_flags() const { return implementation.FLAGS; }
 std::string PractRand::RNGs::Polymorphic::NotRecommended::mt19937::get_name() const { return "mt19937"; }
 void PractRand::RNGs::Polymorphic::NotRecommended::mt19937::walk_state(StateWalkingObject *walker) { implementation.walk_state(walker); }
-Uint32 PractRand::RNGs::Polymorphic::NotRecommended::mt19937::raw32() { return implementation.raw32(); }
+uint32_t PractRand::RNGs::Polymorphic::NotRecommended::mt19937::raw32() { return implementation.raw32(); }
 
 //raw:
 static inline unsigned long twist32( unsigned long m, unsigned long s0, unsigned long s1 ) {
@@ -25,52 +25,52 @@ static inline unsigned long twist32( unsigned long m, unsigned long s0, unsigned
 	return m ^ gfsr_twist_table[s1&1] ^ (((s0&0x80000000ul)|(s1&0x7ffffffful))>>1);
 }
 void PractRand::RNGs::Raw::NotRecommended::mt19937::_advance_state() {//LOCKED, do not change
-	Uint32 *p = state;
+	uint32_t *p = state;
 	long i;
 	for( i = ARRAY_SIZE - OFFSET; i--; ++p )
-		*p = Uint32(twist32( p[OFFSET], p[0], p[1] ));
+		*p = uint32_t(twist32( p[OFFSET], p[0], p[1] ));
 	for( i = OFFSET; --i; ++p )
-		*p = Uint32(twist32( *(p - (ARRAY_SIZE-OFFSET)), p[0], p[1] ));
-	*p = Uint32(twist32( *(p - (ARRAY_SIZE-OFFSET)), p[0], state[0] ));
+		*p = uint32_t(twist32( *(p - (ARRAY_SIZE-OFFSET)), p[0], p[1] ));
+	*p = uint32_t(twist32( *(p - (ARRAY_SIZE-OFFSET)), p[0], state[0] ));
 
 	used = 0;
 }
-Uint32 PractRand::RNGs::Raw::NotRecommended::mt19937::raw32() {//LOCKED, do not change
-	Uint32 r = untempered_raw32();
+uint32_t PractRand::RNGs::Raw::NotRecommended::mt19937::raw32() {//LOCKED, do not change
+	uint32_t r = untempered_raw32();
 	r ^= (r >> 11);
 	r ^= (r <<  7) & 0x9d2c5680u;
 	r ^= (r << 15) & 0xefc60000u;
 	return r ^ (r >> 18);
 }
-void PractRand::RNGs::Raw::NotRecommended::mt19937::seed(Uint64 seed_low, Uint64 seed_high) {
+void PractRand::RNGs::Raw::NotRecommended::mt19937::seed(uint64_t seed_low, uint64_t seed_high) {
 	//LOCKED, do not change
 	//exception: revised behavior of seeds >= 2**32 in version 0.87
 	//exception: revised to support 128 bit seeds in version 0.96 - seeds less than 2**64 will still produce the same results
 	if (!seed_high) {
-		if (seed_low < (Uint64(1) << 32) && !seed_high) {
-			state[0] = Uint32(seed_low);
+		if (seed_low < (uint64_t(1) << 32) && !seed_high) {
+			state[0] = uint32_t(seed_low);
 			for (long i = 1; i < ARRAY_SIZE; i++) {
 				state[i] = 1812433253UL * (state[i - 1] ^ (state[i - 1] >> 30)) + i;
 			}
 			used = ARRAY_SIZE;
 		}
 		else {
-			Uint32 seed_array[2];
-			seed_array[0] = Uint32(seed_low >> 0);
-			seed_array[1] = Uint32(seed_low >> 32);
+			uint32_t seed_array[2];
+			seed_array[0] = uint32_t(seed_low >> 0);
+			seed_array[1] = uint32_t(seed_low >> 32);
 			seed(seed_array, 2);
 		}
 	}
 	else {
-		Uint32 seed_array[4];
-		seed_array[0] = Uint32(seed_low >> 0);
-		seed_array[1] = Uint32(seed_low >> 32);
-		seed_array[2] = Uint32(seed_high >> 0);
-		seed_array[3] = Uint32(seed_high >> 32);
+		uint32_t seed_array[4];
+		seed_array[0] = uint32_t(seed_low >> 0);
+		seed_array[1] = uint32_t(seed_low >> 32);
+		seed_array[2] = uint32_t(seed_high >> 0);
+		seed_array[3] = uint32_t(seed_high >> 32);
 		seed(seed_array, 4);
 	}
 }
-void PractRand::RNGs::Raw::NotRecommended::mt19937::seed(Uint32 s[], int seed_length) {//LOCKED, do not change
+void PractRand::RNGs::Raw::NotRecommended::mt19937::seed(uint32_t s[], int seed_length) {//LOCKED, do not change
 	int i, j, k;
 	seed(19650218UL);
 	i=1; j=0;
@@ -105,9 +105,9 @@ void PractRand::RNGs::Raw::NotRecommended::mt19937::walk_state(StateWalkingObjec
 	}
 }
 void PractRand::RNGs::Raw::NotRecommended::mt19937::self_test() {
-	const Uint64 expected = 0x7d9883055dc1141ull;
+	const uint64_t expected = 0x7d9883055dc1141ull;
 	Raw::NotRecommended::mt19937 rng; rng.seed(1371941);
-	Uint64 checksum = 0;
+	uint64_t checksum = 0;
 	for (int i = 0; i < 8192; i++) {
 		checksum ^= checksum << 24;
 		checksum ^= checksum >> 27;
@@ -115,10 +115,10 @@ void PractRand::RNGs::Raw::NotRecommended::mt19937::self_test() {
 	}
 	if (checksum != expected) issue_error("mt19937::self_test() failed");
 
-	const Uint64 expected2 = 0x2ec23c02564d6339ull;
-    Uint32 init[4]={0x123, 0x234, 0x345, 0x456}, length=4;
+	const uint64_t expected2 = 0x2ec23c02564d6339ull;
+    uint32_t init[4]={0x123, 0x234, 0x345, 0x456}, length=4;
 	rng.seed(init, length);
-	Uint64 checksum2 = 0;
+	uint64_t checksum2 = 0;
 	for (int i = 0; i < 8192; i++) {
 		checksum2 ^= checksum2 << 24;
 		checksum2 ^= checksum2 >> 27;

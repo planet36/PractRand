@@ -11,7 +11,7 @@ namespace PractRand {
 					FLAGS = FLAG::USES_SPECIFIED | FLAG::USES_INDIRECTION | FLAG::USES_CYCLIC_BUFFER | FLAG::ENDIAN_SAFE
 				};
 			protected:
-				typedef Uint64 Word;
+				typedef uint64_t Word;
 				enum {
 					ITERATION_SIZE_L2 = 5,
 					ITERATION_SIZE = 1 << ITERATION_SIZE_L2,
@@ -22,8 +22,8 @@ namespace PractRand {
 				Word i, a, b, c;
 			public:
 				~efiix64x48();
-				Uint64 raw64();
-				void seed(Uint64 seed_low, Uint64 seed_high = 0);
+				uint64_t raw64();
+				void seed(uint64_t seed_low, uint64_t seed_high = 0);
 				//void seed(vRNG *source_rng);
 				void walk_state(StateWalkingObject *walker);
 			};
@@ -32,7 +32,7 @@ namespace PractRand {
 		namespace Polymorphic {
 			class efiix64x48 : public vRNG64 {
 				PRACTRAND__POLYMORPHIC_RNG_BASICS_H(efiix64x48)
-				void seed(Uint64 seed_low, Uint64 seed_high = 0);
+				void seed(uint64_t seed_low, uint64_t seed_high = 0);
 				//void seed(vRNG *source_rng);
 			};
 		}

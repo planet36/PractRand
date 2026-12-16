@@ -12,16 +12,16 @@ namespace PractRand {
 				};
 			protected:
 				enum { OUTPUT_BUFFER_SIZE=64 };//should be a multiple of 16
-				Uint32 outbuf[OUTPUT_BUFFER_SIZE];
-				Uint32 used;
-				Uint32 X[16], Y[16];
-				Uint32 P[1024], Q[1024];
-				Uint16 counter;
+				uint32_t outbuf[OUTPUT_BUFFER_SIZE];
+				uint32_t used;
+				uint32_t X[16], Y[16];
+				uint32_t P[1024], Q[1024];
+				uint16_t counter;
 				void _do_batch();
 			public:
 				~hc256();
 				void flush_buffers() {used = OUTPUT_BUFFER_SIZE;}
-				Uint32 raw32() {//LOCKED, do not change
+				uint32_t raw32() {//LOCKED, do not change
 					if (used < OUTPUT_BUFFER_SIZE) return outbuf[used++];
 					_do_batch();
 					return outbuf[used++];
@@ -33,8 +33,8 @@ namespace PractRand {
 				//  numbers are called the key and the last 8 are called the
 				//  initialization vector.  Each number in the sequence is a
 				//  32 bit value.  Seeding is very slow.
-				void seed(Uint32 key_and_iv[16]);
-				void seed(Uint64 seed_low, Uint64 seed_high = 0);
+				void seed(uint32_t key_and_iv[16]);
+				void seed(uint64_t seed_low, uint64_t seed_high = 0);
 				void seed(vRNG *seeder_rng);
 				static void self_test();
 			};
@@ -43,8 +43,8 @@ namespace PractRand {
 		namespace Polymorphic {
 			class hc256 : public vRNG32 {
 				PRACTRAND__POLYMORPHIC_RNG_BASICS_H(hc256)
-				void seed(Uint64 seed_low, Uint64 seed_high = 0);
-				void seed(Uint32 seed_and_iv[16]);
+				void seed(uint64_t seed_low, uint64_t seed_high = 0);
+				void seed(uint32_t seed_and_iv[16]);
 				void seed(vRNG *seeder_rng);
 				void flush_buffers();
 			};

@@ -12,12 +12,12 @@ namespace PractRand {
 				};
 				enum {STATE_SIZE = 128-24};
 				enum {INPUT_BUFFER_SIZE=128, OUTPUT_BUFFER_SIZE=64};
-				Uint8 state[STATE_SIZE];
-				Uint8 input_buffer[128];
-				Uint8 output_buffer[64];
-				Uint16 input_buffer_left, output_buffer_left, state_phase;
+				uint8_t state[STATE_SIZE];
+				uint8_t input_buffer[128];
+				uint8_t output_buffer[64];
+				uint16_t input_buffer_left, output_buffer_left, state_phase;
 
-				sha2_based_pool(Uint64 seed_low, Uint64 seed_high=0) {seed(seed_low, seed_high);}
+				sha2_based_pool(uint64_t seed_low, uint64_t seed_high=0) {seed(seed_low, seed_high);}
 				sha2_based_pool(vRNG *seeder) {seed(seeder);}
 				sha2_based_pool(SEED_AUTO_TYPE ) {autoseed();}
 				sha2_based_pool(SEED_NONE_TYPE ) {reset_state();}
@@ -25,18 +25,18 @@ namespace PractRand {
 				~sha2_based_pool();
 
 				std::string get_name() const;
-				Uint64 get_flags() const;
+				uint64_t get_flags() const;
 
-				Uint8  raw8 ();
-				void seed(Uint64 seed_low, Uint64 seed_high = 0);
+				uint8_t  raw8 ();
+				void seed(uint64_t seed_low, uint64_t seed_high = 0);
 				void reset_state();
 				using vRNG::seed;
 				void walk_state(StateWalkingObject *walker);
 				void reset_entropy() {reset_state();}
-				void add_entropy8 (Uint8  value);
-				void add_entropy16(Uint16 value);
-				void add_entropy32(Uint32 value);
-				void add_entropy64(Uint64 value);
+				void add_entropy8 (uint8_t  value);
+				void add_entropy16(uint16_t value);
+				void add_entropy32(uint32_t value);
+				void add_entropy64(uint64_t value);
 				void flush_buffers();
 //				static void self_test();
 			protected:

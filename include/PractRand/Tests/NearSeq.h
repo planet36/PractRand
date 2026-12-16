@@ -4,7 +4,7 @@ namespace PractRand {
 	namespace Tests {
 		class NearSeq : public TestBaseclass {
 		protected:
-			typedef Uint64 Word;
+			typedef uint64_t Word;
 			enum {
 				/*
 					parameterizations of interest:
@@ -42,18 +42,18 @@ namespace PractRand {
 				//RARES_SIZE_L2 = 16,
 			};
 			struct Bucket {
-				Uint64 sequence[SEQUENCE_WORDS];
+				uint64_t sequence[SEQUENCE_WORDS];
 			};
 			Bucket buckets[NUM_BUCKETS];
-			Uint64 core_distances[MAX_CORE_DISTANCES];
-			Uint64 sum_extra_distances[MAX_CORE_DISTANCES];//sum of all overall distances at a given core distances... divide by the same index on core_distance to get the average
-			//Uint32 rare_index;
-			//Uint32 rare_warmup;
-			//FixedSizeCount<Uint16, 1 << RARES_SIZE_L2> count_rares;
-			//FixedSizeCount<Uint16, NUM_BUCKETS * EXTRA_WORDS * 16> count_region;
-			//void handle_rare(Uint8 one);
-			Uint8 *lookup_table;//used by core_to_index
-			Uint8 *lookup_table2;//used by is_core_good
+			uint64_t core_distances[MAX_CORE_DISTANCES];
+			uint64_t sum_extra_distances[MAX_CORE_DISTANCES];//sum of all overall distances at a given core distances... divide by the same index on core_distance to get the average
+			//uint32_t rare_index;
+			//uint32_t rare_warmup;
+			//FixedSizeCount<uint16_t, 1 << RARES_SIZE_L2> count_rares;
+			//FixedSizeCount<uint16_t, NUM_BUCKETS * EXTRA_WORDS * 16> count_region;
+			//void handle_rare(uint8_t one);
+			uint8_t *lookup_table;//used by core_to_index
+			uint8_t *lookup_table2;//used by is_core_good
 			int core_to_index(const Word *core) const;//returns -1 on invalid core
 			int is_core_good(const Word *core) const;
 			int get_core_distance(const Word *core, int bucket_index) const;
@@ -72,7 +72,7 @@ namespace PractRand {
 
 		class NearSeq2 : public TestBaseclass {
 		protected:
-			typedef Uint64 Word;
+			typedef uint64_t Word;
 			enum {
 				/*
 				parameterizations of interest:
@@ -124,32 +124,32 @@ namespace PractRand {
 			};
 			struct Bucket {
 				//Word ideal_sequence[SEQUENCE_WORDS];
-				Uint64 core_hdist[MAX_TOTAL_HDIST + 1];
-				Uint64 extra_counts[HDIST_BINS][EXTRA1_BITS];
-				//Uint64 extra_data[HDIST_BINS][EXTRA_BYTES]
+				uint64_t core_hdist[MAX_TOTAL_HDIST + 1];
+				uint64_t extra_counts[HDIST_BINS][EXTRA1_BITS];
+				//uint64_t extra_data[HDIST_BINS][EXTRA_BYTES]
 				void reset();
 			};
 			Bucket buckets[NUM_BUCKETS];
 
-			//Uint64 _total_cores;
-			//Uint64 _total_valid_cores;
-			//Uint64 _total_invalid_cores;
+			//uint64_t _total_cores;
+			//uint64_t _total_valid_cores;
+			//uint64_t _total_invalid_cores;
 
 			double prob_of_valid_block;
 			double prob_of_valid_core;
-			Uint64 base_chances[MAX_HDIST_PER_BLOCK + 1];
-			Uint64 total_base_chances;
+			uint64_t base_chances[MAX_HDIST_PER_BLOCK + 1];
+			uint64_t total_base_chances;
 			double base_probs[MAX_HDIST_PER_BLOCK + 1];
 			double normalized_base_probs[MAX_HDIST_PER_BLOCK + 1];
 			double full_probs[MAX_TOTAL_HDIST + 1];
 			double hdist_bin_probs[HDIST_BINS];
 			double hdist_scores[MAX_TOTAL_HDIST + 1];
 
-			Sint8 *lookup_table1;//bit 7: valid or invalid value for a core block, bit 0: high or low value for core block
-			Uint8 *lookup_table2;//hamming distance from idealized value for core block
-			Uint8 *lookup_table3;//hdist -> bin
+			int8_t *lookup_table1;//bit 7: valid or invalid value for a core block, bit 0: high or low value for core block
+			uint8_t *lookup_table2;//hamming distance from idealized value for core block
+			uint8_t *lookup_table3;//hdist -> bin
 
-			Sint8 lookup1(Word value) const {
+			int8_t lookup1(Word value) const {
 				using namespace PractRand::Internals;
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wshift-count-overflow"
@@ -160,14 +160,14 @@ namespace PractRand {
 				else if (BITS_PER_BLOCK <= 32) return lookup_table1[count_ones32(value)];
 				else return lookup_table1[count_ones64(value)];
 			}
-			Sint32 _lookup1(Word value) const {
+			int32_t _lookup1(Word value) const {
 				using namespace PractRand::Internals;
 				if (BITS_PER_BLOCK <= MAX_LOOKUP_L2) return lookup_table1[value];
 				else if (BITS_PER_BLOCK <= 16) return lookup_table1[count_ones16(value)];
 				else if (BITS_PER_BLOCK <= 32) return lookup_table1[count_ones32(value)];
 				else return lookup_table1[count_ones64(value)];
 			}
-			Uint32 _lookup2(Word value) const {
+			uint32_t _lookup2(Word value) const {
 				using namespace PractRand::Internals;
 				if (BITS_PER_BLOCK <= MAX_LOOKUP_L2) return lookup_table2[value];
 				else if (BITS_PER_BLOCK <= 16) return lookup_table2[count_ones16(value)];
@@ -186,7 +186,7 @@ namespace PractRand {
 			bool is_word_bad(Word word) const;
 			bool is_core_bad(const Word *core) const;
 			void core_analysis(const Word *core, int &index, int &ham) const;//only call on valid cores
-			void count_ones_distribution(Word bits, Uint64 *counts, int num = WORD_BITS);
+			void count_ones_distribution(Word bits, uint64_t *counts, int num = WORD_BITS);
 		public:
 			NearSeq2();
 			virtual void init(PractRand::RNGs::vRNG *known_good);
@@ -218,7 +218,7 @@ namespace PractRand {
 						could also look at the number of cores meeting the tightest threshold too?
 
 					*/
-			typedef Uint64 Word;
+			typedef uint64_t Word;
 
 			enum {
 				BITS_PER_WORD = sizeof(Word) * 8,
@@ -227,13 +227,13 @@ namespace PractRand {
 				DUMP_ALL_ON_THRESHOLD_CHANGE = 0,
 				THRESHOLD_TIGHTENING_FRACTION = 500,//out of 1,000
 			};
-			//Uint32 current_thresholds[NUM_SIZES];
-			//Uint32 partial_counts[NUM_SIZES];
+			//uint32_t current_thresholds[NUM_SIZES];
+			//uint32_t partial_counts[NUM_SIZES];
 			struct ScoringData {
-				Uint32 threshold;
-				Uint32 total_pairs;
-				Uint16 count;
-				Uint16 flushed;
+				uint32_t threshold;
+				uint32_t total_pairs;
+				uint16_t count;
+				uint16_t flushed;
 				double score_hw_pre;
 				double score_hw_post;
 				double score_hw_core;
@@ -244,12 +244,12 @@ namespace PractRand {
 				double score_pd_both;
 			};
 			struct PerSizeData {
-				Sint32 threshold;//inclusive
-				Sint32 count;
-				Sint32 max_count;//should be some function of block size... possibly quite large for block size 1
-				Uint32 num_bits;
-				Uint32 partial_hw;
-				Uint8 size_index;
+				int32_t threshold;//inclusive
+				int32_t count;
+				int32_t max_count;//should be some function of block size... possibly quite large for block size 1
+				uint32_t num_bits;
+				uint32_t partial_hw;
+				uint8_t size_index;
 				bool even;
 				//bool warmup_needed;//not used for anything smaller than 1 KB
 
@@ -258,9 +258,9 @@ namespace PractRand {
 				std::vector<Word> raw_core;
 				std::vector<Word> raw_pre_;
 				std::vector<Word> raw_post;
-				std::vector<Sint32> hw_core;
-				std::vector<Sint32> hw_pre_;
-				std::vector<Sint32> hw_post;
+				std::vector<int32_t> hw_core;
+				std::vector<int32_t> hw_pre_;
+				std::vector<int32_t> hw_post;
 
 				//double running_score_core;
 				void tighten_threshold();
@@ -284,18 +284,18 @@ namespace PractRand {
 		};
 
 		/*class NLHWE : public TestBaseclass {
-			typedef Uint64 Word;
-			typedef Uint8 Category;
-			typedef Uint16 Position;
+			typedef uint64_t Word;
+			typedef uint8_t Category;
+			typedef uint16_t Position;
 			enum { WINDOW_SIZE = 32768, WORDS_PER_BLOCK_L2 = 1, NUM_CATS = 3 + sizeof(Word)+WORDS_PER_BLOCK_L2 + 0 };
 			long warmup;
 			//Word history_window[WINDOW_SIZE];
 			Category history_cats[WINDOW_SIZE * ];
 			Position prior_occurance[WINDOW_SIZE];
-			Uint64 count_cats[NUM_CATS];
+			uint64_t count_cats[NUM_CATS];
 			Position last_occurance[NUM_CATS];
 
-			Uint64 total_in_window;
+			uint64_t total_in_window;
 			Category block_to_category(Word *block);
 		public:
 			NLHWE();
@@ -309,9 +309,9 @@ namespace PractRand {
 		};*/
 
 		class LHWSCN : public TestBaseclass {//low-hamming-weight sequence correlation, N-level
-			typedef Uint64 Word;//do not change, it's kinda hardwired to 64 bits words
-			typedef Uint16 Classification;
-			typedef Uint16 Index;
+			typedef uint64_t Word;//do not change, it's kinda hardwired to 64 bits words
+			typedef uint16_t Classification;
+			typedef uint16_t Index;
 			//enum { WINDOW_SIZE = 32768, WORDS_PER_BLOCK_L2 = 1, NUM_CATS = 3 + sizeof(Word)+WORDS_PER_BLOCK_L2 + 0 };
 			enum {
 				WORD_BITS_L2 = 6,//do not change
@@ -324,7 +324,7 @@ namespace PractRand {
 			//int lowest_level;
 			struct LevelData {
 				struct SampleData {
-					Uint64 weight;
+					uint64_t weight;
 					Classification cat;
 					Index index;
 				};

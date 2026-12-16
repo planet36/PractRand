@@ -20,7 +20,7 @@ namespace PractRand {
 			int blocks_till_next_pass;
 			int blocks_per_pass;
 			int passes_at_once;
-			FixedSizeCount<Uint16, LPERM_BUCKETS> lperm_counts;//consider: also doing longer range tests on the comparisons done here
+			FixedSizeCount<uint16_t, LPERM_BUCKETS> lperm_counts;//consider: also doing longer range tests on the comparisons done here
 		};
 		class LPerm16A : public TestBaseclass {
 		public:
@@ -39,7 +39,7 @@ namespace PractRand {
 			int blocks_till_next_pass;
 			int blocks_per_pass;
 			int passes_at_once;
-			FixedSizeCount<Uint16, LPERM_BUCKETS> lperm_counts;//consider: also doing longer range tests on the comparisons done here
+			FixedSizeCount<uint16_t, LPERM_BUCKETS> lperm_counts;//consider: also doing longer range tests on the comparisons done here
 		};
 
 
@@ -51,13 +51,13 @@ namespace PractRand {
 
 			virtual void test_blocks(TestBlock *data, int numblocks);
 		protected:
-			typedef Uint32 Word;
+			typedef uint32_t Word;
 			enum { // don't change ANYTHING, this is more internal constants than settings, the code is not flexible
 				WORD_BITS = 8 * sizeof(Word),
 				WORDS_PER_BLOCK = 5,
 				POSSSIBLE_ORDERS = 120,
 			};
-			FixedSizeCount<Uint8, POSSSIBLE_ORDERS> counts;
+			FixedSizeCount<uint8_t, POSSSIBLE_ORDERS> counts;
 			unsigned long index;
 			void update_index(Word byte);
 		};*/

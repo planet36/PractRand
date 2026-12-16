@@ -12,11 +12,11 @@ namespace PractRand {
 					FLAGS = FLAG::ENDIAN_SAFE | FLAG::USES_SPECIFIED
 				};
 			protected:
-				Uint16 a, b, c, counter;
+				uint16_t a, b, c, counter;
 			public:
-				Uint16 raw16();
-				void seed(Uint64 seed_low, Uint64 seed_high = 0);
-				void seed_fast(Uint64 s);
+				uint16_t raw16();
+				void seed(uint64_t seed_low, uint64_t seed_high = 0);
+				void seed_fast(uint64_t s);
 				void walk_state(StateWalkingObject *walker);
 			};
 		}
@@ -24,8 +24,8 @@ namespace PractRand {
 		namespace Polymorphic {
 			class sfc16 : public vRNG16 {
 				PRACTRAND__POLYMORPHIC_RNG_BASICS_H(sfc16)
-				void seed(Uint64 seed_low, Uint64 seed_high = 0);
-				void seed_fast(Uint64 s);
+				void seed(uint64_t seed_low, uint64_t seed_high = 0);
+				void seed_fast(uint64_t s);
 			};
 		}
 		PRACTRAND__LIGHT_WEIGHT_RNG(sfc16)

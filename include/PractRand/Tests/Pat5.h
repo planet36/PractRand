@@ -12,7 +12,7 @@ namespace PractRand {
 			virtual void test_blocks(TestBlock *data, int numblocks);
 
 		protected:
-			typedef Uint32 Word;
+			typedef uint32_t Word;
 			enum {
 				WORD_BITS = sizeof(Word) * 8,
 				ZERO_FILTER_BITS = 20,//should not exceed WORD_BITS - PATTERN_INDEX_BITS - (1 << PRIMARY_WORD_DISTANCE_BITS) + 1
@@ -35,13 +35,13 @@ namespace PractRand {
 			public:
 				Word base_pattern[PATTERN_WIDTH];
 				Word _padding;
-				Sint64 total_count;
+				int64_t total_count;
 			};
 			//PractRand::RNGs::Raw::arbee internal_rng;
 			//state:
 			Pattern patterns[1 << PATTERN_INDEX_BITS];
-			FixedSizeCount<Uint8, 1 << TABLE_SIZE_L2> counts;
-			//Uint64 lifespan;
+			FixedSizeCount<uint8_t, 1 << TABLE_SIZE_L2> counts;
+			//uint64_t lifespan;
 			//internal helpers:
 			int transform_bitcount_primary(int bit_count) const;
 			int transform_bitcount_secondary(int bit_count) const;

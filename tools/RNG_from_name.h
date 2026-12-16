@@ -73,93 +73,93 @@ namespace Special_RNGs {
 
 
 	class RNG_stdin : public PractRand::RNGs::vRNG8 {
-		_file_reader<PractRand::Uint8> source;
-		virtual PractRand::Uint8 raw8() {
+		_file_reader<uint8_t> source;
+		virtual uint8_t raw8() {
 			return source.read();
 		}
-		virtual PractRand::Uint64 get_flags() const { return PractRand::RNGs::FLAG::SEEDING_UNSUPPORTED | PractRand::RNGs::FLAG::STATE_UNAVAILABLE; }
+		virtual uint64_t get_flags() const { return PractRand::RNGs::FLAG::SEEDING_UNSUPPORTED | PractRand::RNGs::FLAG::STATE_UNAVAILABLE; }
 		virtual std::string get_name() const { return "RNG_stdin"; }
 		virtual int get_native_output_size() const {return -1;}
 		virtual void walk_state(PractRand::StateWalkingObject *) {}
 	};
 	class RNG_stdin8 : public PractRand::RNGs::vRNG8 {
-		_file_reader<PractRand::Uint8> source;
-		virtual PractRand::Uint8 raw8() { return source.read(); }
-		virtual PractRand::Uint64 get_flags() const { return PractRand::RNGs::FLAG::SEEDING_UNSUPPORTED | PractRand::RNGs::FLAG::STATE_UNAVAILABLE; }
+		_file_reader<uint8_t> source;
+		virtual uint8_t raw8() { return source.read(); }
+		virtual uint64_t get_flags() const { return PractRand::RNGs::FLAG::SEEDING_UNSUPPORTED | PractRand::RNGs::FLAG::STATE_UNAVAILABLE; }
 		virtual std::string get_name() const { return "RNG_stdin8"; }
 		virtual void walk_state(PractRand::StateWalkingObject *) {}
 	};
 	class RNG_stdin16 : public PractRand::RNGs::vRNG16 {
-		_file_reader<PractRand::Uint16> source;
-		virtual PractRand::Uint16 raw16() { return source.read(); }
-		virtual PractRand::Uint64 get_flags() const { return PractRand::RNGs::FLAG::SEEDING_UNSUPPORTED | PractRand::RNGs::FLAG::STATE_UNAVAILABLE; }
+		_file_reader<uint16_t> source;
+		virtual uint16_t raw16() { return source.read(); }
+		virtual uint64_t get_flags() const { return PractRand::RNGs::FLAG::SEEDING_UNSUPPORTED | PractRand::RNGs::FLAG::STATE_UNAVAILABLE; }
 		virtual std::string get_name() const { return "RNG_stdin16"; }
 		virtual void walk_state(PractRand::StateWalkingObject *) {}
 	};
 	class RNG_stdin32 : public PractRand::RNGs::vRNG32 {
-		_file_reader<PractRand::Uint32> source;
-		virtual PractRand::Uint32 raw32() { return source.read(); }
-		virtual PractRand::Uint64 get_flags() const { return PractRand::RNGs::FLAG::SEEDING_UNSUPPORTED | PractRand::RNGs::FLAG::STATE_UNAVAILABLE; }
+		_file_reader<uint32_t> source;
+		virtual uint32_t raw32() { return source.read(); }
+		virtual uint64_t get_flags() const { return PractRand::RNGs::FLAG::SEEDING_UNSUPPORTED | PractRand::RNGs::FLAG::STATE_UNAVAILABLE; }
 		virtual std::string get_name() const { return "RNG_stdin32"; }
 		virtual void walk_state(PractRand::StateWalkingObject *) {}
 	};
 	class RNG_stdin64 : public PractRand::RNGs::vRNG64 {
-		_file_reader<PractRand::Uint64> source;
-		virtual PractRand::Uint64 raw64() { return source.read(); }
-		virtual PractRand::Uint64 get_flags() const { return PractRand::RNGs::FLAG::SEEDING_UNSUPPORTED | PractRand::RNGs::FLAG::STATE_UNAVAILABLE; }
+		_file_reader<uint64_t> source;
+		virtual uint64_t raw64() { return source.read(); }
+		virtual uint64_t get_flags() const { return PractRand::RNGs::FLAG::SEEDING_UNSUPPORTED | PractRand::RNGs::FLAG::STATE_UNAVAILABLE; }
 		virtual std::string get_name() const { return "RNG_stdin64"; }
 		virtual void walk_state(PractRand::StateWalkingObject *) {}
 	};
 
 	class RNG_file : public PractRand::RNGs::vRNG8 {
-		_file_reader<PractRand::Uint8> source;
+		_file_reader<uint8_t> source;
 		std::string fname;
 	public:
-		virtual PractRand::Uint8 raw8() {
+		virtual uint8_t raw8() {
 			return source.read();
 		}
-		virtual PractRand::Uint64 get_flags() const { return PractRand::RNGs::FLAG::SEEDING_UNSUPPORTED | PractRand::RNGs::FLAG::STATE_UNAVAILABLE; }
+		virtual uint64_t get_flags() const { return PractRand::RNGs::FLAG::SEEDING_UNSUPPORTED | PractRand::RNGs::FLAG::STATE_UNAVAILABLE; }
 		virtual std::string get_name() const { return std::string("RNG_file(\"") + fname + std::string("\")"); }
 		virtual int get_native_output_size() const { return -1; }
 		virtual void walk_state(PractRand::StateWalkingObject *) {}
 		RNG_file(const char *name) : fname(name), source(name) {}
 	};
 	class RNG_file8 : public PractRand::RNGs::vRNG8 {
-		_file_reader<PractRand::Uint8> source;
+		_file_reader<uint8_t> source;
 		std::string fname;
 	public:
-		virtual PractRand::Uint8 raw8() { return source.read(); }
-		virtual PractRand::Uint64 get_flags() const { return PractRand::RNGs::FLAG::SEEDING_UNSUPPORTED | PractRand::RNGs::FLAG::STATE_UNAVAILABLE; }
+		virtual uint8_t raw8() { return source.read(); }
+		virtual uint64_t get_flags() const { return PractRand::RNGs::FLAG::SEEDING_UNSUPPORTED | PractRand::RNGs::FLAG::STATE_UNAVAILABLE; }
 		virtual std::string get_name() const { return std::string("RNG_file8(\"") + fname + std::string("\")"); }
 		virtual void walk_state(PractRand::StateWalkingObject *) {}
 		RNG_file8(const char *name) : fname(name), source(name) {}
 	};
 	class RNG_file16 : public PractRand::RNGs::vRNG16 {
-		_file_reader<PractRand::Uint16> source;
+		_file_reader<uint16_t> source;
 		std::string fname;
 	public:
-		virtual PractRand::Uint16 raw16() { return source.read(); }
-		virtual PractRand::Uint64 get_flags() const { return PractRand::RNGs::FLAG::SEEDING_UNSUPPORTED | PractRand::RNGs::FLAG::STATE_UNAVAILABLE; }
+		virtual uint16_t raw16() { return source.read(); }
+		virtual uint64_t get_flags() const { return PractRand::RNGs::FLAG::SEEDING_UNSUPPORTED | PractRand::RNGs::FLAG::STATE_UNAVAILABLE; }
 		virtual std::string get_name() const { return std::string("RNG_file16(\"") + fname + std::string("\")"); }
 		virtual void walk_state(PractRand::StateWalkingObject *) {}
 		RNG_file16(const char *name) : fname(name), source(name) {}
 	};
 	class RNG_file32 : public PractRand::RNGs::vRNG32 {
-		_file_reader<PractRand::Uint32> source;
+		_file_reader<uint32_t> source;
 		std::string fname;
 	public:
-		virtual PractRand::Uint32 raw32() { return source.read(); }
-		virtual PractRand::Uint64 get_flags() const { return PractRand::RNGs::FLAG::SEEDING_UNSUPPORTED | PractRand::RNGs::FLAG::STATE_UNAVAILABLE; }
+		virtual uint32_t raw32() { return source.read(); }
+		virtual uint64_t get_flags() const { return PractRand::RNGs::FLAG::SEEDING_UNSUPPORTED | PractRand::RNGs::FLAG::STATE_UNAVAILABLE; }
 		virtual std::string get_name() const { return std::string("RNG_file32(\"") + fname + std::string("\")"); }
 		virtual void walk_state(PractRand::StateWalkingObject *) {}
 		RNG_file32(const char *name) : fname(name), source(name) {}
 	};
 	class RNG_file64 : public PractRand::RNGs::vRNG64 {
-		_file_reader<PractRand::Uint64> source;
+		_file_reader<uint64_t> source;
 		std::string fname;
 	public:
-		virtual PractRand::Uint64 raw64() { return source.read(); }
-		virtual PractRand::Uint64 get_flags() const { return PractRand::RNGs::FLAG::SEEDING_UNSUPPORTED | PractRand::RNGs::FLAG::STATE_UNAVAILABLE; }
+		virtual uint64_t raw64() { return source.read(); }
+		virtual uint64_t get_flags() const { return PractRand::RNGs::FLAG::SEEDING_UNSUPPORTED | PractRand::RNGs::FLAG::STATE_UNAVAILABLE; }
 		virtual std::string get_name() const { return std::string("RNG_file64(\"") + fname + std::string("\")"); }
 		virtual void walk_state(PractRand::StateWalkingObject *) {}
 		RNG_file64(const char *name) : fname(name), source(name) {}
@@ -263,7 +263,7 @@ namespace RNG_Factories {
 		int speed;
 		int word;
 		int size;
-		Uint64 flags;
+		uint64_t flags;
 	};*/
 
 	bool parse_argument_list(const std::string &raw, std::string &name, std::vector<std::string> &parameters) {
@@ -384,7 +384,7 @@ namespace RNG_Factories {
 	PractRand::RNGs::vRNG *np2lcg_factory(std::vector<std::string> &params) {
 		if (params.size() != 4) { params.push_back("wrong number of parameters to np2lcg - should be lcg(out_bits,modulus,multiplier,additive)"); return NULL; }
 		int out_bits = atoi(params[0].c_str());
-		PractRand::Uint32 m, a, c;
+		uint32_t m, a, c;
 		m = atoi(params[1].c_str());
 		a = atoi(params[2].c_str());
 		c = atoi(params[3].c_str());
@@ -538,11 +538,11 @@ namespace RNG_Factories {
 		return PractRand::RNGs::Polymorphic::NotRecommended::apply_BaysDurhamShuffle(rng, L2, shift);
 	}
 	PractRand::RNGs::vRNG *AddToSeed_factory(std::vector<std::string> &params) {
-		//AddToSeed(BaseRNG,Uint64)
-		//AddToSeed(BaseRNG,Uint64,Uint64)
+		//AddToSeed(BaseRNG,uint64_t)
+		//AddToSeed(BaseRNG,uint64_t,uint64_t)
 		if (params.size() < 2 || params.size() > 3) return NULL;
-		PractRand::Uint64 sm_low = std::atoll(params[1].c_str());
-		PractRand::Uint64 sm_high = 0;
+		uint64_t sm_low = std::atoll(params[1].c_str());
+		uint64_t sm_high = 0;
 		if (params.size() == 3) sm_high = std::atoll(params[2].c_str());
 		PractRand::RNGs::vRNG *rng = create_rng(params[0]);
 		if (!rng) return NULL;

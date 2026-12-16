@@ -13,9 +13,9 @@ namespace PractRand {
 	namespace RNGs {
 		namespace Polymorphic {
 			namespace NotRecommended {
-				Uint32 lcg32of64_varqual::raw32() {
+				uint32_t lcg32of64_varqual::raw32() {
 					state = state * 1103515245 + 12345;
-					return Uint32(state >> outshift);
+					return uint32_t(state >> outshift);
 				}
 				std::string lcg32of64_varqual::get_name() const {
 					std::ostringstream str;
@@ -25,9 +25,9 @@ namespace PractRand {
 				void lcg32of64_varqual::walk_state(StateWalkingObject *walker) {
 					walker->handle(state);
 				}
-				Uint16 lcg16of64_varqual::raw16() {
+				uint16_t lcg16of64_varqual::raw16() {
 					state = state * 1103515245 + 12345;
-					return Uint16(state >> outshift);
+					return uint16_t(state >> outshift);
 				}
 				std::string lcg16of64_varqual::get_name() const {
 					std::ostringstream str;
@@ -37,9 +37,9 @@ namespace PractRand {
 				void lcg16of64_varqual::walk_state(StateWalkingObject *walker) {
 					walker->handle(state);
 				}
-				Uint8 lcg8of64_varqual::raw8() {
+				uint8_t lcg8of64_varqual::raw8() {
 					state = state * 1103515245 + 12345;
-					return Uint8(state >> outshift);
+					return uint8_t(state >> outshift);
 				}
 				std::string lcg8of64_varqual::get_name() const {
 					std::ostringstream str;
@@ -50,17 +50,17 @@ namespace PractRand {
 					walker->handle(state);
 				}
 
-				Uint32 lcg32of128_varqual::raw32() {
+				uint32_t lcg32of128_varqual::raw32() {
 					//large multiplication is much harder to write in C (than asm)
 					//made some compromises here... restricting the multiplier to 32 bits
 					//which would hurt quality some, being so small compared to the state
 					//but I think the correct comparison is to the output window, not the state
 					//which is only 16 bits, so it should all be good
-					const Uint32 multiplier = 1103515245;
-					const Uint64 adder = 1234567;
-					Uint64 a = Uint32(low) * Uint64(multiplier);
-					Uint64 b = (low >> 32) * Uint64(multiplier);
-					Uint64 old = low;
+					const uint32_t multiplier = 1103515245;
+					const uint64_t adder = 1234567;
+					uint64_t a = uint32_t(low) * uint64_t(multiplier);
+					uint64_t b = (low >> 32) * uint64_t(multiplier);
+					uint64_t old = low;
 					low = a + (b << 32);
 					b += a >> 32;
 					high *= multiplier;
@@ -68,9 +68,9 @@ namespace PractRand {
 					high += old;//adds 2**64 to the multiplier
 					low += adder;
 					if (a < adder) high++;
-					if (outshift >= 64) return Uint32(high >> (outshift-64));
-					if (outshift > 32) return Uint32( (low >> outshift) | (high << (64-outshift)) );
-					return Uint32(low >> outshift);
+					if (outshift >= 64) return uint32_t(high >> (outshift-64));
+					if (outshift > 32) return uint32_t( (low >> outshift) | (high << (64-outshift)) );
+					return uint32_t(low >> outshift);
 				}
 				std::string lcg32of128_varqual::get_name() const {
 					std::ostringstream str;
@@ -81,12 +81,12 @@ namespace PractRand {
 					walker->handle(low);
 					walker->handle(high);
 				}
-				Uint16 lcg16of128_varqual::raw16() {
-					const Uint32 multiplier = 1103515245;
-					const Uint64 adder = 1234567;
-					Uint64 a = Uint32(low) * Uint64(multiplier);
-					Uint64 b = (low >> 32) * Uint64(multiplier);
-					Uint64 old = low;
+				uint16_t lcg16of128_varqual::raw16() {
+					const uint32_t multiplier = 1103515245;
+					const uint64_t adder = 1234567;
+					uint64_t a = uint32_t(low) * uint64_t(multiplier);
+					uint64_t b = (low >> 32) * uint64_t(multiplier);
+					uint64_t old = low;
 					low = a + (b << 32);
 					b += a >> 32;
 					high *= multiplier;
@@ -94,9 +94,9 @@ namespace PractRand {
 					high += old;//adds 2**64 to the multiplier
 					low += adder;
 					if (a < adder) high++;
-					if (outshift >= 64) return Uint16(high >> (outshift-64));
-					if (outshift > 48) return Uint16( (low >> outshift) | (high << (64-outshift)) );
-					return Uint16(low >> outshift);
+					if (outshift >= 64) return uint16_t(high >> (outshift-64));
+					if (outshift > 48) return uint16_t( (low >> outshift) | (high << (64-outshift)) );
+					return uint16_t(low >> outshift);
 				}
 				std::string lcg16of128_varqual::get_name() const {
 					std::ostringstream str;
@@ -107,12 +107,12 @@ namespace PractRand {
 					walker->handle(low);
 					walker->handle(high);
 				}
-				Uint8 lcg8of128_varqual::raw8() {
-					const Uint32 multiplier = 1103515245;
-					const Uint64 adder = 1234567;
-					Uint64 a = Uint32(low) * Uint64(multiplier);
-					Uint64 b = (low >> 32) * Uint64(multiplier);
-					Uint64 old = low;
+				uint8_t lcg8of128_varqual::raw8() {
+					const uint32_t multiplier = 1103515245;
+					const uint64_t adder = 1234567;
+					uint64_t a = uint32_t(low) * uint64_t(multiplier);
+					uint64_t b = (low >> 32) * uint64_t(multiplier);
+					uint64_t old = low;
 					low = a + (b << 32);
 					b += a >> 32;
 					high *= multiplier;
@@ -120,9 +120,9 @@ namespace PractRand {
 					high += old;//adds 2**64 to the multiplier
 					low += adder;
 					if (a < adder) high++;
-					if (outshift >= 64) return Uint8(high >> (outshift-64));
-					if (outshift > 56) return Uint8( (low >> outshift) | (high << (64-outshift)) );
-					return Uint8(low >> outshift);
+					if (outshift >= 64) return uint8_t(high >> (outshift-64));
+					if (outshift > 56) return uint8_t( (low >> outshift) | (high << (64-outshift)) );
+					return uint8_t(low >> outshift);
 				}
 				std::string lcg8of128_varqual::get_name() const {
 					std::ostringstream str;
@@ -144,7 +144,7 @@ namespace PractRand {
 				//in binary		110111		10101		1110011		111011		1010001		11011		10000001	101111		1101111		100001		110111		101			1101
 				// M=			?
 
-				Uint16 np2clcg2_32::raw16() {
+				uint16_t np2clcg2_32::raw16() {
 					lcg_A.advance(); lcg_B.advance();
 					return lcg_A.state + lcg_B.state;
 				}
@@ -153,7 +153,7 @@ namespace PractRand {
 					walker->handle(lcg_A.state); walker->handle(lcg_B.state);
 					lcg_A.sanitize(); lcg_B.sanitize();
 				}
-				Uint16 np2clcg2_36::raw16() {
+				uint16_t np2clcg2_36::raw16() {
 					lcg_A.advance(); lcg_B.advance();
 					return lcg_A.state + lcg_B.state;
 				}
@@ -162,7 +162,7 @@ namespace PractRand {
 					walker->handle(lcg_A.state); walker->handle(lcg_B.state);
 					lcg_A.sanitize(); lcg_B.sanitize();
 				}
-				Uint16 np2clcg2_39::raw16() {
+				uint16_t np2clcg2_39::raw16() {
 					lcg_A.advance(); lcg_B.advance();
 					return lcg_A.state + lcg_B.state;
 				}
@@ -171,7 +171,7 @@ namespace PractRand {
 					walker->handle(lcg_A.state); walker->handle(lcg_B.state);
 					lcg_A.sanitize(); lcg_B.sanitize();
 				}
-				Uint16 np2clcg2_45::raw16() {
+				uint16_t np2clcg2_45::raw16() {
 					lcg_A.advance(); lcg_B.advance();
 					return lcg_A.state + lcg_B.state;
 				}
@@ -180,7 +180,7 @@ namespace PractRand {
 					walker->handle(lcg_A.state); walker->handle(lcg_B.state);
 					lcg_A.sanitize(); lcg_B.sanitize();
 				}
-				Uint16 np2clcg2_53::raw16() {
+				uint16_t np2clcg2_53::raw16() {
 					lcg_A.advance(); lcg_B.advance();
 					return lcg_A.state + lcg_B.state;
 				}
@@ -189,7 +189,7 @@ namespace PractRand {
 					walker->handle(lcg_A.state); walker->handle(lcg_B.state);
 					lcg_A.sanitize(); lcg_B.sanitize();
 				}
-				Uint16 np2clcg2_57::raw16() {
+				uint16_t np2clcg2_57::raw16() {
 					lcg_A.advance(); lcg_B.advance();
 					return lcg_A.state + lcg_B.state;
 				}
@@ -198,7 +198,7 @@ namespace PractRand {
 					walker->handle(lcg_A.state); walker->handle(lcg_B.state);
 					lcg_A.sanitize(); lcg_B.sanitize();
 				}
-				Uint16 np2clcg2_60::raw16() {
+				uint16_t np2clcg2_60::raw16() {
 					lcg_A.advance(); lcg_B.advance();
 					return lcg_A.state + lcg_B.state;
 				}
@@ -207,7 +207,7 @@ namespace PractRand {
 					walker->handle(lcg_A.state); walker->handle(lcg_B.state);
 					lcg_A.sanitize(); lcg_B.sanitize();
 				}
-				Uint16 np2clcg2_64::raw16() {
+				uint16_t np2clcg2_64::raw16() {
 					lcg_A.advance(); lcg_B.advance();
 					return lcg_A.state + lcg_B.state;
 				}
@@ -216,7 +216,7 @@ namespace PractRand {
 					walker->handle(lcg_A.state); walker->handle(lcg_B.state);
 					lcg_A.sanitize(); lcg_B.sanitize();
 				}
-				Uint16 np2clcg2_67::raw16() {
+				uint16_t np2clcg2_67::raw16() {
 					lcg_A.advance(); lcg_B.advance();
 					return lcg_A.state + lcg_B.state;
 				}
@@ -225,7 +225,7 @@ namespace PractRand {
 					walker->handle(lcg_A.state); walker->handle(lcg_B.state);
 					lcg_A.sanitize(); lcg_B.sanitize();
 				}
-				Uint16 np2clcg2_70::raw16() {
+				uint16_t np2clcg2_70::raw16() {
 					lcg_A.advance(); lcg_B.advance();
 					return lcg_A.state + lcg_B.state;
 				}
@@ -235,7 +235,7 @@ namespace PractRand {
 					lcg_A.sanitize(); lcg_B.sanitize();
 				}
 
-				Uint16 np2clcg3_40::raw16() {
+				uint16_t np2clcg3_40::raw16() {
 					lcg_A.advance(); lcg_B.advance(); lcg_C.advance();
 					return lcg_A.state + lcg_B.state + lcg_C.state;
 				}
@@ -244,7 +244,7 @@ namespace PractRand {
 					walker->handle(lcg_A.state); walker->handle(lcg_B.state); walker->handle(lcg_C.state);
 					lcg_A.sanitize(); lcg_B.sanitize(); lcg_C.sanitize();
 				}
-				Uint16 np2clcg3_49::raw16() {
+				uint16_t np2clcg3_49::raw16() {
 					lcg_A.advance(); lcg_B.advance(); lcg_C.advance();
 					return lcg_A.state + lcg_B.state + lcg_C.state;
 				}
@@ -253,7 +253,7 @@ namespace PractRand {
 					walker->handle(lcg_A.state); walker->handle(lcg_B.state); walker->handle(lcg_C.state);
 					lcg_A.sanitize(); lcg_B.sanitize(); lcg_C.sanitize();
 				}
-				Uint16 np2clcg3_58::raw16() {
+				uint16_t np2clcg3_58::raw16() {
 					lcg_A.advance(); lcg_B.advance(); lcg_C.advance();
 					return lcg_A.state + lcg_B.state + lcg_C.state;
 				}
@@ -262,7 +262,7 @@ namespace PractRand {
 					walker->handle(lcg_A.state); walker->handle(lcg_B.state); walker->handle(lcg_C.state);
 					lcg_A.sanitize(); lcg_B.sanitize(); lcg_C.sanitize();
 				}
-				Uint16 np2clcg3_67::raw16() {
+				uint16_t np2clcg3_67::raw16() {
 					lcg_A.advance(); lcg_B.advance(); lcg_C.advance();
 					return lcg_A.state + lcg_B.state + lcg_C.state;
 				}
@@ -272,7 +272,7 @@ namespace PractRand {
 					lcg_A.sanitize(); lcg_B.sanitize(); lcg_C.sanitize();
 				}
 
-				np2lcg32_varqual::np2lcg32_varqual(Uint32 _m, Uint32 _a, Uint32 _c) {
+				np2lcg32_varqual::np2lcg32_varqual(uint32_t _m, uint32_t _a, uint32_t _c) {
 					m = _m;
 					if (!m) issue_error("np2lcg32_varqual: LCG modulus is zero");
 					if (_a >= m) issue_error("np2lcg32_varqual: multiplier out of range");
@@ -280,8 +280,8 @@ namespace PractRand {
 					a = _a % m;
 					c = _c % m;
 				}
-				Uint32 np2lcg32_varqual::raw32() {
-					Uint64 x2 = x;
+				uint32_t np2lcg32_varqual::raw32() {
+					uint64_t x2 = x;
 					while (true) {
 						x2 *= a;
 						x2 += c;
@@ -300,7 +300,7 @@ namespace PractRand {
 					if (x >= m) x %= m;
 				}
 
-				np2lcg16_varqual::np2lcg16_varqual(Uint32 _m, Uint32 _a, Uint32 _c) {
+				np2lcg16_varqual::np2lcg16_varqual(uint32_t _m, uint32_t _a, uint32_t _c) {
 					m = _m;
 					if (!m) issue_error("np2lcg16_varqual: LCG modulus is zero");
 					//if (m < 65536) issue_error("np2lcg16_varqual: LCG modulus is less than 65536");
@@ -310,8 +310,8 @@ namespace PractRand {
 					a = _a % m;
 					c = _c % m;
 				}
-				Uint16 np2lcg16_varqual::raw16() {
-					Uint64 x2 = x;
+				uint16_t np2lcg16_varqual::raw16() {
+					uint64_t x2 = x;
 					while (true) {
 						x2 *= a;
 						x2 += c;
@@ -330,7 +330,7 @@ namespace PractRand {
 					s->handle(x);
 					if (x >= m) x %= m;
 				}
-				np2lcg8_varqual::np2lcg8_varqual(Uint32 _m, Uint32 _a, Uint32 _c) {
+				np2lcg8_varqual::np2lcg8_varqual(uint32_t _m, uint32_t _a, uint32_t _c) {
 					m = _m;
 					if (!m) issue_error("np2lcg8_varqual: LCG modulus is zero");
 					//if (m < 256) issue_error("np2lcg8_varqual: LCG modulus is less than 256");
@@ -340,8 +340,8 @@ namespace PractRand {
 					a = _a % m;
 					c = _c % m;
 				}
-				Uint8 np2lcg8_varqual::raw8() {
-					Uint64 x2 = x;
+				uint8_t np2lcg8_varqual::raw8() {
+					uint64_t x2 = x;
 					while (true) {
 						x2 *= a;
 						x2 += c;
@@ -363,10 +363,10 @@ namespace PractRand {
 
 
 				//similar to lcg16of32, but with a longer period
-				Uint16 lcg16of32_extended::raw16() {
+				uint16_t lcg16of32_extended::raw16() {
 					state = state * 1103515245 + add;
 					if (!(state & 0x7fff)) add += 2;
-					return Uint16(state >> 16);
+					return uint16_t(state >> 16);
 				}
 				std::string lcg16of32_extended::get_name() const {return "lcg16of32_extended";}
 				void lcg16of32_extended::walk_state(StateWalkingObject *walker) {
@@ -376,7 +376,7 @@ namespace PractRand {
 				}
 
 				//similar to lcg32, but with a longer period
-				Uint32 lcg32_extended::raw32() {
+				uint32_t lcg32_extended::raw32() {
 					state = state * 1103515245 + add;
 					if (!(state & 0x7fff)) add += 2;
 					return state;
@@ -387,11 +387,11 @@ namespace PractRand {
 					walker->handle(add);
 					add |= 1;
 				}
-				Uint32 clcg32of95_varqual::raw32() {
+				uint32_t clcg32of95_varqual::raw32() {
 					lcg1 = lcg1 * 1103515245 + 12345;
-					Uint64 tmp = Uint64(lcg2) * 1579544716;
-					lcg2 = Uint32(tmp & 0x7FffFFff) + Uint32(tmp >> 33) + 1;
-					return lcg2 + Uint32(lcg1 >> outshift);
+					uint64_t tmp = uint64_t(lcg2) * 1579544716;
+					lcg2 = uint32_t(tmp & 0x7FffFFff) + uint32_t(tmp >> 33) + 1;
+					return lcg2 + uint32_t(lcg1 >> outshift);
 				}
 				std::string clcg32of95_varqual::get_name() const {
 					std::ostringstream str;
@@ -403,13 +403,13 @@ namespace PractRand {
 					lcg2 &= 0x7FffFFff;
 					if (!lcg2) lcg2 = 1;
 				}
-				Uint16 clcg16of95_varqual::raw16() {
+				uint16_t clcg16of95_varqual::raw16() {
 					lcg1 = lcg1 * 1103515245 + 12345;
-					Uint64 tmp = Uint64(lcg2) * 1579544716;
-					lcg2 = Uint32(tmp & 0x7FffFFff) + Uint32(tmp >> 33) + 1;
-					//return Uint16(lcg2 >> 12) + Uint16(lcg1 >> outshift);
-					return Uint16(lcg2) + Uint16(lcg1 >> outshift);
-					//return Uint16(((Uint64(lcg2) << ) + lcg1) >> outshift);
+					uint64_t tmp = uint64_t(lcg2) * 1579544716;
+					lcg2 = uint32_t(tmp & 0x7FffFFff) + uint32_t(tmp >> 33) + 1;
+					//return uint16_t(lcg2 >> 12) + uint16_t(lcg1 >> outshift);
+					return uint16_t(lcg2) + uint16_t(lcg1 >> outshift);
+					//return uint16_t(((uint64_t(lcg2) << ) + lcg1) >> outshift);
 				}
 				std::string clcg16of95_varqual::get_name() const {
 					std::ostringstream str;
@@ -421,11 +421,11 @@ namespace PractRand {
 					lcg2 &= 0x7FffFFff;
 					if (!lcg2) lcg2 = 1;
 				}
-				Uint8 clcg8of95_varqual::raw8() {
+				uint8_t clcg8of95_varqual::raw8() {
 					lcg1 = lcg1 * 1103515245 + 12345;
-					Uint64 tmp = lcg2 * Uint64(1579544716);
-					lcg2 = Uint32(tmp & 0x7FffFFff) + Uint32(tmp >> 33) + 1;
-					return Uint8(lcg2) + Uint8(lcg1 >> outshift);
+					uint64_t tmp = lcg2 * uint64_t(1579544716);
+					lcg2 = uint32_t(tmp & 0x7FffFFff) + uint32_t(tmp >> 33) + 1;
+					return uint8_t(lcg2) + uint8_t(lcg1 >> outshift);
 				}
 				std::string clcg8of95_varqual::get_name() const {
 					std::ostringstream str;
@@ -437,11 +437,11 @@ namespace PractRand {
 					lcg2 &= 0x7FffFFff;
 					if (!lcg2) lcg2 = 1;
 				}
-				Uint32 clcg32of108_varqual::raw32() {
+				uint32_t clcg32of108_varqual::raw32() {
 					p2mlcg *= 0x5ED963A741C64E6Dull;
 					p2mlcg += 12345;
 					np2lcg.advance();
-					return Uint32(np2lcg.state) + Uint32(p2mlcg >> outshift);
+					return uint32_t(np2lcg.state) + uint32_t(p2mlcg >> outshift);
 				}
 				std::string clcg32of108_varqual::get_name() const {
 					std::ostringstream str;
@@ -453,11 +453,11 @@ namespace PractRand {
 					walker->handle(np2lcg.state);
 					np2lcg.sanitize();
 				}
-				Uint16 clcg16of108_varqual::raw16() {
+				uint16_t clcg16of108_varqual::raw16() {
 					p2mlcg *= 0x5ED963A741C64E6Dull;
 					p2mlcg += 12345;
 					np2lcg.advance();
-					return Uint16(np2lcg.state) + Uint16(p2mlcg >> outshift);
+					return uint16_t(np2lcg.state) + uint16_t(p2mlcg >> outshift);
 				}
 				std::string clcg16of108_varqual::get_name() const {
 					std::ostringstream str;
@@ -469,19 +469,19 @@ namespace PractRand {
 					walker->handle(np2lcg.state);
 					np2lcg.sanitize();
 				}
-				Uint8 clcg8of108_varqual::raw8() {
+				uint8_t clcg8of108_varqual::raw8() {
 					/*
 					lcg1 = lcg1 * 1103515245 + 12345;
-					Uint64 tmp = Uint64(lcg2) * 1579544716;
-					lcg2 = Uint32(tmp & 0x7FffFFff) + Uint32(tmp >> 33) + 1;
-					//return Uint16(lcg2 >> 12) + Uint16(lcg1 >> outshift);
-					return Uint16(lcg2) + Uint16(lcg1 >> outshift);
-					//return Uint16(((Uint64(lcg2) << ) + lcg1) >> outshift);
+					uint64_t tmp = uint64_t(lcg2) * 1579544716;
+					lcg2 = uint32_t(tmp & 0x7FffFFff) + uint32_t(tmp >> 33) + 1;
+					//return uint16_t(lcg2 >> 12) + uint16_t(lcg1 >> outshift);
+					return uint16_t(lcg2) + uint16_t(lcg1 >> outshift);
+					//return uint16_t(((uint64_t(lcg2) << ) + lcg1) >> outshift);
 					*/
 					p2mlcg *= 0x5ED963A741C64E6Dull;
 					p2mlcg += 12345;
 					np2lcg.advance();
-					return Uint8(np2lcg.state) + Uint8(p2mlcg >> outshift);
+					return uint8_t(np2lcg.state) + uint8_t(p2mlcg >> outshift);
 				}
 				std::string clcg8of108_varqual::get_name() const {
 					std::ostringstream str;
@@ -494,12 +494,12 @@ namespace PractRand {
 					np2lcg.sanitize();
 				}
 
-				void pcg32::seed(Uint64 s) { state = 0; raw32(); state += s; raw32(); }
-				Uint32 pcg32::raw32() {
-					Uint64 oldstate = state;
+				void pcg32::seed(uint64_t s) { state = 0; raw32(); state += s; raw32(); }
+				uint32_t pcg32::raw32() {
+					uint64_t oldstate = state;
 					state = state * 0x5851f42d4c957f2dULL + inc;
-					Uint32 xorshifted = Uint32(((oldstate >> 18u) ^ oldstate) >> 27u);
-					Uint32 rot = Uint32(oldstate >> 59u);
+					uint32_t xorshifted = uint32_t(((oldstate >> 18u) ^ oldstate) >> 27u);
+					uint32_t rot = uint32_t(oldstate >> 59u);
 					return (xorshifted >> rot) | (xorshifted << ((~rot + 1u) & 31));
 				}
 				std::string pcg32::get_name() const {
@@ -511,13 +511,13 @@ namespace PractRand {
 				void pcg32::walk_state(StateWalkingObject *walker) {
 					walker->handle(state);
 				}
-				void pcg32_norot::seed(Uint64 s) { state = 0; raw32(); state += s; raw32(); }
-				Uint32 pcg32_norot::raw32() {
-					Uint64 oldstate = state;
+				void pcg32_norot::seed(uint64_t s) { state = 0; raw32(); state += s; raw32(); }
+				uint32_t pcg32_norot::raw32() {
+					uint64_t oldstate = state;
 					state = state * 0x5851f42d4c957f2dULL + inc;
-					Uint32 xorshifted = Uint32(((oldstate >> 18u) ^ oldstate) >> 27u);
+					uint32_t xorshifted = uint32_t(((oldstate >> 18u) ^ oldstate) >> 27u);
 					return xorshifted;
-					//Uint32 rot = Uint32(oldstate >> 59u);
+					//uint32_t rot = uint32_t(oldstate >> 59u);
 					//return (xorshifted >> rot) | (xorshifted << ((~rot + 1u) & 31));
 				}
 				std::string pcg32_norot::get_name() const {
@@ -529,22 +529,22 @@ namespace PractRand {
 				void pcg32_norot::walk_state(StateWalkingObject *walker) {
 					walker->handle(state);
 				}
-				void cmrg32of192::seed(Uint64 s) {
-					n1m0 = Uint32(s);
+				void cmrg32of192::seed(uint64_t s) {
+					n1m0 = uint32_t(s);
 					n1m1 = n1m2 = 1;
-					n2m0 = Uint32(s >> 32);
+					n2m0 = uint32_t(s >> 32);
 					n2m1 = n2m2 = 1;
 				}
-				Uint32 cmrg32of192::raw32() {
-					Uint64 n1 = (Uint64(n1m1) * 1403580 - Uint64(n1m2) * 810728) % ((1ull << 32) - 209);
-					Uint64 n2 = (Uint64(n2m0) * 527612 - Uint64(n2m2) * 1370589) % ((1ull << 32) - 22853);
+				uint32_t cmrg32of192::raw32() {
+					uint64_t n1 = (uint64_t(n1m1) * 1403580 - uint64_t(n1m2) * 810728) % ((1ull << 32) - 209);
+					uint64_t n2 = (uint64_t(n2m0) * 527612 - uint64_t(n2m2) * 1370589) % ((1ull << 32) - 22853);
 					n1m2 = n1m1;
 					n1m1 = n1m0;
-					n1m0 = Uint32(n1);
+					n1m0 = uint32_t(n1);
 					n2m2 = n2m1;
 					n2m1 = n2m0;
-					n2m0 = Uint32(n2);
-					return Uint32(n1 + n2);
+					n2m0 = uint32_t(n2);
+					return uint32_t(n1 + n2);
 				}
 				std::string cmrg32of192::get_name() const {return "cmrg32of192";}
 				void cmrg32of192::walk_state(StateWalkingObject *walker) {
@@ -556,17 +556,17 @@ namespace PractRand {
 					walker->handle(n2m2);
 				}
 
-				Uint32 xsh_lcg_bad::raw32() {
-					Uint64 tmp = x1 ^ (x1 << 11);
+				uint32_t xsh_lcg_bad::raw32() {
+					uint64_t tmp = x1 ^ (x1 << 11);
 					x1 = x2;
 					x2 = x3;
 					x3 = x0;
 					x0 = (x0 >> 19) ^ tmp ^ (tmp >> 8);
 					lcg = (lcg * 279470273) % 4294967291;
-					return Uint32(x0 ^ lcg);
+					return uint32_t(x0 ^ lcg);
 				}
 				std::string xsh_lcg_bad::get_name() const { return "xsh_lcg_bad"; }
-				void xsh_lcg_bad::seed(Uint64 s) {
+				void xsh_lcg_bad::seed(uint64_t s) {
 					x1 = s;
 					x0 = x2 = x3 = 0xFFffFFffFFffFFffull;//changed to prevent the bad all-zeroes case
 					lcg = 2233445566;
@@ -581,13 +581,13 @@ namespace PractRand {
 				}
 
 
-				Uint32 xlcg32of64_varqual::raw32() {
+				uint32_t xlcg32of64_varqual::raw32() {
 					enum {
 						X = 0xC74EAD55,//must end in 5 or D
 						M = 0x947E3DB3,//must end in 3 or B
 					};
 					state = (state ^ X) * M;
-					return Uint32(state >> outshift);
+					return uint32_t(state >> outshift);
 				}
 				std::string xlcg32of64_varqual::get_name() const {
 					std::ostringstream str;
@@ -597,13 +597,13 @@ namespace PractRand {
 				void xlcg32of64_varqual::walk_state(StateWalkingObject *walker) {
 					walker->handle(state);
 				}
-				Uint16 xlcg16of64_varqual::raw16() {
+				uint16_t xlcg16of64_varqual::raw16() {
 					enum {
 						X = 0xC74EAD55,//must end in 5 or D
 						M = 0x947E3DB3,//must end in 3 or B
 					};
 					state = (state ^ X) * M;
-					return Uint16(state >> outshift);
+					return uint16_t(state >> outshift);
 				}
 				std::string xlcg16of64_varqual::get_name() const {
 					std::ostringstream str;
@@ -613,13 +613,13 @@ namespace PractRand {
 				void xlcg16of64_varqual::walk_state(StateWalkingObject *walker) {
 					walker->handle(state);
 				}
-				Uint8 xlcg8of64_varqual::raw8() {
+				uint8_t xlcg8of64_varqual::raw8() {
 					enum {
 						X = 0xC74EAD55,//must end in 5 or D
 						M = 0x947E3DB3,//must end in 3 or B
 					};
 					state = (state ^ X) * M;
-					return Uint8(state >> outshift);
+					return uint8_t(state >> outshift);
 				}
 				std::string xlcg8of64_varqual::get_name() const {
 					std::ostringstream str;
@@ -629,20 +629,20 @@ namespace PractRand {
 				void xlcg8of64_varqual::walk_state(StateWalkingObject *walker) {
 					walker->handle(state);
 				}
-				Uint32 xlcg32of128_varqual::raw32() {
+				uint32_t xlcg32of128_varqual::raw32() {
 					enum {
 						X = 0xC74EAD55,//must end in 5 or D
 						M = 0x947E3DB3,//must end in 3 or B
 					};
-					Uint64 a = Uint32(low) * Uint64(M);
-					Uint64 b = (low >> 32) * Uint64(M);
+					uint64_t a = uint32_t(low) * uint64_t(M);
+					uint64_t b = (low >> 32) * uint64_t(M);
 					low = a + (b << 32);
 					b += a >> 32;
 					high = high * M + (b >> 32);
 					low ^= X;
-					if (outshift >= 64) return Uint16(high >> (outshift - 64));
-					if (outshift > 48) return Uint16((low >> outshift) | (high << (64 - outshift)));
-					return Uint16(low >> outshift);
+					if (outshift >= 64) return uint16_t(high >> (outshift - 64));
+					if (outshift > 48) return uint16_t((low >> outshift) | (high << (64 - outshift)));
+					return uint16_t(low >> outshift);
 				}
 				std::string xlcg32of128_varqual::get_name() const {
 					std::ostringstream str;
@@ -652,20 +652,20 @@ namespace PractRand {
 				void xlcg32of128_varqual::walk_state(StateWalkingObject *walker) {
 					walker->handle(low); walker->handle(high);
 				}
-				Uint16 xlcg16of128_varqual::raw16() {
+				uint16_t xlcg16of128_varqual::raw16() {
 					enum {
 						X = 0xC74EAD55,//must end in 5 or D
 						M = 0x947E3DB3,//must end in 3 or B
 					};
-					Uint64 a = Uint32(low) * Uint64(M);
-					Uint64 b = (low >> 32) * Uint64(M);
+					uint64_t a = uint32_t(low) * uint64_t(M);
+					uint64_t b = (low >> 32) * uint64_t(M);
 					low = a + (b << 32);
 					b += a >> 32;
 					high = high * M + (b >> 32);
 					low ^= X;
-					if (outshift >= 64) return Uint16(high >> (outshift - 64));
-					if (outshift > 48) return Uint16((low >> outshift) | (high << (64 - outshift)));
-					return Uint16(low >> outshift);
+					if (outshift >= 64) return uint16_t(high >> (outshift - 64));
+					if (outshift > 48) return uint16_t((low >> outshift) | (high << (64 - outshift)));
+					return uint16_t(low >> outshift);
 				}
 				std::string xlcg16of128_varqual::get_name() const {
 					std::ostringstream str;
@@ -675,20 +675,20 @@ namespace PractRand {
 				void xlcg16of128_varqual::walk_state(StateWalkingObject *walker) {
 					walker->handle(low); walker->handle(high);
 				}
-				Uint8 xlcg8of128_varqual::raw8() {
+				uint8_t xlcg8of128_varqual::raw8() {
 					enum {
 						X = 0xC74EAD55,//must end in 5 or D
 						M = 0x947E3DB3,//must end in 3 or B
 					};
-					Uint64 a = Uint32(low) * Uint64(M);
-					Uint64 b = (low >> 32) * Uint64(M);
+					uint64_t a = uint32_t(low) * uint64_t(M);
+					uint64_t b = (low >> 32) * uint64_t(M);
 					low = a + (b << 32);
 					b += a >> 32;
 					high = high * M + (b >> 32);
 					low ^= X;
-					if (outshift >= 64) return Uint8(high >> (outshift - 64));
-					if (outshift > 56) return Uint8((low >> outshift) | (high << (64 - outshift)));
-					return Uint8(low >> outshift);
+					if (outshift >= 64) return uint8_t(high >> (outshift - 64));
+					if (outshift > 56) return uint8_t((low >> outshift) | (high << (64 - outshift)));
+					return uint8_t(low >> outshift);
 				}
 				std::string xlcg8of128_varqual::get_name() const {
 					std::ostringstream str;
@@ -699,15 +699,15 @@ namespace PractRand {
 					walker->handle(low); walker->handle(high);
 				}
 
-				Uint32 cxlcg32of96_varqual::raw32() {
+				uint32_t cxlcg32of96_varqual::raw32() {
 					enum {
 						X = 0xC74EAD55,//must end in 5 or D
 						M = 0x947E3DB3,//must end in 3 or B
 					};
 					lcg1 = (lcg1 ^ X) * M;
-					Uint64 tmp = lcg2 * Uint64(1579544716);
-					lcg2 = Uint32(tmp & 0x7FffFFff) + Uint32(tmp >> 33) + 1;
-					return lcg2 + Uint32(lcg1 >> outshift);
+					uint64_t tmp = lcg2 * uint64_t(1579544716);
+					lcg2 = uint32_t(tmp & 0x7FffFFff) + uint32_t(tmp >> 33) + 1;
+					return lcg2 + uint32_t(lcg1 >> outshift);
 				}
 				std::string cxlcg32of96_varqual::get_name() const {
 					std::ostringstream str;
@@ -718,15 +718,15 @@ namespace PractRand {
 					walker->handle(lcg1); walker->handle(lcg2);
 					if (!lcg2) lcg2 = 1;
 				}
-				Uint16 cxlcg16of96_varqual::raw16() {
+				uint16_t cxlcg16of96_varqual::raw16() {
 					enum {
 						X = 0xC74EAD55,//must end in 5 or D
 						M = 0x947E3DB3,//must end in 3 or B
 					};
 					lcg1 = (lcg1 ^ X) * M;
-					Uint64 tmp = lcg2 * Uint64(1579544716);
-					lcg2 = Uint32(tmp & 0x7FffFFff) + Uint32(tmp >> 33) + 1;
-					return Uint16(lcg2) + Uint16(lcg1 >> outshift);
+					uint64_t tmp = lcg2 * uint64_t(1579544716);
+					lcg2 = uint32_t(tmp & 0x7FffFFff) + uint32_t(tmp >> 33) + 1;
+					return uint16_t(lcg2) + uint16_t(lcg1 >> outshift);
 				}
 				std::string cxlcg16of96_varqual::get_name() const {
 					std::ostringstream str;
@@ -737,15 +737,15 @@ namespace PractRand {
 					walker->handle(lcg1); walker->handle(lcg2);
 					if (!lcg2) lcg2 = 1;
 				}
-				Uint8 cxlcg8of96_varqual::raw8() {
+				uint8_t cxlcg8of96_varqual::raw8() {
 					enum {
 						X = 0xC74EAD55,//must end in 5 or D
 						M = 0x947E3DB3,//must end in 3 or B
 					};
 					lcg1 = (lcg1 ^ X) * M;
-					Uint64 tmp = lcg2 * Uint64(1579544716);
-					lcg2 = Uint32(tmp & 0x7FffFFff) + Uint32(tmp >> 33) + 1;
-					return Uint8(lcg2) + Uint8(lcg1 >> outshift);
+					uint64_t tmp = lcg2 * uint64_t(1579544716);
+					lcg2 = uint32_t(tmp & 0x7FffFFff) + uint32_t(tmp >> 33) + 1;
+					return uint8_t(lcg2) + uint8_t(lcg1 >> outshift);
 				}
 				std::string cxlcg8of96_varqual::get_name() const {
 					std::ostringstream str;
@@ -766,24 +766,24 @@ namespace PractRand {
 					if (shift_bits_ < 1 || shift_bits_ > discard_bits_) issue_error("bigbadlcg64 - shift_bits out of range (1 <= shift_bits <= discard_bits)");
 				}
 				//bigbadlcgX::~bigbadlcgX() { delete[] state; }
-				Uint64 bigbadlcg64X::raw64() {
-					static const Uint64 K = 0xA3EC647659359ACDull;
-					Uint64 rv = state[n - 1];
+				uint64_t bigbadlcg64X::raw64() {
+					static const uint64_t K = 0xA3EC647659359ACDull;
+					uint64_t rv = state[n - 1];
 					if (discard_bits & 63) {
 						int b = discard_bits & 63;
 						rv = (rv << (64 - b)) | (state[n - 2] >> b);
 					}
-					Uint64 olda[MAX_N];
+					uint64_t olda[MAX_N];
 					for (int i = 0; i < n; i++) olda[i] = state[i];
 					bool carry = false;
 					if (shift_b) {
 						if (true) {
-							Uint64 old = olda[0] << shift_b;
+							uint64_t old = olda[0] << shift_b;
 							state[shift_i] += old;
 							carry = state[shift_i] < old;
 						}
 						for (int i = shift_i + 1; i < n; i++) {
-							Uint64 old = (olda[i - shift_i] << shift_b) | (olda[i - shift_i - 1] >> (64 - shift_b));
+							uint64_t old = (olda[i - shift_i] << shift_b) | (olda[i - shift_i - 1] >> (64 - shift_b));
 							state[i] += old;
 							bool c1 = state[i] < old;
 							state[i] += carry ? 1 : 0;
@@ -793,12 +793,12 @@ namespace PractRand {
 					}
 					else {
 						if (true) {
-							Uint64 old = olda[0];
+							uint64_t old = olda[0];
 							state[shift_i] += old;
 							bool carry = state[shift_i] < old;
 						}
 						for (int i = shift_i + 1; i < n; i++) {
-							Uint64 old = olda[i - shift_i];
+							uint64_t old = olda[i - shift_i];
 							state[i] += old;
 							bool c1 = state[i] < old;
 							state[i] += carry ? 1 : 0;
@@ -822,7 +822,7 @@ namespace PractRand {
 					for (int i = 0; i < n; i++) walker->handle(state[i]);
 				}
 				bigbadlcg32X::bigbadlcg32X(int discard_bits_, int shift_) : base_lcg(discard_bits_, shift_) {}
-				Uint32 bigbadlcg32X::raw32() { return Uint32(base_lcg.raw32()); }
+				uint32_t bigbadlcg32X::raw32() { return uint32_t(base_lcg.raw32()); }
 				std::string bigbadlcg32X::get_name() const {
 					std::ostringstream str;
 					str << "bblcg(32," << (base_lcg.discard_bits + OUTPUT_BITS) << "," << (base_lcg.shift_i * 64 + base_lcg.shift_b) << ")";
@@ -830,7 +830,7 @@ namespace PractRand {
 				}
 				void bigbadlcg32X::walk_state(StateWalkingObject *walker) { base_lcg.walk_state(walker); }
 				bigbadlcg16X::bigbadlcg16X(int discard_bits_, int shift_) : base_lcg(discard_bits_, shift_) {}
-				Uint16 bigbadlcg16X::raw16() { return Uint16(base_lcg.raw64()); }
+				uint16_t bigbadlcg16X::raw16() { return uint16_t(base_lcg.raw64()); }
 				std::string bigbadlcg16X::get_name() const {
 					std::ostringstream str;
 					str << "bblcg(16," << (base_lcg.discard_bits + OUTPUT_BITS) << "," << (base_lcg.shift_i * 64 + base_lcg.shift_b) << ")";
@@ -838,7 +838,7 @@ namespace PractRand {
 				}
 				void bigbadlcg16X::walk_state(StateWalkingObject *walker) { base_lcg.walk_state(walker); }
 				bigbadlcg8X::bigbadlcg8X(int discard_bits_, int shift_) : base_lcg(discard_bits_, shift_) {}
-				Uint8 bigbadlcg8X::raw8() { return Uint8(base_lcg.raw32()); }
+				uint8_t bigbadlcg8X::raw8() { return uint8_t(base_lcg.raw32()); }
 				std::string bigbadlcg8X::get_name() const {
 					std::ostringstream str;
 					str << "bblcg(8," << (base_lcg.discard_bits + OUTPUT_BITS) << "," << (base_lcg.shift_i * 64 + base_lcg.shift_b) << ")";

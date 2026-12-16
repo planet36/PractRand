@@ -14,7 +14,7 @@ namespace PractRand {
 		class BCFN : public TestBaseclass {
 		protected:
 			enum { LEVELS = 32 };
-			VariableSizeCount<Uint16> counts[LEVELS];
+			VariableSizeCount<uint16_t> counts[LEVELS];
 			long mask[LEVELS];//there's no reason for an array of this, they should all be the same value, right?
 			long cur[LEVELS];
 			long even[LEVELS];     // <4 is never used?
@@ -23,14 +23,14 @@ namespace PractRand {
 			long tbits;
 			long unitsL2;
 			long mode;//mode 0 is original skips 0s, mode 1 is 'unbalanced' rounds towards, mode 2 is alternating (high hamming weights on even addresses, low on odd addresses)
-			Uint64 blocks;
+			uint64_t blocks;
 		public:
 			BCFN(int unitsL2_ = 0, int tbits_ = 10, int mode_ = 2);
 			virtual void init( PractRand::RNGs::vRNG *known_good );
 			virtual void deinit( );
 			virtual std::string get_name() const;
 			//virtual double get_result();
-			//virtual double result_to_pvalue ( Uint64 blocks, double r );
+			//virtual double result_to_pvalue ( uint64_t blocks, double r );
 			virtual void get_results ( std::vector<TestResult> &results );
 
 			virtual void test_blocks(TestBlock *data, int numblocks);
@@ -41,7 +41,7 @@ namespace PractRand {
 		class BCFN_FF : public TestBaseclass {
 		protected:
 			enum { LEVELS = 32 };
-			VariableSizeCount<Uint16> counts[LEVELS];
+			VariableSizeCount<uint16_t> counts[LEVELS];
 			//long mask[LEVELS];
 			unsigned long mask;
 			long cur[LEVELS];
@@ -50,22 +50,22 @@ namespace PractRand {
 			long warmup[LEVELS];   // <4 is never used?
 
 			enum {COUNTS2_SIZE=256};//review the optimizations near the end of test_blocks() before reducing this value
-			Uint64 counts2[LEVELS][COUNTS2_SIZE];
-			std::vector<Sint32> extreme_counts2[LEVELS];// <= 1 in a hundred million events
+			uint64_t counts2[LEVELS][COUNTS2_SIZE];
+			std::vector<int32_t> extreme_counts2[LEVELS];// <= 1 in a hundred million events
 			long shifts[LEVELS];
 
 			long tbits;
 			long unitsL2;
 
 			bool unbalanced;
-			Uint64 blocks;
+			uint64_t blocks;
 		public:
 			BCFN_FF(int unitsL2_ = 0, int tbits_ = 10, bool unbalanced_ = true);
 			virtual void init( PractRand::RNGs::vRNG *known_good );
 			virtual void deinit( );
 			virtual std::string get_name() const;
 			//virtual double get_result();
-			//virtual double result_to_pvalue ( Uint64 blocks, double r );
+			//virtual double result_to_pvalue ( uint64_t blocks, double r );
 			virtual void get_results ( std::vector<TestResult> &results );
 
 			virtual void test_blocks(TestBlock *data, int numblocks);

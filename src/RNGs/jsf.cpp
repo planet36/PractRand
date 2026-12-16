@@ -13,33 +13,33 @@ using namespace PractRand;
 
 //polymorphic:
 PRACTRAND__POLYMORPHIC_RNG_BASICS_C64(jsf64)
-void PractRand::RNGs::Polymorphic::jsf64::seed(Uint64 seed_low, Uint64 seed_high) { implementation.seed(seed_low, seed_high); }
-void PractRand::RNGs::Polymorphic::jsf64::seed_fast(Uint64 s) {implementation.seed_fast(s);}
+void PractRand::RNGs::Polymorphic::jsf64::seed(uint64_t seed_low, uint64_t seed_high) { implementation.seed(seed_low, seed_high); }
+void PractRand::RNGs::Polymorphic::jsf64::seed_fast(uint64_t s) {implementation.seed_fast(s);}
 std::string PractRand::RNGs::Polymorphic::jsf64::get_name() const {return "jsf64";}
 
 PRACTRAND__POLYMORPHIC_RNG_BASICS_C32(jsf32)
-void PractRand::RNGs::Polymorphic::jsf32::seed(Uint64 seed_low, Uint64 seed_high) { implementation.seed(seed_low, seed_high); }
-void PractRand::RNGs::Polymorphic::jsf32::seed_fast(Uint64 s) {implementation.seed_fast(s);}
+void PractRand::RNGs::Polymorphic::jsf32::seed(uint64_t seed_low, uint64_t seed_high) { implementation.seed(seed_low, seed_high); }
+void PractRand::RNGs::Polymorphic::jsf32::seed_fast(uint64_t s) {implementation.seed_fast(s);}
 std::string PractRand::RNGs::Polymorphic::jsf32::get_name() const {return "jsf32";}
 
 //raw:
-Uint32 PractRand::RNGs::Raw::jsf32::raw32() {//LOCKED, do not change
-	Uint32 e = a - ((b << 27) | (b >> 5));
+uint32_t PractRand::RNGs::Raw::jsf32::raw32() {//LOCKED, do not change
+	uint32_t e = a - ((b << 27) | (b >> 5));
 	a = b ^ ((c << 17) | (c >> 15));
 	b = c + d;
 	c = d + e;
 	d = e + a;
 	return d;
 }
-void PractRand::RNGs::Raw::jsf32::seed(Uint64 seed_low, Uint64 seed_high) {//LOCKED, do not change
+void PractRand::RNGs::Raw::jsf32::seed(uint64_t seed_low, uint64_t seed_high) {//LOCKED, do not change
 	//LOCKED, do not change
 	//exception: changed in 0.81 to match Robert Jenkins code
 	//note: only actually matches Robert Jenkins code for seeds that fit in a 32 bit value, as he only took a 32 bit seed
 	//exception: changed in 0.96 to support 128 bit seeds - seeds that fit in a 64 bit value should produce the same result as before
-	a = 0xf1ea5eed ^ Uint32(seed_low >> 32);
-	b = Uint32(seed_low >> 0);
-	c = b ^ Uint32(seed_low >> 32) ^ Uint32(seed_high >> 0);
-	d = b ^ Uint32(seed_high >> 32);
+	a = 0xf1ea5eed ^ uint32_t(seed_low >> 32);
+	b = uint32_t(seed_low >> 0);
+	c = b ^ uint32_t(seed_low >> 32) ^ uint32_t(seed_high >> 0);
+	d = b ^ uint32_t(seed_high >> 32);
 	for (int i = 0; i < 20; i++) raw32();//20
 	/*
 		number of outputs skipped vs number of seeds needed to detect bias via expanded battery w/ extra folding:
@@ -56,10 +56,10 @@ void PractRand::RNGs::Raw::jsf32::seed(Uint64 seed_low, Uint64 seed_high) {//LOC
 			(this PRNG won't be secure no matter how good seeding is, so the best we can do is 2**64 seeds producing uncorrelated results)
 	*/
 }
-void PractRand::RNGs::Raw::jsf32::seed_fast(Uint64 s) {
-	a = 0xf1ea5eed ^ Uint32(s >> 32);
-	b = Uint32(s);
-	c = b ^ Uint32(s >> 32);
+void PractRand::RNGs::Raw::jsf32::seed_fast(uint64_t s) {
+	a = 0xf1ea5eed ^ uint32_t(s >> 32);
+	b = uint32_t(s);
+	c = b ^ uint32_t(s >> 32);
 	d = b;
 	for (int i = 0; i < 8; i++) raw32();
 }
@@ -72,7 +72,7 @@ void PractRand::RNGs::Raw::jsf32::seed(vRNG *seeder_rng) {//custom seeding
 bool PractRand::RNGs::Raw::jsf32::is_state_bad() const {//added in 0.95 to consolidate checks for bad cycles in one place
 	//this code checks for cycles of length 1
 	//I should search for other short cycle lengths as well, but that's impractical at this time
-	static const Uint32 bad_jsf32_state_values[6][4] = {
+	static const uint32_t bad_jsf32_state_values[6][4] = {
 		{ 0, 0, 0, 0 },
 		{ 0x77777777, 0x55555555, 0x11111111, 0x44444444 },
 		{ 0x5591F2E3, 0x69EBA6CD, 0x2A171E3D, 0x3FD48890 },
@@ -93,7 +93,7 @@ bool PractRand::RNGs::Raw::jsf32::is_state_bad() const {//added in 0.95 to conso
 	}
 	return false;
 }
-void PractRand::RNGs::Raw::jsf32::seed(Uint32 seed1, Uint32 seed2, Uint32 seed3, Uint32 seed4) {//custom seeding
+void PractRand::RNGs::Raw::jsf32::seed(uint32_t seed1, uint32_t seed2, uint32_t seed3, uint32_t seed4) {//custom seeding
 		//LOCKED, do not change
 	//exception to the locked status -
 	//   when more bad cycles are found, more code might be added to prohibit them
@@ -147,16 +147,16 @@ void PractRand::RNGs::Raw::jsf32::self_test() {
 }
 
 
-Uint64 PractRand::RNGs::Raw::jsf64::raw64() {
+uint64_t PractRand::RNGs::Raw::jsf64::raw64() {
 	//LOCKED, do not change
-	Uint64 e = a - ((b << 39) | (b >> 25));
+	uint64_t e = a - ((b << 39) | (b >> 25));
 	a = b ^ ((c << 11) | (c >> 53));
 	b = c + d;
 	c = d + e;
 	d = e + a;
 	return d;
 }
-void PractRand::RNGs::Raw::jsf64::seed(Uint64 seed_low, Uint64 seed_high) {
+void PractRand::RNGs::Raw::jsf64::seed(uint64_t seed_low, uint64_t seed_high) {
 	//LOCKED, do not change
 	//changed in v0.96 to support 128 bit seeds ; seeds that fit in 64 bits should produce the same results as before
 	a = 0xf1ea5eed;
@@ -165,7 +165,7 @@ void PractRand::RNGs::Raw::jsf64::seed(Uint64 seed_low, Uint64 seed_high) {
 	d ^= (seed_high >> 32) | (seed_high << 32);
 	for (int i = 0; i < 20; i++) raw64();
 }
-void PractRand::RNGs::Raw::jsf64::seed_fast(Uint64 s) {
+void PractRand::RNGs::Raw::jsf64::seed_fast(uint64_t s) {
 	a = 0xf1ea5eed;
 	b = c = d = s;
 	for (int i = 0; i < 8; i++) raw64();

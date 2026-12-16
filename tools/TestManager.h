@@ -10,12 +10,12 @@ protected:
 	int prefix_blocks;
 	int main_blocks;
 	int blocks_to_repeat;
-	Uint64 blocks_so_far;
+	uint64_t blocks_so_far;
 	bool freshly_created;
-	int prep_blocks(Uint64 blocks);
+	int prep_blocks(uint64_t blocks);
 public:
 	const PractRand::RNGs::vRNG *get_rng() const {return rng;}//RNG being tested
-	Uint64 get_blocks_so_far() {return blocks_so_far;}//number of blocks tested
+	uint64_t get_blocks_so_far() {return blocks_so_far;}//number of blocks tested
 
 	TestManager(PractRand::Tests::ListOfTests *tests_, PractRand::RNGs::vRNG *known_good_=NULL, int max_buffer_amount_ = 1 << (25-10));
 	//rng_ = RNG to test
@@ -27,7 +27,7 @@ public:
 
 	virtual void reset(PractRand::RNGs::vRNG *rng_ = NULL);//resets contents for starting a new test run ; if rng is NULL then it will reuse the current RNG
 
-	virtual void test(Uint64 blocks);//does testing... the number of blocks is ADDITIONAL blocks to test, not total blocks to test
+	virtual void test(uint64_t blocks);//does testing... the number of blocks is ADDITIONAL blocks to test, not total blocks to test
 
 	virtual void get_results( std::vector<PractRand::TestResult> &result_vec );//gets the results
 };
@@ -62,7 +62,7 @@ void TestManager::reset(PractRand::RNGs::vRNG *rng_) {
 	prefix_blocks = 0;
 	blocks_so_far = 0;
 }
-int TestManager::prep_blocks(Uint64 blocks) {
+int TestManager::prep_blocks(uint64_t blocks) {
 	int new_prefix_blocks = blocks_to_repeat;
 	if (new_prefix_blocks > prefix_blocks + main_blocks)
 		new_prefix_blocks = prefix_blocks + main_blocks;
@@ -74,13 +74,13 @@ int TestManager::prep_blocks(Uint64 blocks) {
 			);
 	}
 	prefix_blocks = new_prefix_blocks;
-	main_blocks = (blocks > max_buffer_amount) ? max_buffer_amount : Uint32(blocks);
+	main_blocks = (blocks > max_buffer_amount) ? max_buffer_amount : uint32_t(blocks);
 	buffer[prefix_blocks].fill(rng, main_blocks);
 	blocks_so_far += main_blocks;
 	return main_blocks;
 
 	/*
-	Uint64 _delta_blocks = blocks;
+	uint64_t _delta_blocks = blocks;
 	if (_delta_blocks > max_buffer_amount) _delta_blocks = max_buffer_amount;
 	int delta_blocks = int(_delta_blocks);
 	//blocks -= delta_blocks;
@@ -102,7 +102,7 @@ int TestManager::prep_blocks(Uint64 blocks) {
 	return delta_blocks;
 	*/
 }
-void TestManager::test(Uint64 num_blocks) {
+void TestManager::test(uint64_t num_blocks) {
 	while (num_blocks) {
 		num_blocks -= prep_blocks(num_blocks);
 		for (unsigned int i = 0; i < tests->tests.size(); i++)

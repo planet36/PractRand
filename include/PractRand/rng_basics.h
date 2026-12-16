@@ -27,14 +27,14 @@ namespace PractRand {
 		class vRNG {
 		public:
 		//constuctors, destructors, seeding, serialization, & low level state manipulation:
-			//vRNG(Uint64 seed1, Uint64 seed2 = 0) {seed(seed1, seed2);}
+			//vRNG(uint64_t seed1, uint64_t seed2 = 0) {seed(seed1, seed2);}
 			//vRNG(vRNG *rng) {seed(rng);}
 			//vRNG(SEED_AUTO_TYPE *) {autoseed();}
 			//vRNG(SEED_NONE_TYPE *) {}
 			virtual ~vRNG();
-			virtual void seed(Uint64 seed_low, Uint64 seed_high = 0); // seed from 128 bits is the new standard -
+			virtual void seed(uint64_t seed_low, uint64_t seed_high = 0); // seed from 128 bits is the new standard -
 			// if there are fewer than 2**128 valid seeds, then every 128 bit seed from 0 up to 1 less than the number of valid seeds should act as a distinct valid seed
-			virtual void seed_fast(Uint64 seed_value);//fast but low-quality seeding, if that is supported ; otherwise, just a wrapper for the normal seeding function
+			virtual void seed_fast(uint64_t seed_value);//fast but low-quality seeding, if that is supported ; otherwise, just a wrapper for the normal seeding function
 			virtual void seed(vRNG *rng); // by default, this uses the seeder vRNG to generate a 128 bit integer seed, then passes those 128 bits to the seedee's normal seed() method
 			// individual PRNGs can also define algorithm-specific seed functions with different parameter lists, but all should support these methods
 			void autoseed();
@@ -46,26 +46,26 @@ namespace PractRand {
 
 #if defined __SIZEOF_INT128__
 			// if 128 bit integers are supported, then these might be more convenient equivalents to the above
-			void seed128(unsigned __int128 seedval) {seed(Uint64(seedval >> 0), Uint64(seedval >> 64));}
+			void seed128(unsigned __int128 seedval) {seed(uint64_t(seedval >> 0), uint64_t(seedval >> 64));}
 #endif
 
 
 		//raw random bits
-			virtual Uint8  raw8 () = 0;
-			virtual Uint16 raw16() = 0;
-			virtual Uint32 raw32() = 0;
-			virtual Uint64 raw64() = 0;
-			//virtual void raw_N(Uint8 *, size_t length) = 0;
+			virtual uint8_t  raw8 () = 0;
+			virtual uint16_t raw16() = 0;
+			virtual uint32_t raw32() = 0;
+			virtual uint64_t raw64() = 0;
+			//virtual void raw_N(uint8_t *, size_t length) = 0;
 #if defined __SIZEOF_INT128__
 			// if 128 bit integers are supported, then this might be a convenient wrapper for raw64:
-			unsigned __int128 raw128() { Uint64 low = raw64(); Uint64 high = raw64(); return (static_cast<unsigned __int128>(high) << 64) | low; }
+			unsigned __int128 raw128() { uint64_t low = raw64(); uint64_t high = raw64(); return (static_cast<unsigned __int128>(high) << 64) | low; }
 #endif
 
 		//uniform distributions
-			Uint32 rand_i32(Uint32 max); // [0,max)
-			Uint32 rand_i32_fast(Uint32 max); // [0,max) - faster but biased for large values of max ; do not use on platforms that lack fast 32x32->64 integer multiplication
-			Uint64 rand_i64(Uint64 max); // [0,max)
-			//Uint32 rand_i64_fast(Uint32 max); // not yet implemented - [0,max) - faster but biased for large values of max ; do not use on platforms that lack fast 64x64->128 integer multiplication
+			uint32_t rand_i32(uint32_t max); // [0,max)
+			uint32_t rand_i32_fast(uint32_t max); // [0,max) - faster but biased for large values of max ; do not use on platforms that lack fast 32x32->64 integer multiplication
+			uint64_t rand_i64(uint64_t max); // [0,max)
+			//uint32_t rand_i64_fast(uint32_t max); // not yet implemented - [0,max) - faster but biased for large values of max ; do not use on platforms that lack fast 64x64->128 integer multiplication
 
 			float rand_float(); // [0,1)
 			double rand_double(); // [0,1)
@@ -77,37 +77,37 @@ namespace PractRand {
 			double gaussian(double mean, double stddev) { return gaussian() * stddev + mean; }
 
 		//metadata functions
-			virtual Uint64 get_flags() const;
+			virtual uint64_t get_flags() const;
 			virtual std::string get_name() const = 0;
 			virtual int get_native_output_size() const = 0;//generally 8, 16, 32, 64, or -1 (unknown)
-			virtual void get_maximum_seed(Uint64 &seed_low, Uint64 &seed_high) const;//returns the highest seed to produce a seeded state distinct from that of all lower seed values
+			virtual void get_maximum_seed(uint64_t &seed_low, uint64_t &seed_high) const;//returns the highest seed to produce a seeded state distinct from that of all lower seed values
 			//if seed_low and seed_high are both set to zero, that means that the highest distinct seed is unknown (should only happen for non-recommended PRNGs)
 			//good quality PRNGs should both set both to 0xFFFFFFFFFFFFFFFFull (meaning that all 2**128 possible seeds produce distinct seeded states)
 #if defined __SIZEOF_INT128__
 			// if 128 bit integers are supported, then these might be more convenient equivalents to the above
-			unsigned __int128 get_maximum_seed128() const { Uint64 seed_low, seed_high; get_maximum_seed(seed_low, seed_high); return (static_cast<unsigned __int128>(seed_high) << 64) | seed_low; }
+			unsigned __int128 get_maximum_seed128() const { uint64_t seed_low, seed_high; get_maximum_seed(seed_low, seed_high); return (static_cast<unsigned __int128>(seed_high) << 64) | seed_low; }
 #endif
 
 		//exotic methods (not supported by many implementations - check flags to see if they support it):
 		//exotic methods 1: random access
-			virtual void seek_forward(Uint64 how_far_low64, Uint64 how_far_high64=0);
-			virtual void seek_backward(Uint64 how_far_low64, Uint64 how_far_high64=0);
+			virtual void seek_forward(uint64_t how_far_low64, uint64_t how_far_high64=0);
+			virtual void seek_backward(uint64_t how_far_low64, uint64_t how_far_high64=0);
 #if defined __SIZEOF_INT128__
-			void seek_forward128(unsigned __int128 how_far) {Uint64 low = Uint64(how_far); Uint64 high = Uint64(how_far >> 64); seek_forward(low, high);}
-			void seek_backward128(unsigned __int128 how_far) {Uint64 low = Uint64(how_far); Uint64 high = Uint64(how_far >> 64); seek_backward(low, high);}
+			void seek_forward128(unsigned __int128 how_far) {uint64_t low = uint64_t(how_far); uint64_t high = uint64_t(how_far >> 64); seek_forward(low, high);}
+			void seek_backward128(unsigned __int128 how_far) {uint64_t low = uint64_t(how_far); uint64_t high = uint64_t(how_far >> 64); seek_backward(low, high);}
 #endif
 
 		//exotic methods 2: entropy pooling
 			virtual void reset_entropy();//returns an entropy pool to its default state
-			virtual void add_entropy8 (Uint8 );
-			virtual void add_entropy16(Uint16);
-			virtual void add_entropy32(Uint32);
-			virtual void add_entropy64(Uint64);
+			virtual void add_entropy8 (uint8_t );
+			virtual void add_entropy16(uint16_t);
+			virtual void add_entropy32(uint32_t);
+			virtual void add_entropy64(uint64_t);
 			//note that "add_entropy_N(&byte_buffer[0], 13)" will typically NOT produce the same state transition
 			//  as "add_entropy_N(&byte_buffer[0], 7);add_entropy_N(&byte_buffer[7], 6);"
 			virtual void add_entropy_N(const void *, size_t length);//beware of endianness issues
 #if defined __SIZEOF_INT128__
-			void add_entropy128(unsigned __int128 data) { Uint64 low = Uint64(data); Uint64 high = Uint64(data >> 64); add_entropy64(low); add_entropy64(high); }
+			void add_entropy128(unsigned __int128 data) { uint64_t low = uint64_t(data); uint64_t high = uint64_t(data >> 64); add_entropy64(low); add_entropy64(high); }
 #endif
 
 			//add_entropy_automatically returns true if a good amount (>= 128 bits) of entropy was added
@@ -118,7 +118,7 @@ namespace PractRand {
 
 		// C++2011 <random> compatibility:
 #if defined PRACTRAND_BOOST_COMPATIBILITY
-			typedef Uint64 result_type;
+			typedef uint64_t result_type;
 			result_type operator()() {return raw64();}
 			static const bool has_fixed_value = true;
 			static const result_type min_value = 0;
@@ -130,46 +130,46 @@ namespace PractRand {
 		class vRNG8 : public vRNG {
 		public:
 			enum {OUTPUT_BITS = 8};
-			virtual Uint16 raw16();
-			virtual Uint32 raw32();
-			virtual Uint64 raw64();
+			virtual uint16_t raw16();
+			virtual uint32_t raw32();
+			virtual uint64_t raw64();
 			virtual int get_native_output_size() const;
-			virtual void add_entropy16(Uint16);
-			virtual void add_entropy32(Uint32);
-			virtual void add_entropy64(Uint64);
+			virtual void add_entropy16(uint16_t);
+			virtual void add_entropy32(uint32_t);
+			virtual void add_entropy64(uint64_t);
 		};
 		class vRNG16 : public vRNG {
 		public:
 			enum {OUTPUT_BITS = 16};
-			virtual Uint8  raw8 ();
-			virtual Uint32 raw32();
-			virtual Uint64 raw64();
+			virtual uint8_t  raw8 ();
+			virtual uint32_t raw32();
+			virtual uint64_t raw64();
 			virtual int get_native_output_size() const;
-			virtual void add_entropy8 (Uint8 );
-			virtual void add_entropy32(Uint32);
-			virtual void add_entropy64(Uint64);
+			virtual void add_entropy8 (uint8_t );
+			virtual void add_entropy32(uint32_t);
+			virtual void add_entropy64(uint64_t);
 		};
 		class vRNG32 : public vRNG {
 		public:
 			enum {OUTPUT_BITS = 32};
-			virtual Uint8  raw8 ();
-			virtual Uint16 raw16();
-			virtual Uint64 raw64();
+			virtual uint8_t  raw8 ();
+			virtual uint16_t raw16();
+			virtual uint64_t raw64();
 			virtual int get_native_output_size() const;
-			virtual void add_entropy8 (Uint8 );
-			virtual void add_entropy16(Uint16);
-			virtual void add_entropy64(Uint64);
+			virtual void add_entropy8 (uint8_t );
+			virtual void add_entropy16(uint16_t);
+			virtual void add_entropy64(uint64_t);
 		};
 		class vRNG64 : public vRNG {
 		public:
 			enum {OUTPUT_BITS = 64};
-			virtual Uint8  raw8 ();
-			virtual Uint16 raw16();
-			virtual Uint32 raw32();
+			virtual uint8_t  raw8 ();
+			virtual uint16_t raw16();
+			virtual uint32_t raw32();
 			virtual int get_native_output_size() const;
-			virtual void add_entropy8 (Uint8 );
-			virtual void add_entropy16(Uint16);
-			virtual void add_entropy32(Uint32);
+			virtual void add_entropy8 (uint8_t );
+			virtual void add_entropy16(uint16_t);
+			virtual void add_entropy32(uint32_t);
 		};
 		namespace OUTPUT_TYPES {enum {
 	//		SIMPLE_1 = 0,     //one of 8,16,32,64 as _raw()
@@ -182,7 +182,7 @@ namespace PractRand {
 //			DISTRIBUTIONS_TYPE__NORMAL = 1
 //		};
 //		namespace SEEDING_TYPES { enum {
-//			SEEDING_TYPE_INT = 1,//seed(Uint64)
+//			SEEDING_TYPE_INT = 1,//seed(uint64_t)
 //			SEEDING_TYPE_VRNG = 2//seed(vRNG *)
 //		};}
 //		enum INTERNAL_STATES_VALID {

@@ -6,7 +6,7 @@
 template<typename RNG> double _measure_RNG_performance_16(RNG *rng, int duration) {
 	//enum {NUM_CLOCKS_TO_TEST = int(CLOCKS_PER_SEC * .8) + 1};
 	//RAW_RNG rng(PractRand::SEED_AUTO);
-	Uint16 buffy[1024];
+	uint16_t buffy[1024];
 	int clock0 = clock();
 	int clock1, clock2;
 	while ((clock1 = clock()) == clock0) ;
@@ -21,7 +21,7 @@ template<typename RNG> double _measure_RNG_performance_16(RNG *rng, int duration
 	double rate = amount / delta;
 
 	//just to make very sure that some smart compiler won't optimize everything away:
-	Uint16 a = 0;
+	uint16_t a = 0;
 	for (int i = 0; i < 1024; i++) a |= buffy[i];
 	if (a == 0) std::printf("unlikely!");
 
@@ -30,7 +30,7 @@ template<typename RNG> double _measure_RNG_performance_16(RNG *rng, int duration
 template<typename RNG> double _measure_RNG_performance_32(RNG *rng, int duration) {
 	//enum {NUM_CLOCKS_TO_TEST = int(CLOCKS_PER_SEC * 0.8) + 1};
 	//RAW_RNG rng(PractRand::SEED_AUTO);
-	Uint32 buffy[1024] = {0};
+	uint32_t buffy[1024] = {0};
 	int clock0 = clock();
 	int clock1, clock2;
 	while ((clock1 = clock()) == clock0) ;
@@ -45,7 +45,7 @@ template<typename RNG> double _measure_RNG_performance_32(RNG *rng, int duration
 	double rate = amount / delta;
 
 	//just to make very sure that some smart compiler won't optimize everything away:
-	Uint32 a = 0;
+	uint32_t a = 0;
 	for (int i = 0; i < 1024; i++) a |= buffy[i];
 	if (a == 0) std::printf("unlikely!");
 
@@ -54,7 +54,7 @@ template<typename RNG> double _measure_RNG_performance_32(RNG *rng, int duration
 template<typename RNG> double _measure_RNG_performance_64(RNG *rng, int duration) {
 	//enum {NUM_CLOCKS_TO_TEST = int(CLOCKS_PER_SEC * 0.8) + 1};
 	//RAW_RNG rng(PractRand::SEED_AUTO);
-	Uint64 buffy[1024] = {0};
+	uint64_t buffy[1024] = {0};
 	int clock0 = clock();
 	int clock1, clock2;
 	while ((clock1 = clock()) == clock0) ;
@@ -69,7 +69,7 @@ template<typename RNG> double _measure_RNG_performance_64(RNG *rng, int duration
 	double rate = amount / delta;
 
 	//just to make very sure that some smart compiler won't optimize everything away:
-	Uint64 a = 0;
+	uint64_t a = 0;
 	for (int i = 0; i < 1024; i++) a |= buffy[i];
 	if (a == 0) std::printf("unlikely!");
 

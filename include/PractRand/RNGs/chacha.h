@@ -12,35 +12,35 @@ namespace PractRand {
 					FLAGS = FLAG::USES_SPECIFIED | FLAG::OUTPUT_IS_BUFFERED | FLAG::OUTPUT_IS_HASHED | FLAG::ENDIAN_SAFE | FLAG::CRYPTOGRAPHIC_SECURITY
 				};
 			protected:
-				Uint32 outbuf[16];
-				Uint32 state[12];
-				Uint32 used;
-				Uint32 position_overflow;
-				Uint8 rounds;
+				uint32_t outbuf[16];
+				uint32_t state[12];
+				uint32_t used;
+				uint32_t position_overflow;
+				uint8_t rounds;
 				bool extend_cycle;//true allows carries from the position field to overflow in to the upper word of the IV
 				bool short_seed;
-				Uint8 padding[5];//just to make the size a round number
+				uint8_t padding[5];//just to make the size a round number
 
 				void _advance_1();
 				//void _reverse_1();
-				//void _set_position(Uint64 low, Uint64 high);
-				//void _get_position(Uint64 &low, Uint64 &high) const;
+				//void _set_position(uint64_t low, uint64_t high);
+				//void _get_position(uint64_t &low, uint64_t &high) const;
 
 				void _core();
-				Uint32 _refill_and_raw32();
+				uint32_t _refill_and_raw32();
 			public:
 				chacha() : rounds(12) {}
 				~chacha();
-				Uint32 raw32() {
+				uint32_t raw32() {
 					if (used < 16) return outbuf[used++];
 					return _refill_and_raw32();
 				}
-				void seed(Uint64 seed_low, Uint64 seed_high = 0);
-				void seed( const Uint32 seed_and_iv[10], bool extend_cycle_ = false );
-				void seed_short( const Uint32 seed_and_iv[6], bool extend_cycle_ = false );
+				void seed(uint64_t seed_low, uint64_t seed_high = 0);
+				void seed( const uint32_t seed_and_iv[10], bool extend_cycle_ = false );
+				void seed_short( const uint32_t seed_and_iv[6], bool extend_cycle_ = false );
 				void walk_state(StateWalkingObject *walker);
-				void seek_forward (Uint64 how_far_low, Uint64 how_far_high);
-				void seek_backward(Uint64 how_far_low, Uint64 how_far_high);
+				void seek_forward (uint64_t how_far_low, uint64_t how_far_high);
+				void seek_backward(uint64_t how_far_low, uint64_t how_far_high);
 
 				// normally rounds is 8, 12, or 20, but it can be anywhere from 1 to 255
 				// though odd numbers may not be compatible between different implementations, so only even numbers are recommended
@@ -60,13 +60,13 @@ namespace PractRand {
 				PRACTRAND__POLYMORPHIC_RNG_BASICS_H(chacha)
 				chacha(PractRand::SEED_AUTO_TYPE, int num_rounds) { set_rounds(num_rounds); autoseed(); }
 				chacha(PractRand::SEED_NONE_TYPE, int num_rounds) { set_rounds(num_rounds); }
-				chacha(Uint64 seed_low, Uint64 seed_high = 0, int num_rounds = 12, bool extend_cycle_ = false) { set_rounds(num_rounds); seed(seed_low, seed_high); }
-				chacha(Uint32 seed_and_iv[10], int num_rounds = 12, bool extend_cycle_ = false) { set_rounds(num_rounds); seed(seed_and_iv, extend_cycle_); }
-				void seed(Uint64 seed_low, Uint64 seed_high = 0);
-				void seed(Uint32 seed_and_iv[10], bool extend_cycle_ = false);
-				void seed_short(Uint32 seed_and_iv[6], bool extend_cycle_ = false);
-				void seek_forward (Uint64 how_far_low64, Uint64 how_far_high64);
-				void seek_backward(Uint64 how_far_low64, Uint64 how_far_high64);
+				chacha(uint64_t seed_low, uint64_t seed_high = 0, int num_rounds = 12, bool extend_cycle_ = false) { set_rounds(num_rounds); seed(seed_low, seed_high); }
+				chacha(uint32_t seed_and_iv[10], int num_rounds = 12, bool extend_cycle_ = false) { set_rounds(num_rounds); seed(seed_and_iv, extend_cycle_); }
+				void seed(uint64_t seed_low, uint64_t seed_high = 0);
+				void seed(uint32_t seed_and_iv[10], bool extend_cycle_ = false);
+				void seed_short(uint32_t seed_and_iv[6], bool extend_cycle_ = false);
+				void seek_forward (uint64_t how_far_low64, uint64_t how_far_high64);
+				void seek_backward(uint64_t how_far_low64, uint64_t how_far_high64);
 
 				//normally rounds is 8, 12, or 20, but lower and higher values are also possible
 				//default is 12 (used to be 20 in older versions)

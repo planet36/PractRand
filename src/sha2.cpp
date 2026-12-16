@@ -7,15 +7,15 @@ namespace PractRand {
 	namespace Crypto {
 		class SHA2_512_constants {
 		public:
-			typedef Uint64 Word;
+			typedef uint64_t Word;
 			enum { ROUNDS = 80 };
 			enum { INPUT_WORDS = 16 };
 			enum { OUTPUT_WORDS = 8 };
 			enum { INPUT_SIZE = INPUT_WORDS * sizeof(Word) };
 			enum { REVERSE_ENDIANNESS = std::endian::native == std::endian::little };
 			enum {WORD_BITS = 8 * sizeof(Word)};
-			static const Uint64 round_constants[ROUNDS];
-			static const Uint64 initial_values[8];
+			static const uint64_t round_constants[ROUNDS];
+			static const uint64_t initial_values[8];
 			static inline Word PREPROCESS_SHIFT_S0_1(Word value) {
 				enum {SHIFT=1};
 				return (value >> SHIFT) | (value << (WORD_BITS-SHIFT));}
@@ -53,13 +53,13 @@ namespace PractRand {
 				enum {SHIFT=41};
 				return (value >> SHIFT) | (value << (WORD_BITS-SHIFT));}
 		};
-		const Uint64 SHA2_512_constants::initial_values[8] = {
+		const uint64_t SHA2_512_constants::initial_values[8] = {
 			0x6a09e667f3bcc908ULL, 0xbb67ae8584caa73bULL,
 			0x3c6ef372fe94f82bULL, 0xa54ff53a5f1d36f1ULL,
 			0x510e527fade682d1ULL, 0x9b05688c2b3e6c1fULL,
 			0x1f83d9abfb41bd6bULL, 0x5be0cd19137e2179ULL
 		};
-		const Uint64 SHA2_512_constants::round_constants[SHA2_512_constants::ROUNDS] = {
+		const uint64_t SHA2_512_constants::round_constants[SHA2_512_constants::ROUNDS] = {
 			0x428a2f98d728ae22ULL, 0x7137449123ef65cdULL, 0xb5c0fbcfec4d3b2fULL, 0xe9b5dba58189dbbcULL, 0x3956c25bf348b538ULL, 0x59f111f1b605d019ULL, 0x923f82a4af194f9bULL, 0xab1c5ed5da6d8118ULL,
 			0xd807aa98a3030242ULL, 0x12835b0145706fbeULL, 0x243185be4ee4b28cULL, 0x550c7dc3d5ffb4e2ULL, 0x72be5d74f27b896fULL, 0x80deb1fe3b1696b1ULL, 0x9bdc06a725c71235ULL, 0xc19bf174cf692694ULL,
 			0xe49b69c19ef14ad2ULL, 0xefbe4786384f25e3ULL, 0x0fc19dc68b8cd5b5ULL, 0x240ca1cc77ac9c65ULL, 0x2de92c6f592b0275ULL, 0x4a7484aa6ea6e483ULL, 0x5cb0a9dcbd41fbd4ULL, 0x76f988da831153b5ULL,
@@ -164,9 +164,9 @@ namespace PractRand {
 			typedef SHA2_512_constants Constants;
 			if (Constants::REVERSE_ENDIANNESS) {
 				if (0) ;
-				else if (sizeof(Word)==8) return invert_endianness64(Uint64(a));
-				else if (sizeof(Word)==4) return invert_endianness32(Uint32(a));
-				else if (sizeof(Word)==2) return invert_endianness16(Uint16(a));
+				else if (sizeof(Word)==8) return invert_endianness64(uint64_t(a));
+				else if (sizeof(Word)==4) return invert_endianness32(uint32_t(a));
+				else if (sizeof(Word)==2) return invert_endianness16(uint16_t(a));
 			}
 			return a;
 		}
@@ -186,7 +186,7 @@ namespace PractRand {
 				}
 			}
 		}
-		void SHA2_512::handle_input ( const Uint8 *input, unsigned long input_length ) {
+		void SHA2_512::handle_input ( const uint8_t *input, unsigned long input_length ) {
 			typedef SHA2_512_constants Constants;
 			unsigned long input_left = input_length;
 			length += input_length;
@@ -225,7 +225,7 @@ namespace PractRand {
 				std::memset(input_buffer.as_byte, 0, Constants::INPUT_SIZE - EXTRAS + 1);
 			}
 			input_buffer.as_word[Constants::INPUT_WORDS-1] = endianness_word(Word(length << 3));
-			if (sizeof(Word) < sizeof(Uint64)) {
+			if (sizeof(Word) < sizeof(uint64_t)) {
 				input_buffer.as_word[Constants::INPUT_WORDS-2] =
 					endianness_word(Word(length>>(sizeof(Word)*8-3)));
 			}
@@ -233,7 +233,7 @@ namespace PractRand {
 			endianness_input();
 			process_block();
 		}
-		void SHA2_512::finish (Uint8 destination[SHA2_512::RESULT_LENGTH]) {
+		void SHA2_512::finish (uint8_t destination[SHA2_512::RESULT_LENGTH]) {
 			typedef SHA2_512_constants Constants;
 			process_final_block();
 			endianness_state();

@@ -108,8 +108,8 @@ double ref_p129_with_formatting[] = {
 	0.9999995, 0.9999998, 0.9999999, -2
 };
 
-void print_ss(const SampleSet &ss, const std::string &name, Uint64 blocks) {
-//	std::printf("{\"BCFN-%d/%d\",%7.0f,%5d, %d, {", tbits, 1<<stride_L2, double(Uint64(std::pow(2,length_L2) / 1024)), (int)ss.size(), (int)ss.num_duplicates());
+void print_ss(const SampleSet &ss, const std::string &name, uint64_t blocks) {
+//	std::printf("{\"BCFN-%d/%d\",%7.0f,%5d, %d, {", tbits, 1<<stride_L2, double(uint64_t(std::pow(2,length_L2) / 1024)), (int)ss.size(), (int)ss.num_duplicates());
 //	for (int i = 0; i < 117; i++) std::printf("%s%+7.3f", i ? "," : "", ss.get_result_by_percentile(ref_p[i]));
 //	std::printf("}, %+.4f, %+.4f, %.4f},\n", ss.get_result_by_percentile(0.5), ss.get_mean(), ss.get_stddev());
 	std::printf("{\"%s\",%9.0f,%5ld,%4ld, {", name.c_str(), (double)blocks, (long)ss.size(), (long)ss.num_duplicates());
@@ -121,16 +121,16 @@ void print_ss(const SampleSet &ss, const std::string &name, Uint64 blocks) {
 }
 
 
-double fake_bcfn(PractRand::RNGs::vRNG *known_good, int tbits, Uint64 n) {
+double fake_bcfn(PractRand::RNGs::vRNG *known_good, int tbits, uint64_t n) {
 	PractRand::RNGs::LightWeight::sfc32 rng(known_good);
 	int size = 1 << tbits;
 	int mask = size - 1;
-	Uint32 cur = rng.raw32();
-	std::vector<Uint64> table; table.resize(size, 0);
+	uint32_t cur = rng.raw32();
+	std::vector<uint64_t> table; table.resize(size, 0);
 	std::vector<double> probs; probs.resize(size, 1.0/size);
 	n = (n + 7) >> 4;
 	while (n) {
-		Uint32 n32 = Uint32(n);
+		uint32_t n32 = uint32_t(n);
 		if (n32 != n) n32 = 1<<30;
 		n -= n32;
 		for (; n32 > 0; n32--) {
@@ -160,23 +160,23 @@ double fake_bcfn(PractRand::RNGs::vRNG *known_good, int tbits, Uint64 n) {
 	double rn = PractRand::Tests::math_chisquared_to_normal(rv, reduced_size-1);
 	return rn;
 }
-double fake_bcfn2(PractRand::RNGs::vRNG *known_good, int tbits, Uint64 n, double p) {
+double fake_bcfn2(PractRand::RNGs::vRNG *known_good, int tbits, uint64_t n, double p) {
 	if (p == 0.5) return fake_bcfn(known_good, tbits, n);
 	if (p <= 0 || p >= 1) issue_error();
 	PractRand::RNGs::LightWeight::sfc32 rng(known_good);
 	int size = 1 << tbits;
 	int mask = size - 1;
-	Uint32 p_i = Uint32(std::floor(p * std::pow(2.0, 32)));
-	Uint32 cur = rng.raw32();
-	std::vector<Uint64> table; table.resize(size, 0);
+	uint32_t p_i = uint32_t(std::floor(p * std::pow(2.0, 32)));
+	uint32_t cur = rng.raw32();
+	std::vector<uint64_t> table; table.resize(size, 0);
 	std::vector<double> probs; probs.resize(size);
-	for (Uint32 i = 0; i < size; i++) {
+	for (uint32_t i = 0; i < size; i++) {
 		int ones = count_ones32(i);
 		probs[i] = std::pow(p, ones) * std::pow(1-p, tbits-ones);
 	}
 	n = (n + 3) >> 3;
 	while (n) {
-		Uint32 n32 = Uint32(n);
+		uint32_t n32 = uint32_t(n);
 		if (n32 != n) n32 = 1<<30;
 		n -= n32;
 		for (; n32 > 0; n32--) {
@@ -189,7 +189,7 @@ double fake_bcfn2(PractRand::RNGs::vRNG *known_good, int tbits, Uint64 n, double
 			table[(cur >>  6) & mask]++;
 			table[(cur >>  7) & mask]++;
 #define BIT (rng.raw32() < p_i ? 1 : 0)
-			Uint32 next8 = (BIT);
+			uint32_t next8 = (BIT);
 			next8 |= (BIT) << 1;
 			next8 |= (BIT) << 2;
 			next8 |= (BIT) << 3;
@@ -208,10 +208,10 @@ double fake_bcfn2(PractRand::RNGs::vRNG *known_good, int tbits, Uint64 n, double
 	double rn = PractRand::Tests::math_chisquared_to_normal(rv, reduced_size-1);
 	return rn;
 }
-SampleSet fake_bcfn_dist(PractRand::RNGs::vRNG *known_good, int tbits, Uint64 n, Uint32 samples, double p) {
+SampleSet fake_bcfn_dist(PractRand::RNGs::vRNG *known_good, int tbits, uint64_t n, uint32_t samples, double p) {
 	SampleSet ss;
-	if (p == 0.5) for (Uint32 i = 0; i < samples; i++) ss._add(fake_bcfn(known_good, tbits, n));
-	else for (Uint32 i = 0; i < samples; i++) ss._add(fake_bcfn2(known_good, tbits, n, p));
+	if (p == 0.5) for (uint32_t i = 0; i < samples; i++) ss._add(fake_bcfn(known_good, tbits, n));
+	else for (uint32_t i = 0; i < samples; i++) ss._add(fake_bcfn2(known_good, tbits, n, p));
 	ss._normalize();
 	return ss;
 }
@@ -240,7 +240,7 @@ void print_fake_bcfn_dist(int tbits, int stride_L2, double length_L2, int sample
 	double p = unbalanced ? (even_chance + 1)*0.5 : 0.5;
 	double unskipped_chance = unbalanced ? 1 : 1 - even_chance;
 	ss = fake_bcfn_dist(&known_good, tbits, std::pow(2, length_L2 + 3 - level) * unskipped_chance - tbits + 1, samples, p);
-	std::printf("{\"%s-%d/%d\",%9.0f,%5d,%4d, {", unbalanced?"BCFNU":"BCFN", tbits, 1<<stride_L2, double(Uint64(std::pow(2,length_L2) / 1024)), (int)ss.size(), (int)ss.num_duplicates());
+	std::printf("{\"%s-%d/%d\",%9.0f,%5d,%4d, {", unbalanced?"BCFNU":"BCFN", tbits, 1<<stride_L2, double(uint64_t(std::pow(2,length_L2) / 1024)), (int)ss.size(), (int)ss.num_duplicates());
 	for (int i = 0; i < 129; i++) std::printf("%s%+7.3f", i ? "," : "", ss.get_result_by_percentile(ref_p129[i]));
 	std::printf("}, %+.4f, %+.4f, %.4f, %d},\n", ss.get_result_by_percentile(0.5), ss.get_mean(), ss.get_stddev(), 0);
 }
@@ -254,7 +254,7 @@ void blah_bcfn() {
 		}
 	}
 }
-Uint64 generate_binomial_dist(PractRand::RNGs::vRNG *known_good, Uint64 sample_length) {
+uint64_t generate_binomial_dist(PractRand::RNGs::vRNG *known_good, uint64_t sample_length) {
 	//returns number of 0s in (sample_length) random bits
 	if (sample_length > 1ull << 12) {
 		double p = known_good->rand_float();
@@ -263,23 +263,23 @@ Uint64 generate_binomial_dist(PractRand::RNGs::vRNG *known_good, Uint64 sample_l
 		double dev = sqrt(sample_length * 0.5 * 0.5);
 		//double delta = 1.0 / dev;
 		double rv = mean + n * dev;
-		return Uint64(rv);
+		return uint64_t(rv);
 	}
-	Uint32 len = sample_length;
-	Uint32 rv = 0;
+	uint32_t len = sample_length;
+	uint32_t rv = 0;
 	for (; len >= 32; len -= 32) rv +=count_ones32(known_good->raw32());
 	for (; len >= 8; len -= 8) rv += count_ones8(known_good->raw8());
 	for (; len >= 1; len -= 1) rv += known_good->raw32() & 1;
 	return rv;
 }
-void fake_fpf_raw(PractRand::RNGs::vRNG *known_good, int tbits, Uint64 sample_length, int trials, SampleSet &ss_raw) {
-	std::vector<Uint64> counts;
+void fake_fpf_raw(PractRand::RNGs::vRNG *known_good, int tbits, uint64_t sample_length, int trials, SampleSet &ss_raw) {
+	std::vector<uint64_t> counts;
 	long size = 1 << tbits;
 	counts.resize(size);
 	long mask = size - 1;
 	for (long i = 0; i < trials; i++) {
 		for (long x = 0; x <= mask; x++) counts[x] = 0;
-		Uint64 samples_left = sample_length;
+		uint64_t samples_left = sample_length;
 		while (samples_left >= 1024) {
 			for (int x = 0; x < 256; x++) {
 				counts[known_good->raw32() & mask]++; counts[known_good->raw32() & mask]++; counts[known_good->raw32() & mask]++; counts[known_good->raw32() & mask]++;
@@ -291,8 +291,8 @@ void fake_fpf_raw(PractRand::RNGs::vRNG *known_good, int tbits, Uint64 sample_le
 		/*counts[0] = sample_length;
 		for (int b = 0; b < tbits; b++) {
 			for (int x = 0; x < (1<<b); x++) {
-				Uint64 base = counts[x];
-				Uint64 half = generate_binomial_dist(known_good, base);
+				uint64_t base = counts[x];
+				uint64_t half = generate_binomial_dist(known_good, base);
 				counts[x] = half;
 				counts[x + (1<<b)] = base-half;
 			}
@@ -306,7 +306,7 @@ void fake_fpf_raw(PractRand::RNGs::vRNG *known_good, int tbits, Uint64 sample_le
 	}
 	ss_raw._normalize();
 }
-void print_fake_fpf_intra(int tbits, Uint64 sample_length, int trials) {
+void print_fake_fpf_intra(int tbits, uint64_t sample_length, int trials) {
 	PractRand::RNGs::Polymorphic::hc256 known_good(PractRand::SEED_AUTO);
 	SampleSet ss_raw;
 	fake_fpf_raw(&known_good, tbits, sample_length, trials, ss_raw);
@@ -324,7 +324,7 @@ void print_fake_fpf_intra(int tbits, Uint64 sample_length, int trials) {
 	}
 	std::printf("}, %+.4f, %+.4f, %.4f, %d},\n", ss.get_result_by_percentile(0.5), ss.get_mean(), ss.get_stddev(), 0);
 }
-void print_fake_fpf_others(int tbits, Uint64 sample_length, int trials) {
+void print_fake_fpf_others(int tbits, uint64_t sample_length, int trials) {
 }
 void blah_fpf_all2() {
 	PractRand::RNGs::Polymorphic::hc256 known_good(PractRand::SEED_AUTO);
@@ -353,7 +353,7 @@ void blah_fpf() {
 	for (int trials = 1 << 0; trials <= 1 << 24; trials <<= 2) {
 		printf("\n\n\n");
 		for (int tbits = 2; tbits <= 3; tbits+=1) {
-			for (Uint64 length = 1ull<<(tbits+9); length <= 1ull<<(tbits+9); length <<= 1) {
+			for (uint64_t length = 1ull<<(tbits+9); length <= 1ull<<(tbits+9); length <<= 1) {
 				print_fake_fpf_intra(tbits, length, trials);
 				if (length > 1) print_fake_fpf_intra(tbits, length + (length >> 1), trials);
 			}
@@ -394,15 +394,15 @@ void find_test_distributions() {
 	TestManager tman(&tests, &known_good);
 	tman.reset(&rng);
 
-	//Uint64 test_size = 1 << 16;
+	//uint64_t test_size = 1 << 16;
 	//test_size *= Tests::TestBlock::SIZE;
 
-	std::map<std::string, std::map<Uint64, SampleSet> > data;
-	Uint64 next_checkpoint = 1;
+	std::map<std::string, std::map<uint64_t, SampleSet> > data;
+	uint64_t next_checkpoint = 1;
 	enum { LARGEST_SIZE_L2 = 36 };
 	enum { CHUNKY_L2 = 49 - (LARGEST_SIZE_L2 >= 34) ? LARGEST_SIZE_L2 + 4 : LARGEST_SIZE_L2 / 2 + 21 };
 	enum { CHUNKY = 1 << CHUNKY_L2 };
-	for (Uint64 n = 0; n <= 1ull << 30; n++) {
+	for (uint64_t n = 0; n <= 1ull << 30; n++) {
 		if (n == next_checkpoint) {
 			if (next_checkpoint < CHUNKY) next_checkpoint <<= 1; else next_checkpoint += CHUNKY;
 			std::printf("\n\n\n\n");
@@ -423,10 +423,10 @@ void find_test_distributions() {
 			else std::printf("for length = %d TB\n", test_size >> 40);*/
 			std::printf("==================================================\n");
 			int test_name_index = 0;
-			for (std::map<std::string,std::map<Uint64,SampleSet> >::iterator it = data.begin(); it != data.end(); it++, test_name_index++) {
+			for (std::map<std::string,std::map<uint64_t,SampleSet> >::iterator it = data.begin(); it != data.end(); it++, test_name_index++) {
 				std::string name = it->first;
-				for (std::map<Uint64,SampleSet>::iterator it2 = it->second.begin(); it2 != it->second.end(); it2++) {
-					Uint64 length = it2->first;
+				for (std::map<uint64_t,SampleSet>::iterator it2 = it->second.begin(); it2 != it->second.end(); it2++) {
+					uint64_t length = it2->first;
 					//int length_L2 = it2->first;
 					SampleSet &ss = it2->second;
 					ss._normalize();
@@ -469,10 +469,10 @@ void find_test_distributions() {
 				}
 			}
 		}
-		Uint64 blocks_so_far = 0;
+		uint64_t blocks_so_far = 0;
 		for (int length_L2 = 10; length_L2 <= 1ull << LARGEST_SIZE_L2; length_L2 += 1) {
 			if (length_L2 >= 10+3 && length_L2 < 99) {
-				Uint64 new_blocks = (5ull << (length_L2-3)) / Tests::TestBlock::SIZE;
+				uint64_t new_blocks = (5ull << (length_L2-3)) / Tests::TestBlock::SIZE;
 				tman.test(new_blocks - blocks_so_far);
 				blocks_so_far = new_blocks;
 				for (int i = 0; i < tests.tests.size(); i++) {
@@ -482,7 +482,7 @@ void find_test_distributions() {
 				}
 			}
 			if (length_L2 >= 10+2 && length_L2 <= 99) {
-				Uint64 new_blocks = (3ull << (length_L2-2)) / Tests::TestBlock::SIZE;
+				uint64_t new_blocks = (3ull << (length_L2-2)) / Tests::TestBlock::SIZE;
 				tman.test(new_blocks - blocks_so_far);
 				blocks_so_far = new_blocks;
 				for (int i = 0; i < tests.tests.size(); i++) {
@@ -492,7 +492,7 @@ void find_test_distributions() {
 				}
 			}
 			if (length_L2 >= 10+3 && length_L2 < 99) {
-				Uint64 new_blocks = (7ull << (length_L2-3)) / Tests::TestBlock::SIZE;
+				uint64_t new_blocks = (7ull << (length_L2-3)) / Tests::TestBlock::SIZE;
 				tman.test(new_blocks - blocks_so_far);
 				blocks_so_far = new_blocks;
 				for (int i = 0; i < tests.tests.size(); i++) {
@@ -502,7 +502,7 @@ void find_test_distributions() {
 				}
 			}//*/
 			if (true) {
-				Uint64 new_blocks = (1ull << length_L2) / Tests::TestBlock::SIZE;
+				uint64_t new_blocks = (1ull << length_L2) / Tests::TestBlock::SIZE;
 				tman.test(new_blocks - blocks_so_far);
 				blocks_so_far = new_blocks;
 				for (int i = 0; i < tests.tests.size(); i++) {
@@ -533,7 +533,7 @@ static void calibrate_set_uniformity(SampleSet *calib, int n, PractRand::RNGs::v
 static void compare_set_uniformity_to_table_uniformity(int n, int m, PractRand::RNGs::vRNG *known_good) {
 	SampleSet _calib1, _calib2;
 	SampleSet *calib1 = &_calib1, *calib2 = &_calib2;
-	std::vector<Uint64> counts; counts.resize(m);
+	std::vector<uint64_t> counts; counts.resize(m);
 	std::vector<double> probs; probs.resize(m, 1.0 / m);
 	for (int i = 0; i < 1ull << 20; i++) {
 		SampleSet tmp;
@@ -594,7 +594,7 @@ static void validate_lowest_of_N(PractRand::RNGs::Polymorphic::vRNG *known_good)
 }
 static void simple_chisquare_test(PractRand::RNGs::vRNG *known_good) {
 	enum {SIZE = 1<<4};
-	Uint64 counts[SIZE];
+	uint64_t counts[SIZE];
 	double probs[SIZE];
 	SampleSet ssA, ssB;
 	enum {N = 8};
@@ -642,8 +642,8 @@ void verify_test_distributions() {
 	tman.reset(&rng);
 
 	std::map<std::string,std::map<int,SampleSet> > data;
-	Uint64 next_checkpoint = 1;
-	for (Uint64 n = 0; n <= 1<<20; n++) {
+	uint64_t next_checkpoint = 1;
+	for (uint64_t n = 0; n <= 1<<20; n++) {
 		if (n == next_checkpoint) {
 			SampleSet calib;
 			std::printf("\n\n\n\n");
@@ -668,7 +668,7 @@ void verify_test_distributions() {
 					ss._normalize();
 					//if (ss.num_duplicates()) continue;
 					std::printf("\n\n name=\"%s\"; length_L2=%d;\n", name.c_str(), length_L2);
-					std::printf("total= %lld; duplicates= %ld;\n", Uint64(ss.rs.size()), ss.num_duplicates());
+					std::printf("total= %lld; duplicates= %ld;\n", uint64_t(ss.rs.size()), ss.num_duplicates());
 					if (!ss.num_duplicates()) {
 						double sum = Tests::uniformity_test(ss);
 						double p = calib.get_percentile(sum);
@@ -681,10 +681,10 @@ void verify_test_distributions() {
 				}
 			}
 		}
-		Uint64 blocks_so_far = 0;
+		uint64_t blocks_so_far = 0;
 		for (int length_L2 = 21; length_L2 <= 30; length_L2 += 1) {
 			//data["fred"][length_L2]._add(known_good.randf(0.95));continue;
-			Uint64 new_blocks = (1ull << length_L2) / Tests::TestBlock::SIZE;
+			uint64_t new_blocks = (1ull << length_L2) / Tests::TestBlock::SIZE;
 			tman.test(new_blocks - blocks_so_far);
 			blocks_so_far = new_blocks;
 			for (int i = 0; i < tests.tests.size(); i++) {
@@ -698,7 +698,7 @@ void verify_test_distributions() {
 }
 
 struct Data {
-	Uint64 count;
+	uint64_t count;
 	double vec[129];
 	Data() : count(0) {
 		for (int i = 0; i < 129; i++) vec[i] = 0;
@@ -723,8 +723,8 @@ void print_data() {
 	}
 }
 
-static int sum_of_bytes(Uint32 in) {
-	const Uint32 mask1 = 0x00FF00FF;
+static int sum_of_bytes(uint32_t in) {
+	const uint32_t mask1 = 0x00FF00FF;
 	in = (in & mask1) + ((in>>8) & mask1);
 	in += in >> 16;
 	return (in & 1023);
@@ -750,7 +750,7 @@ void test_normal_distribution_a() {
 	bench_start = std::clock();
 	while (bench_start == (bench_end = std::clock())) ;
 	bench_start = bench_end;
-	Uint32 count = 0;
+	uint32_t count = 0;
 	while (std::clock_t(CLOCKS_PER_SEC*1.25 + 1) > std::clock_t((bench_end = std::clock()) - bench_start)) {
 		double a = GENERATE_GAUSSIAN() + GENERATE_GAUSSIAN() + GENERATE_GAUSSIAN() + GENERATE_GAUSSIAN() + GENERATE_GAUSSIAN() + GENERATE_GAUSSIAN() + GENERATE_GAUSSIAN() + GENERATE_GAUSSIAN();
 		count += a != -123456789;
@@ -793,8 +793,8 @@ void test_normal_distribution_a() {
 	}
 	if (true) {
 		enum {TBITS=17};
-		std::vector<Uint64> counts; counts.resize(1<<TBITS, 0);
-		Uint64 total = 0;
+		std::vector<uint64_t> counts; counts.resize(1<<TBITS, 0);
+		uint64_t total = 0;
 		const double p_thresh_low = 0.0;
 		const double p_thresh_high = 1.0;
 		double n_thresh_low = -999999999999999.0; if (p_thresh_low < 1) n_thresh_low = Tests::math_pvalue_to_normaldist(p_thresh_low);
@@ -822,21 +822,21 @@ void test_normal_distribution_a() {
 	}
 }
 
-Uint64 count_period(PractRand::RNGs::vRNG *rng) {
+uint64_t count_period(PractRand::RNGs::vRNG *rng) {
 	enum {BYTES = 32};//must be a power of 2 greater than or equal to 8
 	if (rng->get_native_output_size() == 8) {
-		typedef Uint8 Word;
+		typedef uint8_t Word;
 		enum { BUFSIZE = BYTES / sizeof(Word) };
 		Word buff1[BUFSIZE];
 		Word buff2[BUFSIZE];
 		rng->autoseed();
 		for (int i = 0; i < BUFSIZE; i++) buff1[i] = rng->raw8();
-		for (Uint64 p = 0; p < (1ull << 48); p++) {
+		for (uint64_t p = 0; p < (1ull << 48); p++) {
 			if ((buff2[p & (BUFSIZE - 1)] = rng->raw8()) == buff1[BUFSIZE - 1]) {
 				bool match = true;
 				for (int i = 1; i < BUFSIZE; i++) if (buff2[(p - i) & (BUFSIZE - 1)] != buff1[BUFSIZE - 1 - i]) match = false;
 				if (match) {
-					Uint64 rv = p + 1;
+					uint64_t rv = p + 1;
 					std::printf("cycle found in [%s] of length %.0f\n", rng->get_name().c_str(), double(rv));
 					if (!(rv & ((1 << 20)-1))) std::printf("%.0fM exactly\n", double(rv >> 20));
 					else if (!(rv & 1023)) std::printf("%.0fK exactly\n", double(rv >> 10));
@@ -854,21 +854,21 @@ void test_sfc16() {
 			BUFFER_SIZE = 16,//plenty to tell if the state matched (6 would probably be enough, but more doesn't hurt)
 			SHORT_CYCLE_L2 = 40,//the log-based-2 of the cycle length we consider "too short"
 		};
-		Uint16 buffy[BUFFER_SIZE];
+		uint16_t buffy[BUFFER_SIZE];
 		PractRand::RNGs::Raw::sfc16 rng;
-		for (Uint64 seed = 0; true; seed++) {
+		for (uint64_t seed = 0; true; seed++) {
 			rng.seed(seed);
 			for (int i = 0; i < BUFFER_SIZE; i++) buffy[i] = rng.raw16();
-			for (Uint64 i = 0; i < ((1ull << SHORT_CYCLE_L2) - BUFFER_SIZE); i++) rng.raw16();
+			for (uint64_t i = 0; i < ((1ull << SHORT_CYCLE_L2) - BUFFER_SIZE); i++) rng.raw16();
 			int match = true;
 			for (int i = 0; i < BUFFER_SIZE; i++) if (buffy[i] != rng.raw16()) match = false;
 			if (match || !(seed & 15)) {
 				std::printf("seed 0x");
 				if (seed >> 32) {
-					std::printf("%X", Uint32(seed >> 32));
-					std::printf("%08X", Uint32(seed >> 0));
+					std::printf("%X", uint32_t(seed >> 32));
+					std::printf("%08X", uint32_t(seed >> 0));
 				}
-				else std::printf("%X", Uint32(seed));
+				else std::printf("%X", uint32_t(seed));
 				if (match) std::printf(" had a short cycle\n\n  !!!!!!!!!!!!!!!!!!!\n\n  !!!!!!!!!!!!!!!!!!!\n\n  !!!!!!!!!!!!!!!!!!!\n");
 				else std::printf(" was good\n");
 			}
@@ -954,16 +954,16 @@ void compare_bernoulli_distribution_calculations() {
 }
 
 void count_hash_deviation() {
-	Uint64 counts[65536];
+	uint64_t counts[65536];
 	long lowest_uniques = 99999;
 	long highest_uniques = 0;
 	long sum_uniques = 0;
 	for (long i = 0; i < 65536; i++) counts[i] = 0;
 	for (long y = 0; y < 65536; y++) {
-		Uint64 counts2[65536] = { 0 };
+		uint64_t counts2[65536] = { 0 };
 		long uniques = 0;
 		for (long x = 0; x < 65536; x++) {
-			Uint16 hashed = x + PractRand::Internals::rotate16(x+y*0, 8);
+			uint16_t hashed = x + PractRand::Internals::rotate16(x+y*0, 8);
 			counts[hashed]++;
 			if (!counts2[hashed]++) uniques++;
 		}
@@ -973,9 +973,9 @@ void count_hash_deviation() {
 	}
 	long lowest = 999999;
 	long highest = 0;
-	Sint64 total_err = 0;
+	int64_t total_err = 0;
 	for (long i = 0; i < 65536; i++) {
-		Sint64 c = counts[i];
+		int64_t c = counts[i];
 		if (c < lowest) lowest = c;
 		if (c > highest) highest = c;
 		total_err += std::abs(c - 65536);
@@ -985,7 +985,7 @@ void count_hash_deviation() {
 }
 
 #if 0
-static const Uint8 count_high_zeroes_table[256] = {
+static const uint8_t count_high_zeroes_table[256] = {
 	//	0, 1, 2, 3, 4, 5, 6, 7, 8, 9,10,11,12,13,14,15,
 	8, 7, 6, 6, 5, 5, 5, 5, 4, 4, 4, 4, 4, 4, 4, 4,//0
 	3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,//1
@@ -1004,8 +1004,8 @@ static const Uint8 count_high_zeroes_table[256] = {
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,//14
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,//15
 };
-unsigned long check_count_high_zeroes64(Uint64 value) {
-	Uint8 count = 0;
+unsigned long check_count_high_zeroes64(uint64_t value) {
+	uint8_t count = 0;
 	if (!(value >> 32)) { count += 32; value <<= 32; }
 	if (!(value >> 48)) { count += 16; value <<= 16; }
 	if (!(value >> 56)) { count += 8; value <<= 8; }
@@ -1013,11 +1013,11 @@ unsigned long check_count_high_zeroes64(Uint64 value) {
 }
 
 void check_optimization() {
-	Uint64 lcg_state[4] = { 0, 0, 0, 0 };
-	Uint64 lcg_adder = 0x311A6E831C5ull;
-	for (Uint64 i = 0; i < 100000; i++) {
+	uint64_t lcg_state[4] = { 0, 0, 0, 0 };
+	uint64_t lcg_adder = 0x311A6E831C5ull;
+	for (uint64_t i = 0; i < 100000; i++) {
 		//just wanting to see the disassembly of this
-		Uint8 carry = 0;
+		uint8_t carry = 0;
 		check_count_high_zeroes64(i);
 		//carry = _addcarry_u64(carry, lcg_state[0], lcg_adder, &lcg_state[0]);
 		//carry = _addcarry_u64(carry, lcg_state[1], lcg_state[0], &lcg_state[1]);
@@ -1029,12 +1029,12 @@ void check_optimization() {
 #endif
 
 #pragma intrinsic(_umul128)
-Uint64 _mulmod(Uint64 a, Uint64 b, Uint64 m) {
+uint64_t _mulmod(uint64_t a, uint64_t b, uint64_t m) {
 	if (m <= 1) issue_error();
 	if (m >> 63) issue_error();//not confident this produces correct results when m is that close to the maximum
 	if (a >= m) a %= m;
 	if (b >= m) b %= m;
-	Uint64 product = 0, tmp = a;
+	uint64_t product = 0, tmp = a;
 	while (b) {
 		if (b & 1) {
 			product += tmp;
@@ -1046,12 +1046,12 @@ Uint64 _mulmod(Uint64 a, Uint64 b, Uint64 m) {
 	}
 	return product;
 }
-Uint32 _expmod32(Uint32 _x, Uint32 _e, Uint32 _m) {
+uint32_t _expmod32(uint32_t _x, uint32_t _e, uint32_t _m) {
 	if (_m <= 1) issue_error();
 	if (_e >= _m) issue_error();
-	Uint64 x = _x, e = _e, m = _m;
+	uint64_t x = _x, e = _e, m = _m;
 	if (x >= m) x %= m;
-	Uint64 result = 1, tmp = x;
+	uint64_t result = 1, tmp = x;
 	while (e) {
 		if (e & 1) result = (result * tmp) % m;
 		e >>= 1;
@@ -1059,12 +1059,12 @@ Uint32 _expmod32(Uint32 _x, Uint32 _e, Uint32 _m) {
 	}
 	return result;
 }
-Uint64 _expmod64(Uint64 x, Uint64 e, Uint64 m) {
+uint64_t _expmod64(uint64_t x, uint64_t e, uint64_t m) {
 	if (m <= 1) issue_error();
 	if (e >= m) issue_error();
 	if (m >> 63) issue_error();//not confident this produces correct results when m is that close to the maximum
 	if (x >= m) x %= m;
-	Uint64 result = 1, tmp = x;
+	uint64_t result = 1, tmp = x;
 	while (e) {
 		if (e & 1) result = _mulmod(result, tmp, m);
 		e >>= 1;
@@ -1072,19 +1072,19 @@ Uint64 _expmod64(Uint64 x, Uint64 e, Uint64 m) {
 	}
 	return result;
 }
-void check_np2lcg_optimization(const Uint64 modulus, const Uint64 multiplier, const Uint64 *factors, const Uint64 num_factors) {
+void check_np2lcg_optimization(const uint64_t modulus, const uint64_t multiplier, const uint64_t *factors, const uint64_t num_factors) {
 	if (double(multiplier) * double(modulus) >= 18446744073709551616.0) issue_error("overflow");
 	enum { WARMUP = 200 };
-	const Uint64 shift = std::ceil(std::log2(double(modulus)));
-	const Uint64 post_shift_multiplier = (1ull << shift) % modulus;
-	const Uint64 period = modulus - 1;
-	const Uint64 mask = (1ull << shift) - 1;
-	const Uint64 hard_max = mask + (multiplier - 1) * post_shift_multiplier;
-	const Uint64 max_loops = 1ull << 42;
-	Uint64 lowest_post_decrease = modulus, highest_post_increase = 1;
-	Uint64 current_value = 1;
-	Uint64 warmup = WARMUP;
-	Uint64 loops = modulus + WARMUP;
+	const uint64_t shift = std::ceil(std::log2(double(modulus)));
+	const uint64_t post_shift_multiplier = (1ull << shift) % modulus;
+	const uint64_t period = modulus - 1;
+	const uint64_t mask = (1ull << shift) - 1;
+	const uint64_t hard_max = mask + (multiplier - 1) * post_shift_multiplier;
+	const uint64_t max_loops = 1ull << 42;
+	uint64_t lowest_post_decrease = modulus, highest_post_increase = 1;
+	uint64_t current_value = 1;
+	uint64_t warmup = WARMUP;
+	uint64_t loops = modulus + WARMUP;
 	if (loops > max_loops) loops = max_loops;
 	/*
 		The classical modulus operation is a bit slow.
@@ -1094,12 +1094,12 @@ void check_np2lcg_optimization(const Uint64 modulus, const Uint64 multiplier, co
 		But if I do the process twice, that's still faster than modulus, and the result seems to be perfect
 		...although the old zero was at one end of the range, but is now in the middle (well, near-ish to the end, but not actually at the end) - that tiny hiccup doesn't seem to hurt much though.
 	*/
-	for (Uint64 i = loops; i > 0; i--) {
-		Uint64 next = current_value * multiplier;
+	for (uint64_t i = loops; i > 0; i--) {
+		uint64_t next = current_value * multiplier;
 		next = (next & mask) + (next >> shift) * post_shift_multiplier;
 		next = (next & mask) + (next >> shift) * post_shift_multiplier;
 		//next = (next & mask) + (next >> shift) * post_shift_multiplier;
-		Uint64 prev = current_value;
+		uint64_t prev = current_value;
 		current_value = next;
 		if (warmup) {warmup--;  continue;}
 		/*if (next > mask) issue_error("next > mask");
@@ -1122,7 +1122,7 @@ void check_np2lcg_optimization(const Uint64 modulus, const Uint64 multiplier, co
 			issue_error("cycle length 1?");
 		}
 	}
-	Uint64 spread = highest_post_increase - lowest_post_decrease + 1;
+	uint64_t spread = highest_post_increase - lowest_post_decrease + 1;
 	std::printf("check_np2lcg_optimization result: spread = %lld, modulus = %lld, difference= %+lld, post-shift-multiplier: %lld, time: %.1f\n", spread, modulus, spread - modulus, post_shift_multiplier, std::clock() * (1.0 / CLOCKS_PER_SEC));
 }
 void check_np2lcg_multiplier() {
@@ -1134,76 +1134,76 @@ void check_np2lcg_multiplier() {
 	// this code, when given a prime modulus M and the prime factorization of (M-1), will search for maximum length cycles
 
 	//*
-	Uint64 modulus = (1ull << 10) - 3;
-	Uint64 factors[] = { 2, 2, 3, 5, 17, 0 };
-	Uint64 chosen_multiplier = 177;//*/
+	uint64_t modulus = (1ull << 10) - 3;
+	uint64_t factors[] = { 2, 2, 3, 5, 17, 0 };
+	uint64_t chosen_multiplier = 177;//*/
 	/*
-	Uint64 modulus = (1ull << 11) - 9;
-	Uint64 factors[] = { 2, 1019, 0 };
-	Uint64 chosen_multiplier = 913;//*/
+	uint64_t modulus = (1ull << 11) - 9;
+	uint64_t factors[] = { 2, 1019, 0 };
+	uint64_t chosen_multiplier = 913;//*/
 	/*
-	Uint64 modulus = (1ull << 13) - 1;
-	Uint64 factors[] = { 2, 3, 3, 5, 7, 13, 0 };
-	Uint64 chosen_multiplier = 2185;//*/
+	uint64_t modulus = (1ull << 13) - 1;
+	uint64_t factors[] = { 2, 3, 3, 5, 7, 13, 0 };
+	uint64_t chosen_multiplier = 2185;//*/
 	/*
-	Uint64 modulus = (1ull << 17) - 1;
-	Uint64 factors[] = { 2, 3, 5, 17, 257, 0 };
-	Uint64 chosen_multiplier = 8485;//*/
+	uint64_t modulus = (1ull << 17) - 1;
+	uint64_t factors[] = { 2, 3, 5, 17, 257, 0 };
+	uint64_t chosen_multiplier = 8485;//*/
 	/*
-	Uint64 modulus = (1ull << 19) - 1;
-	Uint64 factors[] = { 2, 3, 3, 3, 7, 19, 73, 0 };
-	Uint64 chosen_multiplier = 5601;//*/
+	uint64_t modulus = (1ull << 19) - 1;
+	uint64_t factors[] = { 2, 3, 3, 3, 7, 19, 73, 0 };
+	uint64_t chosen_multiplier = 5601;//*/
 	/*
-	Uint64 modulus = (1ull << 22) - 3;
-	Uint64 factors[] = { 2, 2, 3, 5, 5, 11, 31, 41, 0 };
-	Uint64 chosen_multiplier = 916;//*/
+	uint64_t modulus = (1ull << 22) - 3;
+	uint64_t factors[] = { 2, 2, 3, 5, 5, 11, 31, 41, 0 };
+	uint64_t chosen_multiplier = 916;//*/
 	/*
-	Uint64 modulus = (1ull << 24) - 3;
-	Uint64 factors[] = { 2, 2, 3, 23, 89, 683, 0 };
-	Uint64 chosen_multiplier = 17880;//*/
+	uint64_t modulus = (1ull << 24) - 3;
+	uint64_t factors[] = { 2, 2, 3, 23, 89, 683, 0 };
+	uint64_t chosen_multiplier = 17880;//*/
 	/*
-	Uint64 modulus = (1ull << 26) - 5;
-	Uint64 factors[] = { 2, 479, 70051, 0 };
-	Uint64 chosen_multiplier = 14791;//*/
+	uint64_t modulus = (1ull << 26) - 5;
+	uint64_t factors[] = { 2, 479, 70051, 0 };
+	uint64_t chosen_multiplier = 14791;//*/
 	/*
-	Uint64 modulus = (1ull << 29) - 3;
-	Uint64 factors[] = { 2, 2, 7, 73, 262657, 0 };
-	Uint64 chosen_multiplier = 78944;//*/
+	uint64_t modulus = (1ull << 29) - 3;
+	uint64_t factors[] = { 2, 2, 7, 73, 262657, 0 };
+	uint64_t chosen_multiplier = 78944;//*/
 	/*
-	Uint64 modulus = (1ull << 31) - 1;
-	Uint64 factors[] = { 2, 3, 3, 7, 11, 31, 151, 331, 0 };
-	Uint64 chosen_multiplier = 16807;//*/
+	uint64_t modulus = (1ull << 31) - 1;
+	uint64_t factors[] = { 2, 3, 3, 7, 11, 31, 151, 331, 0 };
+	uint64_t chosen_multiplier = 16807;//*/
 	/*
-	Uint64 modulus = (1ull << 33) - 9;
-	Uint64 factors[] = { 2, 4294967291, 0 };
-	Uint64 chosen_multiplier = 10349;//*/
+	uint64_t modulus = (1ull << 33) - 9;
+	uint64_t factors[] = { 2, 4294967291, 0 };
+	uint64_t chosen_multiplier = 10349;//*/
 	/*
-	Uint64 modulus = (1ull << 36) - 5;
-	Uint64 factors[] = { 2, 5, 6871947673, 0 };
-	Uint64 chosen_multiplier = 2027339;//*/
+	uint64_t modulus = (1ull << 36) - 5;
+	uint64_t factors[] = { 2, 5, 6871947673, 0 };
+	uint64_t chosen_multiplier = 2027339;//*/
 	/*
-	Uint64 modulus = (1ull << 39) - 7;
-	Uint64 factors[] = { 2, 2, 2, 3, 3, 3, 5, 7, 13, 19, 37, 73, 109, 0 };
-	Uint64 chosen_multiplier = 42017;//*/
+	uint64_t modulus = (1ull << 39) - 7;
+	uint64_t factors[] = { 2, 2, 2, 3, 3, 3, 5, 7, 13, 19, 37, 73, 109, 0 };
+	uint64_t chosen_multiplier = 42017;//*/
 	/*
-	Uint64 modulus = 1099511627689ull;//2 to the 40th power minus 87
-	Uint64 factors[] = { 2, 2, 2, 3, 3, 1487, 10269667, 0 };
-	Uint64 chosen_multiplier = 234283;//*/
+	uint64_t modulus = 1099511627689ull;//2 to the 40th power minus 87
+	uint64_t factors[] = { 2, 2, 2, 3, 3, 1487, 10269667, 0 };
+	uint64_t chosen_multiplier = 234283;//*/
 	/*
-	Uint64 modulus = 17592186044399ull;//2 to the 44th power minus 17
-	Uint64 factors[] = { 2, 7, 4583, 7993, 34303, 0 };
-	Uint64 chosen_multiplier = 89164;//*/
+	uint64_t modulus = 17592186044399ull;//2 to the 44th power minus 17
+	uint64_t factors[] = { 2, 7, 4583, 7993, 34303, 0 };
+	uint64_t chosen_multiplier = 89164;//*/
 	//*
 	/*
-	Uint64 modulus = 1125899906842079ull;//2 to the 50th power minus 545
-	Uint64 factors[] = { 2, 2467, 228192117317ull, 0 };
-	Uint64 chosen_multiplier = 11110;//*/
+	uint64_t modulus = 1125899906842079ull;//2 to the 50th power minus 545
+	uint64_t factors[] = { 2, 2467, 228192117317ull, 0 };
+	uint64_t chosen_multiplier = 11110;//*/
 	//*
 
 	long num_factors = 0;
-	Uint64 product = 1;
+	uint64_t product = 1;
 	for (; factors[num_factors]; num_factors++) {
-		Uint64 factor = factors[num_factors];
+		uint64_t factor = factors[num_factors];
 		product *= factor;
 	}
 	if (product != modulus - 1) issue_error("factors incorrect (1)");
@@ -1212,9 +1212,9 @@ void check_np2lcg_multiplier() {
 		check_np2lcg_optimization(modulus, chosen_multiplier, factors, num_factors);
 		return;//
 	}
-	Uint64 max_k = modulus;
+	uint64_t max_k = modulus;
 	if (max_k > 99999) max_k = 99999;
-	for (Uint64 k = 2; k < max_k; k++) {
+	for (uint64_t k = 2; k < max_k; k++) {
 		bool passing = true;
 		if (modulus < (1ull << 32)) {
 			if (_expmod32(k, product, modulus) != 1) continue;

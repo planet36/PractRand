@@ -19,36 +19,36 @@
 
 namespace PractRand {
 	namespace Internals {
-		static void add_128(const Uint32 *a, const Uint32 *b, Uint32 *result) {
-			Uint64 tmp = 0;
+		static void add_128(const uint32_t *a, const uint32_t *b, uint32_t *result) {
+			uint64_t tmp = 0;
 			for (int x = 0; x < 4; x++) {
 				tmp += a[x];
 				tmp += b[x];
-				result[x] = Uint32(tmp);
+				result[x] = uint32_t(tmp);
 				tmp >>= 32;
 			}
 		}
-		static void multiply_128 ( const Uint32 *a, const Uint32 *b, Uint32 *result ) {
-			Uint32 buffer[4];
-			Uint64 current = 0, carry = 0, tmp;
+		static void multiply_128 ( const uint32_t *a, const uint32_t *b, uint32_t *result ) {
+			uint32_t buffer[4];
+			uint64_t current = 0, carry = 0, tmp;
 			for (int x = 0; x < 4; x++) {
 				for (int y = 0; y <= x; y++) {
-					tmp = Uint64(a[y]) * b[x-y];
+					tmp = uint64_t(a[y]) * b[x-y];
 					carry += tmp >> 32;
-					current += Uint32(tmp);
+					current += uint32_t(tmp);
 				}
-				buffer[x] = Uint32(current);
+				buffer[x] = uint32_t(current);
 				current = (current >> 32) + carry;
 				carry = 0;
 			}
 			for (int i = 0; i < 4; i++) result[i] = buffer[i];
 		}
-		static void convert128_64to32( Uint64 low, Uint64 high, Uint32 *destination ) {
-			destination[0] = Uint32(low);  destination[1] = Uint32(low >> 32);
-			destination[2] = Uint32(high); destination[3] = Uint32(high >> 32);
+		static void convert128_64to32( uint64_t low, uint64_t high, uint32_t *destination ) {
+			destination[0] = uint32_t(low);  destination[1] = uint32_t(low >> 32);
+			destination[2] = uint32_t(high); destination[3] = uint32_t(high >> 32);
 		}
-		void fast_forward_lcg128 ( Uint64 how_far_low, Uint64 how_far_high, Uint64 &value_low, Uint64 &value_high, Uint64 mul_low, Uint64 mul_high, Uint64 add_low, Uint64 add_high ) {
-			Uint32 value[4], mul[4], add[4], tmp[4];
+		void fast_forward_lcg128 ( uint64_t how_far_low, uint64_t how_far_high, uint64_t &value_low, uint64_t &value_high, uint64_t mul_low, uint64_t mul_high, uint64_t add_low, uint64_t add_high ) {
+			uint32_t value[4], mul[4], add[4], tmp[4];
 			convert128_64to32(value_low, value_high, value);
 			convert128_64to32(mul_low, mul_high, mul);
 			convert128_64to32(add_low, add_high, add);
@@ -67,11 +67,11 @@ namespace PractRand {
 				multiply_128(mul, mul, mul);
 				//mul = mul * mul;
 			}
-			value_low  = value[0] | (Uint64(value[1]) << 32);
-			value_high = value[2] | (Uint64(value[3]) << 32);
+			value_low  = value[0] | (uint64_t(value[1]) << 32);
+			value_high = value[2] | (uint64_t(value[3]) << 32);
 			return;
 		}
-		Uint64 fast_forward_lcg64 ( Uint64 how_far, Uint64 val, Uint64 mul, Uint64 add ) {
+		uint64_t fast_forward_lcg64 ( uint64_t how_far, uint64_t val, uint64_t mul, uint64_t add ) {
 			while (1) {
 				if (how_far & 1) val = val * mul + add;
 				how_far >>= 1;
@@ -81,7 +81,7 @@ namespace PractRand {
 			}
 			return val;
 		}
-		Uint32 fast_forward_lcg32 ( Uint32 how_far, Uint32 val, Uint32 mul, Uint32 add ) {
+		uint32_t fast_forward_lcg32 ( uint32_t how_far, uint32_t val, uint32_t mul, uint32_t add ) {
 			while (1) {
 				if (how_far & 1) val = val * mul + add;
 				how_far >>= 1;
@@ -91,44 +91,44 @@ namespace PractRand {
 			}
 			return val;
 		}
-		/*static Uint64 rewind_lcg64 ( Uint64 how_far, Uint64 val, Uint64 mul, Uint64 add ) {
+		/*static uint64_t rewind_lcg64 ( uint64_t how_far, uint64_t val, uint64_t mul, uint64_t add ) {
 			return fast_forward_lcg64( ~how_far + 1, val, mul, add );
 		}
-		static Uint32 pow_mod_N32(Uint32 x, Uint32 pow, Uint32 mod) {
+		static uint32_t pow_mod_N32(uint32_t x, uint32_t pow, uint32_t mod) {
 			if (x <= 1) return x;
 			if (pow == 0) return 1;
 
 			pow -= 1;
 			if (pow == 0) return x;
 
-			Uint64 mul = x;
+			uint64_t mul = x;
 
 			while (1) {
-				if (pow & 1) x = Uint32((x * mul) % mod);
+				if (pow & 1) x = uint32_t((x * mul) % mod);
 				pow >>= 1;
 				if (!pow) return x;
 				mul = (mul * mul) % mod;
 			}
 		}*/
-		Uint32 fast_forward_lcg32c ( Uint32 how_far, Uint32 val, Uint32 mul, Uint32 add, Uint32 mod ) {
+		uint32_t fast_forward_lcg32c ( uint32_t how_far, uint32_t val, uint32_t mul, uint32_t add, uint32_t mod ) {
 			if (val >= mod) val %= mod;
 			if (mul >= mod) mul %= mod;
 			if (add >= mod) add %= mod;
 			if (how_far >= mod) how_far %= mod;
 			while (1) {
 				if (how_far & 1) {
-					val = Uint32((Uint64(val) * mul + add) % mod);
+					val = uint32_t((uint64_t(val) * mul + add) % mod);
 				}
 				how_far >>= 1;
 				if (how_far == 0) break;
-				add = Uint32((Uint64(add) * mul + add) % mod);
-				mul = Uint32((Uint64(mul) * mul) % mod);
+				add = uint32_t((uint64_t(add) * mul + add) % mod);
+				mul = uint32_t((uint64_t(mul) * mul) % mod);
 			}
 			return val;
 		}
 	}
 	namespace Internals {
-		static const Uint8 count_low_zeroes_table[256] = {
+		static const uint8_t count_low_zeroes_table[256] = {
 			//	0, 1, 2, 3, 4, 5, 6, 7, 8, 9,10,11,12,13,14,15,
 			8, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 0,//0
 			4, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 0,//1
@@ -147,7 +147,7 @@ namespace PractRand {
 			5, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 0,//14
 			4, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 0,//15
 		};
-		static const Uint8 count_high_zeroes_table[256] = {
+		static const uint8_t count_high_zeroes_table[256] = {
 			//	0, 1, 2, 3, 4, 5, 6, 7, 8, 9,10,11,12,13,14,15,
 			8, 7, 6, 6, 5, 5, 5, 5, 4, 4, 4, 4, 4, 4, 4, 4,//0
 			3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,//1
@@ -166,7 +166,7 @@ namespace PractRand {
 			0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,//14
 			0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,//15
 		};
-		static const Sint8 ilog2_table[256] = {
+		static const int8_t ilog2_table[256] = {
 			//	0, 1, 2, 3, 4, 5, 6, 7, 8, 9,10,11,12,13,14,15,
 			-1, 0, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3,//0
 			4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4,//1
@@ -186,20 +186,20 @@ namespace PractRand {
 			7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7,//15
 		};
 #if defined __GNUC__ && !defined PRACTRAND_NO_INTRINSICS
-		int count_ones8(Uint8 a) {
+		int count_ones8(uint8_t a) {
 			return __builtin_popcount(a);
 		}
-		int count_ones16(Uint16 a) {
+		int count_ones16(uint16_t a) {
 			return __builtin_popcount(a);
 		}
-		int count_ones32(Uint32 a) {
+		int count_ones32(uint32_t a) {
 			return __builtin_popcount(a);
 		}
-		int count_ones64(Uint64 a) {
+		int count_ones64(uint64_t a) {
 			return __builtin_popcountll(a);
 		}
 #else
-		static const Uint8 hamming_weight_table[256] = {
+		static const uint8_t hamming_weight_table[256] = {
 			0, 1, 1, 2, 1, 2, 2, 3, 1, 2, 2, 3, 2, 3, 3, 4,
 			1, 2, 2, 3, 2, 3, 3, 4, 2, 3, 3, 4, 3, 4, 4, 5,
 			1, 2, 2, 3, 2, 3, 3, 4, 2, 3, 3, 4, 3, 4, 4, 5,
@@ -217,23 +217,23 @@ namespace PractRand {
 			3, 4, 4, 5, 4, 5, 5, 6, 4, 5, 5, 6, 5, 6, 6, 7,
 			4, 5, 5, 6, 5, 6, 6, 7, 5, 6, 6, 7, 6, 7, 7, 8
 		};
-		int count_ones8(Uint8 a) {
+		int count_ones8(uint8_t a) {
 			return hamming_weight_table[a];
 		}
-		int count_ones16(Uint16 a) {
-			return hamming_weight_table[Uint8(a)] + hamming_weight_table[Uint8(a >> 8)];
+		int count_ones16(uint16_t a) {
+			return hamming_weight_table[uint8_t(a)] + hamming_weight_table[uint8_t(a >> 8)];
 		}
-		int count_ones32(Uint32 a) {
-			return hamming_weight_table[Uint8(a)] + hamming_weight_table[Uint8(a >> 8)] + hamming_weight_table[Uint8(a >> 16)] + hamming_weight_table[Uint8(a >> 24)];
+		int count_ones32(uint32_t a) {
+			return hamming_weight_table[uint8_t(a)] + hamming_weight_table[uint8_t(a >> 8)] + hamming_weight_table[uint8_t(a >> 16)] + hamming_weight_table[uint8_t(a >> 24)];
 			//todo: check if Brian Kernighan algorithm is faster ; it's basically while (value) {rv++; value &= value-1;}
 		}
-		int count_ones64(Uint64 a) {
-			//	return distance_table[Uint8(a)] + distance_table[Uint8(a>>8)] + distance_table[Uint8(a>>16)] + distance_table[Uint8(a>>24)] +
-			//		distance_table[Uint8(a>>32)] + distance_table[Uint8(a>>40)] + distance_table[Uint8(a>>48)] + distance_table[Uint8(a>>56)];
+		int count_ones64(uint64_t a) {
+			//	return distance_table[uint8_t(a)] + distance_table[uint8_t(a>>8)] + distance_table[uint8_t(a>>16)] + distance_table[uint8_t(a>>24)] +
+			//		distance_table[uint8_t(a>>32)] + distance_table[uint8_t(a>>40)] + distance_table[uint8_t(a>>48)] + distance_table[uint8_t(a>>56)];
 
 			// at some point it makes sense to stop using the tables and start using bitwise math
 			//... I *think* that point is around 64 bits on 64 bit hardware + compilers
-			Uint64 b;
+			uint64_t b;
 			b = a & 0xAAAAAAAAAAAAAAAAull; a ^= b; // 1 -> 2
 			b >>= 1; a += b;//0-2
 			b = a & 0xCCCCCCCCCCCCCCCCull; a ^= b; // 2 -> 4
@@ -246,52 +246,52 @@ namespace PractRand {
 			b >>= 16; a += b;//0-32
 			b = a;// & 0xFFFFFFFF00000000ull; a ^= b; // 32 -> 64
 			b >>= 32; a += b;//0-64
-			return Uint8(a);
+			return uint8_t(a);
 		}
 #endif
 
 #if defined __GNUC__ && !defined PRACTRAND_NO_INTRINSICS
 		//todo: add a version number requirement
-		unsigned long count_low_zeroes32(Uint32 value) {
+		unsigned long count_low_zeroes32(uint32_t value) {
 			if (!value) return 32;
 			else return  __builtin_ctz(value);
 		}
-		unsigned long count_low_zeroes64(Uint64 value) {
+		unsigned long count_low_zeroes64(uint64_t value) {
 			if (!value) return 64;
 			else return  __builtin_ctzll(value);
 		}
-		unsigned long count_high_zeroes32(Uint32 value) {
+		unsigned long count_high_zeroes32(uint32_t value) {
 			if (!value) return 32;
 			else return  __builtin_clz(value);
 		}
-		unsigned long count_high_zeroes64(Uint64 value) {
+		unsigned long count_high_zeroes64(uint64_t value) {
 			if (!value) return 64;
 			else return  __builtin_clzll(value);
 		}
-		long ilog2_32(Uint32 value) {
+		long ilog2_32(uint32_t value) {
 			if (!value) return -1;
 			return __builtin_clz(value) ^ 31;
 		}
-		long ilog2_64(Uint64 value) {
+		long ilog2_64(uint64_t value) {
 			if (!value) return -1;
 			return __builtin_clzll(value) ^ 63;
 		}
 #else //generic / software path
 		//todo: add gcc/clang path
-		unsigned long count_high_zeroes32(Uint32 value) {
-			Uint8 count = 0;
+		unsigned long count_high_zeroes32(uint32_t value) {
+			uint8_t count = 0;
 			if (!(value >> 16)) { count += 16; value <<= 16; }
 			if (!(value >> 24)) { count += 8; value <<= 8; }
 			return count_high_zeroes_table[value >> 24] + count;
 		}
-		unsigned long count_high_zeroes64(Uint64 value) {
-			Uint8 count = 0;
+		unsigned long count_high_zeroes64(uint64_t value) {
+			uint8_t count = 0;
 			if (!(value >> 32)) { count += 32; value <<= 32; }
 			if (!(value >> 48)) { count += 16; value <<= 16; }
 			if (!(value >> 56)) { count += 8; value <<= 8; }
 			return count_high_zeroes_table[value >> 56] + count;
 		}
-		unsigned long count_low_zeroes32(Uint32 value) {
+		unsigned long count_low_zeroes32(uint32_t value) {
 			if (value & 255) return count_low_zeroes_table[value & 255];
 			value >>= 8;
 			if (value & 255) return count_low_zeroes_table[value & 255] + 8;
@@ -300,7 +300,7 @@ namespace PractRand {
 			value >>= 8;
 			return count_low_zeroes_table[value & 255] + 24;
 		}
-		unsigned long count_low_zeroes64(Uint64 value) {
+		unsigned long count_low_zeroes64(uint64_t value) {
 			if (value & 255) return count_low_zeroes_table[value & 255] + 0;
 			value >>= 8;
 			if (value & 255) return count_low_zeroes_table[value & 255] + 8;
@@ -318,14 +318,14 @@ namespace PractRand {
 			return count_low_zeroes_table[value & 255] + 56;
 		}
 
-		long ilog2_32(Uint32 value) {
+		long ilog2_32(uint32_t value) {
 			if (!value) return -1;
 			long rv = 0;
 			if (value >> 16) { value >>= 16; rv += 16; }
 			if (value >> 8) { value >>= 8; rv += 8; }
 			return rv + ilog2_table[value];
 		}
-		long ilog2_64(Uint64 value) {
+		long ilog2_64(uint64_t value) {
 			if (!value) return -1;
 			long rv = 0;
 			if (value >> 32) { value >>= 32; rv += 32; }
@@ -334,7 +334,7 @@ namespace PractRand {
 			return rv + ilog2_table[value];
 		}
 #endif
-		static const Uint8 reverse_table[256] = {
+		static const uint8_t reverse_table[256] = {
 			//0   1    2    3    4    5    6    7    8    9   10   11   12   13   14   15
 			0  , 128,  64, 192,  32, 160,  96, 224,  16, 144,  80, 208,  48, 176, 112, 240,//0
 			8  , 136,  72, 200,  40, 168, 104, 232,  24, 152,  88, 216,  56, 184, 120, 248,//16
@@ -353,10 +353,10 @@ namespace PractRand {
 			7  , 135,  71, 199,  39, 167, 103, 231,  23, 151,  87, 215,  55, 183, 119, 247,//96+128
 			15 , 143,  79, 207,  47, 175, 111, 239,  31, 159,  95, 223,  63, 191, 127, 255,//112+128
 		};
-		Uint8  reverse_bits8 (Uint8  a) {return reverse_table[a];}
-		Uint16 reverse_bits16(Uint16 a) {return reverse_bits8 (a >>  8) + (Uint16(reverse_bits8 (Uint8 (a)))<<8);}
-		Uint32 reverse_bits32(Uint32 a) {return reverse_bits16(a >> 16) + (Uint32(reverse_bits16(Uint16(a)))<<16);}
-		Uint64 reverse_bits64(Uint64 a) {return reverse_bits32(a >> 32) + (Uint64(reverse_bits32(Uint32(a)))<<32);}
+		uint8_t  reverse_bits8 (uint8_t  a) {return reverse_table[a];}
+		uint16_t reverse_bits16(uint16_t a) {return reverse_bits8 (a >>  8) + (uint16_t(reverse_bits8 (uint8_t (a)))<<8);}
+		uint32_t reverse_bits32(uint32_t a) {return reverse_bits16(a >> 16) + (uint32_t(reverse_bits16(uint16_t(a)))<<16);}
+		uint64_t reverse_bits64(uint64_t a) {return reverse_bits32(a >> 32) + (uint64_t(reverse_bits32(uint32_t(a)))<<32);}
 
 	}//namespace Internals
 
@@ -369,27 +369,27 @@ namespace PractRand {
 		//if aggressive is true, it will treat N as a hard limit on how low probabilities can be
 		//otherwise, it will treat it as a soft limit
 		//ordered combines only adjacent entries; un-ordered is not yet implemented
-		int simplify_prob_table(unsigned long categories, double N, double *prob_table, Uint64 *counts, bool ordered, bool aggressive) {
+		int simplify_prob_table(unsigned long categories, double N, double *prob_table, uint64_t *counts, bool ordered, bool aggressive) {
 			if (categories <= 2) return categories;
 			if (N < 2.0) N = 2.0;
 			double E = 1.0 / N;
 			long reduced_size = categories;
 			if (!ordered) {
-				std::multimap<double,Uint64> indexed;
-				for (unsigned long i = 0; i < categories; i++) indexed.insert(std::pair<double,Uint64>(prob_table[i], counts[i]));
+				std::multimap<double,uint64_t> indexed;
+				for (unsigned long i = 0; i < categories; i++) indexed.insert(std::pair<double,uint64_t>(prob_table[i], counts[i]));
 				while (reduced_size > 2) {
-					std::multimap<double,Uint64>::iterator a, b;
+					std::multimap<double,uint64_t>::iterator a, b;
 					a = b = indexed.begin(); b++;
 					if (a->first >= E || (b->first >= E && !aggressive)) break;
 					double ps = a->first + b->first;
-					Uint64 cs = a->second + b->second;
+					uint64_t cs = a->second + b->second;
 					indexed.erase(a);
 					indexed.erase(b);
-					indexed.insert(std::pair<double,Uint64>(ps, cs));
+					indexed.insert(std::pair<double,uint64_t>(ps, cs));
 					reduced_size -= 1;
 				}
 				int i = 0;
-				for (std::multimap<double,Uint64>::iterator it = indexed.begin(); it != indexed.end(); it++,i++) {
+				for (std::multimap<double,uint64_t>::iterator it = indexed.begin(); it != indexed.end(); it++,i++) {
 					prob_table[i] = it->first;
 					counts[i] = it->second;
 				}
@@ -468,7 +468,7 @@ namespace PractRand {
 		}
 
 
-		double chi_squared_test ( unsigned long categories, const double *prob_table, const Uint64 *counts ) {
+		double chi_squared_test ( unsigned long categories, const double *prob_table, const uint64_t *counts ) {
 			unsigned long i;
 			long double sum = 0, v = 0;
 
@@ -485,7 +485,7 @@ namespace PractRand {
 		//	double normal = (V-(categories-1))/sqrt((double)(categories-1));
 			return (double)v;
 		}
-		double rarity_test_old(unsigned long categories, const double *prob_table, const Uint64 *counts) {
+		double rarity_test_old(unsigned long categories, const double *prob_table, const uint64_t *counts) {
 			long double total = 0;
 			std::vector<double> logs; logs.resize(categories);
 			long double mean = 0.0;
@@ -530,14 +530,14 @@ namespace PractRand {
 
 			return sum / std::sqrt(total);
 		}
-		double rarity_test(unsigned long categories, const double *prob_table, const Uint64 *counts, bool ordered, bool accept_zero) {
+		double rarity_test(unsigned long categories, const double *prob_table, const uint64_t *counts, bool ordered, bool accept_zero) {
 			if (!ordered) {
 				const double MAX_SCORE = 750.0;//doesn't need to be exact, this is just a plausible value for a probability low enough to fall below the lowest possible 64 bit floating point value greater than zero
 				double score_actual = 0;
 				double score_mean = 0;
 				//double score_mean_sqr = 0;
 				double prob_sum = 0;
-				Uint64 total = 0;
+				uint64_t total = 0;
 
 				for (unsigned long i = 0; i < categories; i++) {
 					//double score = prob_table[i] > 0 ? -std::log(prob_table[i]) : 999.0;
@@ -576,8 +576,8 @@ namespace PractRand {
 				double score_mean = 0;
 				//double score_mean_sqr = 0;
 				double prob_sum = 0;
-				Uint64 total = 0;
-				Sint64 mid_point = -1;
+				uint64_t total = 0;
+				int64_t mid_point = -1;
 				double mid_prob = 1.5;
 				for (unsigned long i = 0; i < categories; i++) {
 					double p = prob_sum + prob_table[i] * 0.5;
@@ -657,7 +657,7 @@ namespace PractRand {
 			if (prob_sum < 0.999 || prob_sum > 1.001) issue_error("G_TEST::get_result - probability total is badly off");
 			if (categories < 2) issue_error("G_TEST::get_result - ...how many categories?");
 		}
-		void G_TEST::add_category(Uint64 count, long double prob) {
+		void G_TEST::add_category(uint64_t count, long double prob) {
 			if (minimum_prob && prob < minimum_prob) {//currently allows combining of non-adjent categories
 				partial_count += count;
 				partial_prob += prob;
@@ -677,7 +677,7 @@ namespace PractRand {
 				categories += 1;
 			}
 		}
-		double g_test(unsigned long categories, const double *prob_table, const Uint64 *counts) {
+		double g_test(unsigned long categories, const double *prob_table, const uint64_t *counts) {
 			long double total = 0;
 			long double sum = 0;
 			for (unsigned long i = 0; i < categories; i++) {
@@ -688,7 +688,7 @@ namespace PractRand {
 			sum -= total * std::log(double(total));
 			return (double)sum * 2.0;
 		}
-		double g_test_flat(unsigned long categories, const Uint64 *counts) {
+		double g_test_flat(unsigned long categories, const uint64_t *counts) {
 			long double total = 0;
 			long double sum = 0;
 			for (unsigned long i = 0; i < categories; i++) {
@@ -699,9 +699,9 @@ namespace PractRand {
 			sum -= total * std::log(double(total) / double(categories));
 			return (double)sum * 2.0;
 		}
-		double g_test_flat_merge_normal(unsigned long categories, const Uint64 *counts, Uint64 total, double target_ratio) {
+		double g_test_flat_merge_normal(unsigned long categories, const uint64_t *counts, uint64_t total, double target_ratio) {
 			if (categories < 2) return 0;
-			if (total == Uint64(-1)) {
+			if (total == uint64_t(-1)) {
 				total = 0;
 				for (unsigned long i = 0; i < categories; i++) total += counts[i];
 			}
@@ -712,7 +712,7 @@ namespace PractRand {
 			if (merge > categories/2) merge = (categories + 1) / 2;
 			long double sum = 0;
 			unsigned long max = categories - merge;
-			Uint64 so_far = 0;
+			uint64_t so_far = 0;
 			for (unsigned long i = 0; i <= max; i+=merge) {
 				long double observed = 0;
 				for (unsigned int sub = 0; sub < merge; sub++) {
@@ -733,7 +733,7 @@ namespace PractRand {
 			return math_chisquared_to_normal(sum, ((categories+merge-1) / merge)-1);
 		}
 
-		Uint64 math_nChooseR(int set_size, int num_choices) {
+		uint64_t math_nChooseR(int set_size, int num_choices) {
 			//remember, larger values will quickly overflow
 			if (set_size < 1) issue_error("math_nChooseR - set_size out of range");
 			if (!num_choices) return 1;
@@ -743,13 +743,13 @@ namespace PractRand {
 			}
 			if (num_choices == 1) return set_size;
 
-			Uint64 rv = set_size;
+			uint64_t rv = set_size;
 			for (long i = 2; i <= num_choices; i++) {
 				//rv *= set_size + 1 - i;
 				//rv /= i;//guaranteed to divide evenly, if we haven't overflowed yet
 
-				Uint64 remainder = rv % i;
-				Uint64 multiplier = set_size + 1 - i;
+				uint64_t remainder = rv % i;
+				uint64_t multiplier = set_size + 1 - i;
 				rv /= i;
 				rv *= multiplier;
 				rv += (remainder * multiplier) / i;
@@ -766,12 +766,12 @@ namespace PractRand {
 			//	double r = a * (L - 1) + L/2 + halfL2Pi;
 			return exp(r);
 		}
-		double math_factorial_log(Uint64 a) {
+		double math_factorial_log(uint64_t a) {
 			//only an aproximation, but a decent one
 			//double actual = 0;
 			/*if (a <= 1) return 0;
 			else if (a <= 16) {
-				Uint64 f = 1;
+				uint64_t f = 1;
 				for (int i = 2; i <= a; i++) {
 					f *= i;
 				}
@@ -1255,7 +1255,7 @@ namespace PractRand {
 			double avg2 = (integral_of_ln_x(1-min_x) - integral_of_ln_x(1-(min_x+delta_x))) / delta_x;
 			return -(avg1 + avg2);
 		}
-		double raw_test_edge_distribution( unsigned long categories, const double *prob_table, const Uint64 *counts ) {
+		double raw_test_edge_distribution( unsigned long categories, const double *prob_table, const uint64_t *counts ) {
 			//  this is NOT actually used anywhere yet, though it's based upon code used in Test_calibration
 			double cum_prob1 = 0;
 			double cum_prob2 = 0;
@@ -1273,7 +1273,7 @@ namespace PractRand {
 				else if (cum_prob1 >= 0.5) return sum;
 			}
 		}
-		double test_edge_distribution( unsigned long categories, const double *prob_table, const Uint64 *counts ) {
+		double test_edge_distribution( unsigned long categories, const double *prob_table, const uint64_t *counts ) {
 			//  this is NOT actually used anywhere yet, though it's based upon code used in Test_calibration
 			double raw = raw_test_edge_distribution(categories, prob_table, counts);
 			return raw;
@@ -1342,7 +1342,7 @@ namespace PractRand {
 
 			return rv;
 		}
-		double uniformity_test(unsigned long categories, const double *prob_table, const Uint64 *counts) {
+		double uniformity_test(unsigned long categories, const double *prob_table, const uint64_t *counts) {
 			/*
 				basically the same algorithm as uniformity_test above
 				however, it currently operates under the assumpion that samples inside of a discrete category are perfecly uniformly spaced within that category
@@ -1367,7 +1367,7 @@ namespace PractRand {
 					issue_error("uniformity_test [table variant]: prob <= 0");
 				}
 				//blah += std::exp(cur_prob * expected_delta_inverse) * cur_prob;
-				Uint64 count = counts[i];
+				uint64_t count = counts[i];
 				if (!count) {
 					post_distance += cur_prob;
 				}
@@ -1406,7 +1406,7 @@ namespace PractRand {
 			if (!r) return 0;
 			return 1 - std::pow(r, 1.0 / n);
 		}
-		double uniformity_test_with_brute_force(unsigned long categories, const double *prob_table, const Uint64 *counts, PractRand::RNGs::Polymorphic::vRNG *known_good) {
+		double uniformity_test_with_brute_force(unsigned long categories, const double *prob_table, const uint64_t *counts, PractRand::RNGs::Polymorphic::vRNG *known_good) {
 			/*
 				as above, except this one attempts to brute-force the conversion from testing a set of uniform samples (ranging from 0 to 1) to a chi-squared-test-style test of categorized samples
 			*/
@@ -1429,7 +1429,7 @@ namespace PractRand {
 					issue_error("uniformity_test [table variant 2]: prob <= 0");
 				}
 				//blah += std::exp(remaining_prob * expected_delta_inverse) * remaining_prob;
-				Uint64 remaining_count = counts[i];
+				uint64_t remaining_count = counts[i];
 				while (remaining_count) {
 					double distance = lowest_of_N(remaining_count, known_good) * remaining_prob;
 					while (!distance) distance = lowest_of_N(remaining_count, known_good) * remaining_prob;
@@ -1460,7 +1460,7 @@ namespace PractRand {
 			double rv = longest * 0.6 + sum_log * 0.6;
 			return rv;
 		}
-		double uniformity_test_with_brute_force2(unsigned long categories, const double *prob_table, const Uint64 *counts, PractRand::RNGs::Polymorphic::vRNG *known_good) {
+		double uniformity_test_with_brute_force2(unsigned long categories, const double *prob_table, const uint64_t *counts, PractRand::RNGs::Polymorphic::vRNG *known_good) {
 			/*
 				as above, except this one tries to be scalable to very high counts per category
 				it does so by not actually generating a random value for each individual sample
@@ -1484,7 +1484,7 @@ namespace PractRand {
 				if (remaining_prob < 0 || (remaining_prob == 0 && counts[i])) {
 					issue_error("uniformity_test [table variant 2]: prob <= 0");
 				}
-				Uint64 remaining_count = counts[i];
+				uint64_t remaining_count = counts[i];
 				if (remaining_count <= 4) {
 					while (remaining_count) {
 						double distance = lowest_of_N(remaining_count, known_good) * remaining_prob;

@@ -6,32 +6,32 @@ namespace PractRand {
 	namespace Internals {
 		//inline
 		// compilers are smart enough to recognize this for fixed shifts, but reports suggest they tend to add unnecessary bitmasking for variable shifts
-		static inline Uint8  rotate8(Uint8  value, int bits) { return (value << bits) | (value >> (8 - bits)); }
-		static inline Uint16 rotate16(Uint16 value, int bits) { return (value << bits) | (value >> (16 - bits)); }
-		static inline Uint32 rotate32(Uint32 value, int bits) { return (value << bits) | (value >> (32 - bits)); }
-		static inline Uint64 rotate64(Uint64 value, int bits) { return (value << bits) | (value >> (64 - bits)); }
-		static inline Uint8  rotate(Uint8  value, int bits) { return rotate8(value, bits); }
-		static inline Uint16 rotate(Uint16 value, int bits) { return rotate16(value, bits); }
-		static inline Uint32 rotate(Uint32 value, int bits) { return rotate32(value, bits); }
-		static inline Uint64 rotate(Uint64 value, int bits) { return rotate64(value, bits); }
-		int count_ones8(Uint8 a);// now known as popcount, change name, add alias?
-		int count_ones16(Uint16 a);
-		int count_ones32(Uint32 a);
-		int count_ones64(Uint64 a);
-		inline int count_ones_(Uint8  a) { return count_ones8(a); }
-		inline int count_ones_(Uint16 a) { return count_ones16(a); }
-		inline int count_ones_(Uint32 a) { return count_ones32(a); }
-		inline int count_ones_(Uint64 a) { return count_ones64(a); }
-		Uint8  reverse_bits8(Uint8);
-		Uint16 reverse_bits16(Uint16);
-		Uint32 reverse_bits32(Uint32);
-		Uint64 reverse_bits64(Uint64);
-		unsigned long count_low_zeroes32(Uint32);
-		unsigned long count_low_zeroes64(Uint64);
-		unsigned long count_high_zeroes32(Uint32);
-		unsigned long count_high_zeroes64(Uint64);
-		long ilog2_32(Uint32);//returns -1 on zero
-		long ilog2_64(Uint64);//returns -1 on zero
+		static inline uint8_t  rotate8(uint8_t  value, int bits) { return (value << bits) | (value >> (8 - bits)); }
+		static inline uint16_t rotate16(uint16_t value, int bits) { return (value << bits) | (value >> (16 - bits)); }
+		static inline uint32_t rotate32(uint32_t value, int bits) { return (value << bits) | (value >> (32 - bits)); }
+		static inline uint64_t rotate64(uint64_t value, int bits) { return (value << bits) | (value >> (64 - bits)); }
+		static inline uint8_t  rotate(uint8_t  value, int bits) { return rotate8(value, bits); }
+		static inline uint16_t rotate(uint16_t value, int bits) { return rotate16(value, bits); }
+		static inline uint32_t rotate(uint32_t value, int bits) { return rotate32(value, bits); }
+		static inline uint64_t rotate(uint64_t value, int bits) { return rotate64(value, bits); }
+		int count_ones8(uint8_t a);// now known as popcount, change name, add alias?
+		int count_ones16(uint16_t a);
+		int count_ones32(uint32_t a);
+		int count_ones64(uint64_t a);
+		inline int count_ones_(uint8_t  a) { return count_ones8(a); }
+		inline int count_ones_(uint16_t a) { return count_ones16(a); }
+		inline int count_ones_(uint32_t a) { return count_ones32(a); }
+		inline int count_ones_(uint64_t a) { return count_ones64(a); }
+		uint8_t  reverse_bits8(uint8_t);
+		uint16_t reverse_bits16(uint16_t);
+		uint32_t reverse_bits32(uint32_t);
+		uint64_t reverse_bits64(uint64_t);
+		unsigned long count_low_zeroes32(uint32_t);
+		unsigned long count_low_zeroes64(uint64_t);
+		unsigned long count_high_zeroes32(uint32_t);
+		unsigned long count_high_zeroes64(uint64_t);
+		long ilog2_32(uint32_t);//returns -1 on zero
+		long ilog2_64(uint64_t);//returns -1 on zero
 	}
 	class StateWalkingObject {
 	public:
@@ -42,10 +42,10 @@ namespace PractRand {
 		virtual void handle(unsigned int &) = 0;
 		virtual void handle(unsigned long &) = 0;
 		virtual void handle(unsigned long long &) = 0;*/
-		virtual void handle(Uint8 &) = 0;
-		virtual void handle(Uint16&) = 0;
-		virtual void handle(Uint32&) = 0;
-		virtual void handle(Uint64&) = 0;
+		virtual void handle(uint8_t &) = 0;
+		virtual void handle(uint16_t&) = 0;
+		virtual void handle(uint32_t&) = 0;
+		virtual void handle(uint64_t&) = 0;
 
 		virtual void handle(float &) = 0;
 		virtual void handle(double &) = 0;
@@ -61,7 +61,7 @@ namespace PractRand {
 			FLAG_CLUMSY = 4,    // may violate invariants (if also FLAG_READ_ONLY then only wants to see state visible to clumsy writers)
 			FLAG_SEEDER = 8,    // some RNGs may have extra invariants enforced only on seeded states (minimum distance away from other seeded states on cycle)
 		};
-		virtual Uint32 get_properties() const = 0;
+		virtual uint32_t get_properties() const = 0;
 		bool is_read_only() const { return (get_properties() & FLAG_READ_ONLY) ? true : false; }
 		bool is_write_only() const { return (get_properties() & FLAG_WRITE_ONLY) ? true : false; }
 		bool is_clumsy() const { return (get_properties() & FLAG_CLUMSY) ? true : false; }
@@ -72,24 +72,24 @@ namespace PractRand {
 		void handle(signed int       &v) {handle((unsigned int)v);}
 		void handle(signed long      &v) {handle((unsigned long)v);}
 		void handle(signed long long &v) {handle((unsigned long long)v);}*/
-		void handle(Sint8 &v) {handle((Uint8 &)v);}
-		void handle(Sint16&v) {handle((Uint16&)v);}
-		void handle(Sint32&v) {handle((Uint32&)v);}
-		void handle(Sint64&v) {handle((Uint64&)v);}
+		void handle(int8_t &v) {handle((uint8_t &)v);}
+		void handle(int16_t&v) {handle((uint16_t&)v);}
+		void handle(int32_t&v) {handle((uint32_t&)v);}
+		void handle(int64_t&v) {handle((uint64_t&)v);}
 
-		StateWalkingObject &operator<<(Uint8 &v) {handle(v);return *this;}
-		StateWalkingObject &operator<<(Uint16&v) {handle(v);return *this;}
-		StateWalkingObject &operator<<(Uint32&v) {handle(v);return *this;}
-		StateWalkingObject &operator<<(Uint64&v) {handle(v);return *this;}
-		StateWalkingObject &operator<<(Sint8 &v) {handle(v);return *this;}
-		StateWalkingObject &operator<<(Sint16&v) {handle(v);return *this;}
-		StateWalkingObject &operator<<(Sint32&v) {handle(v);return *this;}
-		StateWalkingObject &operator<<(Sint64&v) { handle(v); return *this; }
+		StateWalkingObject &operator<<(uint8_t &v) {handle(v);return *this;}
+		StateWalkingObject &operator<<(uint16_t&v) {handle(v);return *this;}
+		StateWalkingObject &operator<<(uint32_t&v) {handle(v);return *this;}
+		StateWalkingObject &operator<<(uint64_t&v) {handle(v);return *this;}
+		StateWalkingObject &operator<<(int8_t &v) {handle(v);return *this;}
+		StateWalkingObject &operator<<(int16_t&v) {handle(v);return *this;}
+		StateWalkingObject &operator<<(int32_t&v) {handle(v);return *this;}
+		StateWalkingObject &operator<<(int64_t&v) { handle(v); return *this; }
 		StateWalkingObject &operator<<(float  &v){ handle(v); return *this; }
 		StateWalkingObject &operator<<(double &v){handle(v);return *this;}
 #if defined __SIZEOF_INT128__
 		void handle(unsigned __int128 &v) {
-			Uint64 *ptr = reinterpret_cast<Uint64*>(&v);
+			uint64_t *ptr = reinterpret_cast<uint64_t*>(&v);
 			// first low, then high
 			handle(ptr[0]);
 			handle(ptr[1]);
@@ -103,28 +103,28 @@ namespace PractRand {
 		class vRNG;
 	}
 	namespace Internals {
-		Uint32 rand_i32_fast_implementation(Uint32 random_value, Uint32 max);//attempts to map 32 random bits to (approximately) uniform integers in the range [0, max) -- note that this is impossible to do perfectly, especially for large values of max
-		//Uint64 randi64_fast_implementation(Uint64 random_value, Uint64 max);//attempts to map 64 random bits to (approximately) uniform integers in the range [0, max) -- note that this is impossible to do perfectly, especially for large values of max
-		float rand_float_implementation(Uint32 random_bits);//maps 32 random bits to a random ieee754 single-precision floating point number ; output is in the range [0,1)
-		double rand_double_implementation(Uint64 random_bits);//maps 64 random bits to a random ieee754 double-precision floating point number ; output is in the range [0,1)
+		uint32_t rand_i32_fast_implementation(uint32_t random_value, uint32_t max);//attempts to map 32 random bits to (approximately) uniform integers in the range [0, max) -- note that this is impossible to do perfectly, especially for large values of max
+		//uint64_t randi64_fast_implementation(uint64_t random_value, uint64_t max);//attempts to map 64 random bits to (approximately) uniform integers in the range [0, max) -- note that this is impossible to do perfectly, especially for large values of max
+		float rand_float_implementation(uint32_t random_bits);//maps 32 random bits to a random ieee754 single-precision floating point number ; output is in the range [0,1)
+		double rand_double_implementation(uint64_t random_bits);//maps 64 random bits to a random ieee754 double-precision floating point number ; output is in the range [0,1)
 
-		StateWalkingObject *int_to_rng_seeder(Uint64 seed_low, Uint64 seed_high=0);//must be deleted after use
+		StateWalkingObject *int_to_rng_seeder(uint64_t seed_low, uint64_t seed_high=0);//must be deleted after use
 		StateWalkingObject *vrng_to_rng_seeder(RNGs::vRNG *);//must be deleted after use
 		StateWalkingObject *get_autoseeder(const void *);//must be deleted after use
 		//non_uniform.cpp
 		// I'm going to get rid of some of these after I have more time to test them out
 		// each converts raw random bits to gaussian distribution
-		double generate_gaussian_lookup3_linear(Uint64 raw64); // 277 M/sec on test computer
-		double generate_gaussian_popcount_lookup_linear(Uint64, Uint64);// 248 M/sec on test computer
-		double generate_gaussian_popcount_lookup_quadratic(Uint64, Uint64);// 233 M/sec on test computer
-		double generate_gaussian_popcount_lookup_cubic(Uint64, Uint64);// 222 M/sec on test computer
-		double generate_gaussian_popcount_sum(Uint64, Uint64);// 228 M/sec on test computer
-		double generate_gaussian_popcount_sum2(Uint64, Uint64, Uint64, Uint64, Uint64);// 114 M/sec on test computer
-		double generate_gaussian_high_quality(Uint64 a, Uint64 b, Uint64 c);//
-		bool _generate_gaussian_ziggurat(double &result, Uint64, Uint64);// ziggurat-based implementation needs slightly different interface
+		double generate_gaussian_lookup3_linear(uint64_t raw64); // 277 M/sec on test computer
+		double generate_gaussian_popcount_lookup_linear(uint64_t, uint64_t);// 248 M/sec on test computer
+		double generate_gaussian_popcount_lookup_quadratic(uint64_t, uint64_t);// 233 M/sec on test computer
+		double generate_gaussian_popcount_lookup_cubic(uint64_t, uint64_t);// 222 M/sec on test computer
+		double generate_gaussian_popcount_sum(uint64_t, uint64_t);// 228 M/sec on test computer
+		double generate_gaussian_popcount_sum2(uint64_t, uint64_t, uint64_t, uint64_t, uint64_t);// 114 M/sec on test computer
+		double generate_gaussian_high_quality(uint64_t a, uint64_t b, uint64_t c);//
+		bool _generate_gaussian_ziggurat(double &result, uint64_t, uint64_t);// ziggurat-based implementation needs slightly different interface
 		template<typename RNG> double generate_with_ziggurat(RNG& rng) { // 173 M/sec on test computer
 			while (true) {
-				double rv;  Uint64 a = rng.raw64(); Uint64 b = rng.raw64();
+				double rv;  uint64_t a = rng.raw64(); uint64_t b = rng.raw64();
 				if (PractRand::Internals::_generate_gaussian_ziggurat(rv, a, b)) return rv;
 			}
 		}
@@ -150,21 +150,21 @@ namespace PractRand {
 		template <> struct StaticLog2<65536> { enum { value = 16 }; };
 
 		//rand.cpp
-		void test_random_access(PractRand::RNGs::vRNG* rng, PractRand::RNGs::vRNG* known_good, Uint64 period_low64, Uint64 period_high64);
+		void test_random_access(PractRand::RNGs::vRNG* rng, PractRand::RNGs::vRNG* known_good, uint64_t period_low64, uint64_t period_high64);
 		//platform_specific.cpp
 		bool add_entropy_automatically(PractRand::RNGs::vRNG* entropy_pool, int milliseconds = 0);
-		Uint64 issue_unique_identifier();
-		Sint64 high_resolution_time();
+		uint64_t issue_unique_identifier();
+		int64_t high_resolution_time();
 		//math.cpp
-		void fast_forward_lcg128(Uint64 how_far_low, Uint64 how_far_high, Uint64& value_low, Uint64& value_high, Uint64 mul_low, Uint64 mul_high, Uint64 add_low, Uint64 add_high);
-		Uint64 fast_forward_lcg64(Uint64 how_far, Uint64 val, Uint64 mul, Uint64 add);
-		Uint32 fast_forward_lcg32(Uint32 how_far, Uint32 val, Uint32 mul, Uint32 add);
-		Uint32 fast_forward_lcg32c(Uint32 how_far, Uint32 val, Uint32 mul, Uint32 add, Uint32 mod);
+		void fast_forward_lcg128(uint64_t how_far_low, uint64_t how_far_high, uint64_t& value_low, uint64_t& value_high, uint64_t mul_low, uint64_t mul_high, uint64_t add_low, uint64_t add_high);
+		uint64_t fast_forward_lcg64(uint64_t how_far, uint64_t val, uint64_t mul, uint64_t add);
+		uint32_t fast_forward_lcg32(uint32_t how_far, uint32_t val, uint32_t mul, uint32_t add);
+		uint32_t fast_forward_lcg32c(uint32_t how_far, uint32_t val, uint32_t mul, uint32_t add, uint32_t mod);
 	}
 }
 
 #define PRACTRAND__RANDI32_IMPLEMENTATION(max)     \
-	Uint32 mask, tmp;\
+	uint32_t mask, tmp;\
 	max -= 1;\
 	mask = max;\
 	mask |= mask >> 1; mask |= mask >>  2; mask |= mask >> 4;\
@@ -174,7 +174,7 @@ namespace PractRand {
 	} while (tmp > max);\
 	return tmp;
 #define PRACTRAND__RANDI64_IMPLEMENTATION(max)     \
-	Uint64 mask, tmp;\
+	uint64_t mask, tmp;\
 	max -= 1;\
 	mask = max;\
 	mask |= mask >> 1; mask |= mask >>  2; mask |= mask >>  4;\
@@ -185,73 +185,73 @@ namespace PractRand {
 	return tmp;
 
 #define PRACTRAND__POLYMORPHIC_RNG_BASICS_C8(RNG) \
-	Uint8  PractRand::RNGs::Polymorphic:: RNG ::raw8 () {return implementation.raw8();}\
-	Uint16 PractRand::RNGs::Polymorphic:: RNG ::raw16() {Uint16 r = implementation.raw8(); return (Uint16(implementation.raw8()) << 8) | r;}\
-	Uint32 PractRand::RNGs::Polymorphic:: RNG ::raw32() {\
-		Uint32 r = implementation.raw8();\
-		r = r | (Uint32(implementation.raw8()) << 8);\
-		r = r | (Uint32(implementation.raw8()) << 16);\
-		return r | (Uint32(implementation.raw8()) << 24);\
+	uint8_t  PractRand::RNGs::Polymorphic:: RNG ::raw8 () {return implementation.raw8();}\
+	uint16_t PractRand::RNGs::Polymorphic:: RNG ::raw16() {uint16_t r = implementation.raw8(); return (uint16_t(implementation.raw8()) << 8) | r;}\
+	uint32_t PractRand::RNGs::Polymorphic:: RNG ::raw32() {\
+		uint32_t r = implementation.raw8();\
+		r = r | (uint32_t(implementation.raw8()) << 8);\
+		r = r | (uint32_t(implementation.raw8()) << 16);\
+		return r | (uint32_t(implementation.raw8()) << 24);\
 	}\
-	Uint64 PractRand::RNGs::Polymorphic:: RNG ::raw64() {\
-		Uint64 r = raw32();\
-		return r | (Uint64(raw32()) << 32);\
+	uint64_t PractRand::RNGs::Polymorphic:: RNG ::raw64() {\
+		uint64_t r = raw32();\
+		return r | (uint64_t(raw32()) << 32);\
 	}\
-	Uint64 PractRand::RNGs::Polymorphic:: RNG ::get_flags() const {return implementation.FLAGS;}\
+	uint64_t PractRand::RNGs::Polymorphic:: RNG ::get_flags() const {return implementation.FLAGS;}\
 	void PractRand::RNGs::Polymorphic:: RNG ::walk_state(StateWalkingObject *walker) {\
 		implementation.walk_state(walker);\
 	}
 #define PRACTRAND__POLYMORPHIC_RNG_BASICS_C16(RNG) \
-	Uint8  PractRand::RNGs::Polymorphic:: RNG ::raw8 () {return Uint8(implementation.raw16());}\
-	Uint16 PractRand::RNGs::Polymorphic:: RNG ::raw16() {return implementation.raw16();}\
-	Uint32 PractRand::RNGs::Polymorphic:: RNG ::raw32() {\
-		Uint16 r = implementation.raw16();\
-		return r | (Uint32(implementation.raw16()) << 16);\
+	uint8_t  PractRand::RNGs::Polymorphic:: RNG ::raw8 () {return uint8_t(implementation.raw16());}\
+	uint16_t PractRand::RNGs::Polymorphic:: RNG ::raw16() {return implementation.raw16();}\
+	uint32_t PractRand::RNGs::Polymorphic:: RNG ::raw32() {\
+		uint16_t r = implementation.raw16();\
+		return r | (uint32_t(implementation.raw16()) << 16);\
 	}\
-	Uint64 PractRand::RNGs::Polymorphic:: RNG ::raw64() {\
-		Uint64 r = implementation.raw16();\
-		r = r | (Uint32(implementation.raw16()) << 16);\
-		r = r | (Uint64(implementation.raw16()) << 32);\
-		return r | (Uint64(implementation.raw16()) << 48);\
+	uint64_t PractRand::RNGs::Polymorphic:: RNG ::raw64() {\
+		uint64_t r = implementation.raw16();\
+		r = r | (uint32_t(implementation.raw16()) << 16);\
+		r = r | (uint64_t(implementation.raw16()) << 32);\
+		return r | (uint64_t(implementation.raw16()) << 48);\
 	}\
-	Uint64 PractRand::RNGs::Polymorphic:: RNG ::get_flags() const {return implementation.FLAGS;}\
+	uint64_t PractRand::RNGs::Polymorphic:: RNG ::get_flags() const {return implementation.FLAGS;}\
 	void PractRand::RNGs::Polymorphic:: RNG ::walk_state(StateWalkingObject *walker) {\
 		implementation.walk_state(walker);\
 	}
 #define PRACTRAND__POLYMORPHIC_RNG_BASICS_C32(RNG) \
-	Uint8  PractRand::RNGs::Polymorphic:: RNG ::raw8 () {return Uint8 (implementation.raw32());}\
-	Uint16 PractRand::RNGs::Polymorphic:: RNG ::raw16() {return Uint16(implementation.raw32());}\
-	Uint32 PractRand::RNGs::Polymorphic:: RNG ::raw32() {return Uint32(implementation.raw32());}\
-	Uint64 PractRand::RNGs::Polymorphic:: RNG ::raw64() {\
-		Uint64 r = implementation.raw32();\
+	uint8_t  PractRand::RNGs::Polymorphic:: RNG ::raw8 () {return uint8_t (implementation.raw32());}\
+	uint16_t PractRand::RNGs::Polymorphic:: RNG ::raw16() {return uint16_t(implementation.raw32());}\
+	uint32_t PractRand::RNGs::Polymorphic:: RNG ::raw32() {return uint32_t(implementation.raw32());}\
+	uint64_t PractRand::RNGs::Polymorphic:: RNG ::raw64() {\
+		uint64_t r = implementation.raw32();\
 		return (r << 32) | implementation.raw32();\
 	}\
-	Uint64 PractRand::RNGs::Polymorphic:: RNG ::get_flags() const {return implementation.FLAGS;}\
+	uint64_t PractRand::RNGs::Polymorphic:: RNG ::get_flags() const {return implementation.FLAGS;}\
 	void PractRand::RNGs::Polymorphic:: RNG ::walk_state(StateWalkingObject *walker) {\
 		implementation.walk_state(walker);\
 	}
 #define PRACTRAND__POLYMORPHIC_RNG_BASICS_C64(RNG) \
-	Uint8  PractRand::RNGs::Polymorphic:: RNG ::raw8 () {return Uint8 (implementation.raw64());}\
-	Uint16 PractRand::RNGs::Polymorphic:: RNG ::raw16() {return Uint16(implementation.raw64());}\
-	Uint32 PractRand::RNGs::Polymorphic:: RNG ::raw32() {return Uint32(implementation.raw64());}\
-	Uint64 PractRand::RNGs::Polymorphic:: RNG ::raw64() {return implementation.raw64();}\
-	Uint64 PractRand::RNGs::Polymorphic:: RNG ::get_flags() const {return implementation.FLAGS;}\
+	uint8_t  PractRand::RNGs::Polymorphic:: RNG ::raw8 () {return uint8_t (implementation.raw64());}\
+	uint16_t PractRand::RNGs::Polymorphic:: RNG ::raw16() {return uint16_t(implementation.raw64());}\
+	uint32_t PractRand::RNGs::Polymorphic:: RNG ::raw32() {return uint32_t(implementation.raw64());}\
+	uint64_t PractRand::RNGs::Polymorphic:: RNG ::raw64() {return implementation.raw64();}\
+	uint64_t PractRand::RNGs::Polymorphic:: RNG ::get_flags() const {return implementation.FLAGS;}\
 	void PractRand::RNGs::Polymorphic:: RNG ::walk_state(StateWalkingObject *walker) {\
 		implementation.walk_state(walker);\
 	}
 #define PRACTRAND__POLYMORPHIC_RNG_BASICS_H(RNG) public:\
 		enum {OUTPUT_TYPE = OUTPUT_TYPES::NORMAL_ALL,OUTPUT_BITS = Raw:: RNG ::OUTPUT_BITS,FLAGS = Raw:: RNG ::FLAGS};\
 		Raw:: RNG implementation;\
-		RNG (Uint64 seed_low, Uint64 seed_high=0) {seed(seed_low, seed_high);}\
+		RNG (uint64_t seed_low, uint64_t seed_high=0) {seed(seed_low, seed_high);}\
 		RNG (vRNG *seeder) {seed(seeder);}\
 		RNG (SEED_AUTO_TYPE ) {autoseed();}\
 		RNG (SEED_NONE_TYPE ) {}\
-		Uint8  raw8 ();\
-		Uint16 raw16();\
-		Uint32 raw32();\
-		Uint64 raw64();\
+		uint8_t  raw8 ();\
+		uint16_t raw16();\
+		uint32_t raw32();\
+		uint64_t raw64();\
 		using vRNG::seed;\
-		Uint64 get_flags() const;\
+		uint64_t get_flags() const;\
 		std::string get_name() const;\
 		void walk_state(StateWalkingObject *walker);
 

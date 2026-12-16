@@ -113,7 +113,7 @@ namespace PractRand {
 			+1.0739759e-012, +1.0873732e-012, +1.1011822e-012, +1.1154221e-012, +1.130114e-012 , +1.1452803e-012, +1.1609444e-012, +1.1771321e-012, +1.1938704e-012, +1.2111886e-012, +1.2291178e-012, +1.2476918e-012, +1.2669466e-012, +1.2869212e-012, +1.3076575e-012, +1.329201e-012 , +1.3516005e-012, +1.3749093e-012, +1.3991852e-012, +1.424491e-012 , +1.4508949e-012, +1.4784716e-012, +1.5073031e-012, +1.5374785e-012, +1.5690964e-012, +1.6022651e-012, +1.6371041e-012, +1.6737457e-012, +1.7123369e-012, +1.753041e-012 , +1.7960404e-012, +1.8415397e-012,
 			+1.8897685e-012, +1.9409858e-012, +1.9954845e-012, +2.0535984e-012, +2.1157076e-012, +2.182249e-012 , +2.2537256e-012, +2.3307229e-012, +2.4139185e-012, +2.504113e-012 , +2.6022494e-012, +2.7094505e-012, +2.8270645e-012, +2.9567238e-012, +3.1004255e-012, +3.2606389e-012, +3.4404563e-012, +3.6438027e-012, +3.8757404e-012, +4.1429152e-012, +4.4542326e-012, +4.8219189e-012, +5.2632386e-012, +5.8034172e-012, +6.480874e-012 , +7.3572485e-012, +8.5383107e-012, +1.0222725e-011, +1.2835072e-011, +1.7486793e-011, +2.8448887e-011, +5.3749574e-011
 		};
-		double generate_gaussian_lookup3_linear(Uint64 raw64) {//fast hybrid method - CDF lookup w/ linear extrapolation, plus summing multiple lookups
+		double generate_gaussian_lookup3_linear(uint64_t raw64) {//fast hybrid method - CDF lookup w/ linear extrapolation, plus summing multiple lookups
 			// has a hard limit at 6 standard deviations from the mean though, and softer limits well before then, maybe 3-4 standard deviations
 
 			/*
@@ -151,8 +151,8 @@ namespace PractRand {
 
 			// consider: alternate scheme: 1-2 lookups, 8 bit indeces, cubic fit on one lookup, 48 bit multiplier
 			// consider: mixing algorithms can cover flaws in each - that's why the current implementation does 3 things: lookup, linear fit, and summing ; try mixing more things
-			Sint32 si = Sint32(raw64 >> 32);
-			Uint32 indeces = Uint32(raw64);
+			int32_t si = int32_t(raw64 >> 32);
+			uint32_t indeces = uint32_t(raw64);
 			long index;
 			index = (indeces >> (GAUSSIAN_CDF_TABLE_SIZE_L2 * 0)) & (GAUSSIAN_CDF_TABLE_SIZE - 1);
 			double rv = primary_gaussian_cdf_table[index];
@@ -254,16 +254,16 @@ namespace PractRand {
 			The most effective use of more bits is usually to simply treat all the extras as 1-bit integers to sum up using popcount.
 
 		*/
-		double generate_gaussian_popcount_sum(Uint64 raw64_a, Uint64 raw64_b) {
-			Sint64 rv;
+		double generate_gaussian_popcount_sum(uint64_t raw64_a, uint64_t raw64_b) {
+			int64_t rv;
 			rv = (raw64_a >> (64 - 56)); //a 56-bit integer
 			rv += ((raw64_a & 15) + ((raw64_a >> 4) & 15)) << (56 - 4);//sum of two 4-bit integers
-			rv += Uint64(PractRand::Internals::count_ones64(raw64_b)) << (56 - 1);//sum of 64 1-bit integers
-			static const Uint64 HIGHEST =
+			rv += uint64_t(PractRand::Internals::count_ones64(raw64_b)) << (56 - 1);//sum of 64 1-bit integers
+			static const uint64_t HIGHEST =
 				1 * ((1ull << 56) - 1) + //a 56-bit integer
 				2 * (15ull << (56-4)) +     //2 4-bit integers, left-shifted by 56-4=52
 				64 * (1ull << (56-1));      //64 1-bit integers, left-shifted by 56-1=55
-			static const Sint64 MEAN = HIGHEST >> 1;//off by 0.5, since HIGHEST is an odd number
+			static const int64_t MEAN = HIGHEST >> 1;//off by 0.5, since HIGHEST is an odd number
 			rv -= MEAN;//mean is now approximately zero
 			/*	VARIANCE calculations:
 				bits per int	quantity	left-shift	variance
@@ -281,18 +281,18 @@ namespace PractRand {
 			f *= SCALE;//standard deviation is now approximately 1.0
 			return f;
 		}
-		double generate_gaussian_popcount_sum2(Uint64 raw64_a, Uint64 raw64_b, Uint64 raw64_c, Uint64 raw64_d, Uint64 raw64_e) {
-			Sint64 rv;
+		double generate_gaussian_popcount_sum2(uint64_t raw64_a, uint64_t raw64_b, uint64_t raw64_c, uint64_t raw64_d, uint64_t raw64_e) {
+			int64_t rv;
 			rv = (raw64_a >> (64 - 56)); //a 56-bit integer
 			rv += (raw64_a & 255) << (56 - 8);//an 8-bit integer
-			rv += Uint64(PractRand::Internals::count_ones64(raw64_b)) << (56 - 2);//sum of 64 1-bit integers, ostensibly, but treat as sum of 64 2-bit integers instead
-			rv += Uint64(PractRand::Internals::count_ones64(raw64_c) + PractRand::Internals::count_ones64(raw64_d) + PractRand::Internals::count_ones64(raw64_e)) << (56 - 1);//sum of 192 1-bit integers, ostensibly, but treat as the sum of 128 1-bit integers instead
-			static const Uint64 HIGHEST =
+			rv += uint64_t(PractRand::Internals::count_ones64(raw64_b)) << (56 - 2);//sum of 64 1-bit integers, ostensibly, but treat as sum of 64 2-bit integers instead
+			rv += uint64_t(PractRand::Internals::count_ones64(raw64_c) + PractRand::Internals::count_ones64(raw64_d) + PractRand::Internals::count_ones64(raw64_e)) << (56 - 1);//sum of 192 1-bit integers, ostensibly, but treat as the sum of 128 1-bit integers instead
+			static const uint64_t HIGHEST =
 				1 *  ((1ull << 56) - (1ull << (56 - 56))) +//a 56-bit integer
 				1 *  ((1ull << 56) - (1ull << (56 - 8))) + //an 8-bit integers, left-shifted by 56-8=48
 				64 * ((1ull << 56) - (1ull << (56 - 2))) + //64 2-bit integers, left-shifted by 56-2=54
 				128* ((1ull << 56) - (1ull << (56 - 1)));  //128 1-bit integers, left-shifted by 56-1=55
-			static const Sint64 MEAN = HIGHEST >> 1;//off by 0.5, since HIGHEST is an odd number
+			static const int64_t MEAN = HIGHEST >> 1;//off by 0.5, since HIGHEST is an odd number
 			rv -= MEAN;//mean is now approximately zero
 			/*	VARIANCE calculations:
 				integer size		quantity	left-shift	variance
@@ -311,7 +311,7 @@ namespace PractRand {
 			f *= SCALE;//standard deviation is now approximately 1.0
 			return f;
 		}
-		double generate_gaussian_popcount_lookup_linear(Uint64 raw64_a, Uint64 raw64_b) {//another hybrid method - popcount-based lookup with linear extrapolation, only single-lookup this time
+		double generate_gaussian_popcount_lookup_linear(uint64_t raw64_a, uint64_t raw64_b) {//another hybrid method - popcount-based lookup with linear extrapolation, only single-lookup this time
 			// this handles rare events well (produces up to ~9.9 standard deviations from the mean, and up to ~9.0 at about the right frequency), but struggles a lot on the basics due to the small table size
 			using namespace PractRand::Internals;
 			using namespace PractRand::Tests;
@@ -385,7 +385,7 @@ namespace PractRand {
 					double ratio = highdiff / lowdiff;
 					if (highdiff > lowdiff * maxratio) high = mid + lowdiff * maxratio;
 					if (lowdiff > highdiff * maxratio) low = mid - highdiff * maxratio;
-					// assumes that f is cast from an Sint64
+					// assumes that f is cast from an int64_t
 					gaussian_table_order0[i] = (low + high) * 0.5;
 					gaussian_table_order1[i] = (high - low) * 0.5 * std::ldexp(1.0, -63);
 					//std::printf("%d, %f, %f, %f\n", i, low, mid, high);
@@ -399,12 +399,12 @@ namespace PractRand {
 			}
 			//*/
 			int index = count_ones64(raw64_b);
-			double f = static_cast<Sint64>(raw64_a);
+			double f = static_cast<int64_t>(raw64_a);
 			double f2 = f * f;
 			double rv = gaussian_table_order0[index] + gaussian_table_order1[index] * f;
 			return rv;
 		}
-		double generate_gaussian_popcount_lookup_quadratic(Uint64 raw64_a, Uint64 raw64_b) {
+		double generate_gaussian_popcount_lookup_quadratic(uint64_t raw64_a, uint64_t raw64_b) {
 			// same thing but quadratic fit this time
 			// I was expecting it to struggle on the basics due to the small table size, but apparently quadritic fit is surprisingly good
 			using namespace PractRand::Internals;
@@ -489,11 +489,11 @@ namespace PractRand {
 					double ratio = highdiff / lowdiff;
 					if (highdiff > lowdiff * maxratio) high = mid + lowdiff * maxratio;
 					if (lowdiff > highdiff * maxratio) low = mid - highdiff * maxratio;
-					//for use if 'f' is cast from a Uint64
+					//for use if 'f' is cast from a uint64_t
 					//_gaussian_table_order0[i] = low;
 					//_gaussian_table_order1[i] = (-3 * low + 4 * mid - 1 * high) * std::ldexp(1.0, -64);
 					//_gaussian_table_order2[i] = (2 * low - 4 * mid + 2 * high) * std::ldexp(1.0, -128);
-					// assumes that f is cast from an Sint64
+					// assumes that f is cast from an int64_t
 					gaussian_table_order0[i] = mid;
 					gaussian_table_order1[i] = (0.5 * high - 0.5 * low) * std::ldexp(1.0, -63);
 					gaussian_table_order2[i] = (0.5 * low + 0.5 * high - mid) * std::ldexp(1.0, -126);
@@ -511,12 +511,12 @@ namespace PractRand {
 			}
 			//*/
 			int index = count_ones64(raw64_b);
-			double f = static_cast<Sint64>(raw64_a);
+			double f = static_cast<int64_t>(raw64_a);
 			double f2 = f * f;
 			double rv = gaussian_table_order0[index] + gaussian_table_order1[index] * f + gaussian_table_order2[index] * f2;
 			return rv;
 		}
-		double generate_gaussian_popcount_lookup_cubic(Uint64 raw64_a, Uint64 raw64_b) {
+		double generate_gaussian_popcount_lookup_cubic(uint64_t raw64_a, uint64_t raw64_b) {
 			// and cubic approximation instead of quadratic now
 			using namespace PractRand::Internals;
 			using namespace PractRand::Tests;
@@ -615,7 +615,7 @@ namespace PractRand {
 					const double maxratio = 10;
 					if (diff1 > diff2 * maxratio) low = lowmid - diff2 * maxratio;
 					if (diff3 > diff2 * maxratio) high = midhigh + diff2 * maxratio;
-					// assumes that f is cast from an Sint64
+					// assumes that f is cast from an int64_t
 					gaussian_table_order0[i] = std::ldexp((9.0 / 16) * (lowmid + midhigh) - (1.0 / 16) * (low + high), 0);
 					gaussian_table_order1[i] = std::ldexp((27.0 / 16) * (midhigh - lowmid) - (1.0 / 16) * (high - low), -63);
 					gaussian_table_order2[i] = std::ldexp((9.0 / 16) * (low + high - lowmid - midhigh), -126);
@@ -635,7 +635,7 @@ namespace PractRand {
 				std::printf("};\n");
 			}
 			//*/
-			double f = static_cast<Sint64>(raw64_a);
+			double f = static_cast<int64_t>(raw64_a);
 			int index = count_ones64(raw64_b);
 			double f2 = f * f;
 			double f3 = f * f2;
@@ -646,7 +646,7 @@ namespace PractRand {
 			enum {
 				STRIPE_INDEX_BITS = 7,//calibration struggles when this gets large, like 10 or more
 				NUM_STRIPES = 1 << STRIPE_INDEX_BITS,
-				SIGNED_IF_CONVERSION = 1 // converts Sint64->double instead of Uint64->double, slightly better resolution and, on my test computer, significantly better performance
+				SIGNED_IF_CONVERSION = 1 // converts int64_t->double instead of uint64_t->double, slightly better resolution and, on my test computer, significantly better performance
 				// ought to have an extra option to switch at least the fast path to entirely integer / fixed point math, but not feeling up to it atm
 			};
 			typedef double FP_type;
@@ -978,7 +978,7 @@ namespace PractRand {
 			}
 #endif//GENERATE_ZIGGURAT_STUFF
 		};
-		bool _generate_gaussian_ziggurat(double &result, Uint64 raw64_a, Uint64 raw64_b) {
+		bool _generate_gaussian_ziggurat(double &result, uint64_t raw64_a, uint64_t raw64_b) {
 			/*
 				there are a lot of variations on the ziggurat algorithm
 				This particular version changes two things compared to the classic:
@@ -996,7 +996,7 @@ namespace PractRand {
 			if (SIGNED_IF_CONVERSION) { // two slightly different ways to do roughly the same thing
 				// this one is significantly faster for me atm
 				// (it also yields slightly better resolution)
-				x = (static_cast<Sint64>(raw64_a) >> 10) * 1.11022302462515654e-16;// 1/0/(1ull << 53)
+				x = (static_cast<int64_t>(raw64_a) >> 10) * 1.11022302462515654e-16;// 1/0/(1ull << 53)
 				x *= stripe_width[stripe];
 				ax = std::fabs(x);
 			}
@@ -1040,12 +1040,12 @@ namespace PractRand {
 				return true;
 			}
 		}
-		double generate_gaussian_high_quality(Uint64 a, Uint64 b, Uint64 c) {//same thing, but adding a
+		double generate_gaussian_high_quality(uint64_t a, uint64_t b, uint64_t c) {//same thing, but adding a
 			using namespace PractRand::Tests;
 
 			if (true) {
-				Sint32 si = Sint32(a >> 32);
-				Uint32 indeces = Uint32(a);
+				int32_t si = int32_t(a >> 32);
+				uint32_t indeces = uint32_t(a);
 				long index;
 				index = (indeces >> (GAUSSIAN_CDF_TABLE_SIZE_L2 * 0)) & (GAUSSIAN_CDF_TABLE_SIZE - 1);
 				double rv = primary_gaussian_cdf_table[index];

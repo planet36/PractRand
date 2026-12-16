@@ -37,16 +37,16 @@ namespace PractRand {
 				SIZE_L2 = 10,
 				SIZE = 1<<SIZE_L2
 			};
-			Uint8  as8 [SIZE  ];
-			Uint16 as16[SIZE/2];
-			Uint32 as32[SIZE/4];
-			Uint64 as64[SIZE/8];
+			uint8_t  as8 [SIZE  ];
+			uint16_t as16[SIZE/2];
+			uint32_t as32[SIZE/4];
+			uint64_t as64[SIZE/8];
 			void fill(RNGs::vRNG *rng, unsigned long numblocks = 1);
 		};
 		class ListOfTests;
 		class TestBaseclass {
 		protected:
-			Uint64 blocks_tested;
+			uint64_t blocks_tested;
 		public:
 			virtual void init(PractRand::RNGs::vRNG *known_good);
 			virtual void deinit() {}

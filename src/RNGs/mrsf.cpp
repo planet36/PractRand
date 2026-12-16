@@ -13,12 +13,12 @@ using namespace PractRand::Internals;
 
 //polymorphic:
 PRACTRAND__POLYMORPHIC_RNG_BASICS_C64(mrsf64)
-void PractRand::RNGs::Polymorphic::mrsf64::seed(Uint64 seed_low, Uint64 seed_high) { implementation.seed(seed_low, seed_high); }
-void PractRand::RNGs::Polymorphic::mrsf64::seed_fast(Uint64 s) { implementation.seed_fast(s); }
+void PractRand::RNGs::Polymorphic::mrsf64::seed(uint64_t seed_low, uint64_t seed_high) { implementation.seed(seed_low, seed_high); }
+void PractRand::RNGs::Polymorphic::mrsf64::seed_fast(uint64_t s) { implementation.seed_fast(s); }
 std::string PractRand::RNGs::Polymorphic::mrsf64::get_name() const { return "mrsf64"; }
 PRACTRAND__POLYMORPHIC_RNG_BASICS_C32(mrsf32)
-void PractRand::RNGs::Polymorphic::mrsf32::seed(Uint64 seed_low, Uint64 seed_high) { implementation.seed(seed_low, seed_high); }
-void PractRand::RNGs::Polymorphic::mrsf32::seed_fast(Uint64 s) { implementation.seed_fast(s); }
+void PractRand::RNGs::Polymorphic::mrsf32::seed(uint64_t seed_low, uint64_t seed_high) { implementation.seed(seed_low, seed_high); }
+void PractRand::RNGs::Polymorphic::mrsf32::seed_fast(uint64_t s) { implementation.seed_fast(s); }
 std::string PractRand::RNGs::Polymorphic::mrsf32::get_name() const { return "mrsf32"; }
 
 //#include <intrin.h>
@@ -42,9 +42,9 @@ std::string PractRand::RNGs::Polymorphic::mrsf32::get_name() const { return "mrs
 
 
 //raw:
-Uint64 PractRand::RNGs::Raw::mrsf64::raw64() {
+uint64_t PractRand::RNGs::Raw::mrsf64::raw64() {
 	// this one is the currently mtsf64 algorithm, 32 bit variants are also decent
-	Uint64 old = a;
+	uint64_t old = a;
 	a = b * 0xAE3769b9D3519D65ull; // 1010111000110111011010011011100111010011010100011001110101100101
 	b = rotate64(b, 23) ^ old;
 	return old + a;
@@ -67,8 +67,8 @@ Uint64 PractRand::RNGs::Raw::mrsf64::raw64() {
 	/*
 	// for testing a number of minor variants of the algorithm
 	enum { ORDER = 3, SHIFT = 23 };
-	const Uint64 K = 0xAE3769b9D3519D65ull;
-	Uint64 old;
+	const uint64_t K = 0xAE3769b9D3519D65ull;
+	uint64_t old;
 	if (ORDER == 0) {
 		old = a;
 		a = b * K;
@@ -95,7 +95,7 @@ Uint64 PractRand::RNGs::Raw::mrsf64::raw64() {
 	}//*/
 
 }
-void PractRand::RNGs::Raw::mrsf64::seed(Uint64 seed_low, Uint64 seed_high) {
+void PractRand::RNGs::Raw::mrsf64::seed(uint64_t seed_low, uint64_t seed_high) {
 	// zero is a forbidden state
 	if (!seed_low && !seed_high) {
 		seed_low = ~seed_low;
@@ -105,7 +105,7 @@ void PractRand::RNGs::Raw::mrsf64::seed(Uint64 seed_low, Uint64 seed_high) {
 	b = seed_high;
 	for (int i = 0; i < 8; i++) raw64();//8
 }
-void PractRand::RNGs::Raw::mrsf64::seed_fast(Uint64 s) {
+void PractRand::RNGs::Raw::mrsf64::seed_fast(uint64_t s) {
 	a = s;
 	b = ~a;
 	for (int i = 0; i < 6; i++) raw64();//6
@@ -118,12 +118,12 @@ void PractRand::RNGs::Raw::mrsf64::walk_state(StateWalkingObject *walker) {
 
 
 
-Uint32 PractRand::RNGs::Raw::mrsf32::raw32() {
+uint32_t PractRand::RNGs::Raw::mrsf32::raw32() {
 	//*
 	// this one is the current mtsf32 algorithm
 	// moving the multiplication one line earlier seems to slow it down but improve output quality and seeding quality... despite the fact it's a completely equivalent state transition function (logically equivalent to an output function tweak)
 	// this multiplier and shift outperform others I've checked, but it was not an exhaustive search - I took a brief glance at every possible shift, but only tried a few multipliers
-	Uint32 old = a;
+	uint32_t old = a;
 	a = b * 0xD3519D65ul;
 	b = rotate32(b, 13) ^ old;
 	return old + a;//*/
@@ -156,40 +156,40 @@ Uint32 PractRand::RNGs::Raw::mrsf32::raw32() {
 		//, K = 0x187FF007ul //a deliberately bad multiplier - 00011000011111111111000000000111
 	};
 	if (ORDER == 0) {
-		Uint32 old = a;
+		uint32_t old = a;
 		a = b * K;
 		b = rotate32(b, SHIFT) ^ old;
 		return old + a;
 	}
 	else if (ORDER == 1) {
-		Uint32 old = a * K;
+		uint32_t old = a * K;
 		a = b;
 		b = rotate32(b, SHIFT) ^ old;
 		return old + a;
 	}
 	else if (ORDER == 2) {
-		Uint32 old = a * K;
+		uint32_t old = a * K;
 		a = rotate32(a, SHIFT) ^ b;
 		b = old;
 		return a+b;
 	}
 	else if (ORDER == 3) {
-		Uint32 old = a;
+		uint32_t old = a;
 		a = rotate32(a, SHIFT) ^ b;
 		b = old * K;
 		return a + old;
 	}//*/
 }
-void PractRand::RNGs::Raw::mrsf32::seed(Uint64 seed_low, Uint64 seed_high) {
+void PractRand::RNGs::Raw::mrsf32::seed(uint64_t seed_low, uint64_t seed_high) {
 	if (!seed_low) seed_low = ~seed_low;// zero is a forbidden state for the current version of the algorithm
-	a = Uint32(seed_low);
-	b = Uint32(seed_low >> 32);
+	a = uint32_t(seed_low);
+	b = uint32_t(seed_low >> 32);
 	for (int i = 0; i < 8; i++) raw32();//8
 }
-void PractRand::RNGs::Raw::mrsf32::seed_fast(Uint64 s) {
+void PractRand::RNGs::Raw::mrsf32::seed_fast(uint64_t s) {
 	if (!s) s = ~s;
-	a = Uint32(s);
-	b = Uint32(s >> 32);
+	a = uint32_t(s);
+	b = uint32_t(s >> 32);
 	for (int i = 0; i < 6; i++) raw32();//6
 }
 void PractRand::RNGs::Raw::mrsf32::walk_state(StateWalkingObject *walker) {
