@@ -163,7 +163,8 @@ void PractRand::RNGs::Raw::isaac32x256::self_test() {
 }
 [[gnu::always_inline]] static inline void rngstep64(uint64_t mix, uint64_t& a, uint64_t& b, const uint64_t* mm, uint64_t*& m, uint64_t*& m2, uint64_t*& r, int size_L2) {
 	uint64_t x = *m;
-	a = (a^mix) + *(m2++);
+	//Unlike rngstep32's, this mix already has a xored in, as in ISAAC-64's reference code.
+	a = mix + *(m2++);
 	uint64_t y = ind64(mm,x,size_L2) + a + b;
 	*(m++) = y;
 	b = ind64(mm,y>>size_L2,size_L2) + x;
