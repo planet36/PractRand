@@ -109,7 +109,7 @@ public:
 		HASHTABLE_SIZE = 1 << (HASHTABLE_BITS - 6),
 		MAX_HASHTABLE_BITS = 8 * sizeof(HashType)
 	};
-	typedef uint8_t _compile_time_assertion[HASHTABLE_BITS <= MAX_HASHTABLE_BITS ? 1 : -1];//if this is an error, then HashType needs to be a bigger integer type (about 10 lines up from here)
+	static_assert(HASHTABLE_BITS <= MAX_HASHTABLE_BITS);//if this is an error, then HashType needs to be a bigger integer type (about 10 lines up from here)
 	uint32_t warmup;
 	uint32_t index;
 	HashType ordered_history[HISTORY_SIZE];//history is kept in hashed format - we don't really need full details
@@ -227,7 +227,7 @@ public:
 		HASHTABLE_SIZE = 1 << (HASHTABLE_BITS - 6),
 		MAX_HASHTABLE_BITS = 8 * sizeof(HashType)
 	};
-	typedef uint8_t _compile_time_assertion[HASHTABLE_BITS <= MAX_HASHTABLE_BITS ? 1 : -1];//if this is an error, then HashType needs to be a bigger integer type (about 10 lines up from here)
+	static_assert(HASHTABLE_BITS <= MAX_HASHTABLE_BITS);//if this is an error, then HashType needs to be a bigger integer type (about 10 lines up from here)
 	uint32_t warmup;
 	uint32_t index;
 	struct SeedType {

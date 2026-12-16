@@ -1121,7 +1121,7 @@ namespace PractRand {
 					INTERFACE_WORD_BITS = sizeof(OutWord)* 8,
 					INTERFACE_WORD_BITS_L2 = 6
 				};
-				typedef char _compiletime_assert_bitmatrix_mulvec[((1 << INTERFACE_WORD_BITS_L2) == INTERFACE_WORD_BITS && sizeof(OutWord) == sizeof(*in)) ? 1 : -1];
+				static_assert((1 << INTERFACE_WORD_BITS_L2) == INTERFACE_WORD_BITS && sizeof(OutWord) == sizeof(*in));
 				unsigned int hw = (length_in_bits + (INTERFACE_WORD_BITS - 1)) >> INTERFACE_WORD_BITS_L2;
 				for (int y = 0; y < hw; y++) out[y] = 0;
 				for (int y = 0; y < length_in_bits; y++) {
@@ -1137,7 +1137,7 @@ namespace PractRand {
 					INTERFACE_WORD_BITS = sizeof(OutWord)* 8,
 					INTERFACE_WORD_BITS_L2 = 5
 				};
-				typedef char _compiletime_assert_bitmatrix_mulvec[((1 << INTERFACE_WORD_BITS_L2) == INTERFACE_WORD_BITS && sizeof(OutWord) == sizeof(*in)) ? 1 : -1];
+				static_assert((1 << INTERFACE_WORD_BITS_L2) == INTERFACE_WORD_BITS && sizeof(OutWord) == sizeof(*in));
 				unsigned int hw = (length_in_bits + (INTERFACE_WORD_BITS - 1)) >> INTERFACE_WORD_BITS_L2;
 				for (int y = 0; y < hw; y++) out[y] = 0;
 				for (int y = 0; y < length_in_bits; y++) {
@@ -1153,7 +1153,7 @@ namespace PractRand {
 					INTERFACE_WORD_BITS = sizeof(OutWord)* 8,
 					INTERFACE_WORD_BITS_L2 = 4
 				};
-				typedef char _compiletime_assert_bitmatrix_mulvec[((1 << INTERFACE_WORD_BITS_L2) == INTERFACE_WORD_BITS && sizeof(OutWord) == sizeof(*in)) ? 1 : -1];
+				static_assert((1 << INTERFACE_WORD_BITS_L2) == INTERFACE_WORD_BITS && sizeof(OutWord) == sizeof(*in));
 				unsigned int hw = (length_in_bits + (INTERFACE_WORD_BITS - 1)) >> INTERFACE_WORD_BITS_L2;
 				for (int y = 0; y < hw; y++) out[y] = 0;
 				for (int y = 0; y < length_in_bits; y++) {

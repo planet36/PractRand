@@ -7747,7 +7747,7 @@ static const double _lperm16_ratio[] = {// 32768 / 2 array elements ; from 1 pet
 	0.24528088, 0.25527148, 0.27205481, 0.30726141, 0.28827943, 0.32981264, 0.38117138, 0.44076495, //16368-16375
 	0.33798840, 0.34510993, 0.35643682, 0.38575104, 0.37029208, 0.40305350, 0.45040664, 0.50002851, //16376-16383
 };
-typedef int _compile_time_check_lperm16_ratios[sizeof(_lperm16_ratio) / sizeof(_lperm16_ratio[0]) == 16384 ? 1 : -1];
+static_assert(sizeof(_lperm16_ratio) / sizeof(_lperm16_ratio[0]) == 16384);
 static int _lperm16_8(const uint8_t data[16]) {
 	//single words
 	int bit0 = (data[0] < data[1]), bit1 = (data[2] < data[3]), bit3 = (data[4] < data[5]), bit4 = (data[6] < data[7]);

@@ -376,7 +376,7 @@ PractRand::RNGs::Raw::efiix32x48::~efiix32x48() { std::memset(this, 0, sizeof(*t
 PractRand::RNGs::Raw::efiix64x48::~efiix64x48() { std::memset(this, 0, sizeof(*this)); }
 
 uint8_t PractRand::RNGs::Raw::efiix8x48::raw8() {
-	typedef Word check_efiix_array_sizes[(ITERATION_SIZE & (ITERATION_SIZE-1)) || (INDIRECTION_SIZE & (INDIRECTION_SIZE-1)) ? -1 : 1];
+	static_assert((ITERATION_SIZE & (ITERATION_SIZE-1)) == 0 && (INDIRECTION_SIZE & (INDIRECTION_SIZE-1)) == 0);
 	EFIIX_ALGORITHM(8, 3)
 }
 void PractRand::RNGs::Raw::efiix8x48::add_entropy8(uint8_t value) {
@@ -411,7 +411,7 @@ void PractRand::RNGs::Raw::efiix8x48::walk_state(StateWalkingObject *walker) {
 
 
 uint16_t PractRand::RNGs::Raw::efiix16x48::raw16() {
-	typedef Word check_efiix_array_sizes[(ITERATION_SIZE & (ITERATION_SIZE-1)) || (INDIRECTION_SIZE & (INDIRECTION_SIZE-1)) ? -1 : 1];//making sure they're powers of 2
+	static_assert((ITERATION_SIZE & (ITERATION_SIZE-1)) == 0 && (INDIRECTION_SIZE & (INDIRECTION_SIZE-1)) == 0);//making sure they're powers of 2
 	EFIIX_ALGORITHM(16, 7)
 }
 void PractRand::RNGs::Raw::efiix16x48::seed(uint64_t seed_low, uint64_t seed_high) {
@@ -443,7 +443,7 @@ void PractRand::RNGs::Raw::efiix16x48::walk_state(StateWalkingObject *walker) {
 
 
 uint32_t PractRand::RNGs::Raw::efiix32x48::raw32() {
-	typedef Word check_efiix_array_sizes[(ITERATION_SIZE & (ITERATION_SIZE-1)) || (INDIRECTION_SIZE & (INDIRECTION_SIZE-1)) ? -1 : 1];
+	static_assert((ITERATION_SIZE & (ITERATION_SIZE-1)) == 0 && (INDIRECTION_SIZE & (INDIRECTION_SIZE-1)) == 0);
 	EFIIX_ALGORITHM(32, 13)
 }
 static void mix4x32(uint32_t &a, uint32_t &b, uint32_t &c, uint32_t &d) {
@@ -487,7 +487,7 @@ void PractRand::RNGs::Raw::efiix32x48::walk_state(StateWalkingObject *walker) {
 
 
 uint64_t PractRand::RNGs::Raw::efiix64x48::raw64() {
-	typedef Word check_efiix_array_sizes[(ITERATION_SIZE & (ITERATION_SIZE-1)) || (INDIRECTION_SIZE & (INDIRECTION_SIZE-1)) ? -1 : 1];
+	static_assert((ITERATION_SIZE & (ITERATION_SIZE-1)) == 0 && (INDIRECTION_SIZE & (INDIRECTION_SIZE-1)) == 0);
 	EFIIX_ALGORITHM(64, 25)
 }
 void PractRand::RNGs::Raw::efiix64x48::seed(uint64_t seed_low, uint64_t seed_high) {
