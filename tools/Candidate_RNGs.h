@@ -2,6 +2,8 @@
 
 #include "RNG_from_name.h"
 
+#include <bit>
+
 namespace Candidates {
 
 /*
@@ -125,13 +127,13 @@ public:
 	static constexpr int OUTPUT_BITS = 8 * sizeof(Word);
 	static constexpr int FLAGS = PractRand::RNGs::FLAG::NEEDS_GENERIC_SEEDING;
 	Word buffer[LAG1], position, counter1, counter2, extra;
-	static Word rotate(Word value, int bits) {return (value << bits) | (value >> (8*sizeof(value)-bits));}
+	//static Word rotate(Word value, int bits) {return (value << bits) | (value >> (8*sizeof(value)-bits));}
 	Word step( Word newest, Word oldest, Word middle ) {
 		/*newest ^= middle + (middle << 3);
-		extra ^= (rotate(newest, SHIFT3) + extra);
+		extra ^= (std::rotl(newest, SHIFT3) + extra);
 		return extra + oldest;*/
-		return (rotate(oldest, SHIFT1) ^ rotate(middle, SHIFT2)) + rotate(newest, SHIFT3);
-		//return (rotate(oldest, SHIFT1) ^ rotate(middle, SHIFT2)) + (rotate(newest, SHIFT3) ^ prior);
+		return (std::rotl(oldest, SHIFT1) ^ std::rotl(middle, SHIFT2)) + std::rotl(newest, SHIFT3);
+		//return (std::rotl(oldest, SHIFT1) ^ std::rotl(middle, SHIFT2)) + (std::rotl(newest, SHIFT3) ^ prior);
 		//newest += newest << 2; newest ^= newest >> 3; return current + other + newest;
 	}
 	Word refill() {
@@ -180,7 +182,7 @@ public:
 	static constexpr int FLAGS = PractRand::RNGs::FLAG::NEEDS_GENERIC_SEEDING;
 	Word a, b, c;
 	Word table[256];
-	static Word rotate(Word value, int bits) {return ((value << bits) | (value >> (OUTPUT_BITS - bits)));}
+	//static Word rotate(Word value, int bits) {return ((value << bits) | (value >> (OUTPUT_BITS - bits)));}
 	_VeryFast() {
 		PractRand::RNGs::Polymorphic::hc256 good(PractRand::SEED_AUTO);
 		for (int i = 0; i < 256; i++) table[i] = Word(good.raw64());
@@ -191,14 +193,14 @@ public:
 		const Word K2 = Word(0xAbb32f3491032325ull);
 
 		/*
-		a = rotate(a, ROTATE) + b;//	16 bit: 128 MB			32 bit:
-		b = rotate(b, RSHIFT) + a;
-		a = rotate(a, LSHIFT); b ^= a;
+		a = std::rotl(a, ROTATE) + b;//	16 bit: 128 MB			32 bit:
+		b = std::rotl(b, RSHIFT) + a;
+		a = std::rotl(a, LSHIFT); b ^= a;
 		return b;//*/
 		/*
 		old = a + b;
-		a = rotate(a, ROTATE) + b;//	16 bit: 512 MB			32 bit: 1 TB
-		b = rotate(b, RSHIFT);
+		a = std::rotl(a, ROTATE) + b;//	16 bit: 512 MB			32 bit: 1 TB
+		b = std::rotl(b, RSHIFT);
 		old ^= b;
 		b ^= a;
 		return old;//*/
@@ -206,46 +208,46 @@ public:
 		old = b + a;
 		a *= K;
 		//a += a << 3;
-		a ^= b + rotate(old, 13);
+		a ^= b + std::rotl(old, 13);
 		b += K;
 		return a;//*/
 		/*
 		old = a + b;
-		a ^= rotate(old, ROTATE) + rotate(a + (a << 3), 5);//	32 bit: 8 GB w/ counter, 16 GB (cycle exhaustion) w/ Weyl
+		a ^= std::rotl(old, ROTATE) + std::rotl(Word(a + (a << 3)), 5);//	32 bit: 8 GB w/ counter, 16 GB (cycle exhaustion) w/ Weyl
 		b += 1;
 		return old;//*/
 		/*
-		a = rotate(a, ROTATE) ^ rotate(a, LSHIFT) ^ rotate(a, RSHIFT);//	32 bit:
+		a = std::rotl(a, ROTATE) ^ std::rotl(a, LSHIFT) ^ std::rotl(a, RSHIFT);//	32 bit:
 		a += b;
 		b += K;
 		return a;//*/
 		/*
 		old = a * K;
 		a = b + c;
-		b = rotate(b, ROTATE) ^ c;// 32 bit: >256 GB, although 16 bit fails many tests at 128 MB
+		b = std::rotl(b, ROTATE) ^ c;// 32 bit: >256 GB, although 16 bit fails many tests at 128 MB
 		c = old;
 		return a;//*/
 		/*
 		old = a * K;
-		a = rotate(old, ROTATE) ^ (b + c);
+		a = std::rotl(old, ROTATE) ^ (b + c);
 		b = c;// 16 bits: , 32 bits:
 		c = old;
 		return a;//*/
 		/*old = a * K;// very fast
 		a = b + c;
-		b = rotate(c, ROTATE);// 16 bit: 128 MB, 32 bit: >8 TB
+		b = std::rotl(c, ROTATE);// 16 bit: 128 MB, 32 bit: >8 TB
 		c = old;
 		return a;//*/
 		/*
 		old = a * K;
 		a += b;
-		b = rotate(b, ROTATE);// 32 bit: >32 TB, although 16 bit fails many tests at 64 MB
+		b = std::rotl(b, ROTATE);// 32 bit: >32 TB, although 16 bit fails many tests at 64 MB
 		b ^= c;
 		c += old;
 		return old;//*/
 		/*											16,5,2	32,11,3	64,X,3	1	2	3	4	5	6	7	8	9	10	11	12	13	15	17	19	21	23	25	27	29	31	33	35	37	39	41	43	45	47	49	51	52	53	54	55	56	57	59	60	61	62	63
 		old = a + b;				//	INC:		512 KB	4 GB			16	18	20	23	25	30	30	32	34	35	37	36	35	34	38	39			36						34			34	32	32	30	29	30	30	30	30	30	28	28	27	19	18	15
-		a = rotate(a, 13); a ^= old; //	Weyl:		256 KB	8 GB			16	18	20	28	33	38	41	37	38	42	42	40	41			38			38						43				44	38	31	29	30	30	30	31	30	29	28	27	19	18	15
+		a = std::rotl(a, 13); a ^= old; //	Weyl:		256 KB	8 GB			16	18	20	28	33	38	41	37	38	42	42	40	41			38			38						43				44	38	31	29	30	30	30	31	30	29	28	27	19	18	15
 		a += a << 3;				//	LEA-LCG:	512 KB	32 GB			16	18	20	34	37		43				47					>45													>45		39		38			39	39	36	31	27	19	18	15
 		//b += 1;
 		b += K;
@@ -253,96 +255,96 @@ public:
 		return old;//*/
 		/*
 		old = a + b;  //								INC		Weyl	LEA-LCG
-		a = (rotate(a, 13) * K) ^ old;//		32 bit: 8 GB	8 GB	64 GB
+		a = (std::rotl(a, 13) * K) ^ old;//		32 bit: 8 GB	8 GB	64 GB
 		b += 1;// b + (b << 3) + K2;//53;//		64 bit: 128 GB	2 TB	>32 TB
 		return old;//*/
 		/*
 		old = a + b;  //								INC		Weyl	LEA-LCG
-		a = rotate(a, 13); a ^= old; a *= K;//	32 bit: 8 GB	8 GB	64 GB
+		a = std::rotl(a, 13); a ^= old; a *= K;//	32 bit: 8 GB	8 GB	64 GB
 		b += 1;// b + (b << 3) + K2;//53;//		64 bit: 128 GB	32 TB
 		return old;//*/
 		/*
 		a ^= b;
-		a = rotate(a, 13);
+		a = std::rotl(a, 13);
 		b = b + (b << 3) + (K2);// 32 bit: 256 GB
 		a *= K;
 		return a;//*/
 		/*
 		old = a + b;// irreversible, but fast and seems decent enough once the cycle length is long enough
-		a = rotate(a, RSHIFT) ^ old;// 32 bit: fails every test simultaneously when its period is exhausted at 16 GB
-		b = rotate(b, ROTATE) + old;
+		a = std::rotl(a, RSHIFT) ^ old;// 32 bit: fails every test simultaneously when its period is exhausted at 16 GB
+		b = std::rotl(b, ROTATE) + old;
 		return old;//*/
 		/*
 		old = a + b;// same thing but longer cycle, minimum cycle, and slower
-		a = rotate(a, RSHIFT) ^ old;// 32 bit: >128 TB
-		b = rotate(b, ROTATE) + old;
+		a = std::rotl(a, RSHIFT) ^ old;// 32 bit: >128 TB
+		b = std::rotl(b, ROTATE) + old;
 		a += c++;
 		return old;//*/
 		/*
 		old = a + b;// same thing but no minimum cycle
-		a = rotate(a, RSHIFT) + b;// 32 bit: >128 TB
-		b = rotate(b, ROTATE) ^ c;
+		a = std::rotl(a, RSHIFT) + b;// 32 bit: >128 TB
+		b = std::rotl(b, ROTATE) ^ c;
 		c = old;
 		return old;//*/
 		//now based upon alearx:
-		//a ^= rotate(b + c, LSHIFT);
-		//b ^= rotate(c + (c << 3), RSHIFT);
-		//c ^= a + (a << 3); c = rotate(c, ROTATE);
+		//a ^= std::rotl(Word(b + c), LSHIFT);
+		//b ^= std::rotl(Word(c + (c << 3)), RSHIFT);
+		//c ^= a + (a << 3); c = std::rotl(c, ROTATE);
 		//return a;//*/
 		//good speed, 16 bit version fails @ 32 GB, 32 bit version passed 8 TB
 		/*
 		old = a + b;
 		a = b ^ (b >> RSHIFT);
 		b = c + (c << LSHIFT); // 16 bit: 32 GB if the final operation is +, 128 GB if it's ^
-		c = old ^ rotate(c,ROTATE);// RSHIFT,LSHIFT,ROTATE : 7,3,9 @ 32 bit
+		c = old ^ std::rotl(c,ROTATE);// RSHIFT,LSHIFT,ROTATE : 7,3,9 @ 32 bit
 		return old;//*/
 		//best quality: 16 bit fails @ 1 TB, but not as fast ;; switching "a += b ^ c;" for "a ^= b + c;" increases that to 2 TB
 		/*
 		old = a + (a << LSHIFT);
 		a += b ^ c;
 		b = c ^ (c >> RSHIFT);
-		c = old + rotate(c,ROTATE);
+		c = old + std::rotl(c,ROTATE);
 		return old;//*/
 		//faster, simpler, lower quality - just 5-6 ops, very few dependent
 		//16 bit: 64 MB, 32 bit: 32 GB
 		/*
 		old = a + b; // very fast, but quality is too low
-		a = c + rotate(b,ROTATE);
+		a = c + std::rotl(b,ROTATE);
 		b = c + (c << LSHIFT);
 		c ^= old;
 		return c;//*/
 		/*
 		old = a + b;// 6 ops with LEA, 7 with RISC & no multiplication, unfortunately more dependencies than desirable, test result:  16 bit: 256 GB (1 TB if shifts are 3/9/4)
 		a = b + (b << RSHIFT);
-		b = rotate(b, LSHIFT) + c;
-		c = rotate(c, ROTATE) ^ old;
+		b = std::rotl(b, LSHIFT) + c;
+		c = std::rotl(c, ROTATE) ^ old;
 		return old;//*/
 		/*
 		old = a + b;// 6 ops but it requires fast multiplication, unfortunately more dependencies than desirable, test result:  16 bit: 16 TB
 		a = b * K;
-		b = rotate(b, LSHIFT) + c;
-		c = rotate(c, ROTATE) ^ old;
+		b = std::rotl(b, LSHIFT) + c;
+		c = std::rotl(c, ROTATE) ^ old;
 		return old;//*/
 		/*
 		a += b;// 5 ops on all relevant archs, dependencies aren't too bad; test results:  16 bit: 16 GB, 32 bit: > 4 TB
 		b ^= c;//test results at 16 bit: PractRand std: 16 GB ; gjrand: ----1
 		c += a;//test results at 32 bit: PractRand std: >4 TB ; gjrand: ------
-		b = rotate(b, RSHIFT);
-		c = rotate(c, ROTATE);
+		b = std::rotl(b, RSHIFT);
+		c = std::rotl(c, ROTATE);
 		return a;//*/
 		/*
 		a += b;// 5 ops on all relevant archs, dependencies aren't too bad; test results:  16 bit: 16 GB, 32 bit: ???
 		b ^= c;
 		c += a;
 		b += b << LSHIFT;
-		c = rotate(c, ROTATE);
+		c = std::rotl(c, ROTATE);
 		return a;//*/
 		/*
 		a += b;// 5 ops but requires fast multiplication, dependencies aren't too bad; test results:  16 bit: 32 GB
 		b ^= c;
 		c += a;
 		b *= K;
-		c = rotate(c, ROTATE);
+		c = std::rotl(c, ROTATE);
 		return a;//*/
 		/*
 		old = a;
@@ -350,18 +352,18 @@ public:
 		b = c + old;
 		c = old ^ a;
 		c += (c << LSHIFT);
-		b = rotate(b, ROTATE);
+		b = std::rotl(b, ROTATE);
 		return a;//*/
 		/*
 		a += b;// 6 ops with LEA, dependencies aren't too bad; test results:  16 bit: 128 GB, 32 bit: > 4 TB
 		b ^= c + (c << 2);
 		c += a;
 		b += b << 3;
-		c = rotate(c, ROTATE);
+		c = std::rotl(c, ROTATE);
 		return a;//*/
 		/*
 		old = a * K;
-		a = rotate(a, ROTATE) ^ b;
+		a = std::rotl(a, ROTATE) ^ b;
 		b = c + old;
 		c = old;
 		return a;//*/
@@ -370,26 +372,26 @@ public:
 		old = a + b;
 		a = b;
 		b = c + (c << LSHIFT);
-		c = rotate(c, ROTATE);
+		c = std::rotl(c, ROTATE);
 		c += old;
 		return a;//*/
 		//uses multiplication, only 2 words, but pretty good asside from that ; 16: 16 MB, 32 bit: 8 TB
 		/*
 		old = a * Word(0x92ec64765925a395ull);
-		a = b ^ rotate(a, OUTPUT_BITS / 2);
+		a = b ^ std::rotl(a, OUTPUT_BITS / 2);
 		b = old;
 		return a+b;//*/
 		//16: 128 MB, 32 bit: ??
 		/*
 		old = a * Word(0x92ec64765925a395ull);
 		a += c++;
-		a ^= rotate(b, OUTPUT_BITS / 2);
+		a ^= std::rotl(b, OUTPUT_BITS / 2);
 		b = old;
 		return a;//*/
 		/*
 		old = a * K;
-		a = rotate(a, ROTATE) ^ b;
-		b = rotate(c, RSHIFT) + old;
+		a = std::rotl(a, ROTATE) ^ b;
+		b = std::rotl(c, RSHIFT) + old;
 		c = old;
 		return a;//*/
 
@@ -397,7 +399,7 @@ public:
 
 		/*
 		old = a + b; // quite fast through polymorphic interface, but a little slow on raw/simple interface ; quality is... too low
-		a = b + rotate(c, 23); // moving the add to inside the rotate improves quality slightly, but worsens performance slightly
+		a = b + std::rotl(c, 23); // moving the add to inside the rotate improves quality slightly, but worsens performance slightly
 		b = c + (c << 3);
 		c ^= old;
 		return c;//*/
@@ -405,13 +407,13 @@ public:
 		a += b;// somewhat fast through raw/simple interface, but slow on the polymorphic interface ; quality is... adequate
 		b ^= c;
 		c += a;
-		b = rotate(b, RSHIFT);
-		c = rotate(c, ROTATE);
+		b = std::rotl(b, RSHIFT);
+		c = std::rotl(c, ROTATE);
 		return a;//*/
 		/*
 		old = a * K;// very fast ; 16 bit: 128 MB, 32 bit: >8 TB
 		a = b + c;
-		b = rotate(c, ROTATE);
+		b = std::rotl(c, ROTATE);
 		c = old;
 		return a;//*/
 		/*
@@ -430,7 +432,7 @@ public:
 		b ^= c;
 		c += a;
 		b += b << LSHIFT;
-		c = rotate(c, ROTATE);
+		c = std::rotl(c, ROTATE);
 		return a;//*/
 		/*
 		old = a;
@@ -438,12 +440,12 @@ public:
 		b = c + old;
 		c = old ^ a;
 		c += (c << LSHIFT);
-		b = rotate(b, ROTATE);
+		b = std::rotl(b, ROTATE);
 		return a;//*/
 		//*
 		old = a + b; // fastest PRNG in testing atm ; 16 bit: 8 MB, 32 bit: 2+ GB
 		a = b * K;
-		b = rotate(old, ROTATE);
+		b = std::rotl(old, ROTATE);
 		return a;//*/
 
 
@@ -477,12 +479,12 @@ public:
 	static constexpr int OUTPUT_BITS = 8 * sizeof(Word);
 	static constexpr int FLAGS = 0;//PractRand::RNGs::FLAG::NEEDS_GENERIC_SEEDING
 	Word a, b, c, d, counter, counter2;
-	static Word rotate(Word value, int bits) {return (value << bits) | (value >> (8*sizeof(value)-bits));}
+	//static Word rotate(Word value, int bits) {return (value << bits) | (value >> (8*sizeof(value)-bits));}
 	static Word nluf(Word value) {
 		value *= 9;//15;
 		//value += Word(3442999295u);
 		//value ^= Word(1702153011u);
-		value = rotate(value, OUTPUT_BITS/3+1) ^ value; return value;
+		value = std::rotl(value, OUTPUT_BITS/3+1) ^ value; return value;
 	}
 	Word _raw_native() {
 		//experiment with larger pseudo-counter
@@ -492,58 +494,58 @@ public:
 		//a = b ^ (b >> SHIFT2);
 		//a = b + (b << SHIFT3);
 		a = b + counter2;
-		b = rotate(b, SHIFT1) + tmp;
+		b = std::rotl(b, SHIFT1) + tmp;
 		return a;//*/
 		//SFC 3:
 		/*Word tmp = a + b + counter++;
 		a = b ^ (b >> SHIFT2);
-		b = rotate(b,SHIFT1) + tmp;
+		b = std::rotl(b,SHIFT1) + tmp;
 		return tmp;//*/
 		//SFC 4, 16 bit version >8 TB (64 GB w/o counter)
 		/*Word old = a + b + counter++;//64 GB on counter, 8 TB on b
 		a = b ^ (b >> SHIFT2);//128 GB?
 		b = c + (c << SHIFT3);//1 TB
-		c = old + rotate(c,SHIFT1);//important!
+		c = old + std::rotl(c,SHIFT1);//important!
 		return old;//*/
 		//okay speed, 16 bit version >2 TB (256 GB w/o counter), 32 bit @ ?
 		/*Word old = a + (a << SHIFT3);
 		a = b + c + counter++;
 		b = c ^ (c >> SHIFT2);
-		c = rotate(c,SHIFT1) + old;
+		c = std::rotl(c,SHIFT1) + old;
 		return old;//*/
 		//too slow, 16 bit version ??? (4 TB w/o counter)
 		/*Word old = a + b + counter++;
-		a = old ^ rotate(a, SHIFT2);
+		a = old ^ std::rotl(a, SHIFT2);
 		b = c + (c << SHIFT3);
-		c = old + rotate(c,SHIFT1);
+		c = old + std::rotl(c,SHIFT1);
 		return old;//*/
 		//too slow, 16 bit version ??? (2 TB w/o counter)
 		/*Word old = a + (a << SHIFT3);
 		a += b ^ c;
 		b = c ^ (c >> SHIFT2) ^ counter++;
-		c = old + rotate(c,SHIFT1);
+		c = old + std::rotl(c,SHIFT1);
 		return old;//*/
 		//faster, 16 bit version failed @ 64-128 GB (4 GB w/o counter), 32 bit @ ? (passed 16 TB w/o counter)
 		/*Word old = a + b;
 		a = b + counter++;
 		b = c ^ (c >> SHIFT2);
-		c = old + rotate(c,SHIFT1);
+		c = old + std::rotl(c,SHIFT1);
 		return old;//*/
 		//good speed, 16 bit version failed @ >512 GB (32 GB w/o counter), 32 bit @ ? (? w/o counter)
 		/*Word old = a + b + counter++;
 		a = b + (b << SHIFT3);
 		b = c ^ (c >> SHIFT2);
-		c = old + rotate(c,SHIFT1);
+		c = old + std::rotl(c,SHIFT1);
 		return old;//*/
 		//???
 		/*Word old = a + counter++;
-		a = rotate(a, 3) ^ (a+b);
-		b = rotate(b, 7) ^ (b+c);
-		c = rotate(c, 11) ^ (c+old);
+		a = std::rotl(a, 3) ^ (a+b);
+		b = std::rotl(b, 7) ^ (b+c);
+		c = std::rotl(c, 11) ^ (c+old);
 		return old^b;*/
-		/*a += rotate(a,7);
-		b = rotate(b,13) + b + (b<<3);
-		c = (c + (c << 7)) ^ rotate(c,11);
+		/*a += std::rotl(a,7);
+		b = std::rotl(b,13) + b + (b<<3);
+		c = (c + (c << 7)) ^ std::rotl(c,11);
 		return a^b^c;*/
 
 		//a three-word version, adequate quality, but probably doesn't do to well with superscalarism
@@ -551,17 +553,17 @@ public:
 		a += b + c;
 		c += 1;
 		b ^= a;
-		a = rotate(a, 3);
-		b = rotate(b, 11);
+		a = std::rotl(a, 3);
+		b = std::rotl(b, 11);
 		a += b;
 		b ^= a;//*/
 
 		/*
-		c = rotate(c, 7);//best shift pairs at 16 bits are (10,3), (7,5), (11,9) ; other possibles are (4,9), (5,13), (6,11), (6,13), (7,4), (9,3), (9,4), (9,5), (11,7), (12,6), (12,9), and (12,10)
+		c = std::rotl(c, 7);//best shift pairs at 16 bits are (10,3), (7,5), (11,9) ; other possibles are (4,9), (5,13), (6,11), (6,13), (7,4), (9,3), (9,4), (9,5), (11,7), (12,6), (12,9), and (12,10)
 		a += b + counter++;//but even with those shifts, quality is marginal
 		b ^= c;
 		c += a;
-		a = rotate(a, 12);*/
+		a = std::rotl(a, 12);*/
 
 
 
@@ -570,7 +572,7 @@ public:
 		/*constexpr int SHIFT = (OUTPUT_BITS == 64) ? 43 : ((OUTPUT_BITS == 32) ? 23 : ((OUTPUT_BITS == 16) ? 11 : -1));//43, 11, 9
 		a += b; b -= c;
 		c += a; a ^= counter++;
-		c = rotate(c, SHIFT);//*/
+		c = std::rotl(c, SHIFT);//*/
 		//w/ counter	32:29->24, 28->37?, 27->36		16:14->22, 13->23, 12->32, 11->37, 10->37, 9->30, 8->19, 7->30, 6->38, 5->38, 4->29, 3->19, 2->18
 		//w/o counter	32:29->  , 28->  , 27->			16:14->17, 13->19, 12->26, 11->30, 10->31, 9->31, 8->17, 7->31, 6->31, 5->31, 4->30, 3->19, 2->17
 
@@ -578,8 +580,8 @@ public:
 		/*  //
 		Word result = a + b;
 		b ^= a;
-		a = rotate(a, 55 % OUTPUT_BITS) ^ b ^ (b << (14 % OUTPUT_BITS));
-		b = rotate(b, 36 % OUTPUT_BITS);
+		a = std::rotl(a, 55 % OUTPUT_BITS) ^ b ^ (b << (14 % OUTPUT_BITS));
+		b = std::rotl(b, 36 % OUTPUT_BITS);
 		return result;//*/
 
 		//??? speed, 16 bit version failed @ ? GB (16 GB w/o counter), 32 bit @ ?
@@ -589,8 +591,8 @@ public:
 
 		//a += b; b -= c;
 		//c += a; a ^= counter++;
-		//b = rotate(b, _SHIFT1);//*/
-		//c = rotate(c, _SHIFT2);//*/
+		//b = std::rotl(b, _SHIFT1);//*/
+		//c = std::rotl(c, _SHIFT2);//*/
 		//w/ counter	32:29->24, 28->37?, 27->36		16:14->22, 13->23, 12->32, 11->37, 10->37, 9->30, 8->19, 7->30, 6->38, 5->38, 4->29, 3->19, 2->18
 		//w/o counter	32:29->  , 28->  , 27->			16:14->17, 13->19, 12->26, 11->30, 10->31, 9->31, 8->17, 7->31, 6->31, 5->31, 4->30, 3->19, 2->17
 
@@ -601,7 +603,7 @@ public:
 		constexpr int SH2 = (OUTPUT_BITS == 64) ? 3 : ((OUTPUT_BITS == 32) ? 3 : ((OUTPUT_BITS == 16) ? 3 : ((OUTPUT_BITS == 8) ? 2 : -1)));
 		a += b; b -= c;
 		c += a; //a ^= counter++;
-		c = rotate(c, SH1);//cb  with count: ?, 14, 9, ?  ; w/o count: 16, 8, 9, ?
+		c = std::rotl(c, SH1);//cb  with count: ?, 14, 9, ?  ; w/o count: 16, 8, 9, ?
 		b += (b << SH2);//ba*/
 		//						1	2	3	4	5	6	7	8	9	10	11	12	13	14	15	16	17	18	19	20	21	22	23	24	25	26	27	28	29	30	31	32
 		//		16 nocount				19	37	39	40	39	32	39	38	34	34	19			40,39,39,39,38,37,34
@@ -749,7 +751,7 @@ public:
 	static constexpr int OUTPUT_TYPE = PractRand::RNGs::OUTPUT_TYPES::NORMAL_1;
 	static constexpr int OUTPUT_BITS = sizeof(Word) * 8;
 	static constexpr int FLAGS = PractRand::RNGs::FLAG::NEEDS_GENERIC_SEEDING;
-	Word rotate(Word value, int bits) {return (value << bits) | (value >> (OUTPUT_BITS - bits));}
+	//Word rotate(Word value, int bits) {return (value << bits) | (value >> (OUTPUT_BITS - bits));}
 	Word lfsr(Word n, Word m) {return (n >> 1) ^ (-(n & 1) & m);}
 	Word _raw_native() {
 		uint32_t save = state_0 ^ (state_0 << 13);
@@ -775,7 +777,7 @@ public:
 		//Word old = a + b + counter++;//64 GB? on counter, 8 TB on b
 		//a = b ^ (b >> SHIFT2);//128 GB?
 		//b = c + (c << SHIFT3);//1 TB
-		//c = old + rotate(c,SHIFT1);//important!
+		//c = old + std::rotl(c,SHIFT1);//important!
 		//return old;
 		/*uint64_t rv;
 		asm (
@@ -928,7 +930,7 @@ public:
 			//fx = 0xff;
 			//offset = 0;
 		}
-		Word rotate(Word value, int bits) { return (value << bits) | (value >> (WORD_BITS - bits)); }
+		//Word rotate(Word value, int bits) { return (value << bits) | (value >> (WORD_BITS - bits)); }
 		void round() {
 			//64: 11, 16, 32, 13, 19, 32
 			//32: 5, 8, 16, 9, 11, 16
@@ -937,16 +939,16 @@ public:
 			// 2 3
 			v[0] += v[1];
 			v[2] += v[3];
-			v[1] = rotate(v[1], SH1);
-			v[3] = rotate(v[3], SH2);
+			v[1] = std::rotl(v[1], SH1);
+			v[3] = std::rotl(v[3], SH2);
 			v[1] ^= v[0];
 			v[3] ^= v[2];
 
-			v[0] = rotate(v[0], SH3);
+			v[0] = std::rotl(v[0], SH3);
 			v[2] += v[1];
 			v[0] += v[3];
-			v[1] = rotate(v[1], SH4);
-			v[3] = rotate(v[3], SH5);
+			v[1] = std::rotl(v[1], SH4);
+			v[3] = std::rotl(v[3], SH5);
 			v[1] ^= v[2];
 			v[3] ^= v[0];
 

@@ -16,6 +16,8 @@ Actually, I change this all the time to whatever I'm looking at the moment - I s
 
 */
 
+#include <bit>
+
 #if defined __GNUC__
 #include <x86intrin.h>
 #endif
@@ -27,10 +29,10 @@ public:
 	uint32_t a, b, c, d;
 
 	//and any helper methods you want, most of these aren't actually used by any particular algorithm:
-	static uint8_t rotate8(uint8_t v, int bits) { return (v << bits) | (v >> (8 - bits)); }
-	static uint16_t rotate16(uint16_t v, int bits) { return (v << bits) | (v >> (16 - bits)); }
-	static uint32_t rotate32(uint32_t v, int bits) { return (v << bits) | (v >> (32 - bits)); }
-	static uint64_t rotate64(uint64_t v, int bits) { return (v << bits) | (v >> (64 - bits)); }
+	//static uint8_t rotate8(uint8_t v, int bits) { return (v << bits) | (v >> (8 - bits)); }
+	//static uint16_t rotate16(uint16_t v, int bits) { return (v << bits) | (v >> (16 - bits)); }
+	//static uint32_t rotate32(uint32_t v, int bits) { return (v << bits) | (v >> (32 - bits)); }
+	//static uint64_t rotate64(uint64_t v, int bits) { return (v << bits) | (v >> (64 - bits)); }
 	static uint32_t rotate_right16(uint32_t v, int bits) { return (v >> bits) | (v << (16 - bits)); }
 	static uint32_t rotate_right32(uint32_t v, int bits) { return (v >> bits) | (v << (32 - bits)); }
 	static uint64_t rotate_right64(uint64_t v, int bits) { return (v >> bits) | (v << (64 - bits)); }
@@ -39,7 +41,7 @@ public:
 	static void ADC(uint32_t &destination, uint32_t source, uint32_t &carry) { uint64_t x = destination; x += source + carry; destination = x; carry = (x >> (8 * sizeof(destination))) & 1; }
 	static uint64_t byteswap64(uint64_t v) { return (uint64_t(uint8_t(v >> 0)) << 56) | (uint64_t(uint8_t(v >> 8)) << 48) | (uint64_t(uint8_t(v >> 16)) << 40) | (uint64_t(uint8_t(v >> 24)) << 32) | (uint64_t(uint8_t(v >> 32)) << 24) | (uint64_t(uint8_t(v >> 40)) << 16) | (uint64_t(uint8_t(v >> 48)) << 8) | (uint64_t(uint8_t(v >> 56)) << 0); }
 	static uint32_t byteswap32(uint32_t v) { return (uint32_t(uint8_t(v >> 0)) << 24) | (uint32_t(uint8_t(v >> 8)) << 16) | (uint32_t(uint8_t(v >> 16)) << 8) | (uint32_t(uint8_t(v >> 24)) << 0); }
-	static uint16_t byteswap16(uint16_t v) { return rotate16(v, 8); }
+	static uint16_t byteswap16(uint16_t v) { return std::rotl(v, 8); }
 	static uint16_t pseudo_bswap16(uint16_t v) { return (uint16_t((v >> 0) & 15) << 12) | (uint16_t((v >> 4) & 15) << 8) | (uint16_t((v >> 8) & 15) << 4) | (uint16_t((v >> 12) & 15) << 0); }
 	static uint8_t pseudo_bswap8(uint8_t v) { return (((v >> 0) & 3) << 6) | (((v >> 2) & 3) << 4) | (((v >> 4) & 3) << 2) | (((v >> 6) & 3) << 0); }
 	static uint8_t add_carry_u16(uint8_t carry_in, uint16_t input_value_A, uint16_t input_value_B, uint16_t *output_address) {
@@ -60,7 +62,7 @@ public:
 	uint32_t raw32() {
 		/*uint64_t next_mix = old_rot + old_output;
 		old_output = 0x9e3779b97f4a7c15ull * mix;
-		old_rot = rotate64(old_mix, 18);
+		old_rot = std::rotl(old_mix, 18);
 		old_mix = mix ^ weyl;
 		mix = next_mix;
 		weyl += 0x9e3779b97f4a7c15ull;
@@ -71,14 +73,14 @@ public:
 		c += d;
 		d ^= e * 9;
 		e += a;
-		a = rotate64(a, 12);
-		c = rotate64(c, 19);
+		a = std::rotl(a, 12);
+		c = std::rotl(c, 19);
 		return b;//*/
 		/*a += b;
 		b ^= c;
 		c += d;
 		d ^= a;
-		c = rotate64(c, 19);
+		c = std::rotl(c, 19);
 		return a;//*/
 
 		/*uint64_t tmp = a + c;
@@ -90,35 +92,35 @@ public:
 
 		/*uint64_t old = a + b;
 		a = b * 0x9e3779b97f4a7c15ull;//0x7f4a7c15;
-		b = rotate64(c, 27); // ~failed at 38 on sh32, 41+ on sh27
+		b = std::rotl(c, 27); // ~failed at 38 on sh32, 41+ on sh27
 		c = old;
 		return a;//*/
 
 		/*uint32_t old = a + c;
 		a = b * 0x7f4a7c15; //	0	1	2	3	4	5	6	7	8	9	10	11	12	13	14	15	16	17	18	19	20	21	22	23	24	25	26	27	28	29	30	31
-		b = rotate32(b, 31);//	11	16	18	24	26	28	31	37	37	37	37	36	37	36	37	36	34	37	36	36	36	38*	37	36	36	25	24	24	21	21	16	16
+		b = std::rotl(b, 31);//	11	16	18	24	26	28	31	37	37	37	37	36	37	36	37	36	34	37	36	36	36	38*	37	36	36	25	24	24	21	21	16	16
 		c++;
 		b ^= old;
 		return a;//*/
 
 		/*uint32_t old = a + b;
 		a = b * 0x7f4a7c15;		//	0	1	2	3	4	5	6	7	8	9	10	11	12	13	14	15	16	17	18	19	20	21	22	23	24	25	26	27	28	29	30	31
-		b = rotate32(old, 15);	//	10	16	16	21	21	21	21	28	35	35	36	37	37	37	37	>34
+		b = std::rotl(old, 15);	//	10	16	16	21	21	21	21	28	35	35	36	37	37	37	37	>34
 		return a;//*/
 
 		/*uint32_t old = a + b + c++;
 		a = b * 0x7f4a7c15;   //	0	1	2	3	4	5	6	7	8	9	10	11	12	13	14	15	16	17	18	19	20	21	22	23	24	25	26	27	28	29	30	31
-		b = rotate32(old, 8); //	13	16	16	21	21	21	21	29	>42		>42
+		b = std::rotl(old, 8); //	13	16	16	21	21	21	21	29	>42		>42
 		return a;//*/
 
 		/*uint32_t old = a + b;
 		a = b * 0x7f4a7c15;   //	0	1	2	3	4	5	6	7	8	9	10	11	12	13	14	15	16	17	18	19	20	21	22	23	24	25	26	27	28	29	30	31
-		b = rotate32(old, 11); //	11	16	16	21	21	21	21	28	34	35	37	36	36	37	37	36	35	36	37	36	36	37	35	34	33	25	22	20	20	20	19	18
+		b = std::rotl(old, 11); //	11	16	16	21	21	21	21	28	34	35	37	36	36	37	37	36	35	36	37	36	36	37	35	34	33	25	22	20	20	20	19	18
 		return a;//*/
 
 		/*uint32_t old = a + b;
 		a = b * 0x7f4a7c15 ^ c++;  //	0	1	2	3	4	5	6	7	8	9	10	11	12	13	14	15	16	17	18	19	20	21	22	23	24	25	26	27	28	29	30	31
-		b = rotate32(old, 8);      //	12	16	16	24	26	29	31	37	>45
+		b = std::rotl(old, 8);      //	12	16	16	24	26	29	31	37	>45
 		return a;//*/
 
 		uint64_t tmp = a * uint64_t(0x9e3779b97f4a7c15ull);
@@ -141,9 +143,9 @@ public:
 		return old2;//*/
 
 		/* // this does pretty well on tests for a 48 bit PRNG, failing DC9 at 2^40 bytes, passing everything else
-		a = rotate16(a, 5) ^ (b & c);
-		b = rotate16(b, 7) ^ c;
-		c = rotate16(c, 10) ^ (a + b);
+		a = std::rotl(a, 5) ^ (b & c);
+		b = std::rotl(b, 7) ^ c;
+		c = std::rotl(c, 10) ^ (a + b);
 		return b;//*/
 	}
 	//allow PractRand to be aware of your internal state
