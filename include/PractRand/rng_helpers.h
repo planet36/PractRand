@@ -28,10 +28,12 @@ namespace PractRand {
 		uint16_t reverse_bits16(uint16_t);
 		uint32_t reverse_bits32(uint32_t);
 		uint64_t reverse_bits64(uint64_t);
+#if 0 // std::countr_zero and std::countl_zero replaced these
 		unsigned long count_low_zeroes32(uint32_t);
 		unsigned long count_low_zeroes64(uint64_t);
 		unsigned long count_high_zeroes32(uint32_t);
 		unsigned long count_high_zeroes64(uint64_t);
+#endif
 		long ilog2_32(uint32_t);//returns -1 on zero
 		long ilog2_64(uint64_t);//returns -1 on zero
 	}

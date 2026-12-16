@@ -128,6 +128,7 @@ namespace PractRand {
 		}
 	}
 	namespace Internals {
+#if 0 // std::countr_zero and std::countl_zero replaced these
 		static const uint8_t count_low_zeroes_table[256] = {
 			//	0, 1, 2, 3, 4, 5, 6, 7, 8, 9,10,11,12,13,14,15,
 			8, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 0,//0
@@ -166,6 +167,7 @@ namespace PractRand {
 			0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,//14
 			0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,//15
 		};
+#endif
 		static const int8_t ilog2_table[256] = {
 			//	0, 1, 2, 3, 4, 5, 6, 7, 8, 9,10,11,12,13,14,15,
 			-1, 0, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3,//0
@@ -254,6 +256,7 @@ namespace PractRand {
 
 #if defined __GNUC__
 		//todo: add a version number requirement
+#if 0 // std::countr_zero and std::countl_zero replaced these
 		unsigned long count_low_zeroes32(uint32_t value) {
 			if (!value) return 32;
 			else return  __builtin_ctz(value);
@@ -270,6 +273,7 @@ namespace PractRand {
 			if (!value) return 64;
 			else return  __builtin_clzll(value);
 		}
+#endif
 		long ilog2_32(uint32_t value) {
 			if (!value) return -1;
 			return __builtin_clz(value) ^ 31;
@@ -280,6 +284,7 @@ namespace PractRand {
 		}
 #else //generic / software path
 		//todo: add gcc/clang path
+#if 0 // std::countr_zero and std::countl_zero replaced these
 		unsigned long count_high_zeroes32(uint32_t value) {
 			uint8_t count = 0;
 			if (!(value >> 16)) { count += 16; value <<= 16; }
@@ -319,6 +324,7 @@ namespace PractRand {
 			value >>= 8;
 			return count_low_zeroes_table[value & 255] + 56;
 		}
+#endif
 
 		long ilog2_32(uint32_t value) {
 			if (!value) return -1;

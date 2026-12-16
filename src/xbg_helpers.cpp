@@ -1,3 +1,4 @@
+#include <bit>
 #include <string>
 //#include <ostream>
 //#include <sstream>
@@ -225,7 +226,7 @@ namespace PractRand {
 						}
 						else {
 							bit = 1ull << 63;
-							bit >>= PractRand::Internals::count_high_zeroes64(p);
+							bit >>= std::countl_zero(p);
 						}
 						while (true) {
 							// if (bit & exponent) t *= base;
@@ -309,7 +310,7 @@ namespace PractRand {
 						}
 						else {
 							bit = 1ull << 63;
-							bit >>= PractRand::Internals::count_high_zeroes64(p);
+							bit >>= std::countl_zero(p);
 						}
 						while (true) {
 							// if (bit & exponent) t *= base;
@@ -393,7 +394,7 @@ namespace PractRand {
 						}
 						else {
 							bit = 1ull << 63;
-							bit >>= PractRand::Internals::count_high_zeroes64(p);
+							bit >>= std::countl_zero(p);
 						}
 						while (true) {
 							// if (bit & exponent) t *= base;

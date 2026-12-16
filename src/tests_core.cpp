@@ -3057,11 +3057,13 @@ void PractRand::Tests::BCFN::test_blocks(TestBlock *data, int numblocks) {
 PractRand::Tests::FPF::FPF(int stride_bits_L2_ , int sig_bits_ , int exp_bits_ ) : stride_bits_L2(stride_bits_L2_), sig_bits(sig_bits_), exp_bits(exp_bits_) {
 	if (sig_bits > MAX_SIG_BITS) issue_error();
 	if (exp_bits > 6) issue_error();
+#if 0
 	for (int i = 0; i <= 32; i++) {
 		uint32_t x = i, y = 1LL << i;
 		if (x >= 32) { x = 32; y = 0; }
 		if (count_low_zeroes32(y) != x) issue_error("count_low_zeroes32 behaving incorrectly");
 	}
+#endif
 }
 void PractRand::Tests::FPF::init( RNGs::vRNG *known_good ) {
 	unsigned long max_exp = (1 << exp_bits) - 1;
@@ -3209,7 +3211,7 @@ void PractRand::Tests::FPF::test_blocks(TestBlock *data, int numblocks) {
 			long max = numblocks * (TestBlock::SIZE / 4);
 			for (long i = 0; i < max; i += stride32) {
 				uint32_t cur = data->as32[i];
-				unsigned long e = count_low_zeroes32(cur);
+				unsigned long e = std::countr_zero(cur);
 				if (e < max_exp) {
 					unsigned long sig = (cur >> (e+1)) & max_sig;
 					unsigned long index = (e << sig_bits) + sig;
@@ -3246,7 +3248,7 @@ void PractRand::Tests::FPF::test_blocks(TestBlock *data, int numblocks) {
 						cur = (cur << 1) | (word & 1);
 						word >>= 1;
 					}
-					unsigned long e = count_low_zeroes32(cur);
+					unsigned long e = std::countr_zero(cur);
 					unsigned long sig;
 					if (e >= max_exp) {
 						e = max_exp;
@@ -3268,7 +3270,7 @@ void PractRand::Tests::FPF::test_blocks(TestBlock *data, int numblocks) {
 			const unsigned long inv_sig_bits = 32 - sig_bits;
 			for (long i = blocks_tested ? -1 : 0; i < max; i += stride32) {
 				uint32_t cur = data->as32[i];
-				unsigned long e = count_low_zeroes32(cur);
+				unsigned long e = std::countr_zero(cur);
 				if (e < inv_sig_bits) {
 					unsigned long sig = (cur >> (e+1)) & max_sig;
 					unsigned long index = (e << sig_bits) + sig;
@@ -3276,7 +3278,7 @@ void PractRand::Tests::FPF::test_blocks(TestBlock *data, int numblocks) {
 				}
 				else {
 					uint64_t cur2 = cur | (uint64_t(data->as32[i+1]) << 32);
-					if (e == 32) e += count_low_zeroes32(data->as32[i+1]);
+					if (e == 32) e += std::countr_zero(data->as32[i+1]);
 					unsigned long sig;
 					if (e < max_exp) {
 						sig = uint32_t(cur2 >> (e+1)) & max_sig;
@@ -3315,14 +3317,14 @@ void PractRand::Tests::FPF::test_blocks(TestBlock *data, int numblocks) {
 					cur >>= STRIDE_BITS;
 					cur |= word << (32 - STRIDE_BITS);
 					word >>= stride_bits;//
-					e = count_low_zeroes32(cur);
+					e = std::countr_zero(cur);
 					if (e < inv_sig_bits) {
 						sig = (cur >> (e+1)) & max_sig;
 						counts.increment((e << sig_bits) + sig);
 					}
 					else {
 						uint64_t cur2 = cur | (uint64_t(word) << 32) | (uint64_t(data->as32[i+1]) << (64 - STRIDE_BITS));
-						if (e == 32) e += count_low_zeroes32(uint32_t(cur2 >> 32));
+						if (e == 32) e += std::countr_zero(uint32_t(cur2 >> 32));
 						if (e < max_exp) {
 							sig = uint32_t(cur2 >> (e+1)) & max_sig;
 						}
@@ -3335,7 +3337,7 @@ void PractRand::Tests::FPF::test_blocks(TestBlock *data, int numblocks) {
 
 					cur >>= STRIDE_BITS;
 					cur |= word << (32 - STRIDE_BITS);
-					e = count_low_zeroes32(cur);
+					e = std::countr_zero(cur);
 					if (e < inv_sig_bits) {
 						sig = (cur >> (e+1)) & max_sig;
 						counts.increment((e << sig_bits) + sig);
@@ -3343,7 +3345,7 @@ void PractRand::Tests::FPF::test_blocks(TestBlock *data, int numblocks) {
 					else {
 						word >>= stride_bits;//
 						uint64_t cur2 = cur | (uint64_t(word) << 32) | (uint64_t(data->as32[i+1]) << (64 - 2*STRIDE_BITS));
-						if (e == 32) e += count_low_zeroes32(uint32_t(cur2 >> 32));
+						if (e == 32) e += std::countr_zero(uint32_t(cur2 >> 32));
 						if (e < max_exp) {
 							sig = uint32_t(cur2 >> (e+1)) & max_sig;
 						}
@@ -3363,14 +3365,14 @@ void PractRand::Tests::FPF::test_blocks(TestBlock *data, int numblocks) {
 						cur >>= STRIDE_BITS;
 						cur |= word << (32 - STRIDE_BITS);
 						word >>= stride_bits;//
-						unsigned long e = count_low_zeroes32(cur);
+						unsigned long e = std::countr_zero(cur);
 						unsigned long sig;
 						if (e < inv_sig_bits) {
 							sig = (cur >> (e+1)) & max_sig;
 						}
 						else {
 							uint64_t cur2 = cur | (uint64_t(word) << 32) | (uint64_t(data->as32[i+1]) << (64 - (sub_word+1) * STRIDE_BITS));//
-							if (e == 32) e += count_low_zeroes32(uint32_t(cur2 >> 32));
+							if (e == 32) e += std::countr_zero(uint32_t(cur2 >> 32));
 							if (e < max_exp) {
 								sig = uint32_t(cur2 >> (e+1)) & max_sig;
 							}
@@ -3392,14 +3394,14 @@ void PractRand::Tests::FPF::test_blocks(TestBlock *data, int numblocks) {
 						cur >>= STRIDE_BITS;
 						cur |= word << (32 - STRIDE_BITS);
 						word >>= stride_bits;//
-						unsigned long e = count_low_zeroes32(cur);
+						unsigned long e = std::countr_zero(cur);
 						unsigned long sig;
 						if (e < inv_sig_bits) {
 							sig = (cur >> (e+1)) & max_sig;
 						}
 						else {
 							uint64_t cur2 = cur | (uint64_t(word) << 32) | (uint64_t(data->as32[i+1]) << (64 - (sub_word+1) * STRIDE_BITS));//
-							if (e == 32) e += count_low_zeroes32(uint32_t(cur2 >> 32));
+							if (e == 32) e += std::countr_zero(uint32_t(cur2 >> 32));
 							if (e < max_exp) {
 								sig = uint32_t(cur2 >> (e+1)) & max_sig;
 							}
@@ -3421,7 +3423,7 @@ void PractRand::Tests::FPF::test_blocks(TestBlock *data, int numblocks) {
 						cur >>= stride_bits;
 						cur |= word << (32 - stride_bits);
 						word >>= stride_bits;//
-						unsigned long e = count_low_zeroes32(cur);
+						unsigned long e = std::countr_zero(cur);
 						unsigned long sig;
 						if (e < inv_sig_bits) {
 							sig = (cur >> (e+1)) & max_sig;
@@ -3429,7 +3431,7 @@ void PractRand::Tests::FPF::test_blocks(TestBlock *data, int numblocks) {
 						else {
 							//uint64_t cur2 = cur | (uint64_t(reverse_bits32(data->as32[i+1])) << 32);
 							uint64_t cur2 = cur | (uint64_t(word) << 32) | (uint64_t(data->as32[i+1]) << (64 - (sub_word+1) * stride_bits));//
-							if (e == 32) e += count_low_zeroes32(uint32_t(cur2 >> 32));
+							if (e == 32) e += std::countr_zero(uint32_t(cur2 >> 32));
 							if (e < max_exp) {
 								sig = uint32_t(cur2 >> (e+1)) & max_sig;
 							}
@@ -4496,7 +4498,7 @@ void PractRand::Tests::BirthdaySystematic2::update_partial_buffer_results() {
 	}
 
 	//std::sort(buffer2, buffer2 + (num_buffered-1));
-	BirthdayHelpers::histogram_in_place_sort64(buffer2, num_buffered - 1, count_high_zeroes64(deltas_ored));
+	BirthdayHelpers::histogram_in_place_sort64(buffer2, num_buffered - 1, std::countl_zero(deltas_ored));
 	// now it's all proper sorted deltas of sorted values
 	uint64_t dups = 0;
 	for (long i = 2; i < num_buffered; i++) if (buffer2[i - 2] == buffer2[i - 1]) {
@@ -4575,7 +4577,7 @@ void PractRand::Tests::BirthdaySystematic2::flush_buffer() {
 	}
 	//then we sort the deltas
 	//std::sort(&buffer[0], &buffer[BUFFER_SIZE-1]);
-	BirthdayHelpers::histogram_in_place_sort64(buffer, buffer_size - 1, count_high_zeroes64(largest_delta));
+	BirthdayHelpers::histogram_in_place_sort64(buffer, buffer_size - 1, std::countl_zero(largest_delta));
 	//then we can check for duplicates
 	uint64_t dups = 0;
 	for (long i = 0; i < buffer_size - 2; i++) if (buffer[i] == buffer[i + 1]) {

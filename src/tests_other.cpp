@@ -997,7 +997,7 @@ void PractRand::Tests::LimitedBigGapPrototype::test_blocks(TestBlock *data, int 
 		uint64_t gap_distance = full_position - prev_pos;
 		long distance_bucket = distance_to_bucket(gap_distance);
 		uint64_t mismatch = prev_value ^ trimmed_value;
-		long match_bits = count_low_zeroes64(mismatch);
+		long match_bits = std::countr_zero(mismatch);
 		long match_level = match_bits >> CHECK_COUNT_SHIFT;
 		if (match_level > MAX_MATCH_LEVEL) match_level = MAX_MATCH_LEVEL;
 		long full_bucket = distance_bucket << MATCH_LEVELS_L2;
@@ -2598,7 +2598,7 @@ void PractRand::Tests::FPMulti::test_blocks(TestBlock *data, int numblocks) {
 	if (autofail) return;
 	for (unsigned long i = 0; i < end; i++) {
 		uint64_t raw = data[0].as64[i];
-		unsigned long e = count_low_zeroes64(raw);
+		unsigned long e = std::countr_zero(raw);
 		unsigned long sig;
 		if (e < MAX_EXP) {
 			sig = (raw >> (e + 1)) & ((1 << BASE_SIG_BITS) - 1);
@@ -2622,13 +2622,13 @@ void PractRand::Tests::FPMulti::test_blocks(TestBlock *data, int numblocks) {
 		for (long i = blocks_tested ? -1 : 0; i < max; i += stride32) {
 			uint32_t cur = data->as32[i];
 			if (cur & skip_mask) continue;
-			unsigned long e = count_low_zeroes32(cur);
+			unsigned long e = std::countr_zero(cur);
 			unsigned long sig;
 			if (e < 32 - BASE_SIG_BITS) process(platter[e], cur >> (e + 1),  i);
 			else {
 				//uint64_t cur2 = cur | (uint64_t(reverse_bits32(data->as32[i + 1])) << 32);
 				uint64_t cur2 = cur | (uint64_t(data->as32[i + 1]) << 32);
-				if (e == 32) e += count_low_zeroes32(uint32_t(cur2 >> 32));
+				if (e == 32) e += std::countr_zero(uint32_t(cur2 >> 32));
 				if (e < MAX_EXP) process(platter[e], uint32_t(cur2 >> (e + 1)), i);
 				else process(platter[MAX_EXP], cur2 >> MAX_EXP, i);
 			}
@@ -2651,8 +2651,8 @@ void PractRand::Tests::FPMulti::test_blocks(TestBlock *data, int numblocks) {
 			next = data->as32[1];
 			start = 1;
 			//...so we have a special case just for the first possible sample (unoptimized)
-			unsigned long e = count_low_zeroes32(cur);
-			if (e == 32) e += count_low_zeroes32(next);
+			unsigned long e = std::countr_zero(cur);
+			if (e == 32) e += std::countr_zero(next);
 			if (e < MAX_EXP) process(platter[e], uint32_t(data->as64[0] >> (e + 1)), 1);
 			else process(platter[MAX_EXP], uint32_t(data->as64[0] >> MAX_EXP), 1);
 		}
@@ -2669,11 +2669,11 @@ void PractRand::Tests::FPMulti::test_blocks(TestBlock *data, int numblocks) {
 				word >>= STRIDE_BITS;// it's easier to keep cur and word up to date as the window slides, but next rarely gets used
 				if (!(cur & skip_mask)) {
 					uint32_t n = (i << 1) + 0;
-					e = count_low_zeroes32(cur);
+					e = std::countr_zero(cur);
 					if (e < 32 - BASE_SIG_BITS) process(platter[e], cur >> (e + 1), n);
 					else {
 						uint64_t cur2 = cur | (uint64_t(word) << 32) | (uint64_t(next) << (64 - STRIDE_BITS));
-						if (e == 32) e += count_low_zeroes32(uint32_t(cur2 >> 32));
+						if (e == 32) e += std::countr_zero(uint32_t(cur2 >> 32));
 						if (e < MAX_EXP) process(platter[e], uint32_t(cur2 >> (e + 1)), n);
 						else process(platter[MAX_EXP], cur2 >> MAX_EXP, n);
 					}
@@ -2685,12 +2685,12 @@ void PractRand::Tests::FPMulti::test_blocks(TestBlock *data, int numblocks) {
 				if (!(cur & skip_mask)) {
 					uint32_t n = (i << 1) + 1;
 					cur |= next << (32 - STRIDE_BITS);
-					e = count_low_zeroes32(cur);
+					e = std::countr_zero(cur);
 					if (e < 32 - BASE_SIG_BITS) process(platter[e], cur >> (e + 1), n);
 					else {
 						//uint64_t cur2 = cur | (uint64_t(word) << 32) | (uint64_t(next) << (64 - STRIDE_BITS * 2)); // word is now zero, ignore it
 						uint64_t cur2 = cur | (uint64_t(next) << (64 - STRIDE_BITS * 2));
-						if (e == 32) e += count_low_zeroes32(uint32_t(cur2 >> 32));
+						if (e == 32) e += std::countr_zero(uint32_t(cur2 >> 32));
 						if (e < MAX_EXP) process(platter[e], uint32_t(cur2 >> (e + 1)), n);
 						else process(platter[MAX_EXP], cur2 >> MAX_EXP, n);
 					}
@@ -2707,12 +2707,12 @@ void PractRand::Tests::FPMulti::test_blocks(TestBlock *data, int numblocks) {
 					cur >>= STRIDE_BITS;
 					cur |= word << (32 - STRIDE_BITS);
 					word >>= STRIDE_BITS;//
-					unsigned long e = count_low_zeroes32(cur);
+					unsigned long e = std::countr_zero(cur);
 					unsigned long sig;
 					if (e < 32 - BASE_SIG_BITS) platter[e].process(cur >> (e + 1));
 					else {
 						uint64_t cur2 = cur | (uint64_t(word) << 32) | (uint64_t(data->as32[i + 1]) << (64 - (sub_word + 1) * STRIDE_BITS));//
-						if (e == 32) e += count_low_zeroes32(uint32_t(cur2 >> 32));
+						if (e == 32) e += std::countr_zero(uint32_t(cur2 >> 32));
 						if (e < MAX_EXP) platter[e].process(uint32_t(cur2 >> (e + 1)));
 						else platter[MAX_EXP].process(cur2 >> MAX_EXP);
 					}
@@ -2727,12 +2727,12 @@ void PractRand::Tests::FPMulti::test_blocks(TestBlock *data, int numblocks) {
 					cur >>= STRIDE_BITS;
 					cur |= word << (32 - STRIDE_BITS);
 					word >>= STRIDE_BITS;//
-					unsigned long e = count_low_zeroes32(cur);
+					unsigned long e = std::countr_zero(cur);
 					unsigned long sig;
 					if (e < 32 - BASE_SIG_BITS) platter[e].process(cur >> (e + 1));
 					else {
 						uint64_t cur2 = cur | (uint64_t(word) << 32) | (uint64_t(data->as32[i + 1]) << (64 - (sub_word + 1) * STRIDE_BITS));//
-						if (e == 32) e += count_low_zeroes32(uint32_t(cur2 >> 32));
+						if (e == 32) e += std::countr_zero(uint32_t(cur2 >> 32));
 						if (e < MAX_EXP) platter[e].process(uint32_t(cur2 >> (e + 1)));
 						else platter[MAX_EXP].process(cur2 >> MAX_EXP);
 					}
