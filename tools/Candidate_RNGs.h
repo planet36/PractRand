@@ -100,9 +100,9 @@ public:\
 	polymorphic_ ## rng ## bits (PractRand::SEED_AUTO_TYPE) {autoseed();}\
 	polymorphic_ ## rng ## bits (uint64_t seed_value) {seed(seed_value);}\
 	ImplementationType implementation;\
-	uint ## bits ## _t raw ## bits () {return implementation.raw ## bits ();}\
-	void walk_state(StateWalkingObject *walker) {implementation.walk_state(walker);}\
-	std::string get_name() const {return std::string(#rng) + #bits ;}\
+	uint ## bits ## _t raw ## bits () override {return implementation.raw ## bits ();}\
+	void walk_state(StateWalkingObject *walker) override {implementation.walk_state(walker);}\
+	std::string get_name() const override {return std::string(#rng) + #bits ;}\
 };
 #define SEEDED_POLYMORPHIC_CANDIDATE(rng, bits) \
 class polymorphic_ ## rng ## bits : public PractRand::RNGs::vRNG ## bits {\
@@ -115,9 +115,9 @@ public:\
 	polymorphic_ ## rng ## bits (PractRand::SEED_AUTO_TYPE) {autoseed();}\
 	polymorphic_ ## rng ## bits (uint64_t seed_value) {implementation.seed(seed_value);}\
 	void seed(uint64_t seed_value) {implementation.seed(seed_value);}\
-	uint ## bits ## _t raw ## bits () {return implementation.raw ## bits ();}\
-	void walk_state(StateWalkingObject *walker) {implementation.walk_state(walker);}\
-	std::string get_name() const {return std::string(#rng) + #bits ;}\
+	uint ## bits ## _t raw ## bits () override {return implementation.raw ## bits ();}\
+	void walk_state(StateWalkingObject *walker) override {implementation.walk_state(walker);}\
+	std::string get_name() const override {return std::string(#rng) + #bits ;}\
 };
 
 template<typename Word, int LAG1, int LAG2, int SHIFT1, int SHIFT2, int SHIFT3>

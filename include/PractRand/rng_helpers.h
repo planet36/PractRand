@@ -252,14 +252,14 @@ namespace PractRand {
 		RNG (vRNG *seeder) {seed(seeder);}\
 		RNG (SEED_AUTO_TYPE ) {autoseed();}\
 		RNG (SEED_NONE_TYPE ) {}\
-		uint8_t  raw8 ();\
-		uint16_t raw16();\
-		uint32_t raw32();\
-		uint64_t raw64();\
+		uint8_t  raw8 () override;\
+		uint16_t raw16() override;\
+		uint32_t raw32() override;\
+		uint64_t raw64() override;\
 		using vRNG::seed;\
-		uint64_t get_flags() const;\
-		std::string get_name() const;\
-		void walk_state(StateWalkingObject *walker);
+		uint64_t get_flags() const override;\
+		std::string get_name() const override;\
+		void walk_state(StateWalkingObject *walker) override;
 
 #if defined PRACTRAND_NO_LIGHT_WEIGHT_RNGS
 #define PRACTRAND__LIGHT_WEIGHT_RNG(RNG)
