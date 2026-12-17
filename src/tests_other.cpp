@@ -4025,33 +4025,33 @@ void PractRand::Tests::BirthdayAlt::_lookup_constants(int table_size_L2,long dou
 	static const PerSizeEmpiricalData table[32] = {
 		// haven't found a good formula for these values yet, but the number of possible cases is limited and we can tolerate minor errors
 		// and the units are in an ugly format, will try to fix that shortly
-		{ 0, 0, 0 }, { 0, 0, 0 }, { 0, 0, 0 }, { 0, 0, 0 }, { 0, 0, 0 }, { 0, 0, 0 },//0-5
-		{ 0.004760612, 0.0102824, 1ull << 26 },//6
-		{ 0.005065438, 0.0103139, 1ull << 26 },//7
-		{ 0.005284246, 0.0104208, 1ull << 24 },//8
-		{ 0.005454068, 0.0105728, 1ull << 24 },//9
-		{ 0.005596846, 0.0107491, 1ull << 26 },//10
-		{ 0.005726084, 0.0109407, 1ull << 26 },//11
-		{ 0.005849366, 0.0111451, 1ull << 26 },//12
-		{ 0.005971410, 0.0113600, 1ull << 26 },//13
-		{ 0.006094866, 0.0115875, 1ull << 26 },//14
-		{ 0.006221473, 0.0118215, 1ull << 24 },//15
-		{ 0.006352280, 0.0120681, 1ull << 24 },//16
-		{ 0.00648806,  0.012326, 1ull << 20 },//17
-		{ 0.00662950,  0.012593, 1ull << 20 },//18
-		{ 0.00677697,  0.012870, 1ull << 20 },//19
-		{ 0.00693114,  0.013128, 1ull << 17 },//20
-		{ 0.00709237,  0.013502, 1ull << 17 },//21
-		{ 0.007261390, 0.0137676, 1ull << 19 },//22
-		{ 0.00743840,  0.01419, 1ull << 14 },//23
-		{ 0.00762432,  0.01453, 1ull << 14 },//24
-		{ 0.007819814, 0.0148607, 1ull << 18 },//25
-		{ 0.00802560,  0.01510, 1ull << 12 },//26
-		{ 0.00824261,  0.01566, 1ull << 12 },//27
-		{ 0.00847146,  0.01613, 1ull << 10 },//28
-		{ 0.00871354,  0.01682, 1ull << 10 },//29
-		{ 0, 0, 0 },//30
-		{ 0, 0, 0 },//31
+		{ .mean=0, .dev=0, .samples=0 }, { .mean=0, .dev=0, .samples=0 }, { .mean=0, .dev=0, .samples=0 }, { .mean=0, .dev=0, .samples=0 }, { .mean=0, .dev=0, .samples=0 }, { .mean=0, .dev=0, .samples=0 },//0-5
+		{ .mean=0.004760612, .dev=0.0102824, .samples=1ull << 26 },//6
+		{ .mean=0.005065438, .dev=0.0103139, .samples=1ull << 26 },//7
+		{ .mean=0.005284246, .dev=0.0104208, .samples=1ull << 24 },//8
+		{ .mean=0.005454068, .dev=0.0105728, .samples=1ull << 24 },//9
+		{ .mean=0.005596846, .dev=0.0107491, .samples=1ull << 26 },//10
+		{ .mean=0.005726084, .dev=0.0109407, .samples=1ull << 26 },//11
+		{ .mean=0.005849366, .dev=0.0111451, .samples=1ull << 26 },//12
+		{ .mean=0.005971410, .dev=0.0113600, .samples=1ull << 26 },//13
+		{ .mean=0.006094866, .dev=0.0115875, .samples=1ull << 26 },//14
+		{ .mean=0.006221473, .dev=0.0118215, .samples=1ull << 24 },//15
+		{ .mean=0.006352280, .dev=0.0120681, .samples=1ull << 24 },//16
+		{ .mean=0.00648806,  .dev=0.012326, .samples=1ull << 20 },//17
+		{ .mean=0.00662950,  .dev=0.012593, .samples=1ull << 20 },//18
+		{ .mean=0.00677697,  .dev=0.012870, .samples=1ull << 20 },//19
+		{ .mean=0.00693114,  .dev=0.013128, .samples=1ull << 17 },//20
+		{ .mean=0.00709237,  .dev=0.013502, .samples=1ull << 17 },//21
+		{ .mean=0.007261390, .dev=0.0137676, .samples=1ull << 19 },//22
+		{ .mean=0.00743840,  .dev=0.01419, .samples=1ull << 14 },//23
+		{ .mean=0.00762432,  .dev=0.01453, .samples=1ull << 14 },//24
+		{ .mean=0.007819814, .dev=0.0148607, .samples=1ull << 18 },//25
+		{ .mean=0.00802560,  .dev=0.01510, .samples=1ull << 12 },//26
+		{ .mean=0.00824261,  .dev=0.01566, .samples=1ull << 12 },//27
+		{ .mean=0.00847146,  .dev=0.01613, .samples=1ull << 10 },//28
+		{ .mean=0.00871354,  .dev=0.01682, .samples=1ull << 10 },//29
+		{ .mean=0, .dev=0, .samples=0 },//30
+		{ .mean=0, .dev=0, .samples=0 },//31
 	};
 	long double offset, dev, samples;
 	if (_offset) {
