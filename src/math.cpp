@@ -805,11 +805,17 @@ namespace PractRand {
 			return -(l + 0);
 		}
 		double math_normaldist_to_pvalue(double norm) {
+			if (norm > 0) return 1 - math_normaldist_to_pvalue(-norm);
+			double r = std::erfc(norm * -0.7071067811865475244);
+			return r * 0.5;
+
 			/*double r;
 			r = math_erf(norm * sqrt(0.5));
 			r *= 0.5;
 			r += 0.5;
 			return r;*/
+
+#if 0
 			double upper_p = NAN, lower_p = NAN;
 			if (norm >= 0) {
 				upper_p = 1;
@@ -826,6 +832,7 @@ namespace PractRand {
 				else lower_p = midp;
 			}
 			return (upper_p + lower_p) / 2;
+#endif
 		}
 		double math_normaldist_pdf( double normal ) {
 			static double scale = 1 / sqrt(std::numbers::pi * 2);
