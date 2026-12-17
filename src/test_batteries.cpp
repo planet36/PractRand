@@ -37,20 +37,32 @@ namespace PractRand::Tests::Batteries {
 				}
 			}
 			ListOfTests get_core_tests() {
+				Tests::TestBaseclass* minor_tests = new Tests::Transforms::multiplex("", Tests::ListOfTests(
+					new Tests::BirthdaySystematic2(4, 24),  //  ? - targetted at LCG-ish PRNGs, but also catches LFSRs and a fair variety of other PRNGs
+					new Tests::BRank(12),	//                  0.5 s/GB in isolation, +0.3 seconds in combined runs - targetted at LFSRs, but ends up catching a surprising amount of other PRNGs for how specialized it is
+					new Tests::mod3n(5),	//                  0.6 s/GB in isolation, +0.1 seconds in combined runs - the major tests rely upon hamming weights a lot, this catches PRNGs that ought to be vulnerable to those tests but manage to keep their patterns hidden when just looking at hamming weights
+					new Tests::TripleMirrorFreqN(2),	//	    0.4 s/GB in isolation, +0.1 seconds in combined runs - mostly this catches LCGs
+					nullptr
+				));//minor tests kept seperate for multithreading purposes - eventually I want one thread for each of the major tests, all minor tests sharing one thread, all low-bit tests sharing a thread, and a final thread running the PRNG and test manager, for about seven total threads
 				return Tests::ListOfTests(
 					//major tests - we spend a lot of time on them, and they catch a lot of stuff
-					new Tests::BCFN(2, 13, 1), //        1.6 s/GB in isolation, +1.4 seconds in combined test runs
-					new Tests::DistC6(9, 0, 1, 0, 0), //    1.8 s/GB in isolation, +1.5 seconds in combined test runs
-					new Tests::Gap16(),//                   2.4 s/GB in isolation, +2.1 seconds in combined test runs
-					new Tests::FPF(4, 14, 6), //            1.8 s/GB in isolation, +1.5 seconds in combined test runs
+					new Tests::BCFN(2, 13, 1),	//          1.5 s/GB in isolation, +1.4 seconds in combined test runs
+					new Tests::DistC6(9, 0, 1, 0, 0),	//      1.7 s/GB in isolation, +1.5 seconds in combined test runs
+					new Tests::Gap16(),	//						2.4 s/GB in isolation, +2.1 seconds in combined test runs
+					new Tests::FPF(4, 14, 6),	//              1.7 s/GB in isolation, +1.5 seconds in combined test runs
 
-					//minor tests - carefully arranged to use very little resources, and catch a few categories that slip by the major tests
-					new Tests::BirthdaySystematic2(4, 24),  //  ? - targetted at LCG-ish PRNGs, but also catches LFSRs and a fair variety of other PRNGs
-					new Tests::BRank(12), //                0.7 s/GB in isolation, +0.3 seconds in combined test runs - binary matrix rank ends up catching a surprising amount of PRNGs for how specialized it is
-					new Tests::mod3n(5),  //                0.5 s/GB in isolation, +0.1 seconds in combined runs - the major tests rely upon hamming weights a lot, this catches PRNGs that ought to be vulnerable to those tests but manage to keep their patterns hidden when just looking at hamming weights
-					new Tests::TripleMirrorFreqN(2),	//	about +0.1 s/GB in combined test runs - mostly this catches LCGs
+					//minor tests - carefully arranged to use very little resources, and catch a few narrow but important categories that can slip by the major tests
+					minor_tests,
 
 					//experimentals - just for testing, disable for releases
+					//new Tests::SimpleClassifyWord(),	//      ???
+					//new Tests::BirthdaySystematic2(0, 24),  //  ?
+					//new Tests::NearSeq3(), //				    3.8 s/GB in isolation, +2.9 seconds in combined test runs
+					//new Tests::GapUniversal1(),
+					//new Tests::GapUniversal2(),
+					//new Tests::GapUniversal3(),
+					//new Tests::Gap2() ,	//                  faster than Gap16, but not by a ton
+					//new Tests::NearSeq2()  ,	//              1.0 s/GB in isolation, +0.8 seconds in combined test runs
 					//new Tests::Birthday32(),
 					//new Tests::Birthday64(),
 					//new Tests::BirthdayLambda1(26),
@@ -58,7 +70,14 @@ namespace PractRand::Tests::Batteries {
 					//new Tests::FPMulti(),			//	1.3 s/GB
 					//new Tests::BCFN_MT(1, 11),  //
 					//new Tests::TripleFreq(8, 1),  //	2.5 s/GB in isolation, +1.4 seconds in combined test runs
-					//new Tests::LPerm16(32),//			?? s/GB
+					//new Tests::LPerm16(64, 0, 1),//			?? s/GB
+					//new Tests::LPerm16(32, 0, 1),//			?? s/GB
+					//new Tests::LPerm16(16),//			?? s/GB			note: 16 bit version produces false positives, but only on tests longer than 1 terabyte
+					//new Tests::LPerm16(8),//			?? s/GB			note: 8 bit version produces false positives
+					//new Tests::LPerm16A(64, 0, 1),//			?? s/GB
+					//new Tests::LPerm16A(32, 0, 1),//			?? s/GB
+					//new Tests::LPerm16A(16),//			?? s/GB		note: 16 bit version produces false positives on tests longer than 1 terabyte
+					//new Tests::LPerm16A(8),//			?? s/GB			note: 8 bit version produces false positives
 					//new Tests::DistFreq4(1),  //		?? s/GB
 					//new Tests::QuadFreq(8,1),  //		?? s/GB
 					//new Tests::NearSeq(),  //			?? s/GB
