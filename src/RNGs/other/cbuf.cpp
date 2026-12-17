@@ -1,5 +1,5 @@
 #include "PractRand/RNGs/mt19937.h"
-#include "PractRand/RNGs/other/fibonacci.h"
+#include "PractRand/RNGs/other/cbuf.h"
 #include "PractRand/rng_basics.h"
 #include "PractRand/rng_helpers.h"
 

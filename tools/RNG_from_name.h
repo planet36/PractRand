@@ -1,7 +1,7 @@
 #pragma once
 
 #include "PractRand/RNGs/all.h"
-#include "PractRand/RNGs/other/fibonacci.h"
+#include "PractRand/RNGs/other/cbuf.h"
 #include "PractRand/RNGs/other/indirection.h"
 #include "PractRand/RNGs/other/lcgish.h"
 #include "PractRand/RNGs/other/oddball.h"
@@ -630,7 +630,7 @@ namespace RNG_Factories {
 		REGISTER_RNG_0(mulcr32)
 		REGISTER_RNG_0(mulcr64)
 
-		// include/PractRand/RNGs/other/fibonacci.h
+		// include/PractRand/RNGs/other/cbuf.h
 		RNG_Factories::RNG_factory_index["bigbadlcg"] = bigbadlcg_factory;
 		RNG_Factories::RNG_factory_index["bblcg"] = bigbadlcg_factory;
 		REGISTER_RNG_0(lfsr_medium)

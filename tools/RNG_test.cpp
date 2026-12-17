@@ -10,7 +10,7 @@
 #include "PractRand/RNGs/all.h"
 
 //specific algorithms: non-recommended RNGs
-#include "PractRand/RNGs/other/fibonacci.h"
+#include "PractRand/RNGs/other/cbuf.h"
 #include "PractRand/RNGs/other/indirection.h"
 #include "PractRand/RNGs/other/lcgish.h"
 #include "PractRand/RNGs/other/oddball.h"

@@ -8,7 +8,7 @@
 //specific RNG algorithms, to produce (pseudo-)random numbers
 #include "PractRand/RNGs/all.h"
 
-#include "PractRand/RNGs/other/fibonacci.h"
+#include "PractRand/RNGs/other/cbuf.h"
 #include "PractRand/RNGs/other/indirection.h"
 #include "PractRand/RNGs/other/lcgish.h"
 #include "PractRand/RNGs/other/oddball.h"
