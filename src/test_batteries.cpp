@@ -45,6 +45,7 @@ namespace PractRand::Tests::Batteries {
 					new Tests::FPF(4, 14, 6), //            1.8 s/GB in isolation, +1.5 seconds in combined test runs
 
 					//minor tests - carefully arranged to use very little resources, and catch a few categories that slip by the major tests
+					new Tests::BirthdaySystematic2(4, 24),  //  ? - targetted at LCG-ish PRNGs, but also catches LFSRs and a fair variety of other PRNGs
 					new Tests::BRank(12), //                0.7 s/GB in isolation, +0.3 seconds in combined test runs - binary matrix rank ends up catching a surprising amount of PRNGs for how specialized it is
 					new Tests::mod3n(5),  //                0.5 s/GB in isolation, +0.1 seconds in combined runs - the major tests rely upon hamming weights a lot, this catches PRNGs that ought to be vulnerable to those tests but manage to keep their patterns hidden when just looking at hamming weights
 					new Tests::TripleMirrorFreqN(2),	//	about +0.1 s/GB in combined test runs - mostly this catches LCGs

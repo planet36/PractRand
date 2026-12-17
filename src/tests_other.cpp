@@ -2520,6 +2520,92 @@ void PractRand::Tests::BirthdayHelpers::_sorted_deltas_of_sorted_values(i128* ba
 	}
 	_sorted_deltas_of_sorted_values(base, length_L2, freq_counts);
 }
+void PractRand::Tests::BirthdayHelpers::histogram_in_place_sort64(uint64_t* buffer, uint64_t length, long bits_already, uint64_t region_counts[1 << SORT_HELPER_BITS]) {
+	if (length <= 1) return;
+	if (length < (4 << SORT_HELPER_BITS) || 64 - bits_already - SORT_HELPER_BITS < SORT_HELPER_BITS) {
+		std::sort(&buffer[0], &buffer[length]);
+		return;
+	}
+	uint64_t total = 0;
+	uint32_t region_bases[(1 << SORT_HELPER_BITS) + 1];
+	uint32_t region_bases2[(1 << SORT_HELPER_BITS) + 1];
+	long shift = 64 - SORT_HELPER_BITS - bits_already;
+	region_bases[0] = 0;
+	region_bases2[0] = 0;
+	for (long i = 0; i < (1 << SORT_HELPER_BITS); i++) {
+		region_bases[i + 1] = region_bases[i] + region_counts[i];
+		region_bases2[i + 1] = region_bases[i + 1];
+		total += region_counts[i];
+	}
+	if (total != length) issue_error("BirthdayHelpers::histogram_in_place_sort64 - bad region counts");
+
+	long region = 0;
+	while (true) {
+		long index = region_bases[region];
+		if (!region_counts[region]) {
+			region++;
+			if (region >= (1 << SORT_HELPER_BITS)) break;
+			continue;
+		}
+		uint64_t value = buffer[index];
+		long ri = (value >> shift) & ((1 << SORT_HELPER_BITS) - 1);
+		if (ri == region) {
+			region_counts[region]--;
+			region_bases[region]++;
+			continue;
+		}
+
+		while (true) {
+			long index2 = region_bases[ri];
+			uint64_t value2 = buffer[index2];
+			long ri2 = (value2 >> shift) & ((1 << SORT_HELPER_BITS) - 1);
+			if (ri2 == ri) {
+				region_counts[ri]--;
+				region_bases[ri]++;
+				continue;
+			}
+			buffer[index2] = value;
+			region_counts[ri]--;
+			region_bases[ri]++;
+
+			value = value2;
+			ri = ri2;
+			if (ri == region) break;
+		}
+		buffer[index] = value;
+		region_counts[region]--;
+		region_bases[region]++;
+	}
+	shift -= SORT_HELPER_BITS;
+	for (int i = 0; i < 1 << SORT_HELPER_BITS; i++) {
+		if constexpr (false) {
+			std::sort(&buffer[region_bases2[i]], &buffer[region_bases2[i + 1]]);
+		}
+		else {
+			int len = region_bases2[i + 1] - region_bases2[i];
+			if (len >= (4 << SORT_HELPER_BITS)) {
+				std::memset(region_counts, 0, sizeof(region_counts[0]) << SORT_HELPER_BITS);
+				for (long x = region_bases2[i]; x < long{region_bases2[i + 1]}; x++) {
+					long ri = (buffer[x] >> shift) & ((1 << SORT_HELPER_BITS) - 1);
+					region_counts[ri]++;
+				}
+				histogram_in_place_sort64(&buffer[region_bases2[i]], len, bits_already + SORT_HELPER_BITS, region_counts);
+			}
+			else { std::sort(&buffer[region_bases2[i]], &buffer[region_bases2[i + 1]]); }
+		}
+	}
+}
+void PractRand::Tests::BirthdayHelpers::histogram_in_place_sort64(uint64_t* buffer, uint64_t length, long bits_already) {
+	if (length <= 1) return;
+	uint64_t region_count[1 << SORT_HELPER_BITS];
+	std::memset(region_count, 0, sizeof(region_count[0]) * (1 << SORT_HELPER_BITS));
+	long shift = 64 - SORT_HELPER_BITS - bits_already;
+	for (uint64_t *cur = buffer, *end = &buffer[length]; cur < end; cur++) {
+		long ri = (*cur >> shift) & ((1 << SORT_HELPER_BITS) - 1);
+		region_count[ri]++;
+	}
+	histogram_in_place_sort64(buffer, length, bits_already, region_count);
+}
 PractRand::Tests::BirthdayLamda1::~BirthdayLamda1() {
 	delete[] buffer;
 }

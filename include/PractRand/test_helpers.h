@@ -48,6 +48,7 @@ namespace PractRand::Tests {
 		uint64_t math_nChooseR(int set_size, int num_choices);
 		double math_factorial(double a);
 		double math_factorial_log(uint64_t a);//log of a!
+		double math_poisson_pmf(double lambda, int value);
 		class SampleSet;
 		//long double gap_probs( int first, int last, long double baseprob = (255.0 / 256.0) );
 		//double raw_test_edge_distribution( unsigned long categories, const double *prob_table, const uint64_t *counts );

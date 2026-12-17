@@ -3948,6 +3948,294 @@ void PractRand::Tests::mod3n::test_blocks(TestBlock* data, int numblocks) {
 }
 
 
+PractRand::Tests::BirthdaySystematic2::BirthdaySystematic2(int skip_level_, int buffer_size_L2_) : buffer_size_L2(buffer_size_L2_), skip_level(skip_level_) {
+	if (buffer_size_L2 < 22 || buffer_size_L2 > 26) issue_error("BirthdaySystematic2 constructor - buffer_size_L2 out of range (should be 22-26)");
+	int64_t buffer_size = int64_t{1} << buffer_size_L2;
+	buffer = new uint64_t[buffer_size];
+	if (!buffer) issue_error();
+}
+PractRand::Tests::BirthdaySystematic2::~BirthdaySystematic2() {
+	delete[] buffer;
+	buffer = nullptr;
+}
+void PractRand::Tests::BirthdaySystematic2::init(PractRand::RNGs::vRNG* known_good) {
+	TestBaseclass::init(known_good);
+	num_buffered = 0;
+	num_sorted = 0;
+	total_flushes = 0;
+	filter_check_mask = 0;
+	filter_bits = 0;
+	cur_lambda = 0;
+	cur_duplicates = 0;
+	cur_bday_bits = TEST_BITS_MIN;
+	old_lambda = 0;
+	old_duplicates = 0;
+	skips_left = (int64_t{1} << skip_level) - 1;
+	autofail = false;
+}
+std::string PractRand::Tests::BirthdaySystematic2::get_name() const {
+	std::ostringstream buf;
+	buf << "BDayS2(" << skip_level << "," << buffer_size_L2 << ")";
+	return buf.str();
+}
+void PractRand::Tests::BirthdaySystematic2::get_results(std::vector<TestResult>& results) {
+	if (autofail) {
+		results.emplace_back(get_name(), autofail, 1, TestResult::TYPE_PASSFAIL, 0.25);
+	}
+	std::ostringstream namebuf;
+	namebuf << get_name();
+	long bits = cur_bday_bits + filter_bits;
+	if (bits >= 64) {
+		namebuf << "[64+" << (bits - 64) << "]";
+	}
+	else {
+		namebuf << "[" << bits << "]";
+	}
+	int64_t dups = old_duplicates + cur_duplicates;
+	double lambda = cur_lambda + old_lambda;
+	if (lambda == 0) return;
+	double raw = (dups - lambda) / std::sqrt(lambda);
+	double processed = calculate_poisson_suspicion(lambda, dups);
+	double weight = 0.25 * std::pow(0.6, skip_level);
+	if (lambda < 16) {
+		results.emplace_back(namebuf.str(), raw, std::abs(processed) > 30 ? 1 : 0, TestResult::TYPE_PASSFAIL, weight);
+	}
+	else if (lambda < 256) {
+		results.emplace_back(namebuf.str(), raw, -processed, TestResult::TYPE_BAD_S, weight);
+	}
+	else {
+		results.emplace_back(namebuf.str(), raw, -processed, TestResult::TYPE_GOOD_S, weight);
+	}
+}
+void PractRand::Tests::BirthdaySystematic2::update_partial_buffer_results() {
+	if (total_flushes) issue_error();
+	int64_t half_buffer_size = int64_t{1} << (buffer_size_L2 - 1);
+	if (num_buffered > half_buffer_size) issue_error();
+
+	// on this path, we are scoring an amount of data less than one buffer
+	// first, we calculate what parameters we'll be using here
+	int64_t bday_bits = cur_bday_bits;
+	double lambda = std::pow(double(num_buffered), 3.0) / std::exp2(bday_bits + 2);
+	if (lambda < 0.1) return;
+	while (lambda > LAMBDA_PER_LEVEL && bday_bits < 64) {
+		bday_bits += TEST_BITS_STEP;
+		if (bday_bits > 64) bday_bits = 64;
+		lambda = std::pow(double(num_buffered), 3.0) / std::exp2(bday_bits + 2);
+	}
+	uint64_t mask = ~0ULL;
+	if (bday_bits < 64) mask = ((1ULL << bday_bits) - 1) << (64 - bday_bits);
+	//uint64_t bday_shift = 64 - bday_bits;
+
+	// now we make a copy of it, and make sure that both it and the copy are fully sorted
+	uint64_t* buffer2 = &buffer[half_buffer_size];
+	/*if (!num_sorted) {
+		std::sort(&buffer[num_sorted], &buffer[num_buffered]);
+		num_sorted = num_buffered;
+		std::copy(&buffer[0], &buffer[num_buffered], buffer2);
+	}
+	else if (num_sorted == num_buffered) {
+		std::copy(&buffer[0], &buffer[num_buffered], buffer2);
+	}
+	else {//merge-sort, then copy back over the original so it's sorted too
+		std::sort(&buffer[num_sorted], &buffer[num_buffered]);
+		std::merge(&buffer[0], &buffer[num_sorted], &buffer[num_sorted], &buffer[num_buffered], buffer2);
+		std::copy(buffer2, buffer2 + num_buffered, &buffer[0]);
+		num_sorted = num_buffered;
+	}
+	// now it's all proper sorted values
+	for (long i = 1; i < num_buffered; i++) buffer2[i - 1] = (buffer2[i] & mask) - (buffer2[i - 1] & mask);//*/
+
+	BirthdayHelpers::histogram_in_place_sort64(buffer, num_buffered);
+	uint64_t deltas_ored = 0;
+	for (int64_t i = 1; i < num_buffered; i++) {
+		uint64_t delta = (buffer[i] & mask) - (buffer[i - 1] & mask);
+		buffer2[i - 1] = delta;
+		deltas_ored |= delta;
+	}
+
+	//std::sort(buffer2, buffer2 + (num_buffered-1));
+	BirthdayHelpers::histogram_in_place_sort64(buffer2, num_buffered - 1, std::countl_zero(deltas_ored));
+	// now it's all proper sorted deltas of sorted values
+	int64_t dups = 0;
+	for (int64_t i = 2; i < num_buffered; i++) if (buffer2[i - 2] == buffer2[i - 1]) {
+		dups += 1;
+	}
+	cur_lambda = lambda;
+	cur_duplicates = dups;
+	cur_bday_bits = bday_bits;
+}
+void PractRand::Tests::BirthdaySystematic2::tighten_filter() {
+	if (cur_bday_bits < 64) issue_error();
+	filter_bits += TEST_BITS_STEP;
+	filter_check_mask = (1ULL << filter_bits) - 1;
+}
+void PractRand::Tests::BirthdaySystematic2::flush_buffer() {
+	int64_t buffer_size = int64_t{1} << buffer_size_L2;
+	if (num_buffered != buffer_size) issue_error();
+	total_flushes++;
+
+	bool flush_data = false;
+	if (cur_lambda > LAMBDA_PER_LEVEL / 2) {
+		flush_data = true;
+		if (cur_bday_bits < 64) {
+			if (total_flushes == 1) {
+				double tmp_lambda = cur_lambda * 8;
+				while (tmp_lambda > LAMBDA_PER_LEVEL && cur_bday_bits < 64) {
+					cur_bday_bits += TEST_BITS_STEP;
+					tmp_lambda *= std::exp2(-TEST_BITS_STEP);
+				}
+			}
+			else {
+				//cur_bday_bits += TEST_BITS_STEP;
+				cur_bday_bits = 64;
+			}
+			if (cur_bday_bits > 64) cur_bday_bits = 64;
+		}
+		else {
+			if constexpr (DISABLE_FILTERING) flush_data = false;
+			else tighten_filter();
+		}
+	}
+
+	// first, make sure the buffer is sorted:
+	if (!num_sorted) {
+		//std::sort(&buffer[0], &buffer[num_buffered]);
+		BirthdayHelpers::histogram_in_place_sort64(buffer, buffer_size);
+		num_sorted = num_buffered;
+	}
+	else if (num_sorted < num_buffered) {
+		//probably an inefficient sort, but I'll replace this later hopefully
+		//std::sort(&buffer[0], &buffer[num_buffered]);
+		BirthdayHelpers::histogram_in_place_sort64(buffer, buffer_size);
+		num_sorted = num_buffered;
+	}
+	num_sorted = 0;
+	num_buffered = 0;
+
+	//then we calculate the deltas
+	uint64_t largest_delta = 0;
+	if (cur_bday_bits < 64) {
+		uint64_t mask = ((1ULL << cur_bday_bits) - 1) << (64 - cur_bday_bits);
+		for (int64_t i = 0; i < buffer_size - 1; i++) {
+			uint64_t delta = (buffer[i + 1] & mask) - (buffer[i] & mask);
+			buffer[i] = delta;
+			largest_delta |= delta;
+			//if (delta > largest_delta) largest_delta = delta;//it would be faster to just OR them together, but I'm not sure that's enough of a difference to matter
+		}
+	}
+	else {
+		for (int64_t i = 0; i < buffer_size - 1; i++) {
+			uint64_t delta = buffer[i + 1] - buffer[i];
+			buffer[i] = delta;
+			largest_delta |= delta;
+			//if (delta > largest_delta) largest_delta = delta;
+		}
+	}
+	//then we sort the deltas
+	//std::sort(&buffer[0], &buffer[BUFFER_SIZE-1]);
+	BirthdayHelpers::histogram_in_place_sort64(buffer, buffer_size - 1, std::countl_zero(largest_delta));
+	//then we can check for duplicates
+	int64_t dups = 0;
+	for (int64_t i = 0; i < buffer_size - 2; i++) if (buffer[i] == buffer[i + 1]) {
+		dups += 1;
+	}
+	double lambda = std::exp2(buffer_size_L2 * 3 - cur_bday_bits - 2);
+
+	if (flush_data) {
+		old_duplicates = cur_duplicates;
+		old_lambda = cur_lambda;
+		cur_duplicates = 0;
+		cur_lambda = 0;
+	}
+	cur_duplicates += dups;
+	cur_lambda += lambda;
+}
+void PractRand::Tests::BirthdaySystematic2::test_blocks(TestBlock* data, int numblocks) {
+	blocks_tested += numblocks;
+	if (autofail) return;
+	int64_t buffer_size = int64_t{1} << buffer_size_L2;
+	int64_t skip_blocks = (int64_t{1} << skip_level) - 1;
+	while (numblocks) {
+		if (skips_left) {
+			int64_t skip = skips_left;
+			if (skip > numblocks) skip = numblocks;
+			skips_left -= skip;
+			data += skip;
+			numblocks -= skip;
+			continue;
+		}
+		constexpr int LOW = 0;
+		constexpr int HIGH = 1;
+		if (!total_flushes) {//still in warmup period
+			for (long i = 0; i < 2 * VALUES_PER_BLOCK; i += 2) {
+				uint64_t low = data[0].as64[i + LOW];
+				//uint64_t high = data[0].as64[i + HIGH];
+				buffer[num_buffered++] = low;
+			}
+			if (!(num_buffered & (num_buffered - 1))) {//power of 2
+				if (num_buffered < buffer_size) update_partial_buffer_results();
+				else flush_buffer();
+			}
+		}
+		else {
+			for (long i = 0; i < 2 * VALUES_PER_BLOCK; i += 2) {
+				uint64_t low = data[0].as64[i + LOW];
+				uint64_t high = data[0].as64[i + HIGH];
+				/*buffer[num_buffered] = low;
+				num_buffered += (high & filter_check_mask) ? 0 : 1;
+				if (num_buffered == BUFFER_SIZE) flush_buffer();//*/
+				if (!(high & filter_check_mask)) {
+					buffer[num_buffered++] = low;
+					if (num_buffered == buffer_size) {
+						flush_buffer();
+					}
+				}//*/
+			}
+		}
+		data += 1;
+		numblocks -= 1;
+		skips_left = skip_blocks;
+	}
+}
+double PractRand::Tests::BirthdaySystematic2::calculate_poisson_suspicion(double lambda, int64_t num_duplicates) {
+	// todo: sanity check that all these paths produce sane results - the overall function does, but individual paths haven't been checked
+	if (!num_duplicates) {
+		if (lambda < 5) {
+			double p = std::exp(-lambda) * 0.5;//the *0.5 part is because we're returning the center of the range for this value of num_duplicates
+			double s = TestResult::pvalue_to_suspicion(p);
+			return s;
+		}
+		else {
+			double log2_p = -lambda / std::numbers::ln2;
+			return log2_p;//omitting the +1 because we're returning the center of the range for this value of num_duplicates
+		}
+	}
+	double norm = (num_duplicates - lambda) / std::sqrt(lambda);
+	if (norm >= 4) {
+		double log_p = std::log(lambda / num_duplicates) * num_duplicates + num_duplicates - lambda;
+		double log2_p = log_p / std::numbers::ln2;
+		return -(log2_p + 1);
+	}
+	if (lambda <= 64) {
+		long double sum_p = 0;
+		for (int64_t i = 0; i < num_duplicates; i++) sum_p += math_poisson_pmf(lambda, i);
+		double p = sum_p + 0.5 * math_poisson_pmf(lambda, num_duplicates);
+		double s = TestResult::pvalue_to_suspicion(p);
+		return s;
+	}
+	if (norm <= -4) {
+		double log_p = std::log(lambda / num_duplicates) * num_duplicates + num_duplicates - lambda;
+		double log2_p = log_p / std::numbers::ln2;
+		return (log2_p + 1);
+	}
+	// none of the above cases?  then how about a simple normal approximation?
+	double p = math_normaldist_to_pvalue(norm);
+	double s = TestResult::pvalue_to_suspicion(p);
+	return s;
+}
+
+
+
 std::string PractRand::Tests::Transforms::FirstNofM::get_name() const {
 	std::ostringstream str;
 	str << "[1st";

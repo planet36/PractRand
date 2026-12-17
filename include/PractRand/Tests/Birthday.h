@@ -85,6 +85,9 @@ namespace PractRand::Tests {
 
 			void _sorted_deltas_of_sorted_values(i128* base, long length_L2, uint64_t freq_counts[1 << SORT_HELPER_BITS]);
 			void _sorted_deltas_of_sorted_values(i128* base, long length_L2);
+
+			void histogram_in_place_sort64(uint64_t* buffer, uint64_t length, long bits_already, uint64_t region_counts[1 << SORT_HELPER_BITS]);
+			void histogram_in_place_sort64(uint64_t* buffer, uint64_t length, long bits_already = 0);
 		};
 		class BirthdayLamda1 : public TestBaseclass {
 		protected:
@@ -192,6 +195,68 @@ namespace PractRand::Tests {
 			[[nodiscard]] std::string get_name() const override;
 			void get_results(std::vector<TestResult>& results) override;
 
+			void test_blocks(TestBlock* data, int numblocks) override;
+		};
+		class BirthdaySystematic2 final : public TestBaseclass {
+			// Birthday test
+			// on short tests, it reduces bits tested (first it refuses to return results at all, then 19 bits, then 22, 25, 28, 31, 34, 37, 40, 43, 46, 49, 52, 55, 58, 61, and finally 64)
+			// on longer tests it's a 64 bit birthday tests that adds progressively tighter filtering (no filtering, then only if bit65 is 0, then only if bit66 is also 0, etc)
+			// minimum usable test length varies depending upon settings, might be around 1 MB
+			// this one actually works, in the standard usage scenario for PractRand, it's going in the core set (at a low priority, but still)
+			// also, this finally confirms that filtering works as intended, producing solid-looking results:
+			//
+			//	skip_level=0
+			//	BUFFER_SIZE_L2		23		23		25		25
+			//	DISABLE_FILTERING	0		1		0		1
+			//	LAMBDA_PER_LEVEL	128		128		128		128
+			//	size (in MB)		64		64		256		256
+			//  np2clcg2_60			33		33		29		30
+			//	np2clcg2_64			38		39		35		35
+			//	np2clcg2_67			41		>44		39		>43
+			//
+			// filtering also speeds things up, eventually - it's about 700 seconds per terabyte assymptotically, plus about 60 seconds of startup overhead, in my testing
+			// while unfiltered it's maybe 17 times that assymptotically
+			// the speed gains take quite a while to fully take effect though
+			//static constexpr int BUFFER_SIZE_L2 = 24; // minimum 22, max 25, at the moment ; 22 is a 32 MB buffer, 23 is a 64 MB buffer, 24 is 128 MB, 25 is 256 MB
+			//static constexpr int BUFFER_SIZE = 1 << BUFFER_SIZE_L2;
+			static constexpr int TEST_BITS_MIN = 18;
+			static constexpr int TEST_BITS_STEP = 1; // probably leave at 1?
+			static constexpr int VALUES_PER_BLOCK = 64; //max 64, could reduce to 16 or 32 as a substitute for increasing skip_level, but that's not recommended
+			static constexpr int LAMBDA_PER_LEVEL = 128;//don't increase above 128, the aproximation as poisson distribution breaks down if it's too high ; higher values are better for p-value granularity and should be slightly worse for actual test sensitivity
+			static constexpr int DISABLE_FILTERING = 0;
+
+			uint64_t* buffer;
+			int64_t num_buffered{};
+			int64_t num_sorted{};
+			int64_t buffer_size_L2;
+			int64_t total_flushes{};
+			uint64_t filter_check_mask{};//any value that is non-zero when the upper 64 bits get anded by this gets discarded
+			long filter_bits{};
+
+			double cur_lambda{};
+			int64_t cur_duplicates{};
+			int64_t cur_bday_bits{};
+			double old_lambda{};
+			int64_t old_duplicates{};
+
+			int64_t skips_left{};
+			const int64_t skip_level;
+			bool autofail{};//currently there is no actual way to trigger this
+
+			static double calculate_poisson_suspicion(double lambda, int64_t num_duplicates);
+			void tighten_filter();//called by flush_buffer, when cur_lambda gets too high
+			void flush_buffer();//called when buffer is full
+			void update_partial_buffer_results();//called only on the very first buffer, before it fills
+		public:
+			BirthdaySystematic2(int skip_level_, int buffer_size_L2_);
+			~BirthdaySystematic2() override;
+			BirthdaySystematic2(const BirthdaySystematic2&) = delete;
+			BirthdaySystematic2& operator=(const BirthdaySystematic2&) = delete;
+			BirthdaySystematic2(BirthdaySystematic2&&) = delete;
+			BirthdaySystematic2& operator=(BirthdaySystematic2&&) = delete;
+			void init(PractRand::RNGs::vRNG* known_good) override;
+			[[nodiscard]] std::string get_name() const override;
+			void get_results(std::vector<TestResult>& results) override;
 			void test_blocks(TestBlock* data, int numblocks) override;
 		};
 }//PractRand

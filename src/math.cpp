@@ -578,6 +578,9 @@ namespace PractRand {
 			rv += (1.0 / 1260) * (inv * inv2 * inv2);
 			return rv;
 		}
+		double math_poisson_pmf(double lambda, int value) {
+			return std::exp(std::log(lambda) * value - lambda - PractRand::Tests::math_factorial_log(value));
+		}
 		static double math_harmonic_series(int n) {
 			if (n > 1000) return std::log(double(n)) + std::numbers::egamma;
 			long double sum = 0;
