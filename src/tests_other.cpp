@@ -317,6 +317,7 @@ void PractRand::Tests::Gap16::get_results( std::vector<TestResult>& results ) {
 	//correct probs for startup region:
 	double lopped = 0;
 	double inv_total_samples = 1.0 / (blocks_tested * (TestBlock::SIZE/2.));
+	long highest_index = 0;
 	for (int i = 0; i < TSIZE; i++) {
 		int first = 0, last_ = 0;
 		get_gap_range(i, first, last_);
@@ -325,6 +326,7 @@ void PractRand::Tests::Gap16::get_results( std::vector<TestResult>& results ) {
 		double p = gap_prob_table[i];
 		lopped += p * fraction;
 		probs[i] = p * (1 - fraction);
+		if (probs[i] != 0) highest_index = i;
 	}
 	for (int i = 0; i < TSIZE; i++) {
 		probs[i] /= 1 - lopped;
@@ -337,29 +339,38 @@ void PractRand::Tests::Gap16::get_results( std::vector<TestResult>& results ) {
 		count[i] = count_[i];
 		total_counts += count[i];
 	}
+	total_counts += extreme_lags.size();
 	count[TSIZE-1] += extreme_lags.size();
 	if (!total_counts) {
 		results.emplace_back(get_name() + ":?", total_counts != 0, total_counts != 0, blocks_tested > 16 ? TestResult::TYPE_PASSFAIL : TestResult::TYPE_UNKNOWN, 0.0001);
 		return;
 	}
 
-	double r1 = NAN, r2 = NAN;
+	double r_fine = NAN, r_coarse = NAN;
+	double r_rarity = rarity_test(highest_index + 1, probs.data(), count_, true, true);
+	//if (!extreme_lags.empty()) {
+	//	double excess_gap = 0;
+	//	for (const auto lag : extreme_lags) excess_gap += lag - (1 << 17);
+	//	//r_rarity += excess_gap * ??? / std::sqrt(double(total_counts));
+	//}
+	//double r_uniformity = uniformity_test(highest_index + 1, &probs[0], &counts[0]);
+	//double r_uniformity = uniformity_test_with_brute_force(highest_index + 1, &probs[0], &counts[0], &PractRand::RNGs::Polymorphic::arbee(13ull));
 	int reduced_size = simplify_prob_table(
-		TSIZE,
+		highest_index + 1,
 		(blocks_tested * TestBlock::SIZE/2.) / 40.,
 		probs.data(), count.data(), true, true
 	);
-	r1 = g_test(reduced_size, probs.data(), count.data());
+	r_fine = g_test(reduced_size, probs.data(), count.data());
 //	double p1 = math_chisquared_to_pvalue(r1, reduced_size-1);
-	r1 = math_chisquared_to_normal(r1, reduced_size-1);
+	r_fine = math_chisquared_to_normal(r_fine, reduced_size - 1);
 	reduced_size = simplify_prob_table(
 		reduced_size,
 		sqrt(blocks_tested * TestBlock::SIZE/2.),
 		probs.data(), count.data(), true, true
 	);
-	r2 = g_test(reduced_size, probs.data(), count.data());
+	r_coarse = g_test(reduced_size, probs.data(), count.data());
 //	double p2 = math_chisquared_to_pvalue(r2, reduced_size-1);
-	r2 = math_chisquared_to_normal(r2, reduced_size-1);
+	r_coarse = math_chisquared_to_normal(r_coarse, reduced_size - 1);
 	//double r;
 	//if (r1 + 2.0 > std::abs(r2)) r = r1 - 1;
 	//else if (r1 - 2.0 < -std::abs(r2)) r = r1 + 1;
@@ -367,12 +378,14 @@ void PractRand::Tests::Gap16::get_results( std::vector<TestResult>& results ) {
 	//return r;
 	TestCalibrationData* calib1 = get_calibration_manager().get_calibration_data("Gap-16:A", blocks_tested);
 	TestCalibrationData* calib2 = get_calibration_manager().get_calibration_data("Gap-16:B", blocks_tested);
-	double s1 = calib1->sample_to_suspicion(r1) * -1;
-	double s2 = calib2->sample_to_suspicion(r2) * -1;
+	double s1 = calib1->sample_to_suspicion(r_fine) * -1;
+	double s2 = calib2->sample_to_suspicion(r_coarse) * -1;
 	//double cp1 = TestResult::suspicion_to_pvalue(s1);
 	//double cp2 = TestResult::suspicion_to_pvalue(s2);
-	results.emplace_back(get_name() + ":A", r1, s1, TestResult::TYPE_GOOD_S, 0.5);
-	results.emplace_back(get_name() + ":B", r2, s2, TestResult::TYPE_GOOD_S, 0.5);
+	results.emplace_back(get_name() + ":A", r_fine, s1, TestResult::TYPE_GOOD_S, 0.5);
+	results.emplace_back(get_name() + ":B", r_coarse, s2, TestResult::TYPE_GOOD_S, 0.5);
+	results.emplace_back(get_name() + ":C", r_rarity, r_rarity, TestResult::TYPE_BAD_S, 0.5);
+	//results.push_back(TestResult(get_name() + ":D", r_uniformity, r_uniformity, TestResult::TYPE_BAD_S, 0.5));
 }
 /*double PractRand::Tests::Gap16::result_to_pvalue ( uint64_t blocks, double r ) {
 	if (1) {//very crude approximation:
