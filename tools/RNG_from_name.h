@@ -591,6 +591,8 @@ namespace RNG_Factories {
 		RNG_Factories::RNG_factory_index["xlcg"] = xlcg_factory;
 		RNG_Factories::RNG_factory_index["clcg"] = clcg_factory;
 		RNG_Factories::RNG_factory_index["cxlcg"] = cxlcg_factory;
+		RNG_Factories::RNG_factory_index["bigbadlcg"] = bigbadlcg_factory;
+		RNG_Factories::RNG_factory_index["bblcg"] = bigbadlcg_factory;
 		REGISTER_RNG_0(lcg16of32_extended)
 		REGISTER_RNG_0(lcg32_extended)
 		REGISTER_RNG_0(pcg32)
@@ -631,8 +633,6 @@ namespace RNG_Factories {
 		REGISTER_RNG_0(mulcr64)
 
 		// include/PractRand/RNGs/other/cbuf.h
-		RNG_Factories::RNG_factory_index["bigbadlcg"] = bigbadlcg_factory;
-		RNG_Factories::RNG_factory_index["bblcg"] = bigbadlcg_factory;
 		REGISTER_RNG_0(lfsr_medium)
 		REGISTER_RNG_0(mm32)
 		REGISTER_RNG_0(mm16of32)

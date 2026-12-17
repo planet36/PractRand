@@ -238,4 +238,44 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 					using vRNG::seed;
 					void walk_state(StateWalkingObject*) override;
 				};
+
+				//large-state LCGs with very poor constants
+				class bigbadlcg64X : public vRNG64 {
+					static constexpr int MAX_N = 16;
+					uint64_t state[MAX_N]{};
+					int n;
+				public:
+					int discard_bits;
+					int shift_i;
+					int shift_b;
+					uint64_t raw64() override;
+					bigbadlcg64X(int discard_bits_, int shift_);
+					//~bigbadlcgX();
+					[[nodiscard]] std::string get_name() const override;
+					void walk_state(StateWalkingObject*) override;
+				};
+				class bigbadlcg32X : public vRNG32 {
+				public:
+					bigbadlcg64X base_lcg;
+					bigbadlcg32X(int discard_bits_, int shift_);
+					uint32_t raw32() override;
+					[[nodiscard]] std::string get_name() const override;
+					void walk_state(StateWalkingObject*) override;
+				};
+				class bigbadlcg16X : public vRNG16 {
+				public:
+					bigbadlcg64X base_lcg;
+					bigbadlcg16X(int discard_bits_, int shift_);
+					uint16_t raw16() override;
+					[[nodiscard]] std::string get_name() const override;
+					void walk_state(StateWalkingObject*) override;
+				};
+				class bigbadlcg8X : public vRNG8 {
+				public:
+					bigbadlcg64X base_lcg;
+					bigbadlcg8X(int discard_bits_, int shift_);
+					uint8_t raw8() override;
+					[[nodiscard]] std::string get_name() const override;
+					void walk_state(StateWalkingObject*) override;
+				};
 }
