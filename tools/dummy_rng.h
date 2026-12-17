@@ -35,15 +35,9 @@ public:
 	//static uint16_t rotate16(uint16_t v, int bits) { return (v << bits) | (v >> (16 - bits)); }
 	//static uint32_t rotate32(uint32_t v, int bits) { return (v << bits) | (v >> (32 - bits)); }
 	//static uint64_t rotate64(uint64_t v, int bits) { return (v << bits) | (v >> (64 - bits)); }
-	static uint32_t rotate_right16(uint32_t v, int bits) { return (v >> bits) | (v << (16 - bits)); }
-	static uint32_t rotate_right32(uint32_t v, int bits) { return (v >> bits) | (v << (32 - bits)); }
-	static uint64_t rotate_right64(uint64_t v, int bits) { return (v >> bits) | (v << (64 - bits)); }
 	static void ADC(uint8_t& destination, uint8_t source, uint8_t& carry) { uint16_t x = destination; x += source + carry; destination = x; carry = (x >> (8 * sizeof(destination))) & 1; }
 	static void ADC(uint16_t& destination, uint16_t source, uint16_t& carry) { uint32_t x = destination; x += source + carry; destination = x; carry = (x >> (8 * sizeof(destination))) & 1; }
 	static void ADC(uint32_t& destination, uint32_t source, uint32_t& carry) { uint64_t x = destination; x += source + carry; destination = x; carry = (x >> (8 * sizeof(destination))) & 1; }
-	static uint64_t byteswap64(uint64_t v) { return (uint64_t(uint8_t(v >> 0)) << 56) | (uint64_t(uint8_t(v >> 8)) << 48) | (uint64_t(uint8_t(v >> 16)) << 40) | (uint64_t(uint8_t(v >> 24)) << 32) | (uint64_t(uint8_t(v >> 32)) << 24) | (uint64_t(uint8_t(v >> 40)) << 16) | (uint64_t(uint8_t(v >> 48)) << 8) | (uint64_t(uint8_t(v >> 56)) << 0); }
-	static uint32_t byteswap32(uint32_t v) { return (uint32_t(uint8_t(v >> 0)) << 24) | (uint32_t(uint8_t(v >> 8)) << 16) | (uint32_t(uint8_t(v >> 16)) << 8) | (uint32_t(uint8_t(v >> 24)) << 0); }
-	static uint16_t byteswap16(uint16_t v) { return std::rotl(v, 8); }
 	static uint16_t pseudo_bswap16(uint16_t v) { return (uint16_t((v >> 0) & 15) << 12) | (uint16_t((v >> 4) & 15) << 8) | (uint16_t((v >> 8) & 15) << 4) | (uint16_t((v >> 12) & 15) << 0); }
 	static uint8_t pseudo_bswap8(uint8_t v) { return (((v >> 0) & 3) << 6) | (((v >> 2) & 3) << 4) | (((v >> 4) & 3) << 2) | (((v >> 6) & 3) << 0); }
 	static uint8_t add_carry_u16(uint8_t carry_in, uint16_t input_value_A, uint16_t input_value_B, uint16_t* output_address) {
@@ -131,7 +125,7 @@ public:
 		b = tmp_low;
 		return b;
 
-		//a = byteswap64(a * 0x9e3779b97f4a7c15ull);
+		//a = std::byteswap(a * 0x9e3779b97f4a7c15ull);
 		//return a;
 
 		/*uint64_t high_result;
