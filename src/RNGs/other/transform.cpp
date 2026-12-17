@@ -1,3 +1,4 @@
+#include "PractRand/RNGs/other/transform.h"
 #include "PractRand/rng_basics.h"
 #include "PractRand/rng_helpers.h"
 #include "PractRand/tests.h"
@@ -5,8 +6,6 @@
 #include <sstream>
 #include <string>
 #include <vector>
-
-#include "PractRand/RNGs/other/transform.h"
 
 namespace PractRand {
 	namespace RNGs {

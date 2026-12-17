@@ -1,4 +1,5 @@
 
+#include "PractRand/RNGs/salsa.h"
 #include "PractRand/endian.h"
 #include "PractRand/rng_basics.h"
 #include "PractRand/rng_helpers.h"
@@ -8,8 +9,6 @@
 #include <sstream>
 #include <string>
 #include <vector>
-
-#include "PractRand/RNGs/salsa.h"
 
 using namespace PractRand;
 using namespace PractRand::Internals;

@@ -1,11 +1,10 @@
+#include "PractRand/RNGs/jsf32.h"
+#include "PractRand/RNGs/other/mt19937.h"
 #include "PractRand/rng_basics.h"
 #include "PractRand/rng_helpers.h"
 #include <cstdint>
 #include <string>
 #include <vector>
-
-#include "PractRand/RNGs/jsf32.h"
-#include "PractRand/RNGs/other/mt19937.h"
 
 using namespace PractRand;
 

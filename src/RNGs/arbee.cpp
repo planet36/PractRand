@@ -1,12 +1,11 @@
-#include "PractRand/rng_basics.h"
+#include "PractRand/RNGs/arbee.h"
 #include "PractRand/endian.h"
+#include "PractRand/rng_basics.h"
 #include "PractRand/rng_helpers.h"
 #include <bit>
 #include <cstdint>
 #include <string>
 #include <vector>
-
-#include "PractRand/RNGs/arbee.h"
 
 using namespace PractRand;
 using namespace PractRand::Internals;

@@ -1,14 +1,13 @@
-#include "PractRand/rng_basics.h"
+#include "PractRand/RNGs/mrc16.h"
+#include "PractRand/RNGs/mrc32.h"
+#include "PractRand/RNGs/mrc64.h"
 #include "PractRand/endian.h"
+#include "PractRand/rng_basics.h"
 #include "PractRand/rng_helpers.h"
 #include <bit>
 #include <cstdint>
 #include <string>
 #include <vector>
-
-#include "PractRand/RNGs/mrc16.h"
-#include "PractRand/RNGs/mrc32.h"
-#include "PractRand/RNGs/mrc64.h"
 
 using namespace PractRand;
 using namespace PractRand::Internals;

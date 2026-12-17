@@ -1,20 +1,3 @@
-#include <cmath>
-#include <cstdio>
-#include <cstdlib>
-#include <cstring>
-#include <ctime>
-#include <iostream>
-#include <list>
-#include <map>
-#include <print>
-#include <set>
-#include <sstream>
-#include <string>
-#include <vector>
-//#include <map>
-#include <signal.h>     /* signal, sig_atomic_t */
-
-
 //master header, includes everything in PractRand for both
 //  practical usage and research...
 //  EXCEPT it does not include specific algorithms
@@ -37,9 +20,27 @@
 //not actually part of the library headers, just some inline code for an abstract factory for PractRand RNG name -> in
 #include "RNG_from_name.h"
 
-using namespace PractRand;
 #include "Candidate_RNGs.h"
+#include "SeedingTester.h"
 #include "dummy_rng.h"
+
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <ctime>
+#include <iostream>
+#include <list>
+#include <map>
+//#include <map>
+#include <print>
+#include <set>
+#include <signal.h>     /* signal, sig_atomic_t */
+#include <sstream>
+#include <string>
+#include <vector>
+
+using namespace PractRand;
 
 
 bool interpret_seed(const std::string& seedstr, uint64_t& seed) {
@@ -86,8 +87,6 @@ void signal_handler(int param)
 {
 	signaled = param;
 }
-
-#include "SeedingTester.h"
 
 const char* get_exec_name(const char* argv0) {
 	const char* p = std::strpbrk(argv0, "/\\");

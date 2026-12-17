@@ -1,21 +1,4 @@
-#include <string>
-//#include <ostream>
-#include <cmath>
-#include <cstdlib>
-#include <list>
-#include <map>
-#include <set>
-#include <sstream>
-#include <vector>
-
-#include "PractRand/rng_basics.h"
-#include "PractRand/rng_helpers.h"
-#include "PractRand/test_batteries.h"
-#include "PractRand/test_helpers.h"
-#include "PractRand/tests.h"
-
 #include "PractRand/RNGs/arbee.h"
-
 #include "PractRand/Tests/BCFN.h"
 #include "PractRand/Tests/BCFN_MT.h"
 #include "PractRand/Tests/BRank.h"
@@ -32,6 +15,20 @@
 #include "PractRand/Tests/mod3.h"
 #include "PractRand/Tests/permutation.h"
 #include "PractRand/Tests/transforms.h"
+#include "PractRand/rng_basics.h"
+#include "PractRand/rng_helpers.h"
+#include "PractRand/test_batteries.h"
+#include "PractRand/test_helpers.h"
+#include "PractRand/tests.h"
+#include <cmath>
+#include <cstdlib>
+#include <list>
+#include <map>
+//#include <ostream>
+#include <set>
+#include <sstream>
+#include <string>
+#include <vector>
 
 
 namespace PractRand {

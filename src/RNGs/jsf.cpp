@@ -1,14 +1,13 @@
+//#include "PractRand/RNGs/jsf16.h"
+#include "PractRand/RNGs/jsf32.h"
+#include "PractRand/RNGs/jsf64.h"
+//#include "PractRand/RNGs/jsf8.h"
 #include "PractRand/rng_basics.h"
 #include "PractRand/rng_helpers.h"
 #include <bit>
 #include <cstdint>
 #include <string>
 #include <vector>
-
-//#include "PractRand/RNGs/jsf8.h"
-//#include "PractRand/RNGs/jsf16.h"
-#include "PractRand/RNGs/jsf32.h"
-#include "PractRand/RNGs/jsf64.h"
 
 using namespace PractRand;
 

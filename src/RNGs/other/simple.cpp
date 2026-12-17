@@ -1,3 +1,4 @@
+#include "PractRand/RNGs/other/simple.h"
 #include "PractRand/rng_basics.h"
 #include "PractRand/rng_helpers.h"
 #include "PractRand/xbg_helpers.h"
@@ -6,8 +7,6 @@
 #include <sstream>
 #include <string>
 #include <vector>
-
-#include "PractRand/RNGs/other/simple.h"
 
 namespace PractRand {
 	using namespace Internals;

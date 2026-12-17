@@ -1,4 +1,5 @@
 
+#include "PractRand/RNGs/chacha.h"
 #include "PractRand/rng_basics.h"
 #include "PractRand/rng_helpers.h"
 #include <bit>
@@ -7,8 +8,6 @@
 #include <sstream>
 #include <string>
 #include <vector>
-
-#include "PractRand/RNGs/chacha.h"
 
 
 using namespace PractRand;

@@ -1,3 +1,4 @@
+#include "PractRand/RNGs/hc256.h"
 #include "PractRand/rng_basics.h"
 #include "PractRand/rng_helpers.h"
 #include <bit>
@@ -5,8 +6,6 @@
 #include <cstring>
 #include <string>
 #include <vector>
-
-#include "PractRand/RNGs/hc256.h"
 
 using namespace PractRand;
 

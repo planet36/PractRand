@@ -1,18 +1,18 @@
 
-#ifdef __GNUC__
-#include <x86intrin.h>
-#endif
+#include "PractRand/rng_basics.h"
+#include "PractRand/rng_helpers.h"
 #include <chrono>
+#include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <ctime>
 #include <string>
-
-#include "PractRand/rng_basics.h"
-#include "PractRand/rng_helpers.h"
-#include <cstdint>
 #include <vector>
+
+#ifdef __GNUC__
+#include <x86intrin.h>
+#endif
 
 
 

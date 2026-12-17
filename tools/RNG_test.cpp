@@ -1,18 +1,4 @@
 
-#include <cmath>
-#include <cstdio>
-#include <cstdlib>
-#include <cstring>
-#include <ctime>
-//#include <string>
-#include <list>
-#include <map>
-#include <memory>
-#include <print>
-#include <set>
-#include <sstream>
-#include <vector>
-
 #define MULTITHREADING_SUPPORTED
 #define CPP_2011_SUPPORTED
 
@@ -34,20 +20,44 @@
 #include "PractRand/RNGs/other/special.h"
 #include "PractRand/RNGs/other/transform.h"
 
-
-using namespace PractRand;
-
-PractRand::RNGs::Polymorphic::hc256 known_good(PractRand::SEED_AUTO);
+//tests used by the special and experimental test sets:
+#include "PractRand/Tests/BRank.h"
+#include "PractRand/Tests/Birthday.h"
+#include "PractRand/Tests/DistFreq4.h"
+#include "PractRand/Tests/FPF.h"
+#include "PractRand/Tests/FPMulti.h"
+#include "PractRand/Tests/Gap16.h"
+#include "PractRand/Tests/NearSeq.h"
 
 //helpers for the test programs, to deal with RNG names, test usage, etc
 #include "RNG_from_name.h"
 
+#include "Candidate_RNGs.h"
+#include "SeedingTester.h"
 #include "TestManager.h"
+#include "dummy_rng.h"
 #ifdef MULTITHREADING_SUPPORTED
 #include "MultithreadedTestManager.h"
 #include "multithreading.h"
 #endif
-#include "Candidate_RNGs.h"
+
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <ctime>
+#include <list>
+#include <map>
+#include <memory>
+#include <print>
+#include <set>
+#include <sstream>
+//#include <string>
+#include <vector>
+
+using namespace PractRand;
+
+PractRand::RNGs::Polymorphic::hc256 known_good(PractRand::SEED_AUTO);
 
 #if defined CPP_2011_SUPPORTED
 #include <chrono>
@@ -59,8 +69,6 @@ typedef std::clock_t TimeUnit;
 std::clock_t get_time() {return std::clock();}
 double get_time_period() { return 1.0 / CLOCKS_PER_SEC; }
 #endif
-
-#include "dummy_rng.h"
 
 void print_128bit_hex(uint64_t low, uint64_t high) {
 	//two complications:
@@ -406,8 +414,6 @@ double print_result(const PractRand::TestResult& result, bool print_header = fal
 	return score;
 }
 
-#include "SeedingTester.h"
-
 const char* seed_str = NULL;
 uint64_t seed_low, seed_high;
 
@@ -606,13 +612,6 @@ bool interpret_seed(const std::string& seedstr, uint64_t& seed_low, uint64_t& se
 	return used_characters >= 1;
 }
 
-#include "PractRand/Tests/BRank.h"
-#include "PractRand/Tests/Birthday.h"
-#include "PractRand/Tests/DistFreq4.h"
-#include "PractRand/Tests/FPF.h"
-#include "PractRand/Tests/FPMulti.h"
-#include "PractRand/Tests/Gap16.h"
-#include "PractRand/Tests/NearSeq.h"
 PractRand::Tests::ListOfTests testset_BirthdaySystematic() {
 	//return PractRand::Tests::ListOfTests(new PractRand::Tests::BirthdayAlt(10), new PractRand::Tests::Birthday32());
 	//return PractRand::Tests::ListOfTests(new PractRand::Tests::BirthdayAlt(22));

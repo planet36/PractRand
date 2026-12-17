@@ -1,4 +1,11 @@
+#include "PractRand/rng_basics.h"
+#include "PractRand/rng_helpers.h"
+
+//for use in seeding & self-tests:
+#include "PractRand/RNGs/all.h"
+
 #include <cmath>
+#include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -9,16 +16,9 @@
 #include <string>
 #include <vector>
 
-#include "PractRand/rng_basics.h"
-#include "PractRand/rng_helpers.h"
-#include <cstdint>
-
-//for use in seeding & self-tests:
-#include "PractRand/RNGs/all.h"
-
 #ifdef PRACTRAND_FULL
-#include <map>
 #include "PractRand/test_helpers.h"
+#include <map>
 #endif
 
 namespace PractRand {

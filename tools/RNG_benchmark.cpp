@@ -1,17 +1,3 @@
-#include <cmath>
-#include <cstdio>
-#include <cstdlib>
-#include <ctime>
-//#include <string>
-#include <cstring>
-#include <print>
-#include <sstream>
-//#include <map>
-//#include <vector>
-//#include <list>
-//#include <map>
-
-
 //master header, includes everything in PractRand for both
 //  practical usage and research...
 //  EXCEPT it does not include specific algorithms
@@ -28,16 +14,29 @@
 
 
 #include "PractRand/RNGs/all.h"
+#include "PractRand/RNGs/other/mt19937.h"
 //#include "PractRand/RNGs/rarns16.h"
 //#include "PractRand/RNGs/rarns32.h"
 //#include "PractRand/RNGs/rarns64.h"
-#include "PractRand/RNGs/other/mt19937.h"
 
-#include <x86intrin.h>
-using namespace PractRand;
 #include "Candidate_RNGs.h"
 #include "dummy_rng.h"
 #include "measure_RNG_performance.h"
+
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <ctime>
+//#include <list>
+//#include <map>
+#include <print>
+#include <sstream>
+//#include <string>
+//#include <vector>
+#include <x86intrin.h>
+
+using namespace PractRand;
 
 PractRand::RNGs::Polymorphic::arbee known_good(SEED_AUTO);
 

@@ -1,21 +1,20 @@
+#include "PractRand/rng_basics.h"
+#include "PractRand/rng_helpers.h"
+#include "PractRand/test_helpers.h"//remove me
+
+//for use in seeding & self-tests:
+#include "PractRand/RNGs/all.h"
+
 #include <bit>
 #include <cmath>
+#include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <ctime>
+#include <map>//remove me
 #include <string>
 #include <vector>
-
-#include "PractRand/rng_basics.h"
-#include "PractRand/rng_helpers.h"
-#include <cstdint>
-
-#include "PractRand/test_helpers.h"//remove me
-#include <map>//remove me
-
-//for use in seeding & self-tests:
-#include "PractRand/RNGs/all.h"
 
 /*
 

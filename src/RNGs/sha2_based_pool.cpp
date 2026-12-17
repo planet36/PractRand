@@ -1,13 +1,11 @@
+#include "PractRand/RNGs/sha2_based_pool.h"
 #include "PractRand/rng_basics.h"
 #include "PractRand/rng_helpers.h"
+#include "PractRand/sha2.h"
 #include <cstdint>
 #include <cstring>
 #include <string>
 #include <vector>
-
-#include "PractRand/sha2.h"
-
-#include "PractRand/RNGs/sha2_based_pool.h"
 
 
 using namespace PractRand;

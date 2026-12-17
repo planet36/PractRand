@@ -1,3 +1,5 @@
+#include "PractRand/RNGs/other/cbuf.h"
+#include "PractRand/RNGs/other/mt19937.h"
 #include "PractRand/rng_basics.h"
 #include "PractRand/rng_helpers.h"
 #include <bit>
@@ -5,9 +7,6 @@
 #include <sstream>
 #include <string>
 #include <vector>
-
-#include "PractRand/RNGs/other/cbuf.h"
-#include "PractRand/RNGs/other/mt19937.h"
 
 using namespace PractRand;
 using namespace PractRand::Internals;
