@@ -515,7 +515,7 @@ static void calibrate_set_uniformity(SampleSet* calib, int n, PractRand::RNGs::v
 		SampleSet tmp;
 		for (int j = 0; j < n; j++) tmp._add(known_good->randlf());
 		tmp._normalize();
-		calib->_add(Tests::test_uniformity(tmp));
+		calib->_add(Tests::uniformity_test(tmp));
 	}
 	calib->_normalize();
 }
@@ -540,7 +540,7 @@ static void simple_chisquare_test( PractRand::RNGs::vRNG* known_good ) {
 	ssB._normalize();
 	SampleSet calib;
 	calibrate_set_uniformity(&calib, N, known_good);
-	std::printf("simple_chisquare_test: %.4f  %.4f\n", calib.get_percentile(Tests::test_uniformity(ssA)), calib.get_percentile(Tests::test_uniformity(ssB)));
+	std::printf("simple_chisquare_test: %.4f  %.4f\n", calib.get_percentile(Tests::uniformity_test(ssA)), calib.get_percentile(Tests::uniformity_test(ssB)));
 }
 void verify_test_distributions() {
 	std::time_t start_time = std::time(nullptr);
@@ -591,7 +591,7 @@ void verify_test_distributions() {
 					std::printf("\n\n name=\"%s\"; length_L2=%d;\n", name.c_str(), length_L2);
 					std::printf("total= %d; duplicates= %d;\n", ss.rs.size(), ss.num_duplicates());
 					if (!ss.num_duplicates()) {
-						double sum = Tests::test_uniformity(ss);
+						double sum = Tests::uniformity_test(ss);
 						double p = calib.get_percentile(sum);
 						std::printf("blah = %f of (%f:%f:%f)\n", sum, calib.get_result_by_percentile(.05), calib.get_result_by_percentile(.5), calib.get_result_by_percentile(.95));
 						std::printf("p = %f\n", p);
@@ -965,7 +965,7 @@ void test_normal_distribution_a() {
 		for (int n = 0; n <= 27; n++) {
 			for (int i = (1<<n) - ss.size(); i > 0; i--) ss._add(Tests::math_normaldist_to_pvalue(generate_gaussian(rng)));
 			ss._normalize();
-			printf("test_normal_distribution_a1 : 2^%02d: %+f\n", n, Tests::test_uniformity(ss));
+			printf("test_normal_distribution_a1 : 2^%02d: %+f\n", n, Tests::uniformity_test(ss));
 		}
 	}
 	if constexpr (true) {

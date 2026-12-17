@@ -47,6 +47,9 @@ using PractRand::issue_error;
 static long double gap_probs(int first, int last, long double chance_of_not_gap1) {
 	return std::pow(chance_of_not_gap1, static_cast<long double>(first)) - std::pow(chance_of_not_gap1, static_cast<long double>(last) + 1);
 }
+static long double gap_probs64(uint64_t first, uint64_t last, long double chance_of_not_gap1) {
+	return std::pow(chance_of_not_gap1, static_cast<long double>(first)) - std::pow(chance_of_not_gap1, static_cast<long double>(last) + 1);
+}
 /*
 static long double gap_expected(long double chance_of_gap1 = 1.0 / 65536) {
 	long double e = 0;
@@ -452,6 +455,264 @@ void  PractRand::Tests::Rep16::get_results([[maybe_unused]] std::vector<TestResu
 		std::println("{}: {}", i, counts2[i]);
 	}
 }
+std::string PractRand::Tests::LimitedBigGapPrototype::get_name() const {
+	return {"LBGP"};
+}
+void PractRand::Tests::LimitedBigGapPrototype::init(PractRand::RNGs::vRNG* known_good) {
+	last.assign(SIZE, Entry{.value=NO_ENTRY, .position=NO_ENTRY});
+	first.assign(SIZE, Entry{.value=NO_ENTRY, .position=NO_ENTRY});
+	for (auto& count : counts) count = 0;
+	warmup1 = warmup2 = 1 << INDEX_BITS;
+	TestBaseclass::init(known_good);
+}
+void PractRand::Tests::LimitedBigGapPrototype::deinit() {
+	last.clear();
+	last.shrink_to_fit();
+	first.clear();
+	first.shrink_to_fit();
+}
+long PractRand::Tests::LimitedBigGapPrototype::distance_to_bucket(uint64_t gap_value) {
+	long rv = long(std::bit_width(gap_value)) - 1;
+	return rv;
+}
+void PractRand::Tests::LimitedBigGapPrototype::bucket_to_distance_range(long distance_bucket, uint64_t& min_distance, uint64_t& max_distance) {
+	//inclusive on both sides
+
+	min_distance = 1ULL << distance_bucket;
+	max_distance = (min_distance << 1) - 1;
+}
+void PractRand::Tests::LimitedBigGapPrototype::test_blocks(TestBlock* data, int numblocks) {
+	while (numblocks >= 65536) {
+		test_blocks(data, 65536);
+		data += 65536;
+		numblocks -= 65536;
+	}
+	if (!numblocks) return;
+	uint64_t base_position = blocks_tested * (TestBlock::SIZE / sizeof(uint64_t));
+	long max = numblocks * (TestBlock::SIZE / sizeof(uint64_t));
+	for (long pos = 0; pos < max; pos++) {
+		uint64_t cur = data->as64[pos];
+		if (cur & ((1U << ZERO_BITS) - 1)) continue;
+		//if (TOTAL_BITS < 64) cur &= (1ull << TOTAL_BITS) - 1;
+		long index = long(cur >> ZERO_BITS) & (SIZE - 1);
+		Entry& e = last[index];
+		uint64_t full_position = base_position + pos;
+		uint64_t trimmed_value = cur >> (ZERO_BITS + INDEX_BITS);
+		uint64_t prev_pos = 0, prev_value = 0;
+		if (e.position == NO_ENTRY) {
+			Entry& e2 = first[index];
+			if (e2.position == NO_ENTRY) {
+				// first occurance
+				e2.position = full_position;
+				e2.value = trimmed_value;
+				warmup1--;
+				continue;
+			}
+			else {
+				// second occurance
+				prev_pos = e2.position;
+				prev_value = e2.value;
+				warmup2--;
+			}
+		}
+		else {
+			// third or later occurance
+			prev_pos = e.position;
+			prev_value = e.value;
+		}
+		e.position = full_position;
+		e.value = trimmed_value;
+
+		uint64_t gap_distance = full_position - prev_pos;
+		long distance_bucket = distance_to_bucket(gap_distance);
+		uint64_t mismatch = prev_value ^ trimmed_value;
+		long match_bits = std::countr_zero(mismatch);
+		long match_level = match_bits >> CHECK_COUNT_SHIFT;
+		if (match_level > MAX_MATCH_LEVEL) match_level = MAX_MATCH_LEVEL;
+		long full_bucket = distance_bucket << MATCH_LEVELS_L2;
+		full_bucket += match_level;
+		counts[full_bucket]++;
+	}
+	blocks_tested += numblocks;
+}
+void PractRand::Tests::LimitedBigGapPrototype::get_results(std::vector<TestResult>& results) {
+	uint64_t position = blocks_tested * (TestBlock::SIZE / sizeof(uint64_t));
+	constexpr int GAP_BITS = ZERO_BITS + INDEX_BITS;
+	// any check across distances will be distorted due to the curvature of gap distances
+	// things to check:
+	//		0. basic sanity check - did we get about the right amount of samples?
+	//		1. overall distribution of match levels
+	//		2. gap distribution at individual match levels (including hits from higher levels?)
+	//		3. test everything at once
+
+	/*
+		possible changes now:
+			first occurance is now recorded for each index, including both position and value
+			thus, with wrap-around, it is possible to get one more sample per index, though that must be done at get_results() time
+			also, warmup now knows, for each index, whether it has 0 occurances, 1 occurance, or 2+ occurances
+			this *could* be used in the same way GapUniversal2 does it, but I'd rather not
+			instead I'd like to do a chi-squared test on the distribution of 0/1/2+ occurances, and merge the result with the g[0+] test.
+	*/
+
+	uint64_t total_count = 0;
+	for (auto count : counts) total_count += count;
+
+	double expected_count = double(position) / (1ULL << ZERO_BITS);
+	if (true) {// 0. basic sanity check - did we get about the right amount of samples?
+		double ratio = expected_count / (1ULL << INDEX_BITS);
+		expected_count -= (1ULL << INDEX_BITS) * (1 - std::exp(-ratio));
+		double difference = expected_count - total_count;
+		double variance = expected_count;
+		double norm = difference / std::sqrt(variance);
+
+		if (expected_count < 100) return;
+		results.emplace_back("LBGP:sanity", norm, norm, TestResult::TYPE_RAW_NORMAL, 1.0);
+		//std::printf("LBGP: tcount: %lld   warmup: %lld   log2(pos): %f\n", total_count, warmup, std::log2(double(position)));
+	}
+
+	uint64_t match_level_counts[MATCH_LEVELS];
+	for (auto& count : match_level_counts) count = 0;
+	for (long i = 0; i < NUM_DISTANCE_BUCKETS * MATCH_LEVELS; i++) match_level_counts[i & (MATCH_LEVELS - 1)] += counts[i];
+	double match_level_prob_ratio = 1ULL << (1 << CHECK_COUNT_SHIFT);
+	double match_level_prob_ratio_inv = 1.0 / match_level_prob_ratio;
+	if (true) {// 1. overall distribution of match levels
+		double prob_table[MATCH_LEVELS];
+		double remaining = 1.0;
+		for (auto& prob : prob_table) {
+			prob = remaining * (1 - match_level_prob_ratio_inv);
+			remaining *= match_level_prob_ratio_inv;
+		}
+		prob_table[MATCH_LEVELS-1] += remaining;
+		long cat = MATCH_LEVELS;
+		uint64_t tmp_counts[MATCH_LEVELS];
+		for (long i = 0; i < MATCH_LEVELS; i++) tmp_counts[i] = match_level_counts[i];
+		cat = simplify_prob_table(cat, expected_count / 1000.0, prob_table, tmp_counts, true, true);
+		double chis = g_test(cat, prob_table, tmp_counts);
+		double norm = math_chisquared_to_normal(chis, cat - 1);
+		results.emplace_back("LBGP:cross", norm, norm, TestResult::TYPE_RAW_NORMAL, 1.0);
+	}
+
+	if (true) {// 2. gap distribution at individual match levels (including hits from higher levels?)
+		double prob_table[NUM_DISTANCE_BUCKETS];
+		double base_gap_prob = ((1ULL << GAP_BITS) - 1) / double(1ULL << GAP_BITS);//the probability that a random gap distance is greater than 1
+		int max_cat = NUM_DISTANCE_BUCKETS;
+		for (long i = 0; i < NUM_DISTANCE_BUCKETS; i++) {
+			uint64_t min_dist = 0, max_dist = 0;
+			bucket_to_distance_range(i, min_dist, max_dist);
+			prob_table[i] = gap_probs64(min_dist - 1, max_dist - 1, base_gap_prob);//distances are counted weirdly atm, maybe because Gap16 stored them efficiently or something
+			double mid_dist_ratio = position / ((double(min_dist) + double(max_dist)) * 0.5);
+			double scale = 1 - std::exp(1 - mid_dist_ratio);
+			if (scale < 0) scale = 0;
+			if (max_dist > position) scale = 0;
+			prob_table[i] *= scale;
+			if (!prob_table[i] && i < max_cat) max_cat = i;
+		}
+		double total_prob = 0;
+		for (long i = 0; i < max_cat; i++) total_prob += prob_table[i];
+		for (long i = 0; i < max_cat; i++) prob_table[i] /= total_prob;
+
+		constexpr int HIGHER_LEVELS_STILL_COUNT_TOWARDS_LOWER = 1;
+		for (long match_level = 0; match_level < MATCH_LEVELS; match_level++) {
+			double expected_at_match_level = expected_count * std::pow(match_level_prob_ratio_inv, match_level);
+			if (HIGHER_LEVELS_STILL_COUNT_TOWARDS_LOWER && match_level != MATCH_LEVELS - 1) expected_at_match_level *= (match_level_prob_ratio - 1) / match_level_prob_ratio;
+			if (expected_at_match_level < 1000) continue;
+			double tmp_probs[NUM_DISTANCE_BUCKETS];
+			for (long i = 0; i < NUM_DISTANCE_BUCKETS; i++) tmp_probs[i] = prob_table[i];
+			uint64_t tmp_counts[NUM_DISTANCE_BUCKETS];
+			for (long i = 0; i < NUM_DISTANCE_BUCKETS; i++) {
+				tmp_counts[i] = counts[(i << MATCH_LEVELS_L2) + match_level];
+				// also adding in all higher match levels:
+				if (HIGHER_LEVELS_STILL_COUNT_TOWARDS_LOWER)
+					for (long match_level2 = match_level + 1; match_level2 < MATCH_LEVELS; match_level2++) tmp_counts[i] += counts[(i << MATCH_LEVELS_L2) + match_level2];
+			}
+			[[maybe_unused]] double norm_u = uniformity_test(max_cat, tmp_probs, tmp_counts);
+			[[maybe_unused]] double norm_r = rarity_test(max_cat, tmp_probs, tmp_counts, true, true);
+			long cat = max_cat;
+			cat = simplify_prob_table(cat, std::pow(expected_at_match_level, 0.5) / 40.0, tmp_probs, tmp_counts, true, true);
+			double chis = g_test(cat, tmp_probs, tmp_counts);
+			double norm_g = math_chisquared_to_normal(chis, cat - 1);
+			results.emplace_back(std::format("LBGP:gaps[{}+]:g", match_level), norm_g, norm_g, TestResult::TYPE_RAW_NORMAL, 1.0);
+			//results.push_back(TestResult(std::string("LBGP:gaps[") + std::to_string(match_level) + std::string("+]:r"), norm_r, norm_r, TestResult::TYPE_RAW_NORMAL, 1.0));
+			//results.push_back(TestResult(std::string("LBGP:gaps[") + std::to_string(match_level) + std::string("+]:u"), norm_u, norm_u, TestResult::TYPE_RAW_NORMAL, 1.0));
+		}
+	}
+
+#if 0
+	if (position < 1ull << 24) return;
+
+
+
+	//results.push_back(TestResult("LG64P:thits", total_hits, 0, TestResult::TYPE_UNKNOWN, 1.0));
+	//results.push_back(TestResult("LG64P:tmisses", total_misses, 0, TestResult::TYPE_UNKNOWN, 1.0));
+	std::printf("LCG64P:thits: %lld   misses: %lld   warmup: %lld\n", total_hits, total_misses, warmup);
+
+	//if (position < 1ull << 28) return;//not trying to deal with short tests yet
+	if (total_hits < 10) return;
+
+	double hit_prob = 1.0 / double(1ull << (CHECK_BITS));
+	double base_gap_prob = ((1ull << GAP_BITS) - 1) / double(1ull << GAP_BITS);
+	double prob_table[64];
+	double total_prob;
+	uint64_t tmp_counts[64];
+	for (long i = 0; i < 64; i++) {
+		//sanity checking distance buckets
+		uint64_t firstdist = 1ull << i;
+		uint64_t lastdist = (firstdist << 1) - 1;
+		if (distance_to_bucket(firstdist) != i) issue_error();
+		if (distance_to_bucket(lastdist) != i) issue_error();
+		if (firstdist > 1 && distance_to_bucket(firstdist - 1) == i) issue_error();
+		if (lastdist + 1 != 0 && distance_to_bucket(lastdist + 1) == i) issue_error();
+	}
+	for (long i = 0; i < 64; i++) {
+		uint64_t firstdist = 1ull << i;
+		uint64_t lastdist = (firstdist << 1) - 1;
+		prob_table[i] = gap_probs64(firstdist, lastdist, base_gap_prob);
+		tmp_counts[i] = hit_counts[i];
+		/*if (lastdist >= position) {
+			//tmp_counts[i - 1] += tmp_counts[i];
+			tmp_counts[i] = 0;
+			prob_table[i] = 0;
+		}//*/
+	}
+	total_prob = 0;
+	for (long i = 0; i < 64; i++) total_prob += prob_table[i];
+	for (long i = 0; i < 64; i++) prob_table[i] /= total_prob;
+	int cat;
+	double chis, norm;
+	cat = 64;
+	cat = simplify_prob_table(64, (position >> (GAP_BITS + CHECK_BITS)) / 1000, prob_table, tmp_counts, true, true);
+	chis = g_test(cat, prob_table, tmp_counts);
+	norm = math_chisquared_to_normal(chis, cat - 1);
+	results.push_back(TestResult("LG64P:hitdist", norm, norm, TestResult::TYPE_RAW_NORMAL, 1.0));
+
+	for (long i = 0; i < 64; i++) {
+		uint64_t firstdist = 1ull << i;
+		uint64_t lastdist = (firstdist << 1) - 1;
+		prob_table[i] = gap_probs64(firstdist, lastdist, base_gap_prob);
+		tmp_counts[i] = miss_counts[i];
+	}
+	cat = 64;
+	cat = simplify_prob_table(64, (position >> (ZERO_BITS + CHECK_BITS)) / 1000, prob_table, tmp_counts, true, true);
+	chis = g_test(cat, prob_table, tmp_counts);
+	norm = math_chisquared_to_normal(chis, cat - 1);
+	//results.push_back(TestResult("LG64P:misdist", norm, norm, TestResult::TYPE_RAW_NORMAL, 1.0));
+
+	if (CHECK_BITS < 1) return;
+	double prob_table2[64];
+	for (long i = 0; i < 64; i++) {
+		uint64_t firstdist = 1ull << i;
+		uint64_t lastdist = (firstdist << 1) - 1;
+		prob_table2[i] = (miss_counts[i] + hit_counts[i]) / double(total_hits + total_misses);
+		tmp_counts[i] = hit_counts[i];
+	}
+	cat = 64;
+	cat = simplify_prob_table(64, (position >> (ZERO_BITS + CHECK_BITS)) / 1000, prob_table2, tmp_counts, true, true);
+	chis = g_test(cat, prob_table2, tmp_counts);
+	norm = math_chisquared_to_normal(chis, cat - 1);
+	results.push_back(TestResult("LG64P:hitdist2", norm, norm, TestResult::TYPE_RAW_NORMAL, 1.0));
+#endif
+}
+
 PractRand::Tests::DistC7::DistC7(int length_, int unitsL_, int bits_clipped_0_, int bits_clipped_1_, int bits_clipped_2_)
 :
 DistC6(length_, unitsL_, bits_clipped_0_, bits_clipped_1_, bits_clipped_2_)

@@ -384,7 +384,12 @@ PractRand::Tests::ListOfTests testset_experimental() {
 	//return PractRand::Tests::ListOfTests(new PractRand::Tests::BirthdayLamda1(20));
 	//return PractRand::Tests::ListOfTests(new PractRand::Tests::Rep16());
 	//return PractRand::Tests::ListOfTests(new PractRand::Tests::FPMulti());
-	return PractRand::Tests::ListOfTests(new PractRand::Tests::FPF(4, 14, 6));
+	//return PractRand::Tests::ListOfTests(new PractRand::Tests::NearSeq2());
+	//return PractRand::Tests::ListOfTests(new PractRand::Tests::NearSeq3());
+	//return PractRand::Tests::ListOfTests(new PractRand::Tests::Gap16());
+	//return PractRand::Tests::ListOfTests(new PractRand::Tests::LimitedBigGapPrototype(), new PractRand::Tests::Gap16());
+	return PractRand::Tests::ListOfTests(new PractRand::Tests::LimitedBigGapPrototype());
+	//return PractRand::Tests::ListOfTests(new Tests::mergewalk());
 }
 struct UnfoldedTestSet {
 	int number;

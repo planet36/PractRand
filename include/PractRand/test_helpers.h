@@ -53,8 +53,10 @@ namespace PractRand::Tests {
 		//long double gap_probs( int first, int last, long double baseprob = (255.0 / 256.0) );
 		//double raw_test_edge_distribution( unsigned long categories, const double *prob_table, const uint64_t *counts );
 		//double test_edge_distribution( unsigned long categories, const double *prob_table, const uint64_t *counts );
-		double test_uniformity( const SampleSet& sorted_data );
-		double test_table_uniformity( unsigned long categories, const double* prob_table, const uint64_t* counts );
+		double uniformity_test( const SampleSet& sorted_data );
+		double uniformity_test( unsigned long categories, const double* prob_table, const uint64_t* counts );
+		double uniformity_test_with_brute_force(unsigned long categories, const double* prob_table, const uint64_t* counts, PractRand::RNGs::Polymorphic::vRNG* known_good);
+		//double uniformity_test_with_brute_force2(unsigned long categories, const double* prob_table, const uint64_t* counts, PractRand::RNGs::Polymorphic::vRNG* known_good);
 
 		double calculate_center_bit_combination_chance(int num_bits_L2);
 		void get_hamming_weight_chances(int num_bits, std::vector<double>& pdf, std::vector<double>& cdf);//vector size = 1+(num_bits/2))

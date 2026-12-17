@@ -1029,37 +1029,39 @@ namespace PractRand {
 			double raw = raw_test_edge_distribution(categories, prob_table, counts);
 			return raw;
 		}*/
-		double test_uniformity( const SampleSet& sorted_data ) {
+		double uniformity_test(const SampleSet& sorted_data) {
 			long size = sorted_data.size();
 			if (!size) return 0;
 			double size_f = size;
 			double size_a = size + 1.0;
+			long double scale = (size + 1.0) * 1.7810724179901979852;// 1.781... is e^x where x is Euler's constant
 			//double size_inv = 1.0 / size_a;
 			double prior = 0;
 			double sum_log = 0;
 			//double sum_exp = 0;
 			double longest = 0;
-			const double epsilon = std::pow(0.5, 50);
+			const double epsilon = std::pow(0.5, 54);
 			for (int j = 0; j <= size; j++) {
 				double current = j < size ? sorted_data.get_result_by_index(j) : 1.0;
-				long double delta = current - prior;
-				delta += epsilon;
-				double L = std::log(delta);
-				sum_log += L;
+				long double delta = current; delta -= prior;
+				if (delta < epsilon) delta = epsilon;
+				double L = std::log(delta * scale);
+				sum_log -= L;
 				//sum_exp += std::exp(delta*size_inv);
 				if (longest < delta) {
 					longest = delta;
 				}
 				prior = current;
 			}
-			sum_log += std::log(size_a) * size_a;
+			//sum_log += std::log(size_a) * size_a;
 
 			//sum_exp = sum_exp - size_a - 1 / size_a - std::pow(size_a, -3) + std::pow(size_a, -4) - std::pow(size_a, -5) * 2  + std::pow(size_a, -6) * 2 ;
 			//sum_exp *= std::sqrt(size_a) * (size_a+1) * (size_a+1) * (size_a+1);
 			//sum_exp /= 1 + std::pow(size_a * 0.00047515, 5);
 
-			sum_log = -sum_log;
-			sum_log -= size_a * std::numbers::egamma - 0.5;
+			//sum_log = -sum_log;
+			//sum_log -= size_a * std::numbers::egamma;
+			sum_log += 0.5;
 			sum_log /= std::sqrt(size_f);
 			sum_log += std::pow(2*size_f+1, -std::numbers::log2e) * 0.2;
 			sum_log *= 1.245;
@@ -1091,33 +1093,199 @@ namespace PractRand {
 
 			return rv;
 		}
-		double test_table_uniformity( unsigned long categories, [[maybe_unused]] const double* prob_table, const uint64_t* counts ) {
+		double uniformity_test(unsigned long categories, const double* prob_table, const uint64_t* counts) {
+			/*
+				basically the same algorithm as uniformity_test above
+				however, it currently operates under the assumpion that samples inside of a discrete category are perfecly uniformly spaced within that category
+				which will throw off the results a bit - variance and score will probably be lower than expected
+				maybe I'll get around to trying to adjust it to match random spacing instead
+				it might be proportional to total count minus the number of categories with non-zero counts?
+				it could be brute-forced by taking known good PRNG and randomly generating each spacing, but that seems both excessive and undesirably noisy
+			*/
 			//long double prob_sum = 0;
 			long double total = 0;
 			for (unsigned long i = 0; i < categories; i++) total += counts[i];
 			if (!total) return 0;
-			//long double sum_exp = 0, sum_log = 0;
-			//double adjusted_total = total + 1.0;
-			//double prior = 0;
-			//double DoF = 0;
+			long double scale = (total + 1.0) * 1.7810724179901979852;// 1.781... is e^x where x is Euler's constant
+			long double /*sum_exp = 0,*/ sum_log = 0, longest = 0;
+			double post_distance = 0;
+
+			//double blah = 0;
+
 			for (unsigned long i = 0; i < categories; i++) {
-				//double cur_prob = prob_table[i];
-				if (counts[i]) {
-					double c = counts[i];
-					//DoF += c; //c > 2 ? 2 : 1;
-					//double delta = cur_prob / (c + 1);
-					//sum += _uniformity_transform(prob_sum + delta * 0.5, adjusted_total);
-					if (c > 1) {
-						//sum += _uniformity_transform(delta, adjusted_total) * (c-1);
-					}
-					//prior = prob_sum + cur_prob - delta * 0.5;
+				double cur_prob = prob_table[i];
+				if (cur_prob < 0 || (cur_prob == 0 && counts[i])) {
+					issue_error("uniformity_test [table variant]: prob <= 0");
+				}
+				//blah += std::exp(cur_prob * expected_delta_inverse) * cur_prob;
+				uint64_t count = counts[i];
+				if (!count) {
+					post_distance += cur_prob;
+				}
+				else {
+					double delta = cur_prob / counts[i];
+					post_distance += delta * 0.5;
+					if (post_distance > longest) longest = post_distance;
+					if (delta > longest && count > 1) longest = delta;
+					sum_log -= std::log(post_distance * scale);
+					sum_log -= std::log(delta * scale) * (count - 1);
+					post_distance = delta * 0.5;
 				}
 				//prob_sum += cur_prob;
 			}
-			//sum = sum - adjusted_total * 1.578 + 0.3;
-			//return sum / std::sqrt(total);
-			return 0;
+			if (post_distance > longest) longest = post_distance;
+			sum_log -= std::log(post_distance * scale);
+
+			double size_a = total + 1.0;
+			double size_f = size_a - 1.0;
+			sum_log += 0.5;
+			sum_log /= std::sqrt(size_f);
+			sum_log += std::pow(2 * size_f + 1, -std::numbers::log2e) * 0.2;
+			sum_log *= 1.245;
+
+			longest -= math_harmonic_series(size_a) / size_a;
+			longest *= size_a + 2;
+
+			//double rv = sum_log;
+			//double rv = (sum_exp + sum_log) / 1.625;//pretty good for fewer samples, but tends to freak out eventually
+			double rv = longest * 0.6 + sum_log * 0.6;
+			return rv;
 		}
+		static double lowest_of_N(double n, PractRand::RNGs::Polymorphic::vRNG* known_good) {
+			double r = known_good->randlf();
+			if (n == 1) return r;
+			if (!r) return 0;
+			return 1 - std::pow(r, 1.0 / n);
+		}
+		double uniformity_test_with_brute_force(unsigned long categories, const double* prob_table, const uint64_t* counts, PractRand::RNGs::Polymorphic::vRNG* known_good) {
+			/*
+				as above, except this one attempts to brute-force the conversion from testing a set of uniform samples (ranging from 0 to 1) to a chi-squared-test-style test of categorized samples
+			*/
+			//long double prob_sum = 0;
+			long double total = 0;
+			for (unsigned long i = 0; i < categories; i++) total += counts[i];
+			if (!total) return 0;
+			long double scale = (total + 1.0) * 1.7810724179901979852;// 1.781... is e^x where x is Euler's constant
+			long double /*sum_exp = 0,*/ sum_log = 0, longest = 0;
+			//double adjusted_total = total + 1.0;
+			double running_total_distance = 0;
+			//double DoF = 0;
+
+			//double blah = 0;
+
+			for (unsigned long i = 0; i < categories; i++) {
+				double remaining_prob = prob_table[i];
+				//prob_sum += remaining_prob;
+				if (remaining_prob < 0 || (remaining_prob == 0 && counts[i])) {
+					issue_error("uniformity_test [table variant 2]: prob <= 0");
+				}
+				//blah += std::exp(remaining_prob * expected_delta_inverse) * remaining_prob;
+				uint64_t remaining_count = counts[i];
+				while (remaining_count) {
+					double distance = lowest_of_N(remaining_count, known_good) * remaining_prob;
+					while (!distance) distance = lowest_of_N(remaining_count, known_good) * remaining_prob;
+					running_total_distance += distance;
+					remaining_prob -= distance;
+					remaining_count -= 1;
+					if (running_total_distance > longest) longest = running_total_distance;
+					sum_log -= std::log(running_total_distance * scale);
+					running_total_distance = 0;
+				}
+				running_total_distance += remaining_prob;
+			}
+			if (running_total_distance > longest) longest = running_total_distance;
+			sum_log -= std::log(running_total_distance * scale);
+
+			double size_a = total + 1.0;
+			double size_f = size_a - 1.0;
+			sum_log += 0.5;
+			sum_log /= std::sqrt(size_f);
+			sum_log += std::pow(2 * size_f + 1, -std::numbers::log2e) * 0.2;
+			sum_log *= 1.245;
+
+			longest -= math_harmonic_series(size_a) / size_a;
+			longest *= size_a + 2;
+
+			//double rv = sum_log;
+			//double rv = (sum_exp + sum_log) / 1.625;//pretty good for fewer samples, but tends to freak out eventually
+			double rv = longest * 0.6 + sum_log * 0.6;
+			return rv;
+		}
+#if 0 // unfinished in 0.96, which declares it only in a comment
+		double uniformity_test_with_brute_force2(unsigned long categories, const double* prob_table, const uint64_t* counts, PractRand::RNGs::Polymorphic::vRNG* known_good) {
+			/*
+				as above, except this one tries to be scalable to very high counts per category
+				it does so by not actually generating a random value for each individual sample
+				instead, in each category, it generates a lowest random number, a highest random number, and mean and variance for the results of all the rest
+				it can do this only for sum_log, not longest, so that gets ignored
+			*/
+			long double prob_sum = 0;
+			long double total = 0;
+			for (unsigned long i = 0; i < categories; i++) total += counts[i];
+			if (!total) return 0;
+			long double scale = (total + 1.0) * 1.7810724179901979852;// 1.781... is e^x where x is Euler's constant
+			long double sum_log = 0;
+			double running_total_distance = 0;
+
+			double mean_of_skipped_components = 0;
+			double variance_of_skipped_components = 0;
+
+			for (unsigned long i = 0; i < categories; i++) {
+				double remaining_prob = prob_table[i];
+				prob_sum += remaining_prob;
+				if (remaining_prob < 0 || (remaining_prob == 0 && counts[i])) {
+					issue_error("uniformity_test [table variant 2]: prob <= 0");
+				}
+				uint64_t remaining_count = counts[i];
+				if (remaining_count <= 4) {
+					while (remaining_count) {
+						double distance = lowest_of_N(remaining_count, known_good) * remaining_prob;
+						running_total_distance += distance;
+						remaining_prob -= distance;
+						remaining_count -= 1;
+						//if (running_total_distance > longest) longest = running_total_distance;
+						sum_log -= std::log(running_total_distance * scale);
+						running_total_distance = 0;
+					}
+					running_total_distance += remaining_prob;
+				}
+				else {
+					double lowest_sample = lowest_of_N(remaining_count, known_good);
+					double highest_sample = 1 - (1 - lowest_sample) * lowest_of_N(remaining_count - 1, known_good);
+					running_total_distance = (1 - highest_sample) * remaining_prob;
+					sum_log -= std::log(running_total_distance + lowest_sample * remaining_prob);
+
+					remaining_prob *= highest_sample - lowest_sample;
+					remaining_count -= 2;
+
+					// theoretically, we now have a region of known width, containing a known number of samples, precisely bounded at each end by a sample
+					// thus, this region should have the same general distribution of sum_log as the overall function does
+					// ...once normalization is removed
+					// ...and adjusted for its width and number of samples
+					// if I can correctly handle that, then I can replace brute forcing every sample in that region with brute forcing the overall distribution of samples in that region
+
+					//double subregion_mean = std::log(1.0 / );
+
+					//mean_of_skipped_components += subregion_mean * remaining_prob;
+					//variance_of_skipped_components += subregion_variance * remaining_prob * remaining_prob;
+				}
+			}
+			//if (running_total_distance > longest) longest = running_total_distance;
+			sum_log -= std::log(running_total_distance * scale);
+
+			double size_a = total + 1.0;
+			double size_f = size_a - 1.0;
+			sum_log += 0.5;
+			sum_log /= std::sqrt(size_f);
+			sum_log += std::pow(2 * size_f + 1, -std::numbers::log2e) * 0.2;
+			sum_log *= 1.245;
+
+			double rv = sum_log;
+			//double rv = (sum_exp + sum_log) / 1.625;//pretty good for fewer samples, but tends to freak out eventually
+			//double rv = longest * 0.6 + sum_log * 0.6;
+			return rv;
+		}
+#endif
 
 
 
