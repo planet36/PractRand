@@ -36,7 +36,10 @@ CXXFLAGS += -march=native
 
 all: $(BINS)
 
+# ar never removes members, so start from an empty archive.  Otherwise an
+# object whose source was deleted would stay in the archive and be linked.
 $(LIB): $(LIB_OBJS)
+	$(RM) -- $@
 	ar rcs $@ $^
 
 # The built-in recipe for the implicit rule uses $^ instead of $<
