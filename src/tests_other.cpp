@@ -482,7 +482,7 @@ void PractRand::Tests::LimitedBigGapPrototype::bucket_to_distance_range(long dis
 	max_distance = (min_distance << 1) - 1;
 }
 void PractRand::Tests::LimitedBigGapPrototype::test_blocks(TestBlock* data, int numblocks) {
-	while (numblocks >= 65536) {
+	while (numblocks > 65536) {
 		test_blocks(data, 65536);
 		data += 65536;
 		numblocks -= 65536;
