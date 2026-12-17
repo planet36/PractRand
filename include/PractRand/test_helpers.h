@@ -5,6 +5,8 @@
 #include <bit>
 #include <cmath>
 #include <limits>
+#include <map>
+#include <string>
 #include <vector>
 
 namespace PractRand::Tests {
@@ -285,4 +287,37 @@ namespace PractRand::Tests {
 			[[nodiscard]] double pvalue_to_sample(double pvalue) const { return index_to_sample(pvalue_to_index(pvalue, limit)); }
 			[[nodiscard]] double sample_to_pvalue(double sample) const { return index_to_pvalue(sample_to_index(sample), limit); }
 		};
+		class TestCalibrationData {
+			//const PractRand::Tests::RawTestCalibrationData_117 * raw;
+			const PractRand::Tests::RawTestCalibrationData_129* raw;
+			double p_threshold{};
+			double low_sample{}, high_sample{};
+			double low_a{}, high_a{};
+			double low_b{}, high_b{};
+			double mid_sample{};
+			void init();
+		public:
+			explicit TestCalibrationData(const PractRand::Tests::RawTestCalibrationData_117* raw_);
+			explicit TestCalibrationData(const PractRand::Tests::RawTestCalibrationData_129* raw_);
+
+			[[nodiscard]] double sample_to_suspicion_no_extrapolation(double sample) const;
+			[[nodiscard]] double sample_to_suspicion(double sample) const;
+			[[nodiscard]] double suspicion_to_sample(double suspicion) const;
+
+			[[nodiscard]] double sample_to_pvalue(double sample) const;
+			[[nodiscard]] double pvalue_to_sample(double pvalue) const;
+
+			//static double index_to_pvalue(double index);
+			//static double pvalue_to_index(double pvalue);
+			//static double index_to_suspicion(double index);
+			//static double suspicion_to_index(double suspicion);
+		};
+		class TestCalibrationManager {
+			std::map<std::string, std::map< uint64_t, TestCalibrationData* > > data;
+		public:
+			TestCalibrationManager(PractRand::Tests::RawTestCalibrationData_117* raw_data_array117, PractRand::Tests::RawTestCalibrationData_129* raw_data_array129);
+			uint64_t get_minimum_length(const std::string& name);
+			TestCalibrationData* get_calibration_data(const std::string& name, uint64_t blocks);
+		};
+		TestCalibrationManager& get_calibration_manager();
 }//PractRand

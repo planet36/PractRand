@@ -267,189 +267,167 @@ PractRand::Tests::RawTestCalibrationData_129* PractRand::Tests::RawTestCalibrati
 	rv->limit = 6;
 	return rv;
 }
-class TestCalibrationData {
-	//const PractRand::Tests::RawTestCalibrationData_117 * raw;
-	const PractRand::Tests::RawTestCalibrationData_129* raw;
-	double p_threshold{};
-	double low_sample{}, high_sample{};
-	double low_a{}, high_a{};
-	double low_b{}, high_b{};
-	double mid_sample{};
-	void init() {
-		uint64_t n = raw->num_samples;
-		double p1 = NAN, p2 = NAN;
-		// p1 >= 1/sqrt(num_samples)
-		// p2 >= p1 + 1/sqrt(num_samples)
-		//aside from that, p1 & p2 should be as small as possible
-		if constexpr (false) {; }
-		else if (n >= 8192 * 8192) {
-			p1 = 0.0001;
-			p2 = 0.0002;
-		}
-		else if (n >= 4096 * 4096) {
-			p1 = 0.0002;
-			p2 = 0.0005;
-		}
-		else if (n >= 2048 * 2048) {
-			p1 = 0.0005;
-			p2 = 0.001;
-		}
-		else if (n >= 1024 * 1024) {
-			p1 = 0.001;
-			p2 = 0.002;
-		}
-		else if (n >= 512 * 512) {
-			p1 = 0.002;
-			p2 = 0.005;
-		}
-		else if (n >= 256 * 256) {
-			p1 = 0.005;
-			p2 = 0.01;
-		}
-		else if (n >= 128 * 128) {
-			p1 = 0.01;
-			p2 = 0.02;
-		}
-		else if (n >= 64 * 64) {
-			p1 = 0.02;
-			p2 = 0.05;
-		}
-		else if (n >= 1024) {
-			p1 = 0.04;
-			p2 = 0.08;
-		}
-		else if (n >= 256) {
-			p1 = 0.07;
-			p2 = 0.14;
-		}
-		else if (n >= 144) {
-			p1 = 0.09;
-			p2 = 0.18;
-		}
-		else if (n >= 100) {
-			p1 = 0.1;
-			p2 = 0.2;
-		}
-		else {
-			p1 = 0;
-			p2 = 0;
-		}
-		p_threshold = p1;
-		if (!p1) {
-			low_a = high_a = low_b = high_b = 0;
-			low_sample = high_sample = mid_sample = 0;
-		}
-		else {
-			low_sample = raw->pvalue_to_sample(p1);
-			high_sample = raw->pvalue_to_sample(1 - p1);
-			mid_sample = raw->pvalue_to_sample(0.5);
-			double x1 = NAN, x2 = NAN, y1 = NAN, y2 = NAN, dx = NAN, dy = NAN;
-			x1 = TestResult::pvalue_to_suspicion(p1);
-			x2 = TestResult::pvalue_to_suspicion(p2);
-			y1 = raw->pvalue_to_sample(p1);
-			y2 = raw->pvalue_to_sample(p2);
-			dx = x2 - x1;//dx > 0
-			dy = y2 - y1;//dy >= 0
-			low_a = dy / dx;//should be a semi-large positive number
-			if (low_a < 0) {
-				std::println("{}   dy:{:f}  dx:{:f}  ", raw->name, dy, dx);
-				issue_error("calibration data has negative slope for low region?");
-			}
-			if (low_a > 100) low_a = 100;//I'd rather not have it be THAT large, even if the data supports it... maybe?
-			low_b = y1 - x1 * low_a;
-			x1 = TestResult::pvalue_to_suspicion(1 - p1);
-			x2 = TestResult::pvalue_to_suspicion(1 - p2);
-			y1 = raw->pvalue_to_sample(1 - p1);
-			y2 = raw->pvalue_to_sample(1 - p2);
-			dx = x2 - x1;//dx < 0
-			dy = y2 - y1;//dy <= 0
-			high_a = dy / dx;
-			if (high_a < 0) issue_error("calibration data has negative slope for high region?");
-			if (high_a > 100) high_a = 100;
-			high_b = y1 - x1 * high_a;
-		}
+void PractRand::Tests::TestCalibrationData::init() {
+	uint64_t n = raw->num_samples;
+	double p1 = NAN, p2 = NAN;
+	// p1 >= 1/sqrt(num_samples)
+	// p2 >= p1 + 1/sqrt(num_samples)
+	//aside from that, p1 & p2 should be as small as possible
+	if constexpr (false) {; }
+	else if (n >= 8192 * 8192) {
+		p1 = 0.0001;
+		p2 = 0.0002;
 	}
-public:
-	explicit TestCalibrationData(const PractRand::Tests::RawTestCalibrationData_117* raw_) : raw(PractRand::Tests::RawTestCalibrationData_129::convert117to129(raw_)) {
-		init();
+	else if (n >= 4096 * 4096) {
+		p1 = 0.0002;
+		p2 = 0.0005;
 	}
-	explicit TestCalibrationData(const PractRand::Tests::RawTestCalibrationData_129* raw_) : raw(raw_) {
-		init();
+	else if (n >= 2048 * 2048) {
+		p1 = 0.0005;
+		p2 = 0.001;
 	}
+	else if (n >= 1024 * 1024) {
+		p1 = 0.001;
+		p2 = 0.002;
+	}
+	else if (n >= 512 * 512) {
+		p1 = 0.002;
+		p2 = 0.005;
+	}
+	else if (n >= 256 * 256) {
+		p1 = 0.005;
+		p2 = 0.01;
+	}
+	else if (n >= 128 * 128) {
+		p1 = 0.01;
+		p2 = 0.02;
+	}
+	else if (n >= 64 * 64) {
+		p1 = 0.02;
+		p2 = 0.05;
+	}
+	else if (n >= 1024) {
+		p1 = 0.04;
+		p2 = 0.08;
+	}
+	else if (n >= 256) {
+		p1 = 0.07;
+		p2 = 0.14;
+	}
+	else if (n >= 144) {
+		p1 = 0.09;
+		p2 = 0.18;
+	}
+	else if (n >= 100) {
+		p1 = 0.1;
+		p2 = 0.2;
+	}
+	else {
+		p1 = 0;
+		p2 = 0;
+	}
+	p_threshold = p1;
+	if (!p1) {
+		low_a = high_a = low_b = high_b = 0;
+		low_sample = high_sample = mid_sample = 0;
+	}
+	else {
+		low_sample = raw->pvalue_to_sample(p1);
+		high_sample = raw->pvalue_to_sample(1 - p1);
+		mid_sample = raw->pvalue_to_sample(0.5);
+		double x1 = NAN, x2 = NAN, y1 = NAN, y2 = NAN, dx = NAN, dy = NAN;
+		x1 = TestResult::pvalue_to_suspicion(p1);
+		x2 = TestResult::pvalue_to_suspicion(p2);
+		y1 = raw->pvalue_to_sample(p1);
+		y2 = raw->pvalue_to_sample(p2);
+		dx = x2 - x1;//dx > 0
+		dy = y2 - y1;//dy >= 0
+		low_a = dy / dx;//should be a semi-large positive number
+		if (low_a < 0) {
+			std::println("{}   dy:{:f}  dx:{:f}  ", raw->name, dy, dx);
+			issue_error("calibration data has negative slope for low region?");
+		}
+		if (low_a > 100) low_a = 100;//I'd rather not have it be THAT large, even if the data supports it... maybe?
+		low_b = y1 - x1 * low_a;
+		x1 = TestResult::pvalue_to_suspicion(1 - p1);
+		x2 = TestResult::pvalue_to_suspicion(1 - p2);
+		y1 = raw->pvalue_to_sample(1 - p1);
+		y2 = raw->pvalue_to_sample(1 - p2);
+		dx = x2 - x1;//dx < 0
+		dy = y2 - y1;//dy <= 0
+		high_a = dy / dx;
+		if (high_a < 0) issue_error("calibration data has negative slope for high region?");
+		if (high_a > 100) high_a = 100;
+		high_b = y1 - x1 * high_a;
+	}
+}
+PractRand::Tests::TestCalibrationData::TestCalibrationData(const PractRand::Tests::RawTestCalibrationData_117* raw_) : raw(PractRand::Tests::RawTestCalibrationData_129::convert117to129(raw_)) {
+	init();
+}
+PractRand::Tests::TestCalibrationData::TestCalibrationData(const PractRand::Tests::RawTestCalibrationData_129* raw_) : raw(raw_) {
+	init();
+}
+double PractRand::Tests::TestCalibrationData::sample_to_suspicion_no_extrapolation(double sample) const {
+	if (sample < mid_sample - 0.001) sample += 0.001;//we only record 3 digits after the zero for these samples
+	else if (sample > mid_sample + 0.001) sample -= 0.001;
+	return TestResult::pvalue_to_suspicion(raw->sample_to_pvalue(sample));
+}
+double PractRand::Tests::TestCalibrationData::sample_to_suspicion(double sample) const {
+	if (sample < mid_sample - 0.001) sample += 0.001;//we only record 3 digits after the zero for these samples
+	else if (sample > mid_sample + 0.001) sample -= 0.001;
 
-	[[nodiscard]] double sample_to_suspicion_no_extrapolation(double sample) const {
-		if (sample < mid_sample - 0.001) sample += 0.001;//we only record 3 digits after the zero for these samples
-		else if (sample > mid_sample + 0.001) sample -= 0.001;
-		return TestResult::pvalue_to_suspicion(raw->sample_to_pvalue(sample));
-	}
-	[[nodiscard]] double sample_to_suspicion(double sample) const {
-		if (sample < mid_sample - 0.001) sample += 0.001;//we only record 3 digits after the zero for these samples
-		else if (sample > mid_sample + 0.001) sample -= 0.001;
-
-		if (p_threshold) {
-			if (sample < low_sample) {
-				return (sample - low_b) / low_a;
-			}
-			else if (sample > high_sample) {
-				return (sample - high_b) / high_a;
-			}
+	if (p_threshold) {
+		if (sample < low_sample) {
+			return (sample - low_b) / low_a;
 		}
-		return TestResult::pvalue_to_suspicion(raw->sample_to_pvalue(sample));
-	}
-	[[nodiscard]] double suspicion_to_sample(double suspicion) const {
-		double p = TestResult::suspicion_to_pvalue(suspicion);
-		if (p_threshold) {
-			if (p < p_threshold) {
-				return suspicion * low_a + low_b;
-			}
-			else if (p > 1 - p_threshold) {
-				return suspicion * high_a + high_b;
-			}
-		}
-		return raw->pvalue_to_sample(p);
-	}
-
-	[[nodiscard]] double sample_to_pvalue(double sample) const {return TestResult::suspicion_to_pvalue(sample_to_suspicion(sample));}
-	[[nodiscard]] double pvalue_to_sample(double pvalue) const {return suspicion_to_sample(TestResult::pvalue_to_suspicion(pvalue));}
-
-	//static double index_to_pvalue(double index);
-	//static double pvalue_to_index(double pvalue);
-	//static double index_to_suspicion(double index);
-	//static double suspicion_to_index(double suspicion);
-};
-
-class TestCalibrationManager {
-	std::map<std::string, std::map< uint64_t, TestCalibrationData* > > data;
-public:
-	TestCalibrationManager(PractRand::Tests::RawTestCalibrationData_117* raw_data_array117, PractRand::Tests::RawTestCalibrationData_129* raw_data_array129) {
-		for (int i = 0; raw_data_array117[i].name; i++) {
-			data[raw_data_array117[i].name][raw_data_array117[i].blocks] = new TestCalibrationData(&raw_data_array117[i]);
-		}
-		for (int i = 0; raw_data_array129[i].name; i++) {
-			data[raw_data_array129[i].name][raw_data_array129[i].blocks] = new TestCalibrationData(&raw_data_array129[i]);
+		else if (sample > high_sample) {
+			return (sample - high_b) / high_a;
 		}
 	}
-	uint64_t get_minimum_length(const std::string& name) {
-		auto dit = data.find(name);
-		if (dit == data.end()) return 0;
-		std::map< uint64_t, TestCalibrationData* >& ts = dit->second;
-		if (ts.empty()) return 0;
-		return ts.begin()->first;
+	return TestResult::pvalue_to_suspicion(raw->sample_to_pvalue(sample));
+}
+double PractRand::Tests::TestCalibrationData::suspicion_to_sample(double suspicion) const {
+	double p = TestResult::suspicion_to_pvalue(suspicion);
+	if (p_threshold) {
+		if (p < p_threshold) {
+			return suspicion * low_a + low_b;
+		}
+		else if (p > 1 - p_threshold) {
+			return suspicion * high_a + high_b;
+		}
 	}
-	TestCalibrationData* get_calibration_data(const std::string& name, uint64_t blocks) {
-		auto dit = data.find(name);
-		if (dit == data.end()) return nullptr;
-		std::map< uint64_t, TestCalibrationData* >& ts = dit->second;
-		if (ts.empty()) return nullptr;
-		auto current = ts.lower_bound(blocks);
-		if (current == ts.end()) return (--current)->second;
-		if (current == ts.begin() || current->first == blocks) return current->second;
-		auto upper = current--;
-		double logblocks = std::log(static_cast<double>(blocks));
-		if (std::abs(std::log(static_cast<double>(upper->first)) - logblocks) < std::abs(std::log(static_cast<double>(current->first)) - logblocks)) return upper->second;
-		else return current->second;
+	return raw->pvalue_to_sample(p);
+}
+double PractRand::Tests::TestCalibrationData::sample_to_pvalue(double sample) const {return TestResult::suspicion_to_pvalue(sample_to_suspicion(sample));}
+double PractRand::Tests::TestCalibrationData::pvalue_to_sample(double pvalue) const {return suspicion_to_sample(TestResult::pvalue_to_suspicion(pvalue));}
+PractRand::Tests::TestCalibrationManager::TestCalibrationManager(PractRand::Tests::RawTestCalibrationData_117* raw_data_array117, PractRand::Tests::RawTestCalibrationData_129* raw_data_array129) {
+	for (int i = 0; raw_data_array117[i].name; i++) {
+		data[raw_data_array117[i].name][raw_data_array117[i].blocks] = new TestCalibrationData(&raw_data_array117[i]);
 	}
-};
+	for (int i = 0; raw_data_array129[i].name; i++) {
+		data[raw_data_array129[i].name][raw_data_array129[i].blocks] = new TestCalibrationData(&raw_data_array129[i]);
+	}
+}
+uint64_t PractRand::Tests::TestCalibrationManager::get_minimum_length(const std::string& name) {
+	auto dit = data.find(name);
+	if (dit == data.end()) return 0;
+	std::map< uint64_t, TestCalibrationData* >& ts = dit->second;
+	if (ts.empty()) return 0;
+	return ts.begin()->first;
+}
+PractRand::Tests::TestCalibrationData* PractRand::Tests::TestCalibrationManager::get_calibration_data(const std::string& name, uint64_t blocks) {
+	auto dit = data.find(name);
+	if (dit == data.end()) return nullptr;
+	std::map< uint64_t, TestCalibrationData* >& ts = dit->second;
+	if (ts.empty()) return nullptr;
+	auto current = ts.lower_bound(blocks);
+	if (current == ts.end()) return (--current)->second;
+	if (current == ts.begin() || current->first == blocks) return current->second;
+	auto upper = current--;
+	double logblocks = std::log(static_cast<double>(blocks));
+	if (std::abs(std::log(static_cast<double>(upper->first)) - logblocks) < std::abs(std::log(static_cast<double>(current->first)) - logblocks)) return upper->second;
+	else return current->second;
+}
 PractRand::Tests::RawTestCalibrationData_117 raw_calibration_data_array117[] = {
 	/*	This is raw calibration data - I take known good RNGs and run them through tests a bunch of times.
 	Which produced an empirically determined distribution.
@@ -1428,7 +1406,7 @@ PractRand::Tests::RawTestCalibrationData_129 raw_calibration_data_array129[] = {
 	{ .name=nullptr, .blocks=0, .num_samples=0, .num_duplicates=0, .table={ 0.0 }, .median=0.0, .mean=0.0, .stddev=0.0, .limit=0 },
 };
 
-static TestCalibrationManager& get_calibration_manager() {
+PractRand::Tests::TestCalibrationManager& PractRand::Tests::get_calibration_manager() {
 	static TestCalibrationManager calibration_manager(raw_calibration_data_array117, raw_calibration_data_array129);
 	return calibration_manager;
 }
