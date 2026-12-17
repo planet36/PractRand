@@ -193,49 +193,53 @@ void PractRand::Tests::TestCalibrationData::init() {
 	// p2 >= p1 + 1/sqrt(num_samples)
 	//aside from that, p1 & p2 should be as small as possible
 	if constexpr (false) {; }
-	else if (n >= 8192 * 8192) {
+	else if (n >= 10000 * 10000) {
 		p1 = 0.0001;
 		p2 = 0.0002;
 	}
-	else if (n >= 4096 * 4096) {
+	else if (n >= 5000 * 5000) {
 		p1 = 0.0002;
 		p2 = 0.0005;
 	}
-	else if (n >= 2048 * 2048) {
+	else if (n >= 2000 * 2000) {
 		p1 = 0.0005;
 		p2 = 0.001;
 	}
-	else if (n >= 1024 * 1024) {
+	else if (n >= 1000 * 1000) {
 		p1 = 0.001;
 		p2 = 0.002;
 	}
-	else if (n >= 512 * 512) {
+	else if (n >= 500 * 500) {
 		p1 = 0.002;
 		p2 = 0.005;
 	}
-	else if (n >= 256 * 256) {
+	else if (n >= 200 * 200) {
 		p1 = 0.005;
 		p2 = 0.01;
 	}
-	else if (n >= 128 * 128) {
+	else if (n >= 100 * 100) {
 		p1 = 0.01;
 		p2 = 0.02;
 	}
-	else if (n >= 64 * 64) {
+	else if (n >= 50 * 50) {
 		p1 = 0.02;
-		p2 = 0.05;
+		p2 = 0.04;
 	}
-	else if (n >= 1024) {
+	else if (n >= 1112) {
+		p1 = 0.03;
+		p2 = 0.06;
+	}
+	else if (n >= 625) {
 		p1 = 0.04;
 		p2 = 0.08;
 	}
-	else if (n >= 256) {
+	else if (n >= 400) {
+		p1 = 0.05;
+		p2 = 0.10;
+	}
+	else if (n >= 205) {
 		p1 = 0.07;
 		p2 = 0.14;
-	}
-	else if (n >= 144) {
-		p1 = 0.09;
-		p2 = 0.18;
 	}
 	else if (n >= 100) {
 		p1 = 0.1;
