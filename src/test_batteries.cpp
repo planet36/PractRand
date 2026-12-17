@@ -162,7 +162,7 @@ namespace PractRand::Tests::Batteries {
 					//new Tests::BCFN(0, 13, false), //	9.9 seconds/GB
 					//new Tests::BCFN(2, 13, true ), //	2.8 seconds/GB
 					//new Tests::BCFN(1, 13, true ), //	4.1 seconds/GB
-					new Tests::BCFN(0, 13, 1 ), //	6.8 seconds/GB
+					new Tests::BCFN(0, 13, 1), //	6.8 seconds/GB
 					//new Tests::BCFN_FF(2, 13),    //	4.0 seconds/GB		the :freq results p-values aren't very good atm
 					//new Tests::BCFN_FF(1, 13),  //	6.9 seconds/GB
 					//new Tests::BCFN_FF(0, 13),  //	12.0 seconds/GB
@@ -179,21 +179,25 @@ namespace PractRand::Tests::Batteries {
 
 					//new Tests::Birthday64(), //uses a 64 mebibyte buffer, ~13 seconds/GB
 					//new Tests::BirthdayLambda1(), //I keep adjusting the buffer size, but a 1 GB buffer is common
+					//new Tests::BirthdaySystematic128(24), //uses (up to) a 256 mebibyte buffer
 					//new Tests::BirthdaySystematic128(25), //uses (up to) a 512 mebibyte buffer
 					//new Tests::BirthdaySystematic128(26), //uses (up to) a 1 gibibyte buffer
 					//new Tests::BirthdaySystematic128(27), //uses (up to) a 2 gibibyte buffer
 					//new Tests::BirthdaySystematic128(28), //uses (up to) a 4 gibibyte buffer
 
+					new Tests::BirthdaySystematic2(1, 24), //uses a 128 mebibyte buffer
+
 					//medium range tests:
 					new Tests::mod3n(0),//				7.5 s/GB with EXP==9, 8.1 with EXP==10
 					new Tests::BRank(18), //			~4.0 s/GB          18
 					new Tests::TripleMirrorFreqN(0),//	?
+					//new Tests::NearSeq2(),	//            1.0 s/GB in isolation, +0.8 seconds in combined test runs
 					new Tests::NearSeq3(),
 
 					//short range tests:
-					new Tests::DistC7(9,0, 1,0,0),//	3.3->2.7 s/GB
-					new Tests::DistC7(6,1, 1,0,0), //	2.5->2.2 s/GB
-					new Tests::DistC7(5,2, 1,0,0),//	2.1->1.8 s/GB
+					new Tests::DistC7(9, 0, 1, 0, 0),//	3.3->2.7 s/GB
+					new Tests::DistC7(6, 1, 1, 0, 0), //	2.5->2.2 s/GB
+					new Tests::DistC7(5, 2, 1, 0, 0),//	2.1->1.8 s/GB
 					//new Tests::DistC7(5,3, 1,0,1),//	2.0->1.8 s/GB
 					//new Tests::DistC7(4,3, 0,0,1),//	2.0->1.8 s/GB
 
@@ -210,10 +214,11 @@ namespace PractRand::Tests::Batteries {
 					//new Tests::FPF(0, 14, 6), //		51.5 s/GB
 
 					//ambiguous to long range tests
-					new Tests::FPMulti(),//				1.3 s/GB on my current system, which seems to be 1.5x to 2x faster than what the other measurements here were made on?
+					//new Tests::FPMulti(),//				1.3 s/GB on my current system, which seems to be 1.5x to 2x faster than what the other measurements here were made on? bugged atm
 					new Tests::Gap16(),//				3.4->3.1 s/GB
-					//new Tests::NearSeq(),  //			???
-					//new Tests::NearSeq2(),  //			???
+					//new Tests::GapUniversal1(),
+					//new Tests::GapUniversal2(),
+					//new Tests::GapUniversal3(),
 					//new Tests::Coup16(),  //			???
 					//new Tests::CoupGap(), //			???
 					nullptr,
