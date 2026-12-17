@@ -13,6 +13,7 @@
 #include "PractRand/RNGs/other/cbuf.h"
 #include "PractRand/RNGs/other/indirection.h"
 #include "PractRand/RNGs/other/lcgish.h"
+#include "PractRand/RNGs/other/mt19937.h"
 #include "PractRand/RNGs/other/oddball.h"
 #include "PractRand/RNGs/other/simple.h"
 #include "PractRand/RNGs/other/special.h"
@@ -507,7 +508,7 @@ int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 		std::println("  the input in slightly different ways.  Use stdin if you're uncertain how many");
 		//           12345678901234567890123456789012345678901234567890123456789012345678901234567890
 		std::println("  bits the RNG produces at a time, or if it's not one of those options.");
-		std::println("  The lowest quality recommended RNGs are sfc16 and mt19937.");
+		std::println("  The lowest quality recommended RNG is sfc16.");
 		std::println("  The entropy pooling RNGs available are arbee and sha2_basd_pool.");
 		std::println("  Small recommended RNGs include sfc16, sfc32, sfc64, jsf32, jsf64, .");
 		std::println("threshold options:");

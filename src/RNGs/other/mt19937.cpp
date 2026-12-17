@@ -1,5 +1,5 @@
 #include "PractRand/RNGs/jsf32.h"
-#include "PractRand/RNGs/mt19937.h"
+#include "PractRand/RNGs/other/mt19937.h"
 #include "PractRand/rng_basics.h"
 #include "PractRand/rng_helpers.h"
 
@@ -7,18 +7,18 @@
 #include <string>
 
 //polymorphic:
-PRACTRAND_POLYMORPHIC_RNG_BASICS_C32(mt19937)
-void PractRand::RNGs::Polymorphic::mt19937::seed(uint64_t s) {implementation.seed(s);}
-void PractRand::RNGs::Polymorphic::mt19937::seed(uint32_t s[], int seed_length) {implementation.seed(s, seed_length);}
-void PractRand::RNGs::Polymorphic::mt19937::flush_buffers() {implementation.flush_buffers();}
-std::string PractRand::RNGs::Polymorphic::mt19937::get_name() const {return "mt19937";}
+PRACTRAND_POLYMORPHIC_RNG_BASICS_C32(NotRecommended::mt19937)
+void PractRand::RNGs::Polymorphic::NotRecommended::mt19937::seed(uint64_t s) {implementation.seed(s);}
+void PractRand::RNGs::Polymorphic::NotRecommended::mt19937::seed(uint32_t s[], int seed_length) {implementation.seed(s, seed_length);}
+void PractRand::RNGs::Polymorphic::NotRecommended::mt19937::flush_buffers() {implementation.flush_buffers();}
+std::string PractRand::RNGs::Polymorphic::NotRecommended::mt19937::get_name() const {return "mt19937";}
 
 //raw:
 static inline unsigned long twist32( unsigned long m, unsigned long s0, unsigned long s1 ) {
 	static constexpr unsigned long gfsr_twist_table[2] = {0, 0x9908b0dfUL};
 	return m ^ gfsr_twist_table[s1&1] ^ (((s0&0x80000000UL)|(s1&0x7fffffffUL))>>1);
 }
-void PractRand::RNGs::Raw::mt19937::_advance_state() {//LOCKED, do not change
+void PractRand::RNGs::Raw::NotRecommended::mt19937::_advance_state() {//LOCKED, do not change
 	uint32_t* p = state;
 	long i = 0;
 	for( i = ARRAY_SIZE - OFFSET; i--; ++p )
@@ -29,14 +29,14 @@ void PractRand::RNGs::Raw::mt19937::_advance_state() {//LOCKED, do not change
 
 	used = 0;
 }
-uint32_t PractRand::RNGs::Raw::mt19937::raw32() {//LOCKED, do not change
+uint32_t PractRand::RNGs::Raw::NotRecommended::mt19937::raw32() {//LOCKED, do not change
 	uint32_t r = untempered_raw32();
 	r ^= (r >> 11);
 	r ^= (r <<  7) & 0x9d2c5680U;
 	r ^= (r << 15) & 0xefc60000U;
 	return r ^ (r >> 18);
 }
-void PractRand::RNGs::Raw::mt19937::seed(uint64_t s) {
+void PractRand::RNGs::Raw::NotRecommended::mt19937::seed(uint64_t s) {
 	//LOCKED, do not change
 	//exception: revised behavior of seeds >= 2**32 in version 0.87
 	if (s < (uint64_t(1) << 32)) {
@@ -53,7 +53,7 @@ void PractRand::RNGs::Raw::mt19937::seed(uint64_t s) {
 		seed(seed_array, 2);
 	}
 }
-void PractRand::RNGs::Raw::mt19937::seed(const uint32_t s[], int seed_length) {//LOCKED, do not change
+void PractRand::RNGs::Raw::NotRecommended::mt19937::seed(const uint32_t s[], int seed_length) {//LOCKED, do not change
 	int i = 0, j = 0, k = 0;
 	seed(19650218UL);
 	i=1; j=0;
@@ -74,7 +74,7 @@ void PractRand::RNGs::Raw::mt19937::seed(const uint32_t s[], int seed_length) {/
 	}
 	state[0] = 0x80000000UL;
 }
-void PractRand::RNGs::Raw::mt19937::walk_state(StateWalkingObject* walker) {
+void PractRand::RNGs::Raw::NotRecommended::mt19937::walk_state(StateWalkingObject* walker) {
 	//LOCKED, do not change
 	//exception - in version 0.85 added check for invalid state
 	walker->handle(used);
@@ -87,9 +87,9 @@ void PractRand::RNGs::Raw::mt19937::walk_state(StateWalkingObject* walker) {
 		if (successive_zeroes == ARRAY_SIZE) state[0] = 1;
 	}
 }
-void PractRand::RNGs::Raw::mt19937::self_test() {
+void PractRand::RNGs::Raw::NotRecommended::mt19937::self_test() {
 	const uint64_t expected = 0x7d9883055dc1141ULL;
-	Raw::mt19937 rng{}; rng.seed(1371941);
+	Raw::NotRecommended::mt19937 rng{}; rng.seed(1371941);
 	uint64_t checksum = 0;
 	for (int i = 0; i < 8192; i++) {
 		checksum ^= checksum << 24;

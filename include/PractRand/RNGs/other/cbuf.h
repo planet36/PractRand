@@ -1,6 +1,6 @@
 #pragma once
 
-#include "PractRand/RNGs/mt19937.h"
+#include "PractRand/RNGs/other/mt19937.h"
 #include "PractRand/rng_helpers.h"
 
 /*
@@ -316,7 +316,7 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 					void walk_state(StateWalkingObject*) override;
 				};
 				class mt19937_unhashed : public vRNG32 {//
-					PractRand::RNGs::Raw::mt19937 implementation{};
+					PractRand::RNGs::Raw::NotRecommended::mt19937 implementation{};
 				public:
 					uint32_t raw32() override;
 					[[nodiscard]] std::string get_name() const override;

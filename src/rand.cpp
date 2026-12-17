@@ -3,6 +3,7 @@
 
 //for use in seeding & self-tests:
 #include "PractRand/RNGs/all.h"
+#include "PractRand/RNGs/other/mt19937.h"
 
 #include <cmath>
 #include <cstdint>
@@ -495,7 +496,7 @@ namespace PractRand {
 		}
 	}
 	void self_test_PractRand() {
-		RNGs::Raw::mt19937::self_test();
+		RNGs::Raw::NotRecommended::mt19937::self_test();
 		RNGs::Raw::hc256::self_test();
 		RNGs::Raw::isaac32x256::self_test();
 		RNGs::Raw::isaac64x256::self_test();

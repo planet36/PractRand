@@ -4,6 +4,7 @@
 #include "PractRand/RNGs/other/cbuf.h"
 #include "PractRand/RNGs/other/indirection.h"
 #include "PractRand/RNGs/other/lcgish.h"
+#include "PractRand/RNGs/other/mt19937.h"
 #include "PractRand/RNGs/other/oddball.h"
 #include "PractRand/RNGs/other/simple.h"
 #include "PractRand/RNGs/other/transform.h"
@@ -91,7 +92,6 @@ namespace PractRand::RNG_Sets {
 				//"xsm64", "xsm32",
 				"jsf64", "jsf32", "sfc64", "sfc32", "sfc16",
 				//"rarns16", "rarns32", "rarns64",
-				"mt19937",
 				nullptr,
 			};
 			const int num_recommended_rngs = std::size(recommended_rngs) - 1;
@@ -132,7 +132,7 @@ namespace PractRand::RNG_Sets {
 				"mm32", "mm32_awc", "mm16of32", "mm16of32_awc", "mwc4691",
 				"cbuf_accum", "cbuf_accum_big", "cbuf_2accum_small", "cbuf_2accum", "dual_cbuf_small", "dual_cbuf", "dual_cbufa_small", "dual_cbuf_accum",
 				"fibmul16of32", "fibmul32of64", "fibmulmix16", "ranrot32small", "ranrot32", "ranrot32big", "ranrot3tap32small", "ranrot3tap32", "ranrot3tap32big", "ranrot32hetsmall", "ranrot32het", "ranrot32hetbig",
-				"mt19937_unhashed", "salsa(3)", "chacha(3)", "salsa(4)", "chacha(4)",
+				"mt19937_unhashed", "mt19937", "salsa(3)", "chacha(3)", "salsa(4)", "chacha(4)",
 				nullptr,
 			};
 			const int num_nonrecommended_cbuf = std::size(nonrecommended_cbuf) - 1;
@@ -489,7 +489,6 @@ namespace RNG_Factories {
 		REGISTER_RNG_0( efiix16x48 )
 		REGISTER_RNG_0( efiix32x48 )
 		REGISTER_RNG_0( efiix64x48 )
-		REGISTER_RNG_0( mt19937 )
 		REGISTER_RNG_0( jsf32 )
 		REGISTER_RNG_0( jsf64 )
 		REGISTER_RNG_0( sfc16 )
@@ -660,6 +659,7 @@ namespace RNG_Factories {
 		REGISTER_RNG_0(ranrot32het)
 		REGISTER_RNG_0(ranrot32hetbig)
 		REGISTER_RNG_0(mt19937_unhashed)
+		REGISTER_RNG_0(mt19937)
 
 		// include/PractRand/RNGs/other/indirection.h
 		REGISTER_RNG_0(rc4)

@@ -4,7 +4,7 @@
 #include "PractRand/rng_helpers.h"
 
 namespace PractRand::RNGs {
-		namespace Raw {
+		namespace Raw::NotRecommended {
 			class mt19937 {
 			public:
 				static constexpr int OUTPUT_TYPE = OUTPUT_TYPES::NORMAL_1;
@@ -37,14 +37,36 @@ namespace PractRand::RNGs {
 			};
 		}
 
-		namespace Polymorphic {
+		namespace Polymorphic::NotRecommended {
+			//PRACTRAND_POLYMORPHIC_RNG_BASICS_H, written out for a class in NotRecommended
 			class mt19937 final : public vRNG32 {
-				PRACTRAND_POLYMORPHIC_RNG_BASICS_H(mt19937)
+			public:
+				static constexpr int OUTPUT_TYPE = OUTPUT_TYPES::NORMAL_ALL;
+				static constexpr int OUTPUT_BITS = Raw::NotRecommended::mt19937::OUTPUT_BITS;
+				static constexpr int FLAGS = Raw::NotRecommended::mt19937::FLAGS;
+				Raw::NotRecommended::mt19937 implementation{};
+				explicit mt19937 (uint64_t s) {seed(s);}
+				explicit mt19937 (vRNG* seeder) {seed(seeder);}
+				explicit mt19937 (SEED_AUTO_TYPE ) {autoseed();}
+				explicit mt19937 (SEED_NONE_TYPE ) {}
+				mt19937() = default;
+				uint8_t  raw8 () override;
+				uint16_t raw16() override;
+				uint32_t raw32() override;
+				uint64_t raw64() override;
+				using vRNG::seed;
+				[[nodiscard]] uint64_t get_flags() const override;
+				[[nodiscard]] std::string get_name() const override;
+				void walk_state(StateWalkingObject* walker) override;
 				mt19937 (uint32_t s[], int seed_length) {seed(s, seed_length);}
 				void seed(uint64_t s) override;
 				void seed(uint32_t s[], int seed_length);//alternate seeding algorithm added to MT in 2002
 				void flush_buffers() override;
 			};
 		}
-		PRACTRAND_LIGHT_WEIGHT_RNG(mt19937)
+#if !defined PRACTRAND_NO_LIGHT_WEIGHT_RNGS
+		namespace LightWeight::NotRecommended {
+			using mt19937 = PractRand::RNGs::Adaptors::RAW_TO_LIGHT_WEIGHT_RNG<PractRand::RNGs::Raw::NotRecommended::mt19937>;
+		}
+#endif
 }

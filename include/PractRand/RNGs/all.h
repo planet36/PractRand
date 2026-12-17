@@ -11,7 +11,6 @@
 #include "isaac64x256.h"
 #include "jsf32.h"
 #include "jsf64.h"
-#include "mt19937.h"
 #include "salsa.h"
 #include "sfc16.h"
 #include "sfc32.h"

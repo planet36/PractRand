@@ -14,6 +14,7 @@
 
 
 #include "PractRand/RNGs/all.h"
+#include "PractRand/RNGs/other/mt19937.h"
 //#include "PractRand/RNGs/rarns16.h"
 //#include "PractRand/RNGs/rarns32.h"
 //#include "PractRand/RNGs/rarns64.h"
@@ -101,7 +102,7 @@ void benchmark_RNG_speeds() {
 	PERF_CHACHA(salsa, 12);
 	PERF_CHACHA(salsa, 20);
 	std::println("popular RNGs:");
-	PERF(mt19937);
+	PERF(NotRecommended::mt19937);
 	std::println("16 bit variants:");
 	PERF(sfc16);
 	PERF(efiix16x48);
