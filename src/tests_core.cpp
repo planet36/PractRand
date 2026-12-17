@@ -280,11 +280,14 @@ void PractRand::Tests::TestCalibrationData::init() {
 		high_b = y1 - x1 * high_a;
 	}
 }
-PractRand::Tests::TestCalibrationData::TestCalibrationData(const PractRand::Tests::RawTestCalibrationData_117* raw_) : raw(PractRand::Tests::RawTestCalibrationData_129::convert117to129(raw_)) {
+PractRand::Tests::TestCalibrationData::TestCalibrationData(const PractRand::Tests::RawTestCalibrationData_117* raw_) : raw(PractRand::Tests::RawTestCalibrationData_129::convert117to129(raw_)), owns_raw_allocation(true) {
 	init();
 }
 PractRand::Tests::TestCalibrationData::TestCalibrationData(const PractRand::Tests::RawTestCalibrationData_129* raw_) : raw(raw_) {
 	init();
+}
+PractRand::Tests::TestCalibrationData::~TestCalibrationData() {
+	if (owns_raw_allocation) delete raw;
 }
 double PractRand::Tests::TestCalibrationData::sample_to_suspicion_no_extrapolation(double sample) const {
 	if (sample < mid_sample - 0.001) sample += 0.001;//we only record 3 digits after the zero for these samples
@@ -325,6 +328,13 @@ PractRand::Tests::TestCalibrationManager::TestCalibrationManager(PractRand::Test
 	}
 	for (int i = 0; raw_data_array129[i].name; i++) {
 		data[raw_data_array129[i].name][raw_data_array129[i].blocks] = new TestCalibrationData(&raw_data_array129[i]);
+	}
+}
+PractRand::Tests::TestCalibrationManager::~TestCalibrationManager() {
+	for (auto& [name, by_length] : data) {
+		for (auto& [blocks, calibration] : by_length) {
+			delete calibration;
+		}
 	}
 }
 uint64_t PractRand::Tests::TestCalibrationManager::get_minimum_length(const std::string& name) {

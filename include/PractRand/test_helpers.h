@@ -290,6 +290,7 @@ namespace PractRand::Tests {
 		class TestCalibrationData {
 			//const PractRand::Tests::RawTestCalibrationData_117 * raw;
 			const PractRand::Tests::RawTestCalibrationData_129* raw;
+			bool owns_raw_allocation{};
 			double p_threshold{};
 			double low_sample{}, high_sample{};
 			double low_a{}, high_a{};
@@ -299,6 +300,11 @@ namespace PractRand::Tests {
 		public:
 			explicit TestCalibrationData(const PractRand::Tests::RawTestCalibrationData_117* raw_);
 			explicit TestCalibrationData(const PractRand::Tests::RawTestCalibrationData_129* raw_);
+			~TestCalibrationData();
+			TestCalibrationData(const TestCalibrationData&) = delete;
+			TestCalibrationData& operator=(const TestCalibrationData&) = delete;
+			TestCalibrationData(TestCalibrationData&&) = delete;
+			TestCalibrationData& operator=(TestCalibrationData&&) = delete;
 
 			[[nodiscard]] double sample_to_suspicion_no_extrapolation(double sample) const;
 			[[nodiscard]] double sample_to_suspicion(double sample) const;
@@ -316,6 +322,11 @@ namespace PractRand::Tests {
 			std::map<std::string, std::map< uint64_t, TestCalibrationData* > > data;
 		public:
 			TestCalibrationManager(PractRand::Tests::RawTestCalibrationData_117* raw_data_array117, PractRand::Tests::RawTestCalibrationData_129* raw_data_array129);
+			~TestCalibrationManager();
+			TestCalibrationManager(const TestCalibrationManager&) = delete;
+			TestCalibrationManager& operator=(const TestCalibrationManager&) = delete;
+			TestCalibrationManager(TestCalibrationManager&&) = delete;
+			TestCalibrationManager& operator=(TestCalibrationManager&&) = delete;
 			uint64_t get_minimum_length(const std::string& name);
 			TestCalibrationData* get_calibration_data(const std::string& name, uint64_t blocks);
 		};
