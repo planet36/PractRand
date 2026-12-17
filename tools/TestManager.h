@@ -14,7 +14,7 @@ protected:
 	bool freshly_created;
 	int prep_blocks(uint64_t blocks);
 public:
-	const PractRand::RNGs::vRNG* get_rng() const {return rng;}//RNG being tested
+	[[nodiscard]] const PractRand::RNGs::vRNG* get_rng() const {return rng;}//RNG being tested
 	uint64_t get_blocks_so_far() {return blocks_so_far;}//number of blocks tested
 
 	TestManager(PractRand::Tests::ListOfTests* tests_, PractRand::RNGs::vRNG* known_good_=NULL, int max_buffer_amount_ = 1 << (25-10));

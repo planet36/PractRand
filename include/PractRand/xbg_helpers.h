@@ -53,7 +53,7 @@ namespace PractRand {
 				bool operator!=(const BitMatrix& other) const { return !(*this == other); }
 				BitMatrix operator*(const BitMatrix& other) const;
 
-				bool bit_read(long x, long y) const { return (data[y*ww + (x >> WORD_BITS_L2)] >> (x & WORD_BITS_MASK)) & 1; }
+				[[nodiscard]] bool bit_read(long x, long y) const { return (data[y*ww + (x >> WORD_BITS_L2)] >> (x & WORD_BITS_MASK)) & 1; }
 				void bit_write(long x, long y, bool value) { Word& indexed = data[y*ww + (x >> WORD_BITS_L2)]; Word bit = 1; bit <<= x & WORD_BITS_MASK; Word old = indexed & ~bit; if (value) old |= bit; indexed = old; }
 				void bit_clear(long x, long y) { Word& indexed = data[y*ww + (x >> WORD_BITS_L2)]; Word bit = 1; bit <<= x & WORD_BITS_MASK; indexed &= ~bit; }
 				void bit_set(long x, long y) { Word& indexed = data[y*ww + (x >> WORD_BITS_L2)]; Word bit = 1; bit <<= x & WORD_BITS_MASK; indexed |= bit; }
@@ -79,15 +79,15 @@ namespace PractRand {
 				long large_normalize_and_rank();
 				void multiply_by_vector(const std::vector<bool>& input, std::vector<bool>& output);
 				void square_multiply_in_place(const BitMatrix& other);
-				BitMatrix exponentiation(uint64_t pow) const;
-				BitMatrix exponentiation128(uint64_t pow_low, uint64_t pow_high) const;
-				BitMatrix exponentiation2totheXminus1(uint64_t X) const;
+				[[nodiscard]] BitMatrix exponentiation(uint64_t pow) const;
+				[[nodiscard]] BitMatrix exponentiation128(uint64_t pow_low, uint64_t pow_high) const;
+				[[nodiscard]] BitMatrix exponentiation2totheXminus1(uint64_t X) const;
 				void multiply_by_vector(unsigned int length_in_bits, uint64_t* in, uint64_t* out) const;
 				void multiply_by_vector(unsigned int length_in_bits, uint32_t* in, uint32_t* out) const;
 				void multiply_by_vector(unsigned int length_in_bits, uint16_t* in, uint16_t* out) const;
 
-				bool verify_period_factorization(const std::vector<uint64_t>& factors) const;
-				bool verify_period_factorization128(const std::vector<uint64_t>& factors) const;//factors are stored as pairs, the low 64 bits then the high 64 bits
+				[[nodiscard]] bool verify_period_factorization(const std::vector<uint64_t>& factors) const;
+				[[nodiscard]] bool verify_period_factorization128(const std::vector<uint64_t>& factors) const;//factors are stored as pairs, the low 64 bits then the high 64 bits
 			};
 			/*class XorshiftMatrix {
 				//matrix representing a state transition function for an RNG that uses only xors and fixed shifts

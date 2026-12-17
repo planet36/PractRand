@@ -14,7 +14,7 @@ namespace PractRand {
 			FPF(int stride_bits_L2_ = 3, int sig_bits_ = 8, int exp_bits_ = 4);
 			void init( PractRand::RNGs::vRNG* known_good ) override;
 			void deinit( ) override;
-			std::string get_name() const override;
+			[[nodiscard]] std::string get_name() const override;
 			void get_results ( std::vector<TestResult>& results ) override;
 			//virtual double get_result();
 		//	virtual double result_to_pvalue ( uint64_t blocks, double r );

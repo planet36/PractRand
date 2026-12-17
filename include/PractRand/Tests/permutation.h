@@ -7,7 +7,7 @@ namespace PractRand {
 		public:
 			LPerm16(int word_bits_, int passes_at_once_ = 0, int blocks_per_pass_ = 1) : word_bits(word_bits_), passes_at_once(passes_at_once_), blocks_per_pass(blocks_per_pass_) {}
 			void init(PractRand::RNGs::vRNG* known_good) override;
-			std::string get_name() const override;
+			[[nodiscard]] std::string get_name() const override;
 			void get_results(std::vector<TestResult>& results) override;
 
 			void test_blocks(TestBlock* data, int numblocks) override;
@@ -24,7 +24,7 @@ namespace PractRand {
 		public:
 			LPerm16A(int word_bits_, int passes_at_once_ = 0, int blocks_per_pass_ = 1) : word_bits(word_bits_), passes_at_once(passes_at_once_), blocks_per_pass(blocks_per_pass_) {}
 			void init(PractRand::RNGs::vRNG* known_good) override;
-			std::string get_name() const override;
+			[[nodiscard]] std::string get_name() const override;
 			void get_results(std::vector<TestResult>& results) override;
 
 			void test_blocks(TestBlock* data, int numblocks) override;

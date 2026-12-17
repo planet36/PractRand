@@ -12,7 +12,7 @@ namespace PractRand {
 				public:
 					vRNG* base_rng;
 					void seed(uint64_t seed_high, uint64_t seed_low) override;
-					uint64_t get_flags() const override;
+					[[nodiscard]] uint64_t get_flags() const override;
 					void walk_state(StateWalkingObject* walker) override;
 					Transform64(vRNG* rng) : base_rng(rng) {}
 					~Transform64() override;
@@ -21,7 +21,7 @@ namespace PractRand {
 				public:
 					vRNG* base_rng;
 					void seed(uint64_t seed_high, uint64_t seed_low) override;
-					uint64_t get_flags() const override;
+					[[nodiscard]] uint64_t get_flags() const override;
 					void walk_state(StateWalkingObject* walker) override;
 					Transform32(vRNG* rng) : base_rng(rng) {}
 					~Transform32() override;
@@ -30,7 +30,7 @@ namespace PractRand {
 				public:
 					vRNG* base_rng;
 					void seed(uint64_t seed_high, uint64_t seed_low) override;
-					uint64_t get_flags() const override;
+					[[nodiscard]] uint64_t get_flags() const override;
 					void walk_state(StateWalkingObject* walker) override;
 					Transform16(vRNG* rng) : base_rng(rng) {}
 					~Transform16() override;
@@ -39,7 +39,7 @@ namespace PractRand {
 				public:
 					vRNG* base_rng;
 					void seed(uint64_t seed_high, uint64_t seed_low) override;
-					uint64_t get_flags() const override;
+					[[nodiscard]] uint64_t get_flags() const override;
 					void walk_state(StateWalkingObject* walker) override;
 					Transform8(vRNG* rng) : base_rng(rng) {}
 					~Transform8() override;
@@ -57,12 +57,12 @@ namespace PractRand {
 					uint64_t raw64() override;
 					void seed(uint64_t seed_high, uint64_t seed_low) override;
 					void seed(vRNG* seeder) override;
-					uint64_t get_flags() const override;
+					[[nodiscard]] uint64_t get_flags() const override;
 					void walk_state(StateWalkingObject* walker) override;
 					MultiplexTransformRNG(vRNG* );
 					MultiplexTransformRNG(const std::vector<vRNG*>& sources);
 					~MultiplexTransformRNG() override;
-					int get_native_output_size() const override;
+					[[nodiscard]] int get_native_output_size() const override;
 				};
 
 				class AddToSeed : public MultiplexTransformRNG {
@@ -71,8 +71,8 @@ namespace PractRand {
 					AddToSeed(vRNG* base_rng, uint64_t _seed_modifier_low, uint64_t _seed_modifier_high) : seed_modifier_low(_seed_modifier_low), seed_modifier_high(_seed_modifier_high), MultiplexTransformRNG(base_rng) {}
 					void seed(uint64_t seed_high, uint64_t seed_low) override;
 					void refill() override;
-					std::string get_name() const override;
-					int get_native_output_size() const override;
+					[[nodiscard]] std::string get_name() const override;
+					[[nodiscard]] int get_native_output_size() const override;
 				};
 				class GeneralizedTableTransform : public vRNG8 {//written for self-shrinking-generators, but also useful for other transforms
 				public:
@@ -93,8 +93,8 @@ namespace PractRand {
 					std::string name;
 					vRNG* base_rng;
 					void seed(uint64_t seed_high, uint64_t seed_low) override;
-					uint64_t get_flags() const override;
-					std::string get_name() const override ;
+					[[nodiscard]] uint64_t get_flags() const override;
+					[[nodiscard]] std::string get_name() const override ;
 					GeneralizedTableTransform(vRNG* rng, const Entry* table_, std::string name_) : table(table_), base_rng(rng), buf_count(0), buf_data(0), name(name_) {}
 					~GeneralizedTableTransform() override;
 					void walk_state(StateWalkingObject* ) override;
@@ -112,8 +112,8 @@ namespace PractRand {
 					~ReinterpretAsUnknown() override;
 					uint8_t raw8() override;
 					//to do: fix endianness issues
-					std::string get_name() const override;
-					int get_native_output_size() const override {return -1;}
+					[[nodiscard]] std::string get_name() const override;
+					[[nodiscard]] int get_native_output_size() const override {return -1;}
 				};
 				class ReinterpretAs8 : public Transform8 {
 					uint8_t* buffer;
@@ -123,7 +123,7 @@ namespace PractRand {
 					ReinterpretAs8( vRNG* rng );
 					~ReinterpretAs8() override;
 					uint8_t raw8() override;
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 				};
 				class ReinterpretAs16 : public Transform16 {
 					uint16_t* buffer;
@@ -133,7 +133,7 @@ namespace PractRand {
 					ReinterpretAs16( vRNG* rng );
 					~ReinterpretAs16() override;
 					uint16_t raw16() override;
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 				};
 				class ReinterpretAs32 : public Transform32 {
 					uint32_t* buffer;
@@ -143,7 +143,7 @@ namespace PractRand {
 					ReinterpretAs32( vRNG* rng );
 					~ReinterpretAs32() override;
 					uint32_t raw32() override;
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 				};
 				class ReinterpretAs64 : public Transform64 {
 					uint64_t* buffer;
@@ -153,7 +153,7 @@ namespace PractRand {
 					ReinterpretAs64( vRNG* rng );
 					~ReinterpretAs64() override;
 					uint64_t raw64() override;
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 				};
 
 				class AddInfinitive : public MultiplexTransformRNG {
@@ -161,42 +161,42 @@ namespace PractRand {
 					uint8_t carry;
 				public:
 					AddInfinitive(const std::vector<vRNG*>& sources) : MultiplexTransformRNG(sources), carry(false) {}
-					std::string get_name() const override;
-					int get_native_output_size() const override;
+					[[nodiscard]] std::string get_name() const override;
+					[[nodiscard]] int get_native_output_size() const override;
 				};
 				class Add8 : public MultiplexTransformRNG {
 					void refill() override;
 				public:
 					Add8(const std::vector<vRNG*>& sources) : MultiplexTransformRNG(sources) {}
-					std::string get_name() const override;
-					int get_native_output_size() const override;
+					[[nodiscard]] std::string get_name() const override;
+					[[nodiscard]] int get_native_output_size() const override;
 				};
 				class Add16 : public MultiplexTransformRNG {
 					void refill() override;
 				public:
 					Add16(const std::vector<vRNG*>& sources) : MultiplexTransformRNG(sources) {}
-					std::string get_name() const override;
-					int get_native_output_size() const override;
+					[[nodiscard]] std::string get_name() const override;
+					[[nodiscard]] int get_native_output_size() const override;
 				};
 				class Add32 : public MultiplexTransformRNG {
 					void refill() override;
 				public:
 					Add32(const std::vector<vRNG*>& sources) : MultiplexTransformRNG(sources) {}
-					std::string get_name() const override;
-					int get_native_output_size() const override;
+					[[nodiscard]] std::string get_name() const override;
+					[[nodiscard]] int get_native_output_size() const override;
 				};
 				class Add64 : public MultiplexTransformRNG {
 					void refill() override;
 				public:
 					Add64(const std::vector<vRNG*>& sources) : MultiplexTransformRNG(sources) {}
-					std::string get_name() const override;
-					int get_native_output_size() const override;
+					[[nodiscard]] std::string get_name() const override;
+					[[nodiscard]] int get_native_output_size() const override;
 				};
 				class Xor : public MultiplexTransformRNG {
 					void refill() override;
 				public:
 					Xor(const std::vector<vRNG*>& sources) : MultiplexTransformRNG(sources) {}
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 				};
 				/*class Interleave8 : public MultiplexTransformRNG {
 					virtual void refill();
@@ -233,7 +233,7 @@ namespace PractRand {
 				public:
 					Discard16to8(vRNG* rng);
 					uint8_t raw8() override;
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 				};
 				class Discard32to8 : public Transform8 {
 					using InWord = uint32_t;
@@ -245,7 +245,7 @@ namespace PractRand {
 				public:
 					Discard32to8(vRNG* rng);
 					uint8_t raw8() override;
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 				};
 				class Discard64to8 : public Transform8 {
 					using InWord = uint64_t;
@@ -257,7 +257,7 @@ namespace PractRand {
 				public:
 					Discard64to8(vRNG* rng);
 					uint8_t raw8() override;
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 				};
 				class Discard32to16 : public Transform16 {
 					using InWord = uint32_t;
@@ -269,7 +269,7 @@ namespace PractRand {
 				public:
 					Discard32to16(vRNG* rng);
 					uint16_t raw16() override;
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 				};
 				class Discard64to16 : public Transform16 {
 					using InWord = uint64_t;
@@ -281,7 +281,7 @@ namespace PractRand {
 				public:
 					Discard64to16(vRNG* rng);
 					uint16_t raw16() override;
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 				};
 				class Discard64to32 : public Transform32 {
 					using InWord = uint64_t;
@@ -293,7 +293,7 @@ namespace PractRand {
 				public:
 					Discard64to32(vRNG* rng);
 					uint32_t raw32() override;
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 				};
 
 				class BaysDurhamShuffle64 : public Transform64 {
@@ -305,7 +305,7 @@ namespace PractRand {
 					uint64_t raw64() override;
 					void seed(uint64_t seed_high, uint64_t seed_low) override;
 					void walk_state(StateWalkingObject* ) override;
-					std::string get_name() const override ;
+					[[nodiscard]] std::string get_name() const override ;
 					BaysDurhamShuffle64(vRNG64* rng, int table_size_L2, int shift=0)
 						: Transform64(rng), index_mask((1<<table_size_L2)-1), index_shift(shift) {}
 				};
@@ -318,7 +318,7 @@ namespace PractRand {
 					uint32_t raw32() override;
 					void seed(uint64_t seed_high, uint64_t seed_low) override;
 					void walk_state(StateWalkingObject* ) override;
-					std::string get_name() const override ;
+					[[nodiscard]] std::string get_name() const override ;
 					BaysDurhamShuffle32(vRNG32* rng, int table_size_L2, int shift=0)
 						: Transform32(rng), index_mask((1<<table_size_L2)-1), index_shift(shift) {}
 				};
@@ -331,7 +331,7 @@ namespace PractRand {
 					uint16_t raw16() override;
 					void seed(uint64_t seed_high, uint64_t seed_low) override;
 					void walk_state(StateWalkingObject* ) override;
-					std::string get_name() const override ;
+					[[nodiscard]] std::string get_name() const override ;
 					BaysDurhamShuffle16(vRNG16* rng, int table_size_L2, int shift=0)
 						: Transform16(rng), index_mask((1<<table_size_L2)-1), index_shift(shift) {}
 				};
@@ -344,7 +344,7 @@ namespace PractRand {
 					uint8_t raw8() override;
 					void seed(uint64_t seed_high, uint64_t seed_low) override;
 					void walk_state(StateWalkingObject* ) override;
-					std::string get_name() const override ;
+					[[nodiscard]] std::string get_name() const override ;
 					BaysDurhamShuffle8(vRNG8* rng, int table_size_L2, int shift=0)
 						: Transform8(rng), index_mask((1<<table_size_L2)-1), index_shift(shift) {}
 				};

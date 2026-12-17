@@ -346,7 +346,7 @@ public:
 		evolve_seed();
 		return rv;
 	}
-	std::string get_name() const override {
+	[[nodiscard]] std::string get_name() const override {
 		std::ostringstream tmp;
 		tmp << "SeedingTester(" << base_rng->get_name();
 		if (seed_bits != 128) tmp << "," << seed_bits;
@@ -385,7 +385,7 @@ public:
 		base_rng->seed(rv, 0);
 		return rv;
 	}
-	std::string get_name() const override {
+	[[nodiscard]] std::string get_name() const override {
 		std::ostringstream tmp;
 		tmp << "RecursiveSeed64(" << base_rng->get_name() << ")";
 		return tmp.str();
@@ -557,7 +557,7 @@ public:
 		evolve_seed();
 		return rv;
 	}
-	std::string get_name() const override {
+	[[nodiscard]] std::string get_name() const override {
 		std::ostringstream tmp;
 		tmp << "EntropyPoolingTester(" << base_entropy_pool->get_name() << "," << min_length << "to" << max_length << ")";
 		return tmp.str();

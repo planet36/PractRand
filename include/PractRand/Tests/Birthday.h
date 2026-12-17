@@ -105,7 +105,7 @@ later:
 			Birthday32();
 			void init(PractRand::RNGs::vRNG* known_good) override;
 			//virtual void deinit();
-			std::string get_name() const override;
+			[[nodiscard]] std::string get_name() const override;
 			void get_results(std::vector<TestResult>& results) override;
 
 			void test_blocks(TestBlock* data, int numblocks) override;
@@ -128,7 +128,7 @@ later:
 			Birthday64();
 			void init(PractRand::RNGs::vRNG* known_good) override;
 			//virtual void deinit();
-			std::string get_name() const override;
+			[[nodiscard]] std::string get_name() const override;
 			void get_results(std::vector<TestResult>& results) override;
 
 			void test_blocks(TestBlock* data, int numblocks) override;
@@ -210,7 +210,7 @@ later:
 			~BirthdayLambda1() override;
 			void init(PractRand::RNGs::vRNG* known_good) override;
 			//virtual void deinit();
-			std::string get_name() const override;
+			[[nodiscard]] std::string get_name() const override;
 			void get_results(std::vector<TestResult>& results) override;
 
 			void test_blocks(TestBlock* data, int numblocks) override;
@@ -250,7 +250,7 @@ later:
 		public:
 			BirthdaySystematic128(int max_bufsize_L2_ = 28);
 			void init(PractRand::RNGs::vRNG* known_good) override;
-			std::string get_name() const override;
+			[[nodiscard]] std::string get_name() const override;
 			void get_results(std::vector<TestResult>& results) override;
 			void test_blocks(TestBlock* data, int numblocks) override;
 		};
@@ -281,7 +281,7 @@ later:
 			~BirthdayAlt() override;
 			void init(PractRand::RNGs::vRNG* known_good) override;
 			//virtual void deinit();
-			std::string get_name() const override;
+			[[nodiscard]] std::string get_name() const override;
 			void get_results(std::vector<TestResult>& results) override;
 
 			void test_blocks(TestBlock* data, int numblocks) override;
@@ -340,7 +340,7 @@ later:
 			BirthdaySystematic2(uint8_t skip_level, uint8_t buffer_size_L2_);
 			~BirthdaySystematic2() override;
 			void init(PractRand::RNGs::vRNG* known_good) override;
-			std::string get_name() const override;
+			[[nodiscard]] std::string get_name() const override;
 			void get_results(std::vector<TestResult>& results) override;
 			void test_blocks(TestBlock* data, int numblocks) override;
 		};

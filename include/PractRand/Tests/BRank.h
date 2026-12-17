@@ -12,7 +12,7 @@ namespace PractRand {
 				uint32_t rate_hl2_ // 2 * log2(time units per KB)
 				);
 			void init(PractRand::RNGs::vRNG* known_good) override;
-			std::string get_name() const override;
+			[[nodiscard]] std::string get_name() const override;
 			void get_results(std::vector<TestResult>& results) override;
 			void deinit() override;
 
@@ -42,8 +42,8 @@ namespace PractRand {
 			int64_t first_fail_size;
 
 			//waiting stuff:
-			uint64_t time_for_size(uint64_t matrix_size) const;
-			uint64_t calculate_size_step(uint64_t matrix_size) const;
+			[[nodiscard]] uint64_t time_for_size(uint64_t matrix_size) const;
+			[[nodiscard]] uint64_t calculate_size_step(uint64_t matrix_size) const;
 			int64_t time_till_next_matrix;
 			uint64_t current_size, size_step, last_size;
 		};
@@ -53,7 +53,7 @@ namespace PractRand {
 				uint32_t rate_hl2_ // 2 * log2(time units per KB)
 			);
 			void init( PractRand::RNGs::vRNG* known_good ) override;
-			std::string get_name() const override;
+			[[nodiscard]] std::string get_name() const override;
 			void get_results ( std::vector<TestResult>& results ) override;
 			void deinit() override;
 

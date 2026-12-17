@@ -11,7 +11,7 @@ namespace PractRand {
 				static constexpr int FLAGS = FLAG::USES_SPECIFIED | FLAG::ENDIAN_SAFE;
 			protected:
 				uint32_t a, b, c, d;
-				bool is_state_bad() const;
+				[[nodiscard]] bool is_state_bad() const;
 			public:
 				uint32_t raw32();
 				void seed(uint64_t seed_low, uint64_t seed_high = 0);

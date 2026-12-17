@@ -5,7 +5,7 @@ namespace PractRand {
 		class Gap16 : public TestBaseclass {
 		public:
 			void init( PractRand::RNGs::vRNG* known_good ) override;
-			std::string get_name() const override;// {return std::string("Gap16");}
+			[[nodiscard]] std::string get_name() const override;// {return std::string("Gap16");}
 			//virtual double get_result();
 			//virtual double result_to_pvalue ( uint64_t blocks, double r );
 			void get_results ( std::vector<TestResult>& results ) override;
@@ -41,7 +41,7 @@ namespace PractRand {
 			LimitedBigGapPrototype() { last = NULL; }
 			void init(PractRand::RNGs::vRNG* known_good) override;
 			void deinit() override;
-			std::string get_name() const override;// {return std::string("LG64");}
+			[[nodiscard]] std::string get_name() const override;// {return std::string("LG64");}
 			void get_results(std::vector<TestResult>& results) override;
 
 			void test_blocks(TestBlock* data, int numblocks) override;
@@ -105,7 +105,7 @@ namespace PractRand {
 			LimitedBigGapPrototype2() {}
 			void init(PractRand::RNGs::vRNG* known_good) override;
 			void deinit() override;
-			std::string get_name() const override;
+			[[nodiscard]] std::string get_name() const override;
 			void get_results(std::vector<TestResult>& results) override;
 
 			void test_blocks(TestBlock* data, int numblocks) override;
@@ -145,7 +145,7 @@ namespace PractRand {
 			*/
 		public:
 			void init(PractRand::RNGs::vRNG* known_good) override;
-			std::string get_name() const override;
+			[[nodiscard]] std::string get_name() const override;
 			void get_results(std::vector<TestResult>& results) override;
 
 			void test_blocks(TestBlock* data, int numblocks) override;
@@ -212,7 +212,7 @@ namespace PractRand {
 		*/
 		public:
 			void init(PractRand::RNGs::vRNG* known_good) override;
-			std::string get_name() const override;// {return std::string("Gap16");}
+			[[nodiscard]] std::string get_name() const override;// {return std::string("Gap16");}
 			void get_results(std::vector<TestResult>& results) override;
 
 			void test_blocks(TestBlock* data, int numblocks) override;
@@ -238,7 +238,7 @@ namespace PractRand {
 			*/
 		public:
 			void init(PractRand::RNGs::vRNG* known_good) override;
-			std::string get_name() const override;// {return std::string("Gap16");}
+			[[nodiscard]] std::string get_name() const override;// {return std::string("Gap16");}
 			void get_results(std::vector<TestResult>& results) override;
 
 			void test_blocks(TestBlock* data, int numblocks) override;

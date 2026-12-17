@@ -75,7 +75,7 @@ namespace PractRand {
 			uint64_t tmp_sig = uint64_t(std::ldexp(n - 0.5, 64));
 			handle(tmp_sig);
 		}
-		uint32_t get_properties() const override {return FLAG_READ_ONLY;}
+		[[nodiscard]] uint32_t get_properties() const override {return FLAG_READ_ONLY;}
 	};
 	class DeserializingStateWalker : public StateWalkingObject {
 	public:
@@ -114,7 +114,7 @@ namespace PractRand {
 			if (exp >= 0x4000) exp -= 0x8000;
 			v = (sign ? -1.0 : 1.0) * std::ldexp((double)tmp_sig, exp-64);
 		}
-		uint32_t get_properties() const override {return 0;}
+		[[nodiscard]] uint32_t get_properties() const override {return 0;}
 	};
 	class PrintingStateWalker : public StateWalkingObject {
 		std::ostringstream outbuf;
@@ -148,7 +148,7 @@ namespace PractRand {
 		void handle(uint64_t& v) override {v = seeder.raw64();}
 		void handle(float&) override {issue_error("RNGs with default integer seeding should not contain floating point values");}
 		void handle(double& ) override {issue_error("RNGs with default integer seeding should not contain floating point values");}
-		uint32_t get_properties() const override { return FLAG_CLUMSY | FLAG_SEEDER; }
+		[[nodiscard]] uint32_t get_properties() const override { return FLAG_CLUMSY | FLAG_SEEDER; }
 	};
 	/*class GenericSeedingStateWalker : public StateWalkingObject {
 	public:
@@ -231,7 +231,7 @@ namespace PractRand {
 			void handle(uint64_t& v) override {v = seeder.raw64();}
 			void handle(float&  v) override {issue_error("RNGs with auto-seeding should not contain floating point values");}
 			void handle(double& v) override {issue_error("RNGs with auto-seeding should not contain floating point values");}
-			uint32_t get_properties() const override {return FLAG_CLUMSY | FLAG_SEEDER;}
+			[[nodiscard]] uint32_t get_properties() const override {return FLAG_CLUMSY | FLAG_SEEDER;}
 		};
 		class CryptoAutoSeedingStateWalker : public StateWalkingObject {
 		public:
@@ -265,7 +265,7 @@ namespace PractRand {
 			void handle(uint64_t& v) override {v = seeder.raw64();}
 			void handle(float&) override {issue_error("RNGs with auto-seeding should not contain floating point values");}
 			void handle(double& ) override {issue_error("RNGs with auto-seeding should not contain floating point values");}
-			uint32_t get_properties() const override {return FLAG_CLUMSY | FLAG_SEEDER;}
+			[[nodiscard]] uint32_t get_properties() const override {return FLAG_CLUMSY | FLAG_SEEDER;}
 		};
 	}
 	namespace Internals {

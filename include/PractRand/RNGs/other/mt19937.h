@@ -53,8 +53,8 @@ namespace PractRand {
 					mt19937(uint32_t s[], int seed_length) { seed(s, seed_length); }
 					uint32_t raw32() override;
 					using vRNG::seed;
-					uint64_t get_flags() const override;
-					std::string get_name() const override;
+					[[nodiscard]] uint64_t get_flags() const override;
+					[[nodiscard]] std::string get_name() const override;
 					void walk_state(StateWalkingObject* walker) override;
 					void seed(uint64_t seed_low, uint64_t seed_high=0) override;
 					void seed(uint32_t s[], int seed_length);//alternate seeding algorithm added to MT in 2002

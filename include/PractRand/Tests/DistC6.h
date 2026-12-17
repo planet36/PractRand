@@ -9,7 +9,7 @@ namespace PractRand {
 				int bits_clipped_1_ = 0,
 				int bits_clipped_2_ = 0 );
 			void init( PractRand::RNGs::vRNG* known_good ) override;
-			std::string get_name() const override;
+			[[nodiscard]] std::string get_name() const override;
 			void get_results ( std::vector<TestResult>& results ) override;
 
 			void test_blocks(TestBlock* data, int numblocks) override;
@@ -35,14 +35,14 @@ namespace PractRand {
 			uint32_t last_index;
 			VariableSizeCount<uint8_t> counts;
 			//internal helpers:
-			virtual int transform_bitcount ( int bit_count ) const ;
+			[[nodiscard]] virtual int transform_bitcount ( int bit_count ) const ;
 			static uint32_t _reorder_bits ( uint32_t rcode, int bits_per_sample, int length ) ;
-			uint32_t reorder_bits( uint32_t rcode ) const {return _reorder_bits(rcode, bits_per_sample, length);}
-			uint32_t unreorder_bits ( uint32_t rbcode ) const {return _reorder_bits(rbcode, length, bits_per_sample);}
-			uint32_t reorder_codes   ( uint32_t code ) const {return reorder_codes_table[code];}
-			uint32_t unreorder_codes ( uint32_t rcode ) const {return unreorder_codes_table[rcode];}
+			[[nodiscard]] uint32_t reorder_bits( uint32_t rcode ) const {return _reorder_bits(rcode, bits_per_sample, length);}
+			[[nodiscard]] uint32_t unreorder_bits ( uint32_t rbcode ) const {return _reorder_bits(rbcode, length, bits_per_sample);}
+			[[nodiscard]] uint32_t reorder_codes   ( uint32_t code ) const {return reorder_codes_table[code];}
+			[[nodiscard]] uint32_t unreorder_codes ( uint32_t rcode ) const {return unreorder_codes_table[rcode];}
 			void generate_reorder_codes ();
-			uint32_t _advance_index ( uint32_t index, int rbcode ) const {
+			[[nodiscard]] uint32_t _advance_index ( uint32_t index, int rbcode ) const {
 				if (ENABLE_REORDER)
 					return ((index & mask_pre) << 1) | rbcode ;
 				else
@@ -59,7 +59,7 @@ namespace PractRand {
 				int bits_clipped_2_ = 0
 				);
 			void init(PractRand::RNGs::vRNG* known_good) override;
-			std::string get_name() const override;
+			[[nodiscard]] std::string get_name() const override;
 			void get_results(std::vector<TestResult>& results) override;
 
 			void test_blocks(TestBlock* data, int numblocks) override;
@@ -81,7 +81,7 @@ namespace PractRand {
 			*/
 			SimpleClassifyWord();
 			void init(PractRand::RNGs::vRNG* known_good) override;
-			std::string get_name() const override;
+			[[nodiscard]] std::string get_name() const override;
 			void get_results(std::vector<TestResult>& results) override;
 
 			void test_blocks(TestBlock* data, int numblocks) override;

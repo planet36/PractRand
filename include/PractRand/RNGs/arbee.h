@@ -40,8 +40,8 @@ namespace PractRand {
 			public:
 				static constexpr int FLAGS = FLAG::USES_SPECIFIED | FLAG::ENDIAN_SAFE | FLAG::SUPPORTS_ENTROPY_ACCUMULATION;
 				Raw::arbee implementation;
-				uint64_t get_flags() const override;
-				std::string get_name() const override;
+				[[nodiscard]] uint64_t get_flags() const override;
+				[[nodiscard]] std::string get_name() const override;
 				arbee(uint64_t seed_low, uint64_t seed_high=0) : implementation(seed_low,seed_high) {}
 				arbee(vRNG* seeder) : implementation(seeder) {}
 				arbee(SEED_AUTO_TYPE ) {autoseed();}

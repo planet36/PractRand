@@ -21,7 +21,7 @@ namespace PractRand {
 					uint8_t a, b;
 				public:
 					uint8_t raw8() override;
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 					//void seed (uint64_t s);
 					void walk_state(StateWalkingObject* ) override;
 				};
@@ -31,22 +31,22 @@ namespace PractRand {
 				class rc4_weakenedA : public rc4 {
 				public:
 					uint8_t raw8() override;
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 				};
 				class rc4_weakenedB : public rc4 {
 				public:
 					uint8_t raw8() override;
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 				};
 				class rc4_weakenedC : public rc4 {
 				public:
 					uint8_t raw8() override;
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 				};
 				class rc4_weakenedD : public rc4 {
 				public:
 					uint8_t raw8() override;
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 				};
 
 
@@ -58,7 +58,7 @@ namespace PractRand {
 					uint8_t a, b, left;
 				public:
 					uint8_t raw8() override;
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 					void walk_state(StateWalkingObject* ) override;
 					ibaa8x(int table_size_L2_);
 					~ibaa8x() override;
@@ -69,7 +69,7 @@ namespace PractRand {
 					uint16_t a, b, left;
 				public:
 					uint16_t raw16() override;
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 					void walk_state(StateWalkingObject* ) override;
 					ibaa16x(int table_size_L2_);
 					~ibaa16x() override;
@@ -80,7 +80,7 @@ namespace PractRand {
 					uint32_t a, b, left;
 				public:
 					uint32_t raw32() override;
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 					void walk_state(StateWalkingObject* ) override;
 					ibaa32x(int table_size_L2_);
 					~ibaa32x() override;
@@ -93,7 +93,7 @@ namespace PractRand {
 					uint32_t a, b, c, left;
 				public:
 					uint32_t raw32() override;
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 					void walk_state(StateWalkingObject* ) override;
 					isaac32x(int table_size_L2_);
 					~isaac32x() override;
@@ -105,7 +105,7 @@ namespace PractRand {
 					uint16_t a, b, c, left;
 				public:
 					uint16_t raw16() override;
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 					void walk_state(StateWalkingObject* ) override;
 					isaac16x(int table_size_L2_);
 					~isaac16x() override;
@@ -120,7 +120,7 @@ namespace PractRand {
 				public:
 					uint8_t raw8() override;
 					void walk_state(StateWalkingObject* ) override;
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 					efiix8x(int iteration_table_size_L2, int indirection_table_size_L2);
 					~efiix8x() override;
 				};
@@ -138,8 +138,8 @@ namespace PractRand {
 				public:
 					uint8_t raw8() override;
 					void walk_state(StateWalkingObject* ) override;
-					std::string get_name() const override;
-					int get_native_output_size() const override;
+					[[nodiscard]] std::string get_name() const override;
+					[[nodiscard]] int get_native_output_size() const override;
 					efiix4x(int iteration_table_size_L2, int indirection_table_size_L2);
 					~efiix4x() override;
 				};
@@ -156,7 +156,7 @@ namespace PractRand {
 					~genindA() override;
 					uint16_t raw16() override;
 					void walk_state(StateWalkingObject* ) override;
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 				};
 				class genindB : public vRNG16 {
 					//efiix-style, single pool, irreversible
@@ -170,7 +170,7 @@ namespace PractRand {
 					~genindB() override;
 					uint16_t raw16() override;
 					void walk_state(StateWalkingObject* ) override;
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 				};
 				class genindC : public vRNG16 {
 					//split pool, bits fed in to the accumulator is limited to tsL2 per output
@@ -188,7 +188,7 @@ namespace PractRand {
 					~genindC() override;
 					uint16_t refill();
 					void walk_state(StateWalkingObject* ) override;
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 				};
 				class genindD : public vRNG16 {
 					//fairly solid, RC4-style
@@ -202,7 +202,7 @@ namespace PractRand {
 					genindD(int size_L2);
 					~genindD() override;
 					void walk_state(StateWalkingObject* ) override;
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 				};
 				class genindE : public vRNG16 {
 					//split pool
@@ -217,7 +217,7 @@ namespace PractRand {
 					genindE(int size_L2);
 					~genindE() override;
 					void walk_state(StateWalkingObject* ) override;
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 				};
 				class genindF : public vRNG16 {
 					//split pool
@@ -232,7 +232,7 @@ namespace PractRand {
 					genindF(int size_L2);
 					~genindF() override;
 					void walk_state(StateWalkingObject* ) override;
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 				};
 			}
 		}

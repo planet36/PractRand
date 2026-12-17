@@ -991,7 +991,7 @@ public:
 		}
 		return hasher.get_result();//*/
 	}
-	std::string get_name() const {
+	[[nodiscard]] std::string get_name() const {
 		std::ostringstream tmp;
 		//tmp << "SipHash";
 		tmp << "SipHash" << (8 * sizeof(Word)) << "-" << ROUNDS_PER_INPUT << "-" << EXTRA_ROUNDS << "-" << ROUNDS_PER_OUTPUT;
@@ -1027,7 +1027,7 @@ public:
 	ImplementationType implementation;
 	uint64_t raw64() override { return implementation.raw64(); }
 	void walk_state(StateWalkingObject* walker) override { implementation.walk_state(walker); }
-	std::string get_name() const override { return implementation.get_name(); }
+	[[nodiscard]] std::string get_name() const override { return implementation.get_name(); }
 };
 
 #pragma GCC diagnostic pop

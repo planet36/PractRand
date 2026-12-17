@@ -62,7 +62,7 @@ namespace PractRand {
 			NearSeq();
 			void init(PractRand::RNGs::vRNG* known_good) override;
 			void deinit() override;
-			std::string get_name() const override;
+			[[nodiscard]] std::string get_name() const override;
 			void get_results(std::vector<TestResult>& results) override;
 
 			void test_blocks(TestBlock* data, int numblocks) override;
@@ -147,7 +147,7 @@ namespace PractRand {
 			uint8_t* lookup_table2;//hamming distance from idealized value for core block
 			uint8_t* lookup_table3;//hdist -> bin
 
-			int8_t lookup1(Word value) const {
+			[[nodiscard]] int8_t lookup1(Word value) const {
 				using namespace PractRand::Internals;
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wshift-count-overflow"
@@ -158,14 +158,14 @@ namespace PractRand {
 				else if (BITS_PER_BLOCK <= 32) return lookup_table1[std::popcount(uint32_t(value))];
 				else return lookup_table1[std::popcount(value)];
 			}
-			int32_t _lookup1(Word value) const {
+			[[nodiscard]] int32_t _lookup1(Word value) const {
 				using namespace PractRand::Internals;
 				if (BITS_PER_BLOCK <= MAX_LOOKUP_L2) return lookup_table1[value];
 				else if (BITS_PER_BLOCK <= 16) return lookup_table1[std::popcount(uint16_t(value))];
 				else if (BITS_PER_BLOCK <= 32) return lookup_table1[std::popcount(uint32_t(value))];
 				else return lookup_table1[std::popcount(value)];
 			}
-			uint32_t _lookup2(Word value) const {
+			[[nodiscard]] uint32_t _lookup2(Word value) const {
 				using namespace PractRand::Internals;
 				if (BITS_PER_BLOCK <= MAX_LOOKUP_L2) return lookup_table2[value];
 				else if (BITS_PER_BLOCK <= 16) return lookup_table2[std::popcount(uint16_t(value))];
@@ -180,8 +180,8 @@ namespace PractRand {
 				bucket |= (_lookup1(block_value) & 1) << bucket_bit;
 				hdist += _lookup2(block_value);
 			}
-			int get_hdist_bin(int hdist) const;
-			bool is_word_bad(Word word) const;
+			[[nodiscard]] int get_hdist_bin(int hdist) const;
+			[[nodiscard]] bool is_word_bad(Word word) const;
 			bool is_core_bad(const Word* core) const;
 			void core_analysis(const Word* core, int& index, int& ham) const;//only call on valid cores
 			void count_ones_distribution(Word bits, uint64_t* counts, int num = WORD_BITS);
@@ -189,7 +189,7 @@ namespace PractRand {
 			NearSeq2();
 			void init(PractRand::RNGs::vRNG* known_good) override;
 			void deinit() override;
-			std::string get_name() const override;
+			[[nodiscard]] std::string get_name() const override;
 			void get_results(std::vector<TestResult>& results) override;
 
 			void test_blocks(TestBlock* data, int numblocks) override;
@@ -272,7 +272,7 @@ namespace PractRand {
 			~NearSeq3() override;
 			void init(PractRand::RNGs::vRNG* known_good) override;
 			void deinit() override;
-			std::string get_name() const override;
+			[[nodiscard]] std::string get_name() const override;
 			void get_results(std::vector<TestResult>& results) override;
 			//int get_blocks_to_repeat() const;
 

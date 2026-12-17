@@ -77,15 +77,15 @@ namespace PractRand {
 			double gaussian(double mean, double stddev) { return gaussian() * stddev + mean; }
 
 		//metadata functions
-			virtual uint64_t get_flags() const;
-			virtual std::string get_name() const = 0;
-			virtual int get_native_output_size() const = 0;//generally 8, 16, 32, 64, or -1 (unknown)
+			[[nodiscard]] virtual uint64_t get_flags() const;
+			[[nodiscard]] virtual std::string get_name() const = 0;
+			[[nodiscard]] virtual int get_native_output_size() const = 0;//generally 8, 16, 32, 64, or -1 (unknown)
 			virtual void get_maximum_seed(uint64_t& seed_low, uint64_t& seed_high) const;//returns the highest seed to produce a seeded state distinct from that of all lower seed values
 			//if seed_low and seed_high are both set to zero, that means that the highest distinct seed is unknown (should only happen for non-recommended PRNGs)
 			//good quality PRNGs should both set both to 0xFFFFFFFFFFFFFFFFull (meaning that all 2**128 possible seeds produce distinct seeded states)
 #if defined __SIZEOF_INT128__
 			// if 128 bit integers are supported, then these might be more convenient equivalents to the above
-			unsigned __int128 get_maximum_seed128() const { uint64_t seed_low, seed_high; get_maximum_seed(seed_low, seed_high); return (static_cast<unsigned __int128>(seed_high) << 64) | seed_low; }
+			[[nodiscard]] unsigned __int128 get_maximum_seed128() const { uint64_t seed_low, seed_high; get_maximum_seed(seed_low, seed_high); return (static_cast<unsigned __int128>(seed_high) << 64) | seed_low; }
 #endif
 
 		//exotic methods (not supported by many implementations - check flags to see if they support it):
@@ -133,7 +133,7 @@ namespace PractRand {
 			uint16_t raw16() override;
 			uint32_t raw32() override;
 			uint64_t raw64() override;
-			int get_native_output_size() const override;
+			[[nodiscard]] int get_native_output_size() const override;
 			void add_entropy16(uint16_t) override;
 			void add_entropy32(uint32_t) override;
 			void add_entropy64(uint64_t) override;
@@ -144,7 +144,7 @@ namespace PractRand {
 			uint8_t  raw8 () override;
 			uint32_t raw32() override;
 			uint64_t raw64() override;
-			int get_native_output_size() const override;
+			[[nodiscard]] int get_native_output_size() const override;
 			void add_entropy8 (uint8_t ) override;
 			void add_entropy32(uint32_t) override;
 			void add_entropy64(uint64_t) override;
@@ -155,7 +155,7 @@ namespace PractRand {
 			uint8_t  raw8 () override;
 			uint16_t raw16() override;
 			uint64_t raw64() override;
-			int get_native_output_size() const override;
+			[[nodiscard]] int get_native_output_size() const override;
 			void add_entropy8 (uint8_t ) override;
 			void add_entropy16(uint16_t) override;
 			void add_entropy64(uint64_t) override;
@@ -166,7 +166,7 @@ namespace PractRand {
 			uint8_t  raw8 () override;
 			uint16_t raw16() override;
 			uint32_t raw32() override;
-			int get_native_output_size() const override;
+			[[nodiscard]] int get_native_output_size() const override;
 			void add_entropy8 (uint8_t ) override;
 			void add_entropy16(uint16_t) override;
 			void add_entropy32(uint32_t) override;

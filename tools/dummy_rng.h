@@ -165,7 +165,7 @@ public:
 	}*/
 
 	//any name you want
-	std::string get_name() const override { return "dummy_rng"; }
+	[[nodiscard]] std::string get_name() const override { return "dummy_rng"; }
 };
 
 /*

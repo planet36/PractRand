@@ -48,7 +48,7 @@ namespace PractRand {
 				// I'd say that you can go as low as 4 rounds without adversely effecting the output for non-cryptographic purposes, and 12 is plenty for cryptographic purposes
 				// when using an odd number of rounds the final transposition gets skipped - this may or may not match other implementations
 				void set_rounds(int rounds_);
-				int get_rounds() const {return rounds;}
+				[[nodiscard]] int get_rounds() const {return rounds;}
 
 				static void self_test();
 			};
@@ -71,7 +71,7 @@ namespace PractRand {
 				//for non-crypto applications, 4 rounds is sufficient to qualify for a 3 star quality rating, 6 rounds for a 5 star quality rating
 				//for crypto applications, 8 rounds is sufficient to qualify for a 2 star crypto rating, 12 for a 4 star crypto rating
 				void set_rounds(int rounds_);
-				int get_rounds() const;
+				[[nodiscard]] int get_rounds() const;
 			};
 		}
 		PRACTRAND__LIGHT_WEIGHT_RNG(chacha)

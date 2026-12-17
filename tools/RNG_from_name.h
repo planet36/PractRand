@@ -77,37 +77,37 @@ namespace Special_RNGs {
 		uint8_t raw8() override {
 			return source.read();
 		}
-		uint64_t get_flags() const override { return PractRand::RNGs::FLAG::SEEDING_UNSUPPORTED | PractRand::RNGs::FLAG::STATE_UNAVAILABLE; }
-		std::string get_name() const override { return "RNG_stdin"; }
-		int get_native_output_size() const override {return -1;}
+		[[nodiscard]] uint64_t get_flags() const override { return PractRand::RNGs::FLAG::SEEDING_UNSUPPORTED | PractRand::RNGs::FLAG::STATE_UNAVAILABLE; }
+		[[nodiscard]] std::string get_name() const override { return "RNG_stdin"; }
+		[[nodiscard]] int get_native_output_size() const override {return -1;}
 		void walk_state(PractRand::StateWalkingObject* ) override {}
 	};
 	class RNG_stdin8 : public PractRand::RNGs::vRNG8 {
 		_file_reader<uint8_t> source;
 		uint8_t raw8() override { return source.read(); }
-		uint64_t get_flags() const override { return PractRand::RNGs::FLAG::SEEDING_UNSUPPORTED | PractRand::RNGs::FLAG::STATE_UNAVAILABLE; }
-		std::string get_name() const override { return "RNG_stdin8"; }
+		[[nodiscard]] uint64_t get_flags() const override { return PractRand::RNGs::FLAG::SEEDING_UNSUPPORTED | PractRand::RNGs::FLAG::STATE_UNAVAILABLE; }
+		[[nodiscard]] std::string get_name() const override { return "RNG_stdin8"; }
 		void walk_state(PractRand::StateWalkingObject* ) override {}
 	};
 	class RNG_stdin16 : public PractRand::RNGs::vRNG16 {
 		_file_reader<uint16_t> source;
 		uint16_t raw16() override { return source.read(); }
-		uint64_t get_flags() const override { return PractRand::RNGs::FLAG::SEEDING_UNSUPPORTED | PractRand::RNGs::FLAG::STATE_UNAVAILABLE; }
-		std::string get_name() const override { return "RNG_stdin16"; }
+		[[nodiscard]] uint64_t get_flags() const override { return PractRand::RNGs::FLAG::SEEDING_UNSUPPORTED | PractRand::RNGs::FLAG::STATE_UNAVAILABLE; }
+		[[nodiscard]] std::string get_name() const override { return "RNG_stdin16"; }
 		void walk_state(PractRand::StateWalkingObject* ) override {}
 	};
 	class RNG_stdin32 : public PractRand::RNGs::vRNG32 {
 		_file_reader<uint32_t> source;
 		uint32_t raw32() override { return source.read(); }
-		uint64_t get_flags() const override { return PractRand::RNGs::FLAG::SEEDING_UNSUPPORTED | PractRand::RNGs::FLAG::STATE_UNAVAILABLE; }
-		std::string get_name() const override { return "RNG_stdin32"; }
+		[[nodiscard]] uint64_t get_flags() const override { return PractRand::RNGs::FLAG::SEEDING_UNSUPPORTED | PractRand::RNGs::FLAG::STATE_UNAVAILABLE; }
+		[[nodiscard]] std::string get_name() const override { return "RNG_stdin32"; }
 		void walk_state(PractRand::StateWalkingObject* ) override {}
 	};
 	class RNG_stdin64 : public PractRand::RNGs::vRNG64 {
 		_file_reader<uint64_t> source;
 		uint64_t raw64() override { return source.read(); }
-		uint64_t get_flags() const override { return PractRand::RNGs::FLAG::SEEDING_UNSUPPORTED | PractRand::RNGs::FLAG::STATE_UNAVAILABLE; }
-		std::string get_name() const override { return "RNG_stdin64"; }
+		[[nodiscard]] uint64_t get_flags() const override { return PractRand::RNGs::FLAG::SEEDING_UNSUPPORTED | PractRand::RNGs::FLAG::STATE_UNAVAILABLE; }
+		[[nodiscard]] std::string get_name() const override { return "RNG_stdin64"; }
 		void walk_state(PractRand::StateWalkingObject* ) override {}
 	};
 
@@ -118,9 +118,9 @@ namespace Special_RNGs {
 		uint8_t raw8() override {
 			return source.read();
 		}
-		uint64_t get_flags() const override { return PractRand::RNGs::FLAG::SEEDING_UNSUPPORTED | PractRand::RNGs::FLAG::STATE_UNAVAILABLE; }
-		std::string get_name() const override { return std::string("RNG_file(\"") + fname + std::string("\")"); }
-		int get_native_output_size() const override { return -1; }
+		[[nodiscard]] uint64_t get_flags() const override { return PractRand::RNGs::FLAG::SEEDING_UNSUPPORTED | PractRand::RNGs::FLAG::STATE_UNAVAILABLE; }
+		[[nodiscard]] std::string get_name() const override { return std::string("RNG_file(\"") + fname + std::string("\")"); }
+		[[nodiscard]] int get_native_output_size() const override { return -1; }
 		void walk_state(PractRand::StateWalkingObject* ) override {}
 		RNG_file(const char* name) : fname(name), source(name) {}
 	};
@@ -129,8 +129,8 @@ namespace Special_RNGs {
 		std::string fname;
 	public:
 		uint8_t raw8() override { return source.read(); }
-		uint64_t get_flags() const override { return PractRand::RNGs::FLAG::SEEDING_UNSUPPORTED | PractRand::RNGs::FLAG::STATE_UNAVAILABLE; }
-		std::string get_name() const override { return std::string("RNG_file8(\"") + fname + std::string("\")"); }
+		[[nodiscard]] uint64_t get_flags() const override { return PractRand::RNGs::FLAG::SEEDING_UNSUPPORTED | PractRand::RNGs::FLAG::STATE_UNAVAILABLE; }
+		[[nodiscard]] std::string get_name() const override { return std::string("RNG_file8(\"") + fname + std::string("\")"); }
 		void walk_state(PractRand::StateWalkingObject* ) override {}
 		RNG_file8(const char* name) : fname(name), source(name) {}
 	};
@@ -139,8 +139,8 @@ namespace Special_RNGs {
 		std::string fname;
 	public:
 		uint16_t raw16() override { return source.read(); }
-		uint64_t get_flags() const override { return PractRand::RNGs::FLAG::SEEDING_UNSUPPORTED | PractRand::RNGs::FLAG::STATE_UNAVAILABLE; }
-		std::string get_name() const override { return std::string("RNG_file16(\"") + fname + std::string("\")"); }
+		[[nodiscard]] uint64_t get_flags() const override { return PractRand::RNGs::FLAG::SEEDING_UNSUPPORTED | PractRand::RNGs::FLAG::STATE_UNAVAILABLE; }
+		[[nodiscard]] std::string get_name() const override { return std::string("RNG_file16(\"") + fname + std::string("\")"); }
 		void walk_state(PractRand::StateWalkingObject* ) override {}
 		RNG_file16(const char* name) : fname(name), source(name) {}
 	};
@@ -149,8 +149,8 @@ namespace Special_RNGs {
 		std::string fname;
 	public:
 		uint32_t raw32() override { return source.read(); }
-		uint64_t get_flags() const override { return PractRand::RNGs::FLAG::SEEDING_UNSUPPORTED | PractRand::RNGs::FLAG::STATE_UNAVAILABLE; }
-		std::string get_name() const override { return std::string("RNG_file32(\"") + fname + std::string("\")"); }
+		[[nodiscard]] uint64_t get_flags() const override { return PractRand::RNGs::FLAG::SEEDING_UNSUPPORTED | PractRand::RNGs::FLAG::STATE_UNAVAILABLE; }
+		[[nodiscard]] std::string get_name() const override { return std::string("RNG_file32(\"") + fname + std::string("\")"); }
 		void walk_state(PractRand::StateWalkingObject* ) override {}
 		RNG_file32(const char* name) : fname(name), source(name) {}
 	};
@@ -159,8 +159,8 @@ namespace Special_RNGs {
 		std::string fname;
 	public:
 		uint64_t raw64() override { return source.read(); }
-		uint64_t get_flags() const override { return PractRand::RNGs::FLAG::SEEDING_UNSUPPORTED | PractRand::RNGs::FLAG::STATE_UNAVAILABLE; }
-		std::string get_name() const override { return std::string("RNG_file64(\"") + fname + std::string("\")"); }
+		[[nodiscard]] uint64_t get_flags() const override { return PractRand::RNGs::FLAG::SEEDING_UNSUPPORTED | PractRand::RNGs::FLAG::STATE_UNAVAILABLE; }
+		[[nodiscard]] std::string get_name() const override { return std::string("RNG_file64(\"") + fname + std::string("\")"); }
 		void walk_state(PractRand::StateWalkingObject* ) override {}
 		RNG_file64(const char* name) : fname(name), source(name) {}
 	};

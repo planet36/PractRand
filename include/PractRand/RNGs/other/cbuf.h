@@ -21,7 +21,7 @@ namespace PractRand {
 					uint8_t index1, index2;
 				public:
 					uint32_t raw32() override;
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 					void walk_state(StateWalkingObject* ) override;
 				};
 				//Mitchell-Moore modified: LFib16(uint32_t, 55, 24, ADD) >> 16
@@ -30,7 +30,7 @@ namespace PractRand {
 					uint8_t index1, index2;
 				public:
 					uint16_t raw16() override;
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 					void walk_state(StateWalkingObject* ) override;
 				};
 				//Mitchell-Moore modified: LFib32(uint32_t, 55, 24, ADC)
@@ -39,7 +39,7 @@ namespace PractRand {
 					uint8_t index1, index2, carry;
 				public:
 					uint32_t raw32() override;
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 					void walk_state(StateWalkingObject* ) override;
 				};
 				//Mitchell-Moore modified: LFib16(uint32_t, 55, 24, ADC)
@@ -48,7 +48,7 @@ namespace PractRand {
 					uint8_t index1, index2, carry;
 				public:
 					uint16_t raw16() override;
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 					void walk_state(StateWalkingObject* ) override;
 				};
 
@@ -62,7 +62,7 @@ namespace PractRand {
 				public:
 					lfsr_medium();
 					uint8_t raw8() override;
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 					void walk_state(StateWalkingObject* ) override;
 				};
 
@@ -73,7 +73,7 @@ namespace PractRand {
 					unsigned int index, carry;
 				public:
 					uint32_t raw32() override;
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 					void walk_state(StateWalkingObject* ) override;
 				};
 				//proposed by Marsaglia
@@ -85,7 +85,7 @@ namespace PractRand {
 					uint8_t index;
 				public:
 					uint32_t raw32() override;
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 					void walk_state(StateWalkingObject* ) override;
 				};
 				class cbuf_accum_big : public vRNG32 {
@@ -94,7 +94,7 @@ namespace PractRand {
 					uint32_t index;
 				public:
 					uint32_t raw32() override;
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 					void walk_state(StateWalkingObject* ) override;
 				};
 				class cbuf_2accum_small : public vRNG32 {
@@ -103,7 +103,7 @@ namespace PractRand {
 					uint8_t index;
 				public:
 					uint32_t raw32() override;
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 					void walk_state(StateWalkingObject* ) override;
 				};
 				class cbuf_2accum : public vRNG32 {
@@ -112,7 +112,7 @@ namespace PractRand {
 					uint8_t index;
 				public:
 					uint32_t raw32() override;
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 					void walk_state(StateWalkingObject* ) override;
 				};
 				class dual_cbuf_small : public vRNG32 {
@@ -122,7 +122,7 @@ namespace PractRand {
 					uint8_t index1, index2;
 				public:
 					uint32_t raw32() override;
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 					void walk_state(StateWalkingObject* ) override;
 				};
 				class dual_cbuf : public vRNG32 {
@@ -132,7 +132,7 @@ namespace PractRand {
 					uint8_t index1, index2;
 				public:
 					uint32_t raw32() override;
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 					void walk_state(StateWalkingObject* ) override;
 				};
 				class dual_cbuf_big : public vRNG32 {
@@ -142,7 +142,7 @@ namespace PractRand {
 					uint8_t index1, index2;
 				public:
 					uint32_t raw32() override;
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 					void walk_state(StateWalkingObject* ) override;
 				};
 				class dual_cbufa_small : public vRNG32 {
@@ -152,7 +152,7 @@ namespace PractRand {
 					uint8_t index1, index2;
 				public:
 					uint32_t raw32() override;
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 					void walk_state(StateWalkingObject* ) override;
 				};
 				class dual_cbuf_accum : public vRNG32 {
@@ -162,7 +162,7 @@ namespace PractRand {
 					uint8_t index1, index2;
 				public:
 					uint32_t raw32() override;
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 					void walk_state(StateWalkingObject* ) override;
 				};
 				class cbuf3tap_small : public vRNG16 {
@@ -172,7 +172,7 @@ namespace PractRand {
 					uint8_t index;
 				public:
 					uint16_t raw16() override;
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 					void walk_state(StateWalkingObject* ) override;
 				};
 				class cbuf3tap : public vRNG16 {
@@ -182,7 +182,7 @@ namespace PractRand {
 					uint8_t index;
 				public:
 					uint16_t raw16() override;
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 					void walk_state(StateWalkingObject* ) override;
 				};
 				class cbuf3tap_big : public vRNG16 {
@@ -192,7 +192,7 @@ namespace PractRand {
 					uint8_t index;
 				public:
 					uint16_t raw16() override;
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 					void walk_state(StateWalkingObject* ) override;
 				};
 				class cbufa2tap_small : public vRNG16 {
@@ -202,7 +202,7 @@ namespace PractRand {
 					uint8_t index;
 				public:
 					uint16_t raw16() override;
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 					void walk_state(StateWalkingObject* ) override;
 				};
 				class cbufa2tap : public vRNG16 {
@@ -212,7 +212,7 @@ namespace PractRand {
 					uint8_t index;
 				public:
 					uint16_t raw16() override;
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 					void walk_state(StateWalkingObject* ) override;
 				};
 				class cbufa2tap_big : public vRNG16 {
@@ -222,7 +222,7 @@ namespace PractRand {
 					uint8_t index;
 				public:
 					uint16_t raw16() override;
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 					void walk_state(StateWalkingObject* ) override;
 				};
 				class ranrot32small : public vRNG32 {
@@ -234,7 +234,7 @@ namespace PractRand {
 					uint8_t position;
 				public:
 					uint32_t raw32() override;
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 					void walk_state(StateWalkingObject* ) override;
 				};
 				class ranrot32 : public vRNG32 {
@@ -246,7 +246,7 @@ namespace PractRand {
 					uint8_t position;
 				public:
 					uint32_t raw32() override;
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 					void walk_state(StateWalkingObject* ) override;
 				};
 				class ranrot32big : public vRNG32 {
@@ -258,7 +258,7 @@ namespace PractRand {
 					uint8_t position;
 				public:
 					uint32_t raw32() override;
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 					void walk_state(StateWalkingObject* ) override;
 				};
 				class ranrot3tap32small : public vRNG32 {
@@ -274,7 +274,7 @@ namespace PractRand {
 					static uint32_t func(uint32_t a, uint32_t b, uint32_t c);
 				public:
 					uint32_t raw32() override;
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 					void walk_state(StateWalkingObject* ) override;
 				};
 				class ranrot3tap32 : public vRNG32 {
@@ -290,7 +290,7 @@ namespace PractRand {
 					static uint32_t func(uint32_t a, uint32_t b, uint32_t c);
 				public:
 					uint32_t raw32() override;
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 					void walk_state(StateWalkingObject* ) override;
 				};
 				class ranrot3tap32big : public vRNG32 {
@@ -306,7 +306,7 @@ namespace PractRand {
 					static uint32_t func(uint32_t a, uint32_t b, uint32_t c);
 				public:
 					uint32_t raw32() override;
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 					void walk_state(StateWalkingObject* ) override;
 				};
 				class ranrot32hetsmall : public vRNG32 {
@@ -322,7 +322,7 @@ namespace PractRand {
 					static uint32_t func(uint32_t a, uint32_t b, uint32_t c);
 				public:
 					uint32_t raw32() override;
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 					void walk_state(StateWalkingObject* ) override;
 				};
 				class ranrot32het : public vRNG32 {
@@ -338,7 +338,7 @@ namespace PractRand {
 					static uint32_t func(uint32_t a, uint32_t b, uint32_t c);
 				public:
 					uint32_t raw32() override;
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 					void walk_state(StateWalkingObject* ) override;
 				};
 				class ranrot32hetbig : public vRNG32 {
@@ -354,7 +354,7 @@ namespace PractRand {
 					static uint32_t func(uint32_t a, uint32_t b, uint32_t c);
 				public:
 					uint32_t raw32() override;
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 					void walk_state(StateWalkingObject* ) override;
 				};
 				class fibmul16of32 : public vRNG16 {// 31 @ 17/9
@@ -364,7 +364,7 @@ namespace PractRand {
 					uint8_t position;
 				public:
 					uint16_t raw16() override;
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 					void walk_state(StateWalkingObject* ) override;
 				};
 				class fibmul32of64 : public vRNG32 {// 35 @ 3/2, 39 @ 7/5
@@ -374,7 +374,7 @@ namespace PractRand {
 					uint8_t position;
 				public:
 					uint32_t raw32() override;
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 					void walk_state(StateWalkingObject* ) override;
 				};
 				class fibmulmix16 : public vRNG16 {
@@ -384,7 +384,7 @@ namespace PractRand {
 					uint8_t position;
 				public:
 					uint16_t raw16() override;
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 					void walk_state(StateWalkingObject* ) override;
 				};
 				class fibmulmix32 : public vRNG32 {
@@ -394,14 +394,14 @@ namespace PractRand {
 					uint8_t position;
 				public:
 					uint32_t raw32() override;
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 					void walk_state(StateWalkingObject* ) override;
 				};
 				class mt19937_unhashed : public vRNG32 {//
 					PractRand::RNGs::Raw::NotRecommended::mt19937 implementation;//requires mt19937.h #included before fibonacci.h
 				public:
 					uint32_t raw32() override;
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 					void walk_state(StateWalkingObject* ) override;
 				};
 				class chacha_weakenedA : public vRNG8 {
@@ -416,7 +416,7 @@ namespace PractRand {
 						if (bufpos < 9) return buffer[bufpos++];
 						return advance_and_refill_helper();
 					}
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 					void walk_state(StateWalkingObject* ) override;
 				};
 				class chacha_weakenedB : public vRNG8 {
@@ -431,7 +431,7 @@ namespace PractRand {
 						if (bufpos < 8) return buffer[bufpos++];
 						return advance_and_refill_helper();
 					}
-					std::string get_name() const override;
+					[[nodiscard]] std::string get_name() const override;
 					void walk_state(StateWalkingObject* ) override;
 				};
 			}
