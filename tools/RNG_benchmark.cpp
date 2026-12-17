@@ -76,12 +76,12 @@ void benchmark_RNG_speeds() {
 	PERF(jsf64);
 	PERF(sfc32);
 	PERF(sfc64);
-	std::println("random access RNGs:");
-	PERF(xsm32);
-	PERF(xsm64);
-	PERF(rarns16);
-	PERF(rarns32);
-	PERF(rarns64);
+	//std::println("random access RNGs:");
+	//PERF(xsm32);
+	//PERF(xsm64);
+	//PERF(rarns16);
+	//PERF(rarns32);
+	//PERF(rarns64);
 	std::println("entropy pooling RNGs:");
 	PERF(arbee);
 	PERF_POLYMORPHIC_ONLY(sha2_based_pool);

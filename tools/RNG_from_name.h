@@ -88,9 +88,9 @@ namespace PractRand::RNG_Sets {
 				"isaac64x256", "isaac32x256",
 				"chacha(8)", "salsa(8)",
 				"arbee",
-				"xsm64", "xsm32",
+				//"xsm64", "xsm32",
 				"jsf64", "jsf32", "sfc64", "sfc32", "sfc16",
-				"rarns16", "rarns32", "rarns64",
+				//"rarns16", "rarns32", "rarns64",
 				"mt19937",
 				nullptr,
 			};
@@ -480,8 +480,8 @@ namespace RNG_Factories {
 //			{
 //		};
 		RNG_Factories::RNG_factory_index["recommended_rng"] = rngset_lookup_recommended;
-		REGISTER_RNG_0(xsm32)
-		REGISTER_RNG_0( xsm64 )
+		//REGISTER_RNG_0(xsm32)
+		//REGISTER_RNG_0( xsm64 )
 		REGISTER_RNG_0( hc256 )
 		REGISTER_RNG_0( isaac32x256 )
 		REGISTER_RNG_0( isaac64x256 )
@@ -495,9 +495,9 @@ namespace RNG_Factories {
 		REGISTER_RNG_0( sfc16 )
 		REGISTER_RNG_0( sfc32 )
 		REGISTER_RNG_0( sfc64 )
-		REGISTER_RNG_0( rarns16 )
-		REGISTER_RNG_0( rarns32 )
-		REGISTER_RNG_0( rarns64 )
+		//REGISTER_RNG_0( rarns16 )
+		//REGISTER_RNG_0( rarns32 )
+		//REGISTER_RNG_0( rarns64 )
 		REGISTER_RNG_0( arbee )
 		REGISTER_RNG_0( trivium )
 		REGISTER_RNG_0( sha2_based_pool )
