@@ -23,6 +23,7 @@
 
 #include "Candidate_RNGs.h"
 #include "SeedingTester.h"
+#include "dummy_rng.h"
 
 #include <charconv>
 #include <cmath>
@@ -77,6 +78,7 @@ int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 	RNG_Factories::register_recommended_RNGs();
 	RNG_Factories::register_nonrecommended_RNGs();
 	RNG_Factories::register_candidate_RNGs();
+	RNG_Factories::RNG_factory_index["dummy_rng"] = RNG_Factories::_generic_notrecommended_RNG_factory<dummy_rng>;
 	Seeder_MetaRNG::register_name();
 	EntropyPool_MetaRNG::register_name();
 	std::string errmsg;

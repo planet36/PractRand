@@ -20,6 +20,7 @@
 //#include "PractRand/RNGs/rarns64.h"
 
 #include "Candidate_RNGs.h"
+#include "dummy_rng.h"
 #include "measure_RNG_performance.h"
 
 #include <cmath>
@@ -77,6 +78,8 @@ void benchmark_RNG_speeds() {
 	PERF(jsf64);
 	PERF(sfc32);
 	PERF(sfc64);
+	std::println("dummy RNG: (varies / experimental / whatever)");
+	std::println("  ----- GB/s  :  {:5.3f} GB/s  :{:7.0f} KHz  :  {}", measure_RNG_performance<dummy_rng>()/1024, benchmark_seeding<dummy_rng>()/1000, "dummy_rng");
 	//std::println("random access RNGs:");
 	//PERF(xsm32);
 	//PERF(xsm64);

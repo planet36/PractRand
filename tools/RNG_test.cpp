@@ -19,8 +19,6 @@
 #include "PractRand/RNGs/other/special.h"
 #include "PractRand/RNGs/other/transform.h"
 
-//for access to some functions the dummy PRNG might want to use:
-
 //tests used by the special and experimental test sets:
 #include "PractRand/Tests/Birthday.h"
 #include "PractRand/Tests/DistFreq4.h"
@@ -35,6 +33,7 @@
 #include "Candidate_RNGs.h"
 #include "SeedingTester.h"
 #include "TestManager.h"
+#include "dummy_rng.h"
 #ifdef MULTITHREADING_SUPPORTED
 #include "MultithreadedTestManager.h"
 #endif
@@ -61,73 +60,6 @@
 //using TimeUnit = std::chrono::system_clock::rep;
 //TimeUnit get_time() { return std::chrono::system_clock::now().time_since_epoch().count(); }
 //double get_time_period() { return std::chrono::system_clock::period::num / static_cast<double>(std::chrono::system_clock::period::den); }
-
-/*
-A minimal RNG implementation, just enough to make it usable.
-Deliberately flawed, though still better than many platforms default RNGs
-*/
-
-class DummyRNG : public PractRand::RNGs::vRNG16 {
-public:
-	//declare state
-	//uint16_t s1, s2, s3, s4;
-	PractRand::RNGs::Polymorphic::NotRecommended::lcg16of64_varqual rng1;
-	PractRand::RNGs::Polymorphic::NotRecommended::simpleB rng2;
-	//and any helper methods you want:
-	static uint16_t ddRot16(uint16_t value) { return std::rotr(value, (value >> (16 - 3)) << 1); }
-	static uint32_t ddRot32(uint32_t value) { return std::rotr(value, (value >> (32 - 3)) << 2); }
-	static uint64_t ddRot64(uint64_t value) { return std::rotr(value, (value >> (64 - 4)) << 2); }
-	//constructor, if necessary
-	DummyRNG() : rng1(8) {}
-	//implement algorithm
-	uint16_t raw16() override {
-		uint16_t v1 = rng1.raw16();
-		uint16_t v2 = rng2.raw16();
-		uint16_t x = v1 ^ v2;
-		return x;
-		//uint16_t old = s4;
-		//s4 += s3; s3 += s2; s2 += s1; s1 += s4;
-		//s4 = s3; s3 = s2; s2 = s1; s1 += old;
-		//uint16_t a = ddRot16(s1) - s2;
-		//uint16_t b = ddRot16(s3) - s4;
-		//uint16_t c = ddRot16(s2) - ddRot16(s4);
-		//return ddRot16((s1 + s3) * 1) + ((s2 * 9) ^ std::rotl(s2 * 9, 5)) + (s4 * 3);
-		//return (a & b) | (c & ~a);
-		//return (a & b) | (b & c) | (a & c);
-		//return a ^ b;
-		//return (a * 1) + (b * 1) + (c * 1);
-		//return (a * 11) + (b * 13) + (c * 15);
-	}
-	//allow PractRand to be aware of your internal state
-	//uses include: default seeding mechanism (individual PRNGs can override), state serialization/deserialization, maybe eventually some avalanche testing tools
-	void walk_state(PractRand::StateWalkingObject* walker) override {
-		rng1.walk_state(walker);
-		rng2.walk_state(walker);
-		//walker->handle(s1);
-		//walker->handle(s2);
-		//walker->handle(s3);
-		//walker->handle(s4);
-	}
-	//seeding from integers
-	//not actually necessary, in the absence of such a method a default seeding-from-integer path will use walk_state to randomize the member variables
-	//note that a separate path exists for seeding-from-another-PRNG
-	void seed(uint64_t sv) override {
-		rng1.seed(sv);
-		rng2.seed(sv);
-//		s1 = s2 = s3 = s4 = sv;
-	}
-	using vRNG::seed;
-	//any name you want
-	[[nodiscard]] std::string get_name() const override {return "DummyRNG";}
-};
-/*
-	The above class is enough to create a PRNG compatible with PractRand.
-	You can pass that to any non-template function in PractRand expecting a polymorphic RNG and it should work fine.
-	(some template functions in PractRand require additional metadata or other weirdness)
-	HOWEVER, that is not enough to allow this (or any other) command line tool to recognize the name of your RNG from the command line.
-	For that, search for the line mentioning RNG_factory_index["dummy"] in the "main" function below here,
-	that line allows it to recognize "dummy" on the command line as corresponding to this class.
-*/
 
 double print_result(const PractRand::TestResult& result, bool print_header = false) {
 	if (print_header) std::println("  Test Name                         Raw       Processed     Evaluation");
@@ -640,7 +572,7 @@ int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 	RNG_Factories::register_nonrecommended_RNGs();
 	RNG_Factories::register_input_RNGs();
 	RNG_Factories::register_candidate_RNGs();
-	RNG_Factories::RNG_factory_index["dummy"] = RNG_Factories::_generic_notrecommended_RNG_factory<DummyRNG>;
+	RNG_Factories::RNG_factory_index["dummy_rng"] = RNG_Factories::_generic_notrecommended_RNG_factory<dummy_rng>;
 	Seeder_MetaRNG::register_name();
 	EntropyPool_MetaRNG::register_name();
 	std::string errmsg;
