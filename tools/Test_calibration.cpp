@@ -4,7 +4,6 @@
 #include "PractRand_full.h"
 
 //using issue_error here
-#include "PractRand/rng_internals.h"
 
 //specific testing algorithms, to detect bias in supposedly random numbers
 #include "PractRand/Tests/BCFN.h"

@@ -1,7 +1,6 @@
 #include "PractRand/RNGs/sha2_based_pool.h"
 #include "PractRand/rng_basics.h"
 #include "PractRand/rng_helpers.h"
-#include "PractRand/rng_internals.h"
 #include "PractRand/sha2.h"
 
 #include <cstdint>

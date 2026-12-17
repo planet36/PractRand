@@ -18,7 +18,6 @@
 #include "PractRand/RNGs/other/transform.h"
 
 //for access to some functions the dummy PRNG might want to use:
-#include "PractRand/rng_internals.h"
 
 //tests used by the special and experimental test sets:
 #include "PractRand/Tests/Birthday.h"

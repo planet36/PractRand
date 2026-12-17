@@ -4,7 +4,6 @@
 #include "PractRand/RNGs/jsf64.h"
 #include "PractRand/rng_basics.h"
 #include "PractRand/rng_helpers.h"
-#include "PractRand/rng_internals.h"
 
 #include <bit>
 #include <cstdint>

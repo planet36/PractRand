@@ -1,6 +1,5 @@
 #include "PractRand/rng_basics.h"
 #include "PractRand/rng_helpers.h"
-#include "PractRand/rng_internals.h"
 
 //for use in seeding & self-tests:
 #include "PractRand/RNGs/all.h"
