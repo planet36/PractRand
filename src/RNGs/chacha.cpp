@@ -84,7 +84,7 @@ void PractRand::RNGs::Raw::chacha::_get_position(uint64_t &low, uint64_t &high) 
 	high = (state[POS_INDEX1] >> 28) + (uint64_t(position_overflow) << 4);
 }*/
 void PractRand::RNGs::Raw::chacha::_core() {
-	const uint32_t *constants = short_seed ? chacha_short_seed_constants : chacha_long_seed_constants;
+	const uint32_t* constants = short_seed ? chacha_short_seed_constants : chacha_long_seed_constants;
 
 	for (int i = 0; i < 4; i++) outbuf[i] = constants[i];
 	for (int i = 4; i < 16; i++) outbuf[i] = state[i-4];
@@ -151,7 +151,7 @@ void PractRand::RNGs::Raw::chacha::seed_short(const uint32_t seed_and_iv[6], boo
 	_core();
 	used = 0;
 }
-void PractRand::RNGs::Raw::chacha::walk_state(StateWalkingObject *walker) {
+void PractRand::RNGs::Raw::chacha::walk_state(StateWalkingObject* walker) {
 	for (int i = 0; i < 12; i++) walker->handle(state[i]);
 	walker->handle(used);
 	walker->handle(extend_cycle);
@@ -212,7 +212,7 @@ void PractRand::RNGs::Raw::chacha::set_rounds(int rounds_) {
 	rounds = rounds_;
 	//_core();
 }
-static void test_chacha ( uint32_t rounds, const uint32_t *seed_and_iv, bool short_seed, uint32_t expected0, uint32_t index, uint32_t expected1) {
+static void test_chacha ( uint32_t rounds, const uint32_t* seed_and_iv, bool short_seed, uint32_t expected0, uint32_t index, uint32_t expected1) {
 	PractRand::RNGs::Raw::chacha rng;
 	rng.set_rounds(rounds);
 	if (!short_seed) rng.seed(seed_and_iv, false);

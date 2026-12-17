@@ -20,7 +20,7 @@ namespace PractRand {
 			public:
 				uint8_t raw8();
 				void seed(uint64_t seed_low, uint64_t seed_high = 0);
-				void walk_state(StateWalkingObject *walker);
+				void walk_state(StateWalkingObject* walker);
 				//				static void self_test();
 			};
 		}

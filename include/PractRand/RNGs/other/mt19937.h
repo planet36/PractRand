@@ -18,7 +18,7 @@ namespace PractRand {
 				public:
 					void flush_buffers() { used = ARRAY_SIZE; }
 					uint32_t raw32();
-					void walk_state(StateWalkingObject *walker);
+					void walk_state(StateWalkingObject* walker);
 
 					//seeds < 2**32 use the standard MT19937 seeding algorithm
 					//seeds >= 2**32 use a nonstandard MT19937 seeding algorithm
@@ -46,7 +46,7 @@ namespace PractRand {
 					static constexpr int OUTPUT_BITS = Raw::NotRecommended::mt19937::OUTPUT_BITS;
 					static constexpr int FLAGS = Raw::NotRecommended::mt19937::FLAGS;
 					mt19937(uint64_t seed_low, uint64_t seed_high=0) { seed(seed_low, seed_high); }
-					mt19937(vRNG *seeder) { seed(seeder); }
+					mt19937(vRNG* seeder) { seed(seeder); }
 					mt19937(SEED_AUTO_TYPE) { autoseed(); }
 					mt19937(SEED_NONE_TYPE) {}
 					mt19937() {}
@@ -55,7 +55,7 @@ namespace PractRand {
 					using vRNG::seed;
 					uint64_t get_flags() const override;
 					std::string get_name() const override;
-					void walk_state(StateWalkingObject *walker) override;
+					void walk_state(StateWalkingObject* walker) override;
 					void seed(uint64_t seed_low, uint64_t seed_high=0) override;
 					void seed(uint32_t s[], int seed_length);//alternate seeding algorithm added to MT in 2002
 					void flush_buffers() override;

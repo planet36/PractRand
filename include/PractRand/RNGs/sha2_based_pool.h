@@ -17,7 +17,7 @@ namespace PractRand {
 				uint16_t input_buffer_left, output_buffer_left, state_phase;
 
 				sha2_based_pool(uint64_t seed_low, uint64_t seed_high=0) {seed(seed_low, seed_high);}
-				sha2_based_pool(vRNG *seeder) {seed(seeder);}
+				sha2_based_pool(vRNG* seeder) {seed(seeder);}
 				sha2_based_pool(SEED_AUTO_TYPE ) {autoseed();}
 				sha2_based_pool(SEED_NONE_TYPE ) {reset_state();}
 				sha2_based_pool() {reset_state();}
@@ -30,7 +30,7 @@ namespace PractRand {
 				void seed(uint64_t seed_low, uint64_t seed_high = 0) override;
 				void reset_state();
 				using vRNG::seed;
-				void walk_state(StateWalkingObject *walker) override;
+				void walk_state(StateWalkingObject* walker) override;
 				void reset_entropy() override {reset_state();}
 				void add_entropy8 (uint8_t  value) override;
 				void add_entropy16(uint16_t value) override;

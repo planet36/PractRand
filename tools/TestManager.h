@@ -3,9 +3,9 @@
 class TestManager {
 protected:
 	std::vector<PractRand::Tests::TestBlock> buffer;
-	PractRand::RNGs::vRNG *rng;
-	PractRand::RNGs::vRNG *known_good;
-	PractRand::Tests::ListOfTests *tests;
+	PractRand::RNGs::vRNG* rng;
+	PractRand::RNGs::vRNG* known_good;
+	PractRand::Tests::ListOfTests* tests;
 	int max_buffer_amount;
 	int prefix_blocks;
 	int main_blocks;
@@ -14,10 +14,10 @@ protected:
 	bool freshly_created;
 	int prep_blocks(uint64_t blocks);
 public:
-	const PractRand::RNGs::vRNG *get_rng() const {return rng;}//RNG being tested
+	const PractRand::RNGs::vRNG* get_rng() const {return rng;}//RNG being tested
 	uint64_t get_blocks_so_far() {return blocks_so_far;}//number of blocks tested
 
-	TestManager(PractRand::Tests::ListOfTests *tests_, PractRand::RNGs::vRNG *known_good_=NULL, int max_buffer_amount_ = 1 << (25-10));
+	TestManager(PractRand::Tests::ListOfTests* tests_, PractRand::RNGs::vRNG* known_good_=NULL, int max_buffer_amount_ = 1 << (25-10));
 	//rng_ = RNG to test
 	//tests_ = list of tests use on the RNG
 	//known_good_ = sometimes the tests or test manager need good random numbers for some reason
@@ -25,14 +25,14 @@ public:
 
 	virtual ~TestManager();//destructor (destroys the tests in the ListOfTests ; does NOT destroy the RNGs)
 
-	virtual void reset(PractRand::RNGs::vRNG *rng_ = NULL);//resets contents for starting a new test run ; if rng is NULL then it will reuse the current RNG
+	virtual void reset(PractRand::RNGs::vRNG* rng_ = NULL);//resets contents for starting a new test run ; if rng is NULL then it will reuse the current RNG
 
 	virtual void test(uint64_t blocks);//does testing... the number of blocks is ADDITIONAL blocks to test, not total blocks to test
 
-	virtual void get_results( std::vector<PractRand::TestResult> &result_vec );//gets the results
+	virtual void get_results( std::vector<PractRand::TestResult>& result_vec );//gets the results
 };
 
-TestManager::TestManager(PractRand::Tests::ListOfTests *tests_, PractRand::RNGs::vRNG *known_good_, int max_buffer_amount_) {
+TestManager::TestManager(PractRand::Tests::ListOfTests* tests_, PractRand::RNGs::vRNG* known_good_, int max_buffer_amount_) {
 	rng = NULL;
 	tests = tests_;
 	known_good = known_good_;
@@ -47,7 +47,7 @@ TestManager::~TestManager() {
 	for (unsigned int i = 0; i < tests->tests.size(); i++) tests->tests[i]->deinit();
 	for (unsigned int i = 0; i < tests->tests.size(); i++) delete tests->tests[i];
 }
-void TestManager::reset(PractRand::RNGs::vRNG *rng_) {
+void TestManager::reset(PractRand::RNGs::vRNG* rng_) {
 	if (!freshly_created) for (unsigned int i = 0; i < tests->tests.size(); i++) tests->tests[i]->deinit();
 	freshly_created = false;
 	for (unsigned int i = 0; i < tests->tests.size(); i++) tests->tests[i]->init(known_good);
@@ -109,7 +109,7 @@ void TestManager::test(uint64_t num_blocks) {
 			tests->tests[i]->test_blocks(&buffer[prefix_blocks], main_blocks);
 	}
 }
-void TestManager::get_results( std::vector<PractRand::TestResult> &result_vec ) {
+void TestManager::get_results( std::vector<PractRand::TestResult>& result_vec ) {
 	for (unsigned int i = 0; i < tests->tests.size(); i++) {
 		tests->tests[i]->get_results(result_vec);
 	}

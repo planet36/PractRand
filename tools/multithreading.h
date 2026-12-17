@@ -5,7 +5,7 @@
 #define THREADFUNC_CALLING_CONVENTION
 #define THREADFUNC_RETURN_TYPE void *
 namespace Threading {
-	void create_thread( THREADFUNC_RETURN_TYPE (THREADFUNC_CALLING_CONVENTION *threadfunc)(void*), void *param );
+	void create_thread( THREADFUNC_RETURN_TYPE (THREADFUNC_CALLING_CONVENTION *threadfunc)(void*), void* param );
 	void sleep(int milliseconds);
 	class Lock {
 		//implementation details hidden (by ugly methods)
@@ -40,7 +40,7 @@ namespace Threading {
 namespace Threading {
 	//compile time assert that Lock is big enough:
 	static_assert(sizeof(Lock) >= sizeof(pthread_mutex_t));
-	static void _issue_pthread_error(int number, const char *msg) {
+	static void _issue_pthread_error(int number, const char* msg) {
 		std::fprintf(stderr, "errno = %d: %s", number, std::strerror(number));
 		issue_error(msg);
 	}
@@ -54,7 +54,7 @@ namespace Threading {
 		ts.tv_nsec = milliseconds * 1000 + 1;
 		nanosleep(&ts, NULL);
 	}
-	void create_thread( THREADFUNC_RETURN_TYPE (THREADFUNC_CALLING_CONVENTION *func)(void*), void *param ) {
+	void create_thread( THREADFUNC_RETURN_TYPE (THREADFUNC_CALLING_CONVENTION *func)(void*), void* param ) {
 		pthread_t thread;
 		if (pthread_create(&thread, NULL, func, param)) {
 			_issue_pthread_error(errno, "Threading::create_thread: pthread_create failed");
@@ -66,31 +66,31 @@ namespace Threading {
 	}
 	Lock::Lock() {
 		//InitializeCriticalSectionAndSpinCount((CRITICAL_SECTION*)&impl_data, 2000);
-		if (pthread_mutex_init( (pthread_mutex_t *)&impl_data, NULL )) {
+		if (pthread_mutex_init( (pthread_mutex_t* )&impl_data, NULL )) {
 			_issue_pthread_error(errno, "Lock constructor: pthread_mutex_init failed");
 		}
 	}
 	Lock::~Lock() {
 		//DeleteCriticalSection((CRITICAL_SECTION*)&impl_data);
-		if (pthread_mutex_destroy( (pthread_mutex_t *)&impl_data )) {
+		if (pthread_mutex_destroy( (pthread_mutex_t* )&impl_data )) {
 			_issue_pthread_error(errno, "Lock destructor: pthread_mutex_destroy failed");
 		}
 	}
 	void Lock::enter() {
 		//EnterCriticalSection((CRITICAL_SECTION*)&impl_data);
-		if (pthread_mutex_lock( (pthread_mutex_t *)&impl_data )) {
+		if (pthread_mutex_lock( (pthread_mutex_t* )&impl_data )) {
 			_issue_pthread_error(errno, "Lock::enter: pthread_mutex_lock failed");
 		}
 	}
 	void Lock::leave() {
 		//LeaveCriticalSection((CRITICAL_SECTION*)&impl_data);
-		if (pthread_mutex_unlock( (pthread_mutex_t *)&impl_data )) {
+		if (pthread_mutex_unlock( (pthread_mutex_t* )&impl_data )) {
 			_issue_pthread_error(errno, "Lock::leave: pthread_mutex_unlock failed");
 		}
 	}
 	bool Lock::try_enter() {
 		//return TryEnterCriticalSection((CRITICAL_SECTION*)&impl_data) ? true : false;
-		return pthread_mutex_trylock( (pthread_mutex_t *)&impl_data ) ? false : true;
+		return pthread_mutex_trylock( (pthread_mutex_t* )&impl_data ) ? false : true;
 	}
 	//how to implement this in pthreads?
 	/*void Lock::_assert_is_held() {

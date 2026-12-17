@@ -3,7 +3,7 @@
 //template<typename RNG> double measure_RNG_performance();
 //returns megabytes per second, of calls to raw64() on 64 bit RNGs or raw32 on other RNGs
 
-template<typename RNG> double _measure_RNG_performance_16(RNG *rng, int duration) {
+template<typename RNG> double _measure_RNG_performance_16(RNG* rng, int duration) {
 	//constexpr int NUM_CLOCKS_TO_TEST = int(CLOCKS_PER_SEC * .8) + 1;
 	//RAW_RNG rng(PractRand::SEED_AUTO);
 	uint16_t buffy[1024];
@@ -27,7 +27,7 @@ template<typename RNG> double _measure_RNG_performance_16(RNG *rng, int duration
 
 	return rate;
 }
-template<typename RNG> double _measure_RNG_performance_32(RNG *rng, int duration) {
+template<typename RNG> double _measure_RNG_performance_32(RNG* rng, int duration) {
 	//constexpr int NUM_CLOCKS_TO_TEST = int(CLOCKS_PER_SEC * 0.8) + 1;
 	//RAW_RNG rng(PractRand::SEED_AUTO);
 	uint32_t buffy[1024] = {0};
@@ -51,7 +51,7 @@ template<typename RNG> double _measure_RNG_performance_32(RNG *rng, int duration
 
 	return rate;
 }
-template<typename RNG> double _measure_RNG_performance_64(RNG *rng, int duration) {
+template<typename RNG> double _measure_RNG_performance_64(RNG* rng, int duration) {
 	//constexpr int NUM_CLOCKS_TO_TEST = int(CLOCKS_PER_SEC * 0.8) + 1;
 	//RAW_RNG rng(PractRand::SEED_AUTO);
 	uint64_t buffy[1024] = {0};

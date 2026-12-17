@@ -5,11 +5,11 @@ namespace PractRand {
 		class Pat5 : public TestBaseclass {
 		public:
 			Pat5();
-			void init(PractRand::RNGs::vRNG *known_good) override;
+			void init(PractRand::RNGs::vRNG* known_good) override;
 			std::string get_name() const override;
-			void get_results(std::vector<TestResult> &results) override;
+			void get_results(std::vector<TestResult>& results) override;
 
-			void test_blocks(TestBlock *data, int numblocks) override;
+			void test_blocks(TestBlock* data, int numblocks) override;
 
 		protected:
 			using Word = uint32_t;

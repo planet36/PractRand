@@ -36,7 +36,7 @@ namespace PractRand {
 				void seed(uint64_t seed_low, uint64_t seed_high = 0);
 				void seed( const uint32_t seed_and_iv[10], bool extend_cycle_ = false );
 				void seed_short( const uint32_t seed_and_iv[6], bool extend_cycle_ = false );
-				void walk_state(StateWalkingObject *walker);
+				void walk_state(StateWalkingObject* walker);
 				void seek_forward (uint64_t how_far_low, uint64_t how_far_high);
 				void seek_backward(uint64_t how_far_low, uint64_t how_far_high);
 

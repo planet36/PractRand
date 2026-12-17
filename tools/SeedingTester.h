@@ -214,7 +214,7 @@ class FastSeeder128_MetaRNG : public PractRand::RNGs::vRNG64 {
 public:
 	//	Same thing, but 128 bit seed support this time
 	PractRand::RNGs::Polymorphic::hc256 known_good;
-	PractRand::RNGs::vRNG *base_rng;
+	PractRand::RNGs::vRNG* base_rng;
 	//uint64_t current_seed_low, current_seed_high;
 	//uint64_t seed_mask_low, seed_mask_high;
 	int seed_bits;
@@ -230,8 +230,8 @@ public:
 	uint32_t index;
 	struct SeedType {
 		uint64_t low, high;
-		SeedType &operator^=(const SeedType &other) { low ^= other.low; high ^= other.high; return *this; }
-		SeedType &operator&=(const SeedType &other) { low &= other.low; high &= other.high; return *this; }
+		SeedType& operator^=(const SeedType& other) { low ^= other.low; high ^= other.high; return *this; }
+		SeedType& operator&=(const SeedType& other) { low &= other.low; high &= other.high; return *this; }
 		//SeedType operator~() { SeedType rv; rv.low = ~low; rv.high = ~high; return rv; }
 		operator bool() const { return low || high; }
 		void set_zero() { low = high = 0; }
@@ -246,7 +246,7 @@ public:
 		//for (int i = 0; i < HISTORY_SIZE; i++) ordered_history[i] = 0; // doesn't need to be initialized, because warmup says there's nothing there
 		for (int i = 0; i < HASHTABLE_SIZE; i++) unordered_history[i] = 0;
 	}
-	FastSeeder128_MetaRNG(PractRand::RNGs::vRNG *base_rng_, int seed_bits_ = 128) : known_good(PractRand::SEED_NONE), base_rng(base_rng_), seed_bits(seed_bits_) {
+	FastSeeder128_MetaRNG(PractRand::RNGs::vRNG* base_rng_, int seed_bits_ = 128) : known_good(PractRand::SEED_NONE), base_rng(base_rng_), seed_bits(seed_bits_) {
 		if (seed_bits == 128) { seed_mask.low = seed_mask.high = ~0ull; }
 		else if (seed_bits >= 64) {
 			seed_mask.high = (1ull << (seed_bits - 64)) - 1;
@@ -286,7 +286,7 @@ public:
 	}
 	bool record_seed(SeedType new_seed) {
 		HashType hash = calculate_hash(new_seed);
-		uint64_t &packed_word = unordered_history[hash >> 6];//hashtable
+		uint64_t& packed_word = unordered_history[hash >> 6];//hashtable
 		uint64_t bit = 1ull << (hash & 63);
 		if (packed_word & bit) return false; // checked if the new hash is available
 		packed_word |= bit; // reserve the new hash
@@ -299,7 +299,7 @@ public:
 			warmup -= 1;
 		}
 		else {
-			uint64_t &old_packed_word = unordered_history[old_hash >> 6];
+			uint64_t& old_packed_word = unordered_history[old_hash >> 6];
 			uint64_t old_bit = 1ull << (old_hash & 63);
 			old_packed_word &= ~old_bit; // the old hash is now removed
 		}
@@ -353,10 +353,10 @@ public:
 		tmp << ")";
 		return tmp.str();
 	}
-	void walk_state(StateWalkingObject *) override {}
-	static PractRand::RNGs::vRNG *_factory(std::vector<std::string> &params) {
+	void walk_state(StateWalkingObject* ) override {}
+	static PractRand::RNGs::vRNG* _factory(std::vector<std::string>& params) {
 		if (params.size() < 1 || params.size() > 2) { params.push_back("wrong number of parameters - should be SeedingTester128(rng) or SeedingTester128(rng,seed_bits)"); return NULL; }
-		PractRand::RNGs::vRNG *rng = RNG_Factories::create_rng(params[0]);
+		PractRand::RNGs::vRNG* rng = RNG_Factories::create_rng(params[0]);
 		int seeding_bits = 128;
 		if (params.size() == 2) seeding_bits = atoi(params[1].c_str());
 		if (seeding_bits < 16 || seeding_bits > 128) { params.push_back("SeedingTester(rng,seed_bits) - seed_bits should be at least 16 and no more than 128 (default is 128)"); return NULL; }
@@ -369,10 +369,10 @@ public:
 };
 class RecursiveSeed64_MetaRNG : public PractRand::RNGs::vRNG64 {
 public:
-	PractRand::RNGs::vRNG *base_rng;
-	PractRand::RNGs::vRNG *alternate_instance;
+	PractRand::RNGs::vRNG* base_rng;
+	PractRand::RNGs::vRNG* alternate_instance;
 
-	RecursiveSeed64_MetaRNG(PractRand::RNGs::vRNG *base_rng_) : base_rng(base_rng_) {}
+	RecursiveSeed64_MetaRNG(PractRand::RNGs::vRNG* base_rng_) : base_rng(base_rng_) {}
 	~RecursiveSeed64_MetaRNG() override { delete base_rng; }
 	void autoseed() {
 		base_rng->autoseed();
@@ -390,10 +390,10 @@ public:
 		tmp << "RecursiveSeed64(" << base_rng->get_name() << ")";
 		return tmp.str();
 	}
-	void walk_state(StateWalkingObject *) override {}
-	static PractRand::RNGs::vRNG *_factory(std::vector<std::string> &params) {
+	void walk_state(StateWalkingObject* ) override {}
+	static PractRand::RNGs::vRNG* _factory(std::vector<std::string>& params) {
 		if (params.size() != 1) { params.push_back("wrong number of parameters - should be RecursiveSeed64(rng)"); return NULL; }
-		PractRand::RNGs::vRNG *rng = RNG_Factories::create_rng(params[0]);
+		PractRand::RNGs::vRNG* rng = RNG_Factories::create_rng(params[0]);
 		int seeding_bits = 64;
 		if (!rng) return NULL;
 		return new RecursiveSeed64_MetaRNG(rng);
@@ -407,7 +407,7 @@ class EntropyPool_MetaRNG : public PractRand::RNGs::vRNG64 {
 public:
 	using Transform = uint64_t;
 	PractRand::RNGs::Polymorphic::hc256 known_good;
-	PractRand::RNGs::vRNG *base_entropy_pool;
+	PractRand::RNGs::vRNG* base_entropy_pool;
 	unsigned int min_length, max_length;
 	unsigned int history_length;
 	std::vector<uint8_t> current_seed;
@@ -420,7 +420,7 @@ public:
 	//std::deque<std::pair<std::map<uint64_t,uint64_t>::iterator,Transform> > history;//hashes first, then transform applied - newest at front
 	//uint64_t position;//starts at 0, incremented after every entropy string
 
-	EntropyPool_MetaRNG(PractRand::RNGs::vRNG *base_entropy_pool_, int min_length_, int max_length_) : known_good(PractRand::SEED_NONE), base_entropy_pool(base_entropy_pool_), min_length(min_length_), max_length(max_length_), history_length(16384) {
+	EntropyPool_MetaRNG(PractRand::RNGs::vRNG* base_entropy_pool_, int min_length_, int max_length_) : known_good(PractRand::SEED_NONE), base_entropy_pool(base_entropy_pool_), min_length(min_length_), max_length(max_length_), history_length(16384) {
 		//int len = (min_length + max_length) / 2;
 		current_seed.reserve(max_length);
 		//current_seed.resize(len);
@@ -440,7 +440,7 @@ public:
 		current_seed.resize(len);
 		for (int i = 0; i < len; i++) current_seed[i] = known_good.raw8();
 	}
-	Transform pick_random_transform(const std::vector<uint8_t> &message) {
+	Transform pick_random_transform(const std::vector<uint8_t>& message) {
 		while (true) {
 			if (known_good.rand_float() < 0.999) {//toggle bit
 				return known_good.rand_i32(message.size() * 8) + (uint64_t(0) << 56);
@@ -458,7 +458,7 @@ public:
 			}
 		}
 	}
-	void apply_transform(std::vector<uint8_t> &message, Transform transform) {
+	void apply_transform(std::vector<uint8_t>& message, Transform transform) {
 		//toggle bit, add byte at end, add byte at begining, remove byte at end, remove byte at begining
 		//adds or removals must include the data added or removed in addition to the action
 		switch (transform >> 56) {
@@ -491,7 +491,7 @@ public:
 			std::exit(1);
 		}
 	}
-	void apply_inverse_transform(std::vector<uint8_t> &message, Transform transform) {
+	void apply_inverse_transform(std::vector<uint8_t>& message, Transform transform) {
 		switch (transform >> 56) {
 		case 0://reverse a toggle bit by doing the same thing
 			apply_transform(message, transform);
@@ -504,7 +504,7 @@ public:
 			break;
 		}
 	}
-	uint64_t hash_message(const std::vector<uint8_t> &message) {
+	uint64_t hash_message(const std::vector<uint8_t>& message) {
 		base_entropy_pool->reset_entropy();
 		if (!message.empty())
 			base_entropy_pool->add_entropy_N(&message[0], message.size());
@@ -518,12 +518,12 @@ public:
 			history.pop_back();
 		}
 	}
-	int hamming_distance(const uint8_t *message1, const uint8_t *message2, int n) {
+	int hamming_distance(const uint8_t* message1, const uint8_t* message2, int n) {
 		uint32_t sum = 0;
 		for (int i = 0; i < n; i++) sum += std::popcount(uint8_t(message1[i] ^ message2[i]));
 		return sum;
 	}
-	bool check_conflict(const std::vector<uint8_t> &message) {
+	bool check_conflict(const std::vector<uint8_t>& message) {
 		std::vector<uint8_t> rewound = current_seed;
 		for (std::deque<std::pair<std::multiset<uint64_t>::iterator, Transform> >::iterator it = history.begin(); it != history.end(); it++) {
 			//if (message.size() == rewound.size() && !std::memcmp(&message[0], &rewound[0], message.size())) {
@@ -562,13 +562,13 @@ public:
 		tmp << "EntropyPoolingTester(" << base_entropy_pool->get_name() << "," << min_length << "to" << max_length << ")";
 		return tmp.str();
 	}
-	void walk_state(PractRand::StateWalkingObject *) override {}
-	static PractRand::RNGs::vRNG *_factory(std::vector<std::string> &params) {
+	void walk_state(PractRand::StateWalkingObject* ) override {}
+	static PractRand::RNGs::vRNG* _factory(std::vector<std::string>& params) {
 		if (params.size() != 3) { params.push_back("wrong number of parameters - should be EntropyPoolingTester(rng,minlength,maxlength)"); return NULL; }
 		int minlength = std::atoi(params[1].c_str());
 		int maxlength = std::atoi(params[2].c_str());
 		if (minlength < 1 || maxlength < 1 || minlength > maxlength || maxlength > 500) { params.push_back("EntropyPoolingTester parameters out of range - 0 < minlength <= maxlength < 500"); return NULL; }
-		PractRand::RNGs::vRNG *rng = RNG_Factories::create_rng(params[0]);
+		PractRand::RNGs::vRNG* rng = RNG_Factories::create_rng(params[0]);
 		if (!rng) return NULL;
 		return new EntropyPool_MetaRNG(rng, minlength, maxlength);
 	}

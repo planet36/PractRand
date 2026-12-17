@@ -41,7 +41,7 @@ using namespace PractRand;
 #include "dummy_rng.h"
 
 
-bool interpret_seed(const std::string &seedstr, uint64_t &seed) {
+bool interpret_seed(const std::string& seedstr, uint64_t& seed) {
 	//would prefer strtol, but that is insufficiently portable when it has to handle 64 bit values
 	uint64_t value = 0;
 	uint64_t position = 0;
@@ -58,7 +58,7 @@ bool interpret_seed(const std::string &seedstr, uint64_t &seed) {
 	seed = value;
 	return true;
 }
-void print_usage(const char *program_name) {
+void print_usage(const char* program_name) {
 	std::cerr << "usage:\n\t" << program_name << " RNG_name bytes_to_output [64bit_hexadecimal_seed]\n";
 	std::cerr << "  example:\n\t" << program_name << " jsf32 16\n";
 	std::cerr << "  prints 16 bytes using the jsf32 RNG with a randomly chosen seed, with an \n";
@@ -88,13 +88,13 @@ void signal_handler(int param)
 
 #include "SeedingTester.h"
 
-const char *get_exec_name(const char *argv0) {
-	const char *p = std::strpbrk(argv0, "/\\");
+const char* get_exec_name(const char* argv0) {
+	const char* p = std::strpbrk(argv0, "/\\");
 	if (p) return get_exec_name(p + 1);
 	else return argv0;
 }
 
-int main(int argc, char **argv) {
+int main(int argc, char** argv) {
 	if (argc <= 1) {
 		print_usage(argv[0]);
 	}
@@ -139,7 +139,7 @@ int main(int argc, char **argv) {
 	}
 
 	std::string errmsg;
-	RNGs::vRNG *rng = RNG_Factories::create_rng(argv[1], &errmsg);
+	RNGs::vRNG* rng = RNG_Factories::create_rng(argv[1], &errmsg);
 
 	if (!rng) {
 		if (errmsg.empty()) {

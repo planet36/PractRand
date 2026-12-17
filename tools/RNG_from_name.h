@@ -47,7 +47,7 @@ namespace Special_RNGs {
 			std::exit(0);
 		}
 		static constexpr int BUFF_SIZE = 4096 / sizeof(Word);
-		std::FILE *file;
+		std::FILE* file;
 		Word *pos, *end;
 		bool ended;
 		Word buffer[BUFF_SIZE];
@@ -63,7 +63,7 @@ namespace Special_RNGs {
 			end = &buffer[n];
 		}
 	public:
-		_file_reader(const char *fname = NULL) : ended(false) {
+		_file_reader(const char* fname = NULL) : ended(false) {
 			if (fname) file = std::fopen(fname, "rb");
 			else file = stdin;
 			refill();
@@ -80,35 +80,35 @@ namespace Special_RNGs {
 		uint64_t get_flags() const override { return PractRand::RNGs::FLAG::SEEDING_UNSUPPORTED | PractRand::RNGs::FLAG::STATE_UNAVAILABLE; }
 		std::string get_name() const override { return "RNG_stdin"; }
 		int get_native_output_size() const override {return -1;}
-		void walk_state(PractRand::StateWalkingObject *) override {}
+		void walk_state(PractRand::StateWalkingObject* ) override {}
 	};
 	class RNG_stdin8 : public PractRand::RNGs::vRNG8 {
 		_file_reader<uint8_t> source;
 		uint8_t raw8() override { return source.read(); }
 		uint64_t get_flags() const override { return PractRand::RNGs::FLAG::SEEDING_UNSUPPORTED | PractRand::RNGs::FLAG::STATE_UNAVAILABLE; }
 		std::string get_name() const override { return "RNG_stdin8"; }
-		void walk_state(PractRand::StateWalkingObject *) override {}
+		void walk_state(PractRand::StateWalkingObject* ) override {}
 	};
 	class RNG_stdin16 : public PractRand::RNGs::vRNG16 {
 		_file_reader<uint16_t> source;
 		uint16_t raw16() override { return source.read(); }
 		uint64_t get_flags() const override { return PractRand::RNGs::FLAG::SEEDING_UNSUPPORTED | PractRand::RNGs::FLAG::STATE_UNAVAILABLE; }
 		std::string get_name() const override { return "RNG_stdin16"; }
-		void walk_state(PractRand::StateWalkingObject *) override {}
+		void walk_state(PractRand::StateWalkingObject* ) override {}
 	};
 	class RNG_stdin32 : public PractRand::RNGs::vRNG32 {
 		_file_reader<uint32_t> source;
 		uint32_t raw32() override { return source.read(); }
 		uint64_t get_flags() const override { return PractRand::RNGs::FLAG::SEEDING_UNSUPPORTED | PractRand::RNGs::FLAG::STATE_UNAVAILABLE; }
 		std::string get_name() const override { return "RNG_stdin32"; }
-		void walk_state(PractRand::StateWalkingObject *) override {}
+		void walk_state(PractRand::StateWalkingObject* ) override {}
 	};
 	class RNG_stdin64 : public PractRand::RNGs::vRNG64 {
 		_file_reader<uint64_t> source;
 		uint64_t raw64() override { return source.read(); }
 		uint64_t get_flags() const override { return PractRand::RNGs::FLAG::SEEDING_UNSUPPORTED | PractRand::RNGs::FLAG::STATE_UNAVAILABLE; }
 		std::string get_name() const override { return "RNG_stdin64"; }
-		void walk_state(PractRand::StateWalkingObject *) override {}
+		void walk_state(PractRand::StateWalkingObject* ) override {}
 	};
 
 	class RNG_file : public PractRand::RNGs::vRNG8 {
@@ -121,8 +121,8 @@ namespace Special_RNGs {
 		uint64_t get_flags() const override { return PractRand::RNGs::FLAG::SEEDING_UNSUPPORTED | PractRand::RNGs::FLAG::STATE_UNAVAILABLE; }
 		std::string get_name() const override { return std::string("RNG_file(\"") + fname + std::string("\")"); }
 		int get_native_output_size() const override { return -1; }
-		void walk_state(PractRand::StateWalkingObject *) override {}
-		RNG_file(const char *name) : fname(name), source(name) {}
+		void walk_state(PractRand::StateWalkingObject* ) override {}
+		RNG_file(const char* name) : fname(name), source(name) {}
 	};
 	class RNG_file8 : public PractRand::RNGs::vRNG8 {
 		_file_reader<uint8_t> source;
@@ -131,8 +131,8 @@ namespace Special_RNGs {
 		uint8_t raw8() override { return source.read(); }
 		uint64_t get_flags() const override { return PractRand::RNGs::FLAG::SEEDING_UNSUPPORTED | PractRand::RNGs::FLAG::STATE_UNAVAILABLE; }
 		std::string get_name() const override { return std::string("RNG_file8(\"") + fname + std::string("\")"); }
-		void walk_state(PractRand::StateWalkingObject *) override {}
-		RNG_file8(const char *name) : fname(name), source(name) {}
+		void walk_state(PractRand::StateWalkingObject* ) override {}
+		RNG_file8(const char* name) : fname(name), source(name) {}
 	};
 	class RNG_file16 : public PractRand::RNGs::vRNG16 {
 		_file_reader<uint16_t> source;
@@ -141,8 +141,8 @@ namespace Special_RNGs {
 		uint16_t raw16() override { return source.read(); }
 		uint64_t get_flags() const override { return PractRand::RNGs::FLAG::SEEDING_UNSUPPORTED | PractRand::RNGs::FLAG::STATE_UNAVAILABLE; }
 		std::string get_name() const override { return std::string("RNG_file16(\"") + fname + std::string("\")"); }
-		void walk_state(PractRand::StateWalkingObject *) override {}
-		RNG_file16(const char *name) : fname(name), source(name) {}
+		void walk_state(PractRand::StateWalkingObject* ) override {}
+		RNG_file16(const char* name) : fname(name), source(name) {}
 	};
 	class RNG_file32 : public PractRand::RNGs::vRNG32 {
 		_file_reader<uint32_t> source;
@@ -151,8 +151,8 @@ namespace Special_RNGs {
 		uint32_t raw32() override { return source.read(); }
 		uint64_t get_flags() const override { return PractRand::RNGs::FLAG::SEEDING_UNSUPPORTED | PractRand::RNGs::FLAG::STATE_UNAVAILABLE; }
 		std::string get_name() const override { return std::string("RNG_file32(\"") + fname + std::string("\")"); }
-		void walk_state(PractRand::StateWalkingObject *) override {}
-		RNG_file32(const char *name) : fname(name), source(name) {}
+		void walk_state(PractRand::StateWalkingObject* ) override {}
+		RNG_file32(const char* name) : fname(name), source(name) {}
 	};
 	class RNG_file64 : public PractRand::RNGs::vRNG64 {
 		_file_reader<uint64_t> source;
@@ -161,15 +161,15 @@ namespace Special_RNGs {
 		uint64_t raw64() override { return source.read(); }
 		uint64_t get_flags() const override { return PractRand::RNGs::FLAG::SEEDING_UNSUPPORTED | PractRand::RNGs::FLAG::STATE_UNAVAILABLE; }
 		std::string get_name() const override { return std::string("RNG_file64(\"") + fname + std::string("\")"); }
-		void walk_state(PractRand::StateWalkingObject *) override {}
-		RNG_file64(const char *name) : fname(name), source(name) {}
+		void walk_state(PractRand::StateWalkingObject* ) override {}
+		RNG_file64(const char* name) : fname(name), source(name) {}
 	};
 }
 
 namespace PractRand {
 	//namespace Testing {
 		namespace RNG_Sets {
-			const char *recommended_rngs[] = {
+			const char* recommended_rngs[] = {
 				"hc256", "trivium",
 				"efiix64x48", "efiix32x48", "efiix16x48", "efiix8x48",
  				"isaac64x256", "isaac32x256",
@@ -184,7 +184,7 @@ namespace PractRand {
 				NULL
 			};
 			const int num_recommended_rngs = sizeof(recommended_rngs) / sizeof(recommended_rngs[0]) - 1;
-			const char *nonrecommended_simple[] = {
+			const char* nonrecommended_simple[] = {
 				"xorshift32", "xorshift64", "xorshift32of128", "xoroshiro128plus",
 				"xorwow32of96", "xorwow32x6", "xsalta16x3", "xsaltb16x3", "xsaltc16x3", "xsaltd16x3",
 				"sapparot", "sap16of48", "sap32of96",
@@ -200,7 +200,7 @@ namespace PractRand {
 				NULL
 			};
 			const int num_nonrecommended_simple = sizeof(nonrecommended_simple) / sizeof(nonrecommended_simple[0]) - 1;
-			const char *nonrecommended_oddball[] = {
+			const char* nonrecommended_oddball[] = {
 				"garthy16", "garthy32", "binarymult16", "binarymult32", "rxmult16", "multish3x32", "multish4x16",
 				"mwrca16", "mwrca32", "mwrca64", "mwrcc16", "mwrcc32", "mwrcca16", "mwrcca32",
 				"old_mwlac16", "mwlac_varA", "mwlac_varB", "mwlac_varC", "mwlac_varD", "mwlac_varE", "mwlac_varF",
@@ -211,7 +211,7 @@ namespace PractRand {
 				NULL
 			};
 			const int num_nonrecommended_oddball = sizeof(nonrecommended_oddball) / sizeof(nonrecommended_oddball[0]) - 1;
-			const char *nonrecommended_lcgish[] = {
+			const char* nonrecommended_lcgish[] = {
 				"lcg(16,32)", "lcg(16,40)", "lcg(16,48)", "lcg(16,56)", "lcg(16,64)", "lcg(16,72)", "lcg(16,80)", "lcg(16,88)", "lcg(16,96)", "lcg(16,104)", "lcg(16,112)", "lcg(16,120)", "lcg(16,128)",
 				"xlcg(16,32)", "xlcg(16,48)", "xlcg(16,64)", "xlcg(16,80)",
 				"clcg(16,48)", "clcg(16,56)", "clcg(16,64)", "clcg(16,72)", "clcg(16,80)", "clcg(16,88)", "clcg(16,95)", "clcg(16,96)",
@@ -223,7 +223,7 @@ namespace PractRand {
 				NULL
 			};
 			const int num_nonrecommended_lcgish = sizeof(nonrecommended_lcgish) / sizeof(nonrecommended_lcgish[0]) - 1;
-			const char *nonrecommended_cbuf[] = {
+			const char* nonrecommended_cbuf[] = {
 				"mm32", "mm32_awc", "mm16of32", "mm16of32_awc", "mwc4691",
 				"cbuf_accum", "cbuf_accum_big", "cbuf_2accum_small", "cbuf_2accum", "dual_cbuf_small", "dual_cbuf", "dual_cbuf_big", "dual_cbufa_small", "dual_cbuf_accum",
 				"cbuf3tap_small", "cbuf3tap", "cbuf3tap_big", "cbufa2tap_small", "cbufa2tap", "cbufa2tap_big",
@@ -234,7 +234,7 @@ namespace PractRand {
 				NULL
 			};
 			const int num_nonrecommended_cbuf = sizeof(nonrecommended_cbuf) / sizeof(nonrecommended_cbuf[0]) - 1;
-			const char *nonrecommended_indirect[] = {
+			const char* nonrecommended_indirect[] = {
 				"ibaa8x(1)", "ibaa8x(2)", "ibaa8x(3)", "ibaa16x(1)", "ibaa16x(2)", "ibaa16x(3)", "ibaa32x(1)", "ibaa32x(2)", "ibaa32x(3)",
 				"rc4_weakenedA", "rc4_weakenedB", "rc4_weakenedC", "rc4_weakenedD", "rc4",
 				"isaac16x(2)", "isaac16x(3)", "isaac16x(4)", "isaac32x(2)", "isaac32x(3)", "isaac32x(4)", "isaac32x(5)",
@@ -251,7 +251,7 @@ namespace PractRand {
 
 
 namespace RNG_Factories {
-	std::map<std::string, PractRand::RNGs::vRNG *(*)(std::vector<std::string> &params)> RNG_factory_index;
+	std::map<std::string, PractRand::RNGs::vRNG* (*)(std::vector<std::string>& params)> RNG_factory_index;
 /*	struct RNG_Description {
 		const char *name;
 		const char *full_name;
@@ -266,12 +266,12 @@ namespace RNG_Factories {
 		uint64_t flags;
 	};*/
 
-	bool parse_argument_list(const std::string &raw, std::string &name, std::vector<std::string> &parameters) {
+	bool parse_argument_list(const std::string& raw, std::string& name, std::vector<std::string>& parameters) {
 		// "BDS(BDS(chacha(8),4),8)" -> "BDS", "BDS(chacha(8),4)", "8"
 		// that is, function name, parameter 1, parameter 2, ...
 		parameters.clear();
-		const char *base = raw.c_str();
-		const char *tmp = strpbrk(base, "(,)");
+		const char* base = raw.c_str();
+		const char* tmp = strpbrk(base, "(,)");
 		if (!tmp) {
 			name = raw;
 			return true;
@@ -297,61 +297,61 @@ namespace RNG_Factories {
 		}
 		return checkpoint_pos == raw.size();
 	}
-	PractRand::RNGs::vRNG *create_rng(const std::string &raw, std::string *error_message = NULL) {
+	PractRand::RNGs::vRNG* create_rng(const std::string& raw, std::string* error_message = NULL) {
 		std::string rng_name;
 		std::vector<std::string> parameters;
 		if (!parse_argument_list(raw, rng_name, parameters)) return NULL;
-		std::map<std::string, PractRand::RNGs::vRNG *(*)(std::vector<std::string> &params)>::iterator it = RNG_factory_index.find(rng_name);
+		std::map<std::string, PractRand::RNGs::vRNG* (*)(std::vector<std::string>& params)>::iterator it = RNG_factory_index.find(rng_name);
 		if (it == RNG_factory_index.end()) return NULL;
 		unsigned long os = parameters.size();
-		PractRand::RNGs::vRNG *rng = it->second(parameters);
+		PractRand::RNGs::vRNG* rng = it->second(parameters);
 		if (error_message && !rng && os < parameters.size()) *error_message = parameters[os];
 		return rng;
 	}
 
-	PractRand::RNGs::vRNG *rngset_lookup_recommended(std::vector<std::string> &params) {
+	PractRand::RNGs::vRNG* rngset_lookup_recommended(std::vector<std::string>& params) {
 		if (params.size() < 1) { params.push_back("rngset lookup requires index"); return NULL; }
 		int index = atoi(params.front().c_str());
 		using namespace PractRand::RNG_Sets;
 		if (index < 1 || index > num_recommended_rngs) { params.push_back("rngset lookup index out of range"); return NULL; }
 		return create_rng(recommended_rngs[index - 1]);
 	}
-	PractRand::RNGs::vRNG *rngset_lookup_nonrecommended_simple(std::vector<std::string> &params) {
+	PractRand::RNGs::vRNG* rngset_lookup_nonrecommended_simple(std::vector<std::string>& params) {
 		if (params.size() < 1) { params.push_back("rngset lookup requires index"); return NULL; }
 		int index = atoi(params.front().c_str());
 		using namespace PractRand::RNG_Sets;
 		if (index < 1 || index > num_nonrecommended_simple) { params.push_back("rngset lookup index out of range"); return NULL; }
 		return create_rng(nonrecommended_simple[index - 1]);
 	}
-	PractRand::RNGs::vRNG *rngset_lookup_nonrecommended_oddball(std::vector<std::string> &params) {
+	PractRand::RNGs::vRNG* rngset_lookup_nonrecommended_oddball(std::vector<std::string>& params) {
 		if (params.size() < 1) { params.push_back("rngset lookup requires index"); return NULL; }
 		int index = atoi(params.front().c_str());
 		using namespace PractRand::RNG_Sets;
 		if (index < 1 || index > num_nonrecommended_oddball) { params.push_back("rngset lookup index out of range"); return NULL; }
 		return create_rng(nonrecommended_oddball[index - 1]);
 	}
-	PractRand::RNGs::vRNG *rngset_lookup_nonrecommended_lcgish(std::vector<std::string> &params) {
+	PractRand::RNGs::vRNG* rngset_lookup_nonrecommended_lcgish(std::vector<std::string>& params) {
 		if (params.size() < 1) { params.push_back("rngset lookup requires index"); return NULL; }
 		int index = atoi(params.front().c_str());
 		using namespace PractRand::RNG_Sets;
 		if (index < 1 || index > num_nonrecommended_lcgish) { params.push_back("rngset lookup index out of range"); return NULL; }
 		return create_rng(nonrecommended_lcgish[index - 1]);
 	}
-	PractRand::RNGs::vRNG *rngset_lookup_nonrecommended_cbuf(std::vector<std::string> &params) {
+	PractRand::RNGs::vRNG* rngset_lookup_nonrecommended_cbuf(std::vector<std::string>& params) {
 		if (params.size() < 1) { params.push_back("rngset lookup requires index"); return NULL; }
 		int index = atoi(params.front().c_str());
 		using namespace PractRand::RNG_Sets;
 		if (index < 1 || index > num_nonrecommended_cbuf) { params.push_back("rngset lookup index out of range"); return NULL; }
 		return create_rng(nonrecommended_cbuf[index - 1]);
 	}
-	PractRand::RNGs::vRNG *rngset_lookup_nonrecommended_indirect(std::vector<std::string> &params) {
+	PractRand::RNGs::vRNG* rngset_lookup_nonrecommended_indirect(std::vector<std::string>& params) {
 		if (params.size() < 1) { params.push_back("rngset lookup requires index"); return NULL; }
 		int index = atoi(params.front().c_str());
 		using namespace PractRand::RNG_Sets;
 		if (index < 1 || index > num_nonrecommended_indirect) { params.push_back("rngset lookup index out of range"); return NULL; }
 		return create_rng(nonrecommended_indirect[index - 1]);
 	}
-	PractRand::RNGs::vRNG *rngset_lookup_nonrecommended(std::vector<std::string> &params) {
+	PractRand::RNGs::vRNG* rngset_lookup_nonrecommended(std::vector<std::string>& params) {
 		if (params.size() < 1) { params.push_back("rngset lookup requires index"); return NULL; }
 		int index = atoi(params.front().c_str());
 		using namespace PractRand::RNG_Sets;
@@ -372,16 +372,16 @@ namespace RNG_Factories {
 		return NULL;
 	}
 	template<class RNG>
-	PractRand::RNGs::vRNG *_generic_recommended_RNG_factory(std::vector<std::string> &params) {
+	PractRand::RNGs::vRNG* _generic_recommended_RNG_factory(std::vector<std::string>& params) {
 		if (params.size() != 0) return NULL;
 		return new RNG(PractRand::SEED_NONE);
 	}
 	template<class RNG>
-	PractRand::RNGs::vRNG *_generic_notrecommended_RNG_factory(std::vector<std::string> &params) {
+	PractRand::RNGs::vRNG* _generic_notrecommended_RNG_factory(std::vector<std::string>& params) {
 		if (params.size() != 0) return NULL;
 		return new RNG();
 	}
-	PractRand::RNGs::vRNG *np2lcg_factory(std::vector<std::string> &params) {
+	PractRand::RNGs::vRNG* np2lcg_factory(std::vector<std::string>& params) {
 		if (params.size() != 4) { params.push_back("wrong number of parameters to np2lcg - should be lcg(out_bits,modulus,multiplier,additive)"); return NULL; }
 		int out_bits = atoi(params[0].c_str());
 		uint32_t m, a, c;
@@ -400,7 +400,7 @@ namespace RNG_Factories {
 		params.push_back("np2lcg out_bits must be 8 or 16 or 32 bits");
 		return NULL;
 	}
-	PractRand::RNGs::vRNG *lcg_factory(std::vector<std::string> &params) {
+	PractRand::RNGs::vRNG* lcg_factory(std::vector<std::string>& params) {
 		if (params.size() != 2) {params.push_back("wrong number of parameters to lcg - should be lcg(out_bits,total_bits)");return NULL;}
 		int out_bits = atoi(params[0].c_str());
 		int total_bits = atoi(params[1].c_str());
@@ -423,7 +423,7 @@ namespace RNG_Factories {
 		params.push_back("lcg out_bits must be 8, 16, or 32 bits");
 		return NULL;
 	}
-	PractRand::RNGs::vRNG *xlcg_factory(std::vector<std::string> &params) {
+	PractRand::RNGs::vRNG* xlcg_factory(std::vector<std::string>& params) {
 		if (params.size() != 2) {params.push_back("wrong number of parameters to xlcg - should be xlcg(out_bits,total_bits)");return NULL;}
 		int out_bits = atoi(params[0].c_str());
 		int total_bits = atoi(params[1].c_str());
@@ -446,7 +446,7 @@ namespace RNG_Factories {
 		params.push_back("xlcg out_bits must be 8, 16, or 32 bits");
 		return NULL;
 	}
-	PractRand::RNGs::vRNG *clcg_factory(std::vector<std::string> &params) {
+	PractRand::RNGs::vRNG* clcg_factory(std::vector<std::string>& params) {
 		if (params.size() != 2) {params.push_back("wrong number of parameters to clcg - should be clcg(out_bits,total_bits)");return NULL;}
 		int out_bits = atoi(params[0].c_str());
 		int total_bits = atoi(params[1].c_str());
@@ -465,7 +465,7 @@ namespace RNG_Factories {
 		params.push_back("unreachable path");
 		return NULL;
 	}
-	PractRand::RNGs::vRNG *cxlcg_factory(std::vector<std::string> &params) {
+	PractRand::RNGs::vRNG* cxlcg_factory(std::vector<std::string>& params) {
 		if (params.size() != 2) {params.push_back("wrong number of parameters to clcg - should be clcg(out_bits,total_bits)");return NULL;}
 		int out_bits = atoi(params[0].c_str());
 		int total_bits = atoi(params[1].c_str());
@@ -476,7 +476,7 @@ namespace RNG_Factories {
 		else if (out_bits == 32) return new PractRand::RNGs::Polymorphic::NotRecommended::cxlcg32of96_varqual(total_bits - out_bits - 31);
 		else return NULL;
 	}
-	PractRand::RNGs::vRNG *bigbadlcg_factory(std::vector<std::string> &params) {
+	PractRand::RNGs::vRNG* bigbadlcg_factory(std::vector<std::string>& params) {
 		if (params.size() != 3) { params.push_back("wrong number of parameters to bigbadlcg - should be bigbadlcg(out_bits,total_bits,shift)"); return NULL; }
 		int out_bits = atoi(params[0].c_str());
 		int total_bits = atoi(params[1].c_str());
@@ -489,10 +489,10 @@ namespace RNG_Factories {
 		else if (out_bits == 64) return new PractRand::RNGs::Polymorphic::NotRecommended::bigbadlcg64X(total_bits - out_bits, shift);
 		else return NULL;
 	}
-	PractRand::RNGs::vRNG *chacha_factory(std::vector<std::string> &params) {
+	PractRand::RNGs::vRNG* chacha_factory(std::vector<std::string>& params) {
 		if (params.size() > 1) {params.push_back("too many parameters for chacha");return NULL;}
 		if (params.size() == 0) return new PractRand::RNGs::Polymorphic::chacha(PractRand::SEED_NONE);
-		std::string &param = params[0];
+		std::string& param = params[0];
 		int value = 0;
 		for (unsigned long i = 0; i < param.size(); i++) {
 			if (param[i] < '0' || param[i] > '9') {params.push_back("parameter must be an integer between 1 and 255, inclusive");return NULL;}
@@ -500,14 +500,14 @@ namespace RNG_Factories {
 			if (value > 255) {params.push_back("number of rounds too high for chacha");return NULL;}
 		}
 		if (value < 1) {params.push_back("number of rounds too low for chacha");return NULL;}
-		PractRand::RNGs::Polymorphic::chacha *rng = new PractRand::RNGs::Polymorphic::chacha(PractRand::SEED_NONE);
+		PractRand::RNGs::Polymorphic::chacha* rng = new PractRand::RNGs::Polymorphic::chacha(PractRand::SEED_NONE);
 		rng->set_rounds(value);
 		return rng;
 	}
-	PractRand::RNGs::vRNG *salsa_factory(std::vector<std::string> &params) {
+	PractRand::RNGs::vRNG* salsa_factory(std::vector<std::string>& params) {
 		if (params.size() > 1) {params.push_back("too many parameters for salsa");return NULL;}
 		if (params.size() == 0) return new PractRand::RNGs::Polymorphic::salsa(PractRand::SEED_NONE);
-		std::string &param = params[0];
+		std::string& param = params[0];
 		int value = 0;
 		for (unsigned long i = 0; i < param.size(); i++) {
 			if (param[i] < '0' || param[i] > '9') {params.push_back("parameter must be an integer between 1 and 255, inclusive");return NULL;}
@@ -515,43 +515,43 @@ namespace RNG_Factories {
 			if (value > 255) {params.push_back("number of rounds too high for salsa");return NULL;}
 		}
 		if (value < 1) {params.push_back("number of rounds too low for salsa");return NULL;}
-		PractRand::RNGs::Polymorphic::salsa *rng = new PractRand::RNGs::Polymorphic::salsa(PractRand::SEED_NONE);
+		PractRand::RNGs::Polymorphic::salsa* rng = new PractRand::RNGs::Polymorphic::salsa(PractRand::SEED_NONE);
 		rng->set_rounds(value);
 		return rng;
 	}
-	PractRand::RNGs::vRNG *SelfShrink_factory(std::vector<std::string> &params) {
+	PractRand::RNGs::vRNG* SelfShrink_factory(std::vector<std::string>& params) {
 		//SShrink(BaseRNG)
 		if (params.size() != 1) return NULL;
-		PractRand::RNGs::vRNG *rng = create_rng(params[0]);
+		PractRand::RNGs::vRNG* rng = create_rng(params[0]);
 		if (!rng) return NULL;
 		return PractRand::RNGs::Polymorphic::NotRecommended::apply_SelfShrinkTransform(rng);
 	}
-	PractRand::RNGs::vRNG *BDS_factory(std::vector<std::string> &params) {
+	PractRand::RNGs::vRNG* BDS_factory(std::vector<std::string>& params) {
 		//BDS(BaseRNG,log2_of_table_size)
 		if (params.size() < 2 || params.size() > 3) return NULL;
 		int L2 = std::atoi(params[1].c_str());
 		if (L2 < 1 || L2 > 16) return NULL;
 		int shift = -1;
 		if (params.size() == 3) shift = std::atoi(params[2].c_str());
-		PractRand::RNGs::vRNG *rng = create_rng(params[0]);
+		PractRand::RNGs::vRNG* rng = create_rng(params[0]);
 		if (!rng) return NULL;
 		return PractRand::RNGs::Polymorphic::NotRecommended::apply_BaysDurhamShuffle(rng, L2, shift);
 	}
-	PractRand::RNGs::vRNG *AddToSeed_factory(std::vector<std::string> &params) {
+	PractRand::RNGs::vRNG* AddToSeed_factory(std::vector<std::string>& params) {
 		//AddToSeed(BaseRNG,uint64_t)
 		//AddToSeed(BaseRNG,uint64_t,uint64_t)
 		if (params.size() < 2 || params.size() > 3) return NULL;
 		uint64_t sm_low = std::atoll(params[1].c_str());
 		uint64_t sm_high = 0;
 		if (params.size() == 3) sm_high = std::atoll(params[2].c_str());
-		PractRand::RNGs::vRNG *rng = create_rng(params[0]);
+		PractRand::RNGs::vRNG* rng = create_rng(params[0]);
 		if (!rng) return NULL;
 		return new PractRand::RNGs::Polymorphic::NotRecommended::AddToSeed(rng, sm_low, sm_high);
 	}
-	PractRand::RNGs::vRNG *GenericAdd_factory(std::vector<std::string> &params) {
+	PractRand::RNGs::vRNG* GenericAdd_factory(std::vector<std::string>& params) {
 		if (params.size() < 1) return NULL;
-		std::vector<PractRand::RNGs::vRNG *> source_rngs;
-		PractRand::RNGs::vRNG *rng;
+		std::vector<PractRand::RNGs::vRNG* > source_rngs;
+		PractRand::RNGs::vRNG* rng;
 		int word_size;
 		int successes = 0;
 		for (unsigned int i = 0; i < params.size(); i++) {
@@ -579,17 +579,17 @@ namespace RNG_Factories {
 		return NULL;
 	}
 	template<class RNG>
-	PractRand::RNGs::vRNG *_generic_single_parameter_transform_RNG_factory(std::vector<std::string> &params) {
+	PractRand::RNGs::vRNG* _generic_single_parameter_transform_RNG_factory(std::vector<std::string>& params) {
 		if (params.size() != 1) return NULL;
-		PractRand::RNGs::vRNG *rng = create_rng(params[0]);
+		PractRand::RNGs::vRNG* rng = create_rng(params[0]);
 		if (!rng) return NULL;
 		return new RNG(rng);
 	}
 	template<class RNG>
-	PractRand::RNGs::vRNG *_generic_variable_parameter_transform_RNG_factory(std::vector<std::string> &params) {
+	PractRand::RNGs::vRNG* _generic_variable_parameter_transform_RNG_factory(std::vector<std::string>& params) {
 		if (params.size() < 1) return NULL;
-		std::vector<PractRand::RNGs::vRNG *> source_rngs;
-		PractRand::RNGs::vRNG *rng;
+		std::vector<PractRand::RNGs::vRNG* > source_rngs;
+		PractRand::RNGs::vRNG* rng;
 		int successes = 0;
 		for (unsigned int i = 0; i < params.size(); i++) {
 			rng = create_rng(params[i]);
@@ -604,17 +604,17 @@ namespace RNG_Factories {
 		return NULL;
 	}
 	template<class RNG>
-	PractRand::RNGs::vRNG *_generic_single_parameter_RNG_factory(std::vector<std::string> &params) {
+	PractRand::RNGs::vRNG* _generic_single_parameter_RNG_factory(std::vector<std::string>& params) {
 		if (params.size() != 1) return NULL;
 		return new RNG(atoi(params[0].c_str()));
 	}
 	template<class RNG>
-	PractRand::RNGs::vRNG *_generic_single_text_parameter_RNG_factory(std::vector<std::string> &params) {
+	PractRand::RNGs::vRNG* _generic_single_text_parameter_RNG_factory(std::vector<std::string>& params) {
 		if (params.size() != 1) return NULL;
 		return new RNG(params[0].c_str());
 	}
 	template<class RNG>
-	PractRand::RNGs::vRNG *_generic_two_parameter_RNG_factory(std::vector<std::string> &params) {
+	PractRand::RNGs::vRNG* _generic_two_parameter_RNG_factory(std::vector<std::string>& params) {
 		if (params.size() != 2) return NULL;
 		return new RNG(atoi(params[0].c_str()),atoi(params[1].c_str()));
 	}

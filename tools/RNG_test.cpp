@@ -71,7 +71,7 @@ void print_128bit_hex(uint64_t low, uint64_t high) {
 	else std::printf("0x%lx", long(low));
 }
 
-double print_result(const PractRand::TestResult &result, bool print_header = false, int table_format = 0) {
+double print_result(const PractRand::TestResult& result, bool print_header = false, int table_format = 0) {
 
 	double raw_suspicion = result.get_suspicion();
 	double suspicion_level = std::fabs(raw_suspicion) + 1 - 1;// +1 for suspicion conversion, -1 to account for there being 2 failure regions (near-zero and near-1)
@@ -407,10 +407,10 @@ double print_result(const PractRand::TestResult &result, bool print_header = fal
 
 #include "SeedingTester.h"
 
-const char *seed_str = NULL;
+const char* seed_str = NULL;
 uint64_t seed_low, seed_high;
 
-void show_checkpoint(TestManager &tman, int mode, double time, bool smart_thresholds, double threshold, bool end_on_failure, bool do_metatest, int table_format) {
+void show_checkpoint(TestManager& tman, int mode, double time, bool smart_thresholds, double threshold, bool end_on_failure, bool do_metatest, int table_format) {
 	double metatest_result = 0;
 	std::printf("rng=%s", tman.get_rng()->get_name().c_str());
 
@@ -427,14 +427,14 @@ void show_checkpoint(TestManager &tman, int mode, double time, bool smart_thresh
 	std::printf("length= ");
 	uint64_t length = tman.get_blocks_so_far() * Tests::TestBlock::SIZE;
 	double log2b = std::log(double(length)) / std::log(2.0);
-	const char *unitstr[6] = {"kilobyte", "megabyte", "gigabyte", "terabyte", "petabyte", "exabyte"};
+	const char* unitstr[6] = {"kilobyte", "megabyte", "gigabyte", "terabyte", "petabyte", "exabyte"};
 	int units = int(std::floor(log2b / 10)) - 1;
 	if (units < 0 || units > 5) {std::printf("internal error: length out of bounds?\n");std::exit(1);}
 	if (length & (length-1))
 		std::printf("%.3f %ss", length * std::pow(0.5,units*10.0+10), unitstr[units] );
 	else std::printf("%.0f %s%s", length * std::pow(0.5,units*10.0+10), unitstr[units], length != (uint64_t(1024)<<(units*10)) ? "s" : "" );
 	if (length & (length-1)) std::printf(" (2^%.3f", log2b - (mode?3:0)); else std::printf(" (2^%.0f", log2b - (mode?3:0));
-	const char *mode_unit_names[3] = {"bytes", "seeds", "entropy strings"};
+	const char* mode_unit_names[3] = {"bytes", "seeds", "entropy strings"};
 	std::printf(" %s), time= ", mode_unit_names[mode]);
 	if (time < 99.95) std::printf("%.1f seconds\n", time);
 	else std::printf("%.0f seconds\n", time);
@@ -509,7 +509,7 @@ void show_checkpoint(TestManager &tman, int mode, double time, bool smart_thresh
 		std::exit(0);
 	}
 }
-double interpret_length(const std::string &lengthstr, bool normal_mode) {
+double interpret_length(const std::string& lengthstr, bool normal_mode) {
 	//(0-9)*[.(0-9)*][((K|M|G|T|P)[B])|(s|m|h|d)]
 	int mode_factor = normal_mode ? 1 : 8;
 	int pos = 0;
@@ -582,7 +582,7 @@ double interpret_length(const std::string &lengthstr, bool normal_mode) {
 	if (pos != lengthstr.size()) return 0;
 	return value * scale;
 }
-bool interpret_seed(const std::string &seedstr, uint64_t &seed_low, uint64_t &seed_high) {
+bool interpret_seed(const std::string& seedstr, uint64_t& seed_low, uint64_t& seed_high) {
 	//would prefer strtol, but that is insufficiently portable when it has to handle 64 bit values
 	//and now it's 128 bit values, so even less so
 	uint64_t value_low = 0, value_high = 0;
@@ -640,7 +640,7 @@ PractRand::Tests::ListOfTests testset_experimental() {
 struct UnfoldedTestSet {
 	int number;
 	PractRand::Tests::ListOfTests(*callback)();
-	const char *name;
+	const char* name;
 };
 UnfoldedTestSet test_sets[] = {
 	{ 0, PractRand::Tests::Batteries::get_core_tests, "core" },//default value must come first
@@ -655,7 +655,7 @@ int lookup_te_value(int te) {
 		if (test_sets[i].number == -1) return -1;
 	}
 }
-void print_rng_list(const char **list, int list_length, const char *name) {
+void print_rng_list(const char** list, int list_length, const char* name) {
 	std::printf("%s = {\n", name);
 	const int NAMES_PER_LINE = 4;
 	const int NAME_SPACING = 18;
@@ -717,15 +717,15 @@ void print_reference_rng_list() {
 	std::printf("... and nonrecommended_rngs includes all of the above, in order\n");
 }
 
-const char *get_exec_name(const char *argv0) {
-	const char *p = std::strpbrk(argv0, "/\\");
+const char* get_exec_name(const char* argv0) {
+	const char* p = std::strpbrk(argv0, "/\\");
 	if (p) return get_exec_name(p + 1);
 	else return argv0;
 }
 
-int main(int argc, char **argv) {
+int main(int argc, char** argv) {
 	PractRand::initialize_PractRand();
-	const char *name = get_exec_name(argv[0]);
+	const char* name = get_exec_name(argv[0]);
 	std::printf("%s using PractRand version %s\n", name, PractRand::version_str);
 	using std::strcmp;
 	if (argc <= 1) {
@@ -747,7 +747,7 @@ int main(int argc, char **argv) {
 		std::exit(0);
 	}
 	if (argv[1][0] == '-') {
-		const char *cmd = argv[1] + 1;
+		const char* cmd = argv[1] + 1;
 		if (*cmd == '-') cmd++;
 		if (false);
 		else if (!strcmp(cmd, "version") || !strcmp(cmd, "v")) {
@@ -1186,7 +1186,7 @@ int main(int argc, char **argv) {
 	else {
 		print_128bit_hex(seed_low, seed_high);
 	}
-	const char *folding_names[3] = {"none", "standard", "extra"};
+	const char* folding_names[3] = {"none", "standard", "extra"};
 	std::printf("\ntest set = %s, folding = %s", test_sets[test_set_index].name, folding_names[folding]);
 	if (folding == 1) {
 		int native_bits = rng->get_native_output_size();

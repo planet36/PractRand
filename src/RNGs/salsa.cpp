@@ -55,7 +55,7 @@ int PractRand::RNGs::Polymorphic::salsa::get_rounds() const {return implementati
 
 //raw:
 PractRand::RNGs::Raw::salsa::~salsa() {std::memset(this, 0, sizeof(*this));}
-static void salsa_mix_core(uint32_t &a, uint32_t &b, uint32_t &c, uint32_t &d) {
+static void salsa_mix_core(uint32_t& a, uint32_t& b, uint32_t& c, uint32_t& d) {
 	b ^= std::rotl(a + d, 7);
 	c ^= std::rotl(b + a, 9);
 	d ^= std::rotl(c + b, 13);
@@ -133,7 +133,7 @@ const uint32_t salsa_long_seed_constants[4] = {
 	(uint32_t(116) << 0) + (uint32_t(101) << 8) + (uint32_t( 32) << 16) + (uint32_t(107) << 24),
 };
 void PractRand::RNGs::Raw::salsa::seed(const uint32_t seed_and_iv[10], bool extend_cycle_) {
-	const uint32_t *constants = salsa_long_seed_constants;
+	const uint32_t* constants = salsa_long_seed_constants;
 	state[CONST_INDEX_0] = constants[0];
 	state[CONST_INDEX_1] = constants[1];
 	state[CONST_INDEX_2] = constants[2];
@@ -150,7 +150,7 @@ void PractRand::RNGs::Raw::salsa::seed(const uint32_t seed_and_iv[10], bool exte
 	used = 0;
 }
 void PractRand::RNGs::Raw::salsa::seed_short(const uint32_t seed_and_iv[6], bool extend_cycle_) {
-	const uint32_t *constants = salsa_short_seed_constants;
+	const uint32_t* constants = salsa_short_seed_constants;
 	state[CONST_INDEX_0] = constants[0];
 	state[CONST_INDEX_1] = constants[1];
 	state[CONST_INDEX_2] = constants[2];
@@ -166,13 +166,13 @@ void PractRand::RNGs::Raw::salsa::seed_short(const uint32_t seed_and_iv[6], bool
 	_core();
 	used = 0;
 }
-void PractRand::RNGs::Raw::salsa::walk_state(StateWalkingObject *walker) {
+void PractRand::RNGs::Raw::salsa::walk_state(StateWalkingObject* walker) {
 	for (int i = 0; i < 16; i++) walker->handle(state[i]);
 	walker->handle(used);
 	walker->handle(extend_cycle);
 	if (extend_cycle) walker->handle(position_overflow);
 	if (walker->is_seeder()) {
-		const uint32_t *constants = salsa_long_seed_constants;
+		const uint32_t* constants = salsa_long_seed_constants;
 		state[CONST_INDEX_0] = constants[0];
 		state[CONST_INDEX_1] = constants[1];
 		state[CONST_INDEX_2] = constants[2];
@@ -229,7 +229,7 @@ void PractRand::RNGs::Raw::salsa::set_rounds(int rounds_) {
 	rounds = rounds_;
 	//_core();
 }
-static void test_salsa ( uint32_t rounds, const uint32_t *seed_and_iv, bool short_seed, uint32_t expected0, uint32_t index, uint32_t expected1) {
+static void test_salsa ( uint32_t rounds, const uint32_t* seed_and_iv, bool short_seed, uint32_t expected0, uint32_t index, uint32_t expected1) {
 	PractRand::RNGs::Raw::salsa rng;
 	rng.set_rounds(rounds);
 	if (!short_seed) rng.seed(seed_and_iv, false);

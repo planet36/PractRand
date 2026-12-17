@@ -19,7 +19,7 @@
 
 namespace PractRand {
 	namespace Internals {
-		static void add_128(const uint32_t *a, const uint32_t *b, uint32_t *result) {
+		static void add_128(const uint32_t* a, const uint32_t* b, uint32_t* result) {
 			uint64_t tmp = 0;
 			for (int x = 0; x < 4; x++) {
 				tmp += a[x];
@@ -28,7 +28,7 @@ namespace PractRand {
 				tmp >>= 32;
 			}
 		}
-		static void multiply_128 ( const uint32_t *a, const uint32_t *b, uint32_t *result ) {
+		static void multiply_128 ( const uint32_t* a, const uint32_t* b, uint32_t* result ) {
 			uint32_t buffer[4];
 			uint64_t current = 0, carry = 0, tmp;
 			for (int x = 0; x < 4; x++) {
@@ -43,11 +43,11 @@ namespace PractRand {
 			}
 			for (int i = 0; i < 4; i++) result[i] = buffer[i];
 		}
-		static void convert128_64to32( uint64_t low, uint64_t high, uint32_t *destination ) {
+		static void convert128_64to32( uint64_t low, uint64_t high, uint32_t* destination ) {
 			destination[0] = uint32_t(low);  destination[1] = uint32_t(low >> 32);
 			destination[2] = uint32_t(high); destination[3] = uint32_t(high >> 32);
 		}
-		void fast_forward_lcg128 ( uint64_t how_far_low, uint64_t how_far_high, uint64_t &value_low, uint64_t &value_high, uint64_t mul_low, uint64_t mul_high, uint64_t add_low, uint64_t add_high ) {
+		void fast_forward_lcg128 ( uint64_t how_far_low, uint64_t how_far_high, uint64_t& value_low, uint64_t& value_high, uint64_t mul_low, uint64_t mul_high, uint64_t add_low, uint64_t add_high ) {
 			uint32_t value[4], mul[4], add[4], tmp[4];
 			convert128_64to32(value_low, value_high, value);
 			convert128_64to32(mul_low, mul_high, mul);
@@ -377,7 +377,7 @@ namespace PractRand {
 		//if aggressive is true, it will treat N as a hard limit on how low probabilities can be
 		//otherwise, it will treat it as a soft limit
 		//ordered combines only adjacent entries; un-ordered is not yet implemented
-		int simplify_prob_table(unsigned long categories, double N, double *prob_table, uint64_t *counts, bool ordered, bool aggressive) {
+		int simplify_prob_table(unsigned long categories, double N, double* prob_table, uint64_t* counts, bool ordered, bool aggressive) {
 			if (categories <= 2) return categories;
 			if (N < 2.0) N = 2.0;
 			double E = 1.0 / N;
@@ -476,7 +476,7 @@ namespace PractRand {
 		}
 
 
-		double chi_squared_test ( unsigned long categories, const double *prob_table, const uint64_t *counts ) {
+		double chi_squared_test ( unsigned long categories, const double* prob_table, const uint64_t* counts ) {
 			unsigned long i;
 			long double sum = 0, v = 0;
 
@@ -493,7 +493,7 @@ namespace PractRand {
 		//	double normal = (V-(categories-1))/sqrt((double)(categories-1));
 			return (double)v;
 		}
-		double rarity_test_old(unsigned long categories, const double *prob_table, const uint64_t *counts) {
+		double rarity_test_old(unsigned long categories, const double* prob_table, const uint64_t* counts) {
 			long double total = 0;
 			std::vector<double> logs; logs.resize(categories);
 			long double mean = 0.0;
@@ -538,7 +538,7 @@ namespace PractRand {
 
 			return sum / std::sqrt(total);
 		}
-		double rarity_test(unsigned long categories, const double *prob_table, const uint64_t *counts, bool ordered, bool accept_zero) {
+		double rarity_test(unsigned long categories, const double* prob_table, const uint64_t* counts, bool ordered, bool accept_zero) {
 			if (!ordered) {
 				const double MAX_SCORE = 750.0;//doesn't need to be exact, this is just a plausible value for a probability low enough to fall below the lowest possible 64 bit floating point value greater than zero
 				double score_actual = 0;
@@ -685,7 +685,7 @@ namespace PractRand {
 				categories += 1;
 			}
 		}
-		double g_test(unsigned long categories, const double *prob_table, const uint64_t *counts) {
+		double g_test(unsigned long categories, const double* prob_table, const uint64_t* counts) {
 			long double total = 0;
 			long double sum = 0;
 			for (unsigned long i = 0; i < categories; i++) {
@@ -696,7 +696,7 @@ namespace PractRand {
 			sum -= total * std::log(double(total));
 			return (double)sum * 2.0;
 		}
-		double g_test_flat(unsigned long categories, const uint64_t *counts) {
+		double g_test_flat(unsigned long categories, const uint64_t* counts) {
 			long double total = 0;
 			long double sum = 0;
 			for (unsigned long i = 0; i < categories; i++) {
@@ -707,7 +707,7 @@ namespace PractRand {
 			sum -= total * std::log(double(total) / double(categories));
 			return (double)sum * 2.0;
 		}
-		double g_test_flat_merge_normal(unsigned long categories, const uint64_t *counts, uint64_t total, double target_ratio) {
+		double g_test_flat_merge_normal(unsigned long categories, const uint64_t* counts, uint64_t total, double target_ratio) {
 			if (categories < 2) return 0;
 			if (total == uint64_t(-1)) {
 				total = 0;
@@ -1175,7 +1175,7 @@ namespace PractRand {
 			if (bits_L2 < 25) return chance_skipped[bits_L2];
 			else return chance_skipped[24] * std::pow(0.5, 0.5 * (bits_L2 - 24));
 		}
-		void get_hamming_weight_chances(long num_bits, std::vector<double> &pdf, std::vector<double> &cdf) {
+		void get_hamming_weight_chances(long num_bits, std::vector<double>& pdf, std::vector<double>& cdf) {
 			long n = num_bits/2;
 			pdf.resize(n+1);
 			cdf.resize(n+1);
@@ -1286,7 +1286,7 @@ namespace PractRand {
 			double raw = raw_test_edge_distribution(categories, prob_table, counts);
 			return raw;
 		}*/
-		double uniformity_test(const SampleSet &ss) {
+		double uniformity_test(const SampleSet& ss) {
 			long size = ss.size();
 			if (!size) return 0;
 			double size_f = size;
@@ -1350,7 +1350,7 @@ namespace PractRand {
 
 			return rv;
 		}
-		double uniformity_test(unsigned long categories, const double *prob_table, const uint64_t *counts) {
+		double uniformity_test(unsigned long categories, const double* prob_table, const uint64_t* counts) {
 			/*
 				basically the same algorithm as uniformity_test above
 				however, it currently operates under the assumpion that samples inside of a discrete category are perfecly uniformly spaced within that category
@@ -1408,13 +1408,13 @@ namespace PractRand {
 			double rv = longest * 0.6 + sum_log * 0.6;
 			return rv;
 		}
-		static double lowest_of_N(double n, PractRand::RNGs::Polymorphic::vRNG *known_good) {
+		static double lowest_of_N(double n, PractRand::RNGs::Polymorphic::vRNG* known_good) {
 			double r = known_good->rand_double();
 			if (n == 1) return r;
 			if (!r) return 0;
 			return 1 - std::pow(r, 1.0 / n);
 		}
-		double uniformity_test_with_brute_force(unsigned long categories, const double *prob_table, const uint64_t *counts, PractRand::RNGs::Polymorphic::vRNG *known_good) {
+		double uniformity_test_with_brute_force(unsigned long categories, const double* prob_table, const uint64_t* counts, PractRand::RNGs::Polymorphic::vRNG* known_good) {
 			/*
 				as above, except this one attempts to brute-force the conversion from testing a set of uniform samples (ranging from 0 to 1) to a chi-squared-test-style test of categorized samples
 			*/
@@ -1468,7 +1468,7 @@ namespace PractRand {
 			double rv = longest * 0.6 + sum_log * 0.6;
 			return rv;
 		}
-		double uniformity_test_with_brute_force2(unsigned long categories, const double *prob_table, const uint64_t *counts, PractRand::RNGs::Polymorphic::vRNG *known_good) {
+		double uniformity_test_with_brute_force2(unsigned long categories, const double* prob_table, const uint64_t* counts, PractRand::RNGs::Polymorphic::vRNG* known_good) {
 			/*
 				as above, except this one tries to be scalable to very high counts per category
 				it does so by not actually generating a random value for each individual sample
@@ -1575,7 +1575,7 @@ namespace PractRand {
 			for (i = 0; i < s && rs[s-1-i] > other_result; i++) ;
 			return i;
 		}
-		void SampleSet::get_num_elements_less_and_greater ( double other_result, int &num_less, int &num_greater ) const {
+		void SampleSet::get_num_elements_less_and_greater ( double other_result, int& num_less, int& num_greater ) const {
 			//could use more optimization, but who cares?
 			num_less = get_num_elements_less_than(other_result);
 			num_greater = get_num_elements_greater_than(other_result);
@@ -1591,7 +1591,7 @@ namespace PractRand {
 			}
 		}
 		double SampleSet::_get_index ( double other_result ) const {
-			double &r = other_result;
+			double& r = other_result;
 			long s = rs.size();
 			if (!s) return 0;
 			int lower, higher;
@@ -1607,7 +1607,7 @@ namespace PractRand {
 			}
 		}
 		double SampleSet::get_percentile ( double other_result ) const {
-			double &r = other_result;
+			double& r = other_result;
 			long s = rs.size();
 			if (!s) return 0;
 			int lower, higher;

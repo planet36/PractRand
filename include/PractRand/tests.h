@@ -27,7 +27,7 @@ namespace PractRand {
 		//  TYPE_PASSFAIL      0 means pass, 1 means fail
 		//  TYPE_UNKNOWN       unusuable result, visible but no clear meaning
 
-		TestResult(const std::string &name_, double raw_, double processed_, int type_, double weight_) : name(name_), raw(raw_), processed(processed_), type(type_), weight(weight_) {}
+		TestResult(const std::string& name_, double raw_, double processed_, int type_, double weight_) : name(name_), raw(raw_), processed(processed_), type(type_), weight(weight_) {}
 		double get_raw() const {return raw;}
 		double get_pvalue() const;
 		double get_suspicion() const;
@@ -46,14 +46,14 @@ namespace PractRand {
 			uint16_t as16[SIZE/2];
 			uint32_t as32[SIZE/4];
 			uint64_t as64[SIZE/8];
-			void fill(RNGs::vRNG *rng, unsigned long numblocks = 1);
+			void fill(RNGs::vRNG* rng, unsigned long numblocks = 1);
 		};
 		class ListOfTests;
 		class TestBaseclass {
 		protected:
 			uint64_t blocks_tested;
 		public:
-			virtual void init(PractRand::RNGs::vRNG *known_good);
+			virtual void init(PractRand::RNGs::vRNG* known_good);
 			virtual void deinit() {}
 			virtual ~TestBaseclass()   {}
 			virtual std::string get_name() const = 0;
@@ -68,10 +68,10 @@ namespace PractRand {
 			//       array.  Most tests don't care about this, but a few do.  The extra
 			//       blocks prepended are to appear at negative indices on the blocks[]
 			//       array, and are not counted in numblocks.
-			virtual void test_blocks(TestBlock *blocks, int numblocks) = 0;
+			virtual void test_blocks(TestBlock* blocks, int numblocks) = 0;
 
 
-			virtual void get_results ( std::vector<TestResult> &results ) = 0;
+			virtual void get_results ( std::vector<TestResult>& results ) = 0;
 
 			virtual int get_blocks_to_repeat() const;//this is the number of blocks at negative indeces that test_blocks should be able to access
 			//containing duplicates of data from the end of the previous set of blocks passed to test_blocks

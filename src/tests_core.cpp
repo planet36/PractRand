@@ -221,8 +221,8 @@ const double PractRand::Tests::RawTestCalibrationData_129::ref_p[129] = {
 	0.99995, 0.99998, 0.99999, 0.999995, 0.999998, 0.999999,
 	0.9999995, 0.9999998, 0.9999999
 };
-PractRand::Tests::RawTestCalibrationData_129 *PractRand::Tests::RawTestCalibrationData_129::convert117to129(const PractRand::Tests::RawTestCalibrationData_117 *old) {
-	PractRand::Tests::RawTestCalibrationData_129 *rv = new PractRand::Tests::RawTestCalibrationData_129();
+PractRand::Tests::RawTestCalibrationData_129* PractRand::Tests::RawTestCalibrationData_129::convert117to129(const PractRand::Tests::RawTestCalibrationData_117* old) {
+	PractRand::Tests::RawTestCalibrationData_129* rv = new PractRand::Tests::RawTestCalibrationData_129();
 	rv->name = old->name;
 	rv->blocks = old->blocks;
 	rv->num_samples = old->num_samples;
@@ -355,12 +355,12 @@ void PractRand::Tests::TestCalibrationData::init() {
 		high_b = y1 - x1 * high_a;
 	}
 }
-PractRand::Tests::TestCalibrationData::TestCalibrationData(const PractRand::Tests::RawTestCalibrationData_117 *raw_) {
+PractRand::Tests::TestCalibrationData::TestCalibrationData(const PractRand::Tests::RawTestCalibrationData_117* raw_) {
 	raw = PractRand::Tests::RawTestCalibrationData_129::convert117to129(raw_);
 	owns_raw_allocation = true;
 	init();
 }
-PractRand::Tests::TestCalibrationData::TestCalibrationData(const PractRand::Tests::RawTestCalibrationData_129 *raw_) : raw(raw_) {
+PractRand::Tests::TestCalibrationData::TestCalibrationData(const PractRand::Tests::RawTestCalibrationData_129* raw_) : raw(raw_) {
 	owns_raw_allocation = false;
 	init();
 }
@@ -406,7 +406,7 @@ double PractRand::Tests::TestCalibrationData::pvalue_to_sample(double pvalue) co
 
 
 
-PractRand::Tests::TestCalibrationManager::TestCalibrationManager(const PractRand::Tests::RawTestCalibrationData_117 *raw_data_array117, const PractRand::Tests::RawTestCalibrationData_129 *raw_data_array129) {
+PractRand::Tests::TestCalibrationManager::TestCalibrationManager(const PractRand::Tests::RawTestCalibrationData_117* raw_data_array117, const PractRand::Tests::RawTestCalibrationData_129* raw_data_array129) {
 	for (int i = 0; raw_data_array117[i].name; i++) {
 		data[raw_data_array117[i].name][raw_data_array117[i].blocks] = new TestCalibrationData(&raw_data_array117[i]);
 	}
@@ -422,21 +422,21 @@ PractRand::Tests::TestCalibrationManager::~TestCalibrationManager() {
 	}
 }
 uint64_t PractRand::Tests::TestCalibrationManager::get_minimum_length(std::string name) {
-	std::map<std::string, std::map< uint64_t, TestCalibrationData * > >::iterator dit = data.find(name);
+	std::map<std::string, std::map< uint64_t, TestCalibrationData* > >::iterator dit = data.find(name);
 	if (dit == data.end()) return 0;
-	std::map< uint64_t, TestCalibrationData * > &ts = dit->second;
+	std::map< uint64_t, TestCalibrationData* >& ts = dit->second;
 	if (ts.empty()) return 0;
 	return ts.begin()->first;
 }
-PractRand::Tests::TestCalibrationData *PractRand::Tests::TestCalibrationManager::get_calibration_data(std::string name, uint64_t blocks) {
-	std::map<std::string, std::map< uint64_t, TestCalibrationData * > >::iterator dit = data.find(name);
+PractRand::Tests::TestCalibrationData* PractRand::Tests::TestCalibrationManager::get_calibration_data(std::string name, uint64_t blocks) {
+	std::map<std::string, std::map< uint64_t, TestCalibrationData* > >::iterator dit = data.find(name);
 	if (dit == data.end()) return NULL;
-	std::map< uint64_t, TestCalibrationData * > &ts = dit->second;
+	std::map< uint64_t, TestCalibrationData* >& ts = dit->second;
 	if (ts.empty()) return NULL;
-	std::map< uint64_t, TestCalibrationData * >::iterator current = ts.lower_bound(blocks);
+	std::map< uint64_t, TestCalibrationData* >::iterator current = ts.lower_bound(blocks);
 	if (current == ts.end()) return (--current)->second;
 	if (current == ts.begin() || current->first == blocks) return current->second;
-	std::map< uint64_t, TestCalibrationData * >::iterator upper = current--;
+	std::map< uint64_t, TestCalibrationData* >::iterator upper = current--;
 	double logblocks = std::log((double)blocks);
 	if (std::fabs(std::log((double)upper->first) - logblocks) < std::fabs(std::log((double)current->first) - logblocks)) return upper->second;
 	else return current->second;
@@ -1540,7 +1540,7 @@ PractRand::Tests::RawTestCalibrationData_129 raw_calibration_data_array129[] = {
 
 PractRand::Tests::TestCalibrationManager PractRand::Tests::calibration_manager(raw_calibration_data_array117, raw_calibration_data_array129);
 
-void Tests::TestBlock::fill(RNGs::vRNG *rng, unsigned long numblocks) {
+void Tests::TestBlock::fill(RNGs::vRNG* rng, unsigned long numblocks) {
 	int b = rng->get_native_output_size();
 	unsigned long n = numblocks * SIZE;
 	switch (b) {
@@ -1565,14 +1565,14 @@ void Tests::TestBlock::fill(RNGs::vRNG *rng, unsigned long numblocks) {
 		break;
 	}
 }
-Tests::ListOfTests::ListOfTests(TestBaseclass **tests_) {
+Tests::ListOfTests::ListOfTests(TestBaseclass** tests_) {
 	for (int i = 0; tests_[i]; i++) tests.push_back(tests_[i]);
 }
 Tests::ListOfTests::ListOfTests(
-	TestBaseclass *test1, TestBaseclass *test2, TestBaseclass *test3, TestBaseclass *test4,
-	TestBaseclass *test5, TestBaseclass *test6, TestBaseclass *test7, TestBaseclass *test8,
-	TestBaseclass *test9, TestBaseclass *test10, TestBaseclass *test11, TestBaseclass *test12,
-	TestBaseclass *test13, TestBaseclass *test14, TestBaseclass *test15, TestBaseclass *test16
+	TestBaseclass* test1, TestBaseclass* test2, TestBaseclass* test3, TestBaseclass* test4,
+	TestBaseclass* test5, TestBaseclass* test6, TestBaseclass* test7, TestBaseclass* test8,
+	TestBaseclass* test9, TestBaseclass* test10, TestBaseclass* test11, TestBaseclass* test12,
+	TestBaseclass* test13, TestBaseclass* test14, TestBaseclass* test15, TestBaseclass* test16
 	) {
 	if (test1) tests.push_back(test1);
 	if (test2) tests.push_back(test2);
@@ -1592,14 +1592,14 @@ Tests::ListOfTests::ListOfTests(
 	if (test16) tests.push_back(test16);
 }
 
-void PractRand::Tests::TestBaseclass::init(PractRand::RNGs::vRNG *known_good) {
+void PractRand::Tests::TestBaseclass::init(PractRand::RNGs::vRNG* known_good) {
 	blocks_tested = 0;
 }
 int PractRand::Tests::TestBaseclass::get_blocks_to_repeat() const { return 1; }
 
 
 
-static void truncate_table_bits(uint64_t *counts, double *probs, int old_bits, int new_bits) {
+static void truncate_table_bits(uint64_t* counts, double* probs, int old_bits, int new_bits) {
 	int ns = 1 << new_bits;
 	int os = 1 << old_bits;
 	if (probs) for (int i = ns; i < os; i++) {
@@ -1789,7 +1789,7 @@ int PractRand::Tests::DistC6::transform_bitcount ( int bit_count ) const {
 	}
 	return (((k >> bits_clipped_0) + (1 << (bits_per_sample-1)))) & ((1 << bits_per_sample) - 1);
 }
-void PractRand::Tests::DistC6::init( PractRand::RNGs::vRNG *known_good ) {
+void PractRand::Tests::DistC6::init( PractRand::RNGs::vRNG* known_good ) {
 	counts.set_size(size);
 	counts.reset_counts();
 	last_index = 0;
@@ -1825,7 +1825,7 @@ std::string PractRand::Tests::DistC6::get_name() const {
 //		bits_clipped_0 + 10 * bits_clipped_1 + 100 * bits_clipped_2
 //	);
 }
-void PractRand::Tests::DistC6::test_blocks(TestBlock *data, int numblocks) {
+void PractRand::Tests::DistC6::test_blocks(TestBlock* data, int numblocks) {
 	int max = numblocks * (TestBlock::SIZE >> unitsL);
 	int i = 0;
 	while (warmup) {
@@ -1969,7 +1969,7 @@ void PractRand::Tests::DistC6::generate_reorder_codes ( ) {
 		}
 	}
 }
-void PractRand::Tests::DistC6::get_results(std::vector<TestResult> &results) {
+void PractRand::Tests::DistC6::get_results(std::vector<TestResult>& results) {
 		//total weight: 2.0
 	if (!blocks_tested) return;
 	long double _probs[64+1];
@@ -1999,7 +1999,7 @@ void PractRand::Tests::DistC6::get_results(std::vector<TestResult> &results) {
 	std::vector<uint64_t> tmp_counts; tmp_counts.resize(size);
 	std::vector<double> probs; probs.resize(size);
 	//retaining the reordered ordering
-	const uint64_t *count_ = counts.get_array();
+	const uint64_t* count_ = counts.get_array();
 	if (1) {
 		for (i = 0; i < size; i++) {
 			//int x = reorder_bits(i);
@@ -2055,7 +2055,7 @@ void PractRand::Tests::DistC6::get_results(std::vector<TestResult> &results) {
 	if (size < 1024*128) weight *= 0.5;
 	uint64_t min_len = calibration_manager.get_minimum_length(base_name);
 	if (min_len && min_len <= blocks_tested) {
-		TestCalibrationData *calib = calibration_manager.get_calibration_data(base_name, blocks_tested);
+		TestCalibrationData* calib = calibration_manager.get_calibration_data(base_name, blocks_tested);
 		double suspicion = calib->sample_to_suspicion(r) * -1;//negation to make the normal failure type occur at 0 instead of 1
 		results.push_back(TestResult(get_name(), r, suspicion, TestResult::TYPE_GOOD_S, weight));
 	}
@@ -2105,7 +2105,7 @@ PractRand::Tests::BCFN::BCFN( int unitsL2_, int tbits_, int mode_ ) {
 	if (tbits < 0) issue_error("BCFN - invalid tbits parameter");
 	if (mode < 0 || mode > 2) issue_error("BCFN - invalid mode parameter");
 }
-void PractRand::Tests::BCFN::init( PractRand::RNGs::vRNG *known_good ) {
+void PractRand::Tests::BCFN::init( PractRand::RNGs::vRNG* known_good ) {
 	for (int i = 0; i < LEVELS; i++) {
 		int tbitsl = tbits;
 		if (tbitsl <= 0) {
@@ -2134,7 +2134,7 @@ std::string PractRand::Tests::BCFN::get_name() const {
 	//return make_string("BCFN-%d", tbits);
 }
 
-void PractRand::Tests::BCFN::get_results(std::vector<TestResult> &results) {
+void PractRand::Tests::BCFN::get_results(std::vector<TestResult>& results) {
 		//total weight: varies, generally 0.5 on short samples to 1.5 on long samples
 	if (!blocks_tested) return;
 	//results.push_back(TestResult(this->get_name() + ":!", autofail ? 1 : 0, autofail ? 1 : 0, TestResult::TYPE_PASSFAIL, 0.000001));
@@ -2178,7 +2178,7 @@ void PractRand::Tests::BCFN::get_results(std::vector<TestResult> &results) {
 		else if (level || samples < 768) continue; else effective_bits = 4;
 		if (effective_bits > tbits) effective_bits = tbits;
 
-		TestCalibrationData *calib = NULL;
+		TestCalibrationData* calib = NULL;
 		if (effective_bits == 4) {
 			if (adjusted_samples > 1<<13) calib = calibration_manager.get_calibration_data("BCFN-4/4", adjusted_samples / ref_chance_unbalanced / (1024/4));
 			else calib = calibration_manager.get_calibration_data("_BCFN-4/4", adjusted_samples / ref_chance_unbalanced / (1024/4));
@@ -2320,7 +2320,7 @@ void PractRand::Tests::BCFN::handle_high_levels_parity(long level, long bits) {
 	}
 	handle_high_levels_unbalanced(level + 1, bits);
 }
-void PractRand::Tests::BCFN::test_blocks(TestBlock *data, int numblocks) {
+void PractRand::Tests::BCFN::test_blocks(TestBlock* data, int numblocks) {
 	while (blocks_tested < 16 && numblocks > 1) {
 		test_blocks(data, 1);
 		data += 1;
@@ -3065,7 +3065,7 @@ PractRand::Tests::FPF::FPF(int stride_bits_L2_ , int sig_bits_ , int exp_bits_ )
 	}
 #endif
 }
-void PractRand::Tests::FPF::init( RNGs::vRNG *known_good ) {
+void PractRand::Tests::FPF::init( RNGs::vRNG* known_good ) {
 	unsigned long max_exp = (1 << exp_bits) - 1;
 	if (max_exp - 1 + sig_bits > 64) max_exp = 64 + 1 - sig_bits;
 	unsigned long max_sig = (1 << sig_bits) - 1;
@@ -3086,7 +3086,7 @@ std::string PractRand::Tests::FPF::get_name() const {
 	str << "FPF/" << (1 << stride_bits_L2);//shortening name of subtests, as the extra information is mostly or entirely redundant
 	return str.str();
 }
-void PractRand::Tests::FPF::get_results(std::vector<TestResult> &results) {
+void PractRand::Tests::FPF::get_results(std::vector<TestResult>& results) {
 	unsigned long max_exp = (1 << exp_bits) - 1;
 	if (max_exp - 1 + sig_bits > 64) max_exp = 64 + 1 - sig_bits;
 	unsigned long max_sig = (1 << sig_bits) - 1;
@@ -3097,7 +3097,7 @@ void PractRand::Tests::FPF::get_results(std::vector<TestResult> &results) {
 	double samples = (blocks_tested * TestBlock::SIZE * 8.0 + 1 - footprint) / stride_bits;
 
 	//std::vector<double> overall_probs; overall_probs.resize(total_size);// overall test ":*"
-	const uint64_t *counts_ = counts.get_array();
+	const uint64_t* counts_ = counts.get_array();
 	//std::vector<uint64_t> overall_counts; overall_counts.resize(total_size);
 	std::vector<double> intra_probs; intra_probs.resize(max_sig+1);// intra-platter only test ":0", ":1", etc, also used for ":overall"?
 	std::vector<uint64_t> intra_counts; intra_counts.resize(max_sig+1);
@@ -3138,7 +3138,7 @@ void PractRand::Tests::FPF::get_results(std::vector<TestResult> &results) {
 				namestr << get_name() << ":" << "(" << e << "," << sig_bits << "-" << (sig_bits-ebits);
 				std::ostringstream teststr;
 				teststr << "FPF/16(" << ebits << ")";
-				TestCalibrationData *calib = calibration_manager.get_calibration_data( teststr.str(), samples / 512.0 + 0.5 );
+				TestCalibrationData* calib = calibration_manager.get_calibration_data( teststr.str(), samples / 512.0 + 0.5 );
 				if (!calib && ebits > 14 && ebits <= 16) calib = calibration_manager.get_calibration_data( "FPF/16(14)", samples / 512.0 + 0.5 );
 				if (stride_bits_L2 + e < 2 ) calib = NULL;
 				if (calib) {
@@ -3155,7 +3155,7 @@ void PractRand::Tests::FPF::get_results(std::vector<TestResult> &results) {
 		over_raw *= 2;
 		double over_norm = math_chisquared_to_normal(over_raw, over_bins-1);
 		double over_p = math_normaldist_to_pvalue(over_norm);
-		TestCalibrationData *calib = calibration_manager.get_calibration_data("FPF-14+6/16:overall", samples / 512.0 + 0.5);
+		TestCalibrationData* calib = calibration_manager.get_calibration_data("FPF-14+6/16:overall", samples / 512.0 + 0.5);
 		if (stride_bits_L2 < 2 || sig_bits != 14 || exp_bits < 4) calib = NULL;
 		if (calib && samples >= 3000)
 			results.push_back( TestResult(get_name() + ":all", over_norm, -calib->sample_to_suspicion(over_norm),  TestResult::TYPE_GOOD_S, .25));
@@ -3179,7 +3179,7 @@ void PractRand::Tests::FPF::get_results(std::vector<TestResult> &results) {
 		sum_s -= num_s * 4.162737902123020;
 		sum_s /= 9.308158403091918;
 		sum_s /= std::sqrt(double(num_s));
-		TestCalibrationData *calib = calibration_manager.get_calibration_data("FPF:all2", num_s);
+		TestCalibrationData* calib = calibration_manager.get_calibration_data("FPF:all2", num_s);
 		if (calib) results.push_back(TestResult(get_name() + ":all2", sum_s, -calib->sample_to_suspicion(sum_s), TestResult::TYPE_GOOD_S, 0.1));
 		else results.push_back(TestResult(get_name() + ":all2", sum_s, sum_s, TestResult::TYPE_RAW_NORMAL, 0.1));
 	}
@@ -3192,13 +3192,13 @@ void PractRand::Tests::FPF::get_results(std::vector<TestResult> &results) {
 		double norm = math_chisquared_to_normal(raw, bins-1) / std::sqrt(2.0);
 		double p = math_normaldist_to_pvalue(norm);
 		std::ostringstream str; str << get_name() << ":cross";
-		TestCalibrationData *calib = calibration_manager.get_calibration_data( "FPF-14+6/16:cross", samples / 512.0 + 0.5 );
+		TestCalibrationData* calib = calibration_manager.get_calibration_data( "FPF-14+6/16:cross", samples / 512.0 + 0.5 );
 		if (calib)
 			results.push_back(TestResult(str.str(), norm, -calib->sample_to_suspicion(norm),  samples >= 4000 ? TestResult::TYPE_GOOD_S : TestResult::TYPE_BAD_S, 0.25));
 		else results.push_back(TestResult(str.str(), norm, norm,  TestResult::TYPE_RAW_NORMAL, 0.25));
 	}
 }
-void PractRand::Tests::FPF::test_blocks(TestBlock *data, int numblocks) {
+void PractRand::Tests::FPF::test_blocks(TestBlock* data, int numblocks) {
 	unsigned long max_exp = (1 << exp_bits) - 1;
 	if (max_exp - 1 + sig_bits > 64) max_exp = 64 + 1 - sig_bits;
 	unsigned long max_sig = (1 << sig_bits) - 1;
@@ -3475,7 +3475,7 @@ PractRand::Tests::BRank_old::BRank_old(uint32_t rate_hl2_) : rate_hl2(rate_hl2_)
 		if (sizeof(void*) < 8 && size >= 32768) //32 bit platforms have a hard time with large sizes, at least when extra-folding is enabled
 			break;
 		ps.resize(i+1);
-		PerSize &s = ps[i];
+		PerSize& s = ps[i];
 		s.size = size;
 		uint64_t t = s.size / 64;
 		if (!t) t = 1;
@@ -3495,7 +3495,7 @@ void PractRand::Tests::BRank_old::deinit() {
 	if (in_progress) delete in_progress;
 	in_progress = NULL;
 }
-void PractRand::Tests::BRank_old::init(RNGs::vRNG *known_good) {
+void PractRand::Tests::BRank_old::init(RNGs::vRNG* known_good) {
 	TestBaseclass::init(known_good);
 	for (int i = 0; i < ps.size(); i++) ps[i].reset();
 	saved_time = 0;
@@ -3508,7 +3508,7 @@ std::string PractRand::Tests::BRank_old::get_name() const {
 	name << "BRank_old(" << rate_hl2 << ")";
 	return name.str();
 }
-void PractRand::Tests::BRank_old::get_results(std::vector<TestResult> &results) {
+void PractRand::Tests::BRank_old::get_results(std::vector<TestResult>& results) {
 	long double _base_probs[PerSize::NUM_COUNTS + 1];
 	long double base_score[PerSize::NUM_COUNTS + 1];
 	if (true) {
@@ -3528,7 +3528,7 @@ void PractRand::Tests::BRank_old::get_results(std::vector<TestResult> &results) 
 	}
 
 	for (int si = 0; si < ps.size(); si++) {
-		PerSize &s = ps[si];
+		PerSize& s = ps[si];
 		if (!s.total) continue;
 		int worst = 1;
 		for (int i = 0; i < PerSize::NUM_COUNTS; i++) {
@@ -3563,7 +3563,7 @@ void PractRand::Tests::BRank_old::get_results(std::vector<TestResult> &results) 
 		//results.push_back(TestResult(name.str(), score, Tests::math_normaldist_to_suspicion(score), s.total >= 3 ? TestResult::TYPE_GOOD_S  : TestResult::TYPE_BAD_S, 0.25 / ps.size()));
 
 		if (s.total >= 3) {
-			TestCalibrationData *calib = calibration_manager.get_calibration_data("BRank", s.total);
+			TestCalibrationData* calib = calibration_manager.get_calibration_data("BRank", s.total);
 			if (s.total >= 3 && (score > 0 || s.total >= 32)) {
 				results.push_back(TestResult(name.str(), score, -calib->sample_to_suspicion(score), TestResult::TYPE_BAD_S, 0.125 / ps.size()));
 			}
@@ -3620,7 +3620,7 @@ void PractRand::Tests::BRank_old::pick_next_size() {
 	blocks_in_progress = 0;
 }
 void PractRand::Tests::BRank_old::finish_matrix() {
-	PerSize &s = ps[size_index];
+	PerSize& s = ps[size_index];
 	int result = (s.size > 1000) ? in_progress->large_normalize_and_rank() : in_progress->normalize_and_rank();
 	result = s.size - result;
 	if (result < PerSize::NUM_COUNTS) s.counts[result]++;
@@ -3635,10 +3635,10 @@ void PractRand::Tests::BRank_old::finish_matrix() {
 	in_progress = NULL;
 	pick_next_size();
 }
-void PractRand::Tests::BRank_old::test_blocks(TestBlock *data, int numblocks) {
+void PractRand::Tests::BRank_old::test_blocks(TestBlock* data, int numblocks) {
 	blocks_tested += numblocks;
 	while (numblocks) {
-		PerSize &s = ps[size_index];
+		PerSize& s = ps[size_index];
 		uint64_t time_needed = s.time_per;
 
 		uint32_t bytes = s.size * (s.size >> 3);//may exceed 4 gigabits, but not that many gigaBYTEs
@@ -3705,7 +3705,7 @@ void PractRand::Tests::BRank::deinit() {
 	if (in_progress) delete in_progress;
 	in_progress = NULL;
 }
-void PractRand::Tests::BRank::init(RNGs::vRNG *known_good) {
+void PractRand::Tests::BRank::init(RNGs::vRNG* known_good) {
 	TestBaseclass::init(known_good);
 	if (in_progress) delete in_progress;
 	in_progress = NULL;
@@ -3757,7 +3757,7 @@ uint64_t PractRand::Tests::BRank::calculate_size_step(uint64_t matrix_size) cons
 	}
 
 }
-void PractRand::Tests::BRank::get_results(std::vector<TestResult> &results) {
+void PractRand::Tests::BRank::get_results(std::vector<TestResult>& results) {
 	if (total_count < 1) return;
 	//std::printf("\ncurrent size: %d\n", current_size);
 	if (false) {// chi-squared test
@@ -3792,7 +3792,7 @@ void PractRand::Tests::BRank::get_results(std::vector<TestResult> &results) {
 
 		//if (total_count >= 3) {
 		if (total_count >= 16) {
-			TestCalibrationData *calib = calibration_manager.get_calibration_data("BRank", total_count);
+			TestCalibrationData* calib = calibration_manager.get_calibration_data("BRank", total_count);
 			if (total_count >= 32 || normalized_score > 0) {
 				results.push_back(TestResult(buf.str(), normalized_score, -calib->sample_to_suspicion(normalized_score), (total_count > 32) ? TestResult::TYPE_GOOD_S : TestResult::TYPE_BAD_S, 0.25));
 			}
@@ -3844,7 +3844,7 @@ void PractRand::Tests::BRank::finish_matrix() {
 	in_progress = new Internals::XBG_helpers::BitMatrix(current_size, current_size);
 	if (!in_progress) issue_error("BRank2::finish_matrix : new BitMatrix failed\n");
 }
-void PractRand::Tests::BRank::test_blocks(TestBlock *data, int numblocks) {
+void PractRand::Tests::BRank::test_blocks(TestBlock* data, int numblocks) {
 	blocks_tested += numblocks;
 	while (numblocks) {
 		if (time_till_next_matrix > 0) {//throttle
@@ -3897,7 +3897,7 @@ void PractRand::Tests::BRank::test_blocks(TestBlock *data, int numblocks) {
 
 
 
-void PractRand::Tests::mod3_simple::init(PractRand::RNGs::vRNG *known_good) {
+void PractRand::Tests::mod3_simple::init(PractRand::RNGs::vRNG* known_good) {
 	if (P2 / 2 >= K) issue_error("mod3_simple - bad internal configuration1");
 	if (K != std::pow(3.0, EXP)) issue_error("mod3_simple - bad internal configuration2");
 	counts.reset_counts();
@@ -3982,9 +3982,9 @@ static uint8_t u8_mod3(uint8_t v) { return mod3_table[v]; }
 static uint8_t u16_mod3(uint16_t v) { return mod3_table[(v & 255) + (v >> 8)]; }
 static uint8_t u32_mod3(uint32_t v) { v = (v & 65535) + (v >> 16); v = (v & 255) + (v >> 8); return mod3_table[v]; }
 static uint8_t u64_mod3(uint64_t v) { v = (v & 4294967295) + (v >> 32); v = (v & 65535) + (v >> 16); v = (v & 255) + (v >> 8); return mod3_table[v]; }
-void PractRand::Tests::mod3_simple::get_results(std::vector<TestResult> &results) {
+void PractRand::Tests::mod3_simple::get_results(std::vector<TestResult>& results) {
 	if (blocks_tested < 1) return;
-	const uint64_t *unpacked_counts = counts.get_array();
+	const uint64_t* unpacked_counts = counts.get_array();
 	std::vector<uint64_t> packed_counts; packed_counts.resize(K);
 	std::memcpy(&packed_counts[0], unpacked_counts, sizeof(uint64_t)* K);
 	for (int i = K; i < P2; i++) {
@@ -4078,7 +4078,7 @@ void PractRand::Tests::mod3_simple::update_index(Word value) {
 	index -= table[index >> BITS];
 	//if (index > P2) issue_error("mod3_simple - impossible!");
 }
-void PractRand::Tests::mod3_simple::test_blocks(TestBlock *data, int numblocks) {
+void PractRand::Tests::mod3_simple::test_blocks(TestBlock* data, int numblocks) {
 	int max = numblocks * TestBlock::SIZE / sizeof(Word);
 	if (WORD_BITS == 8) {
 		if (!blocks_tested) {
@@ -4155,7 +4155,7 @@ void PractRand::Tests::mod3_simple::test_blocks(TestBlock *data, int numblocks) 
 
 PractRand::Tests::mod3n::mod3n(int block_fraction_) : block_fraction(block_fraction_) {
 }
-void PractRand::Tests::mod3n::init(PractRand::RNGs::vRNG *known_good) {
+void PractRand::Tests::mod3n::init(PractRand::RNGs::vRNG* known_good) {
 	TestBaseclass::init(known_good);
 	if (P2 / 2 >= K) issue_error("mod3n - bad internal configuration1");
 	if (K != std::pow(3.0, EXP)) issue_error("mod3n - bad internal configuration2");
@@ -4176,7 +4176,7 @@ std::string PractRand::Tests::mod3n::get_name() const {
 	buf << "mod3n(" << block_fraction << ")";
 	return buf.str();
 }
-void PractRand::Tests::mod3n::get_results(std::vector<TestResult> &results) {
+void PractRand::Tests::mod3n::get_results(std::vector<TestResult>& results) {
 	if (!total_blocks_on) return;
 	for (int level = 0; level < LEVELS; level++) {
 		uint64_t predicted_samples = ((total_blocks_on * TestBlock::SIZE) >> level) - (EXP - 1) * (level + 1);
@@ -4189,8 +4189,8 @@ void PractRand::Tests::mod3n::get_results(std::vector<TestResult> &results) {
 		int effective_K = int(std::pow(3.0, (double)effective_EXP));
 		double E = predicted_samples / effective_K;
 
-		PerLevel &pl = levels[level];
-		const uint64_t *_counts = pl.counts.get_array();
+		PerLevel& pl = levels[level];
+		const uint64_t* _counts = pl.counts.get_array();
 		std::vector<uint64_t> counts; counts.resize(effective_K);
 		std::memcpy(&counts[0], _counts, sizeof(uint64_t)* effective_K);
 		if (effective_K != K || !PACKED_INDEX) {
@@ -4234,7 +4234,7 @@ void PractRand::Tests::mod3n::get_results(std::vector<TestResult> &results) {
 		//we don't have calibration data past 11
 		//but for values only slightly past 11, it's about the same as for 11
 		//and values far past 11 take impossible amounts of memory/cache anyway
-		TestCalibrationData *calib = calibration_manager.get_calibration_data(buf.str(), total_blocks_on);
+		TestCalibrationData* calib = calibration_manager.get_calibration_data(buf.str(), total_blocks_on);
 		buf.str("");
 		buf << "mod3n(" << block_fraction << "):(" << level << "," << EXP << "-" << (EXP - effective_EXP) << ")";
 		double priority = 0.1;
@@ -4286,7 +4286,7 @@ unsigned long PractRand::Tests::mod3n::update_index(unsigned long index, uint8_t
 	return index;
 }
 void PractRand::Tests::mod3n::handle_level(int level, uint8_t remainder) {
-	PerLevel &pl = levels[level];
+	PerLevel& pl = levels[level];
 	pl.index = update_index(pl.index, remainder);
 	if (pl.warmup) pl.warmup -= 1;
 	else pl.counts.increment(pl.index);
@@ -4299,7 +4299,7 @@ void PractRand::Tests::mod3n::handle_level(int level, uint8_t remainder) {
 		pl.odd = true;
 	}
 }
-void PractRand::Tests::mod3n::test_blocks(TestBlock *data, int numblocks) {
+void PractRand::Tests::mod3n::test_blocks(TestBlock* data, int numblocks) {
 	blocks_tested += numblocks;
 	while (numblocks) {
 		int64_t blocks_on = (1LL << block_scale) - block_phase;
@@ -4402,7 +4402,7 @@ PractRand::Tests::BirthdaySystematic2::~BirthdaySystematic2() {
 	delete[] buffer;
 	buffer = NULL;
 }
-void PractRand::Tests::BirthdaySystematic2::init(PractRand::RNGs::vRNG *known_good) {
+void PractRand::Tests::BirthdaySystematic2::init(PractRand::RNGs::vRNG* known_good) {
 	TestBaseclass::init(known_good);
 	num_buffered = 0;
 	num_sorted = 0;
@@ -4422,7 +4422,7 @@ std::string Tests::BirthdaySystematic2::get_name() const {
 	buf << "BDayS2(" << skip_level << "," << buffer_size_L2 << ")";
 	return buf.str();
 }
-void PractRand::Tests::BirthdaySystematic2::get_results(std::vector<TestResult> &results) {
+void PractRand::Tests::BirthdaySystematic2::get_results(std::vector<TestResult>& results) {
 	if (autofail) {
 		results.push_back(TestResult(get_name(), autofail, 1, TestResult::TYPE_PASSFAIL, 0.25));
 	}
@@ -4471,7 +4471,7 @@ void PractRand::Tests::BirthdaySystematic2::update_partial_buffer_results() {
 	//uint64_t bday_shift = 64 - bday_bits;
 
 	// now we make a copy of it, and make sure that both it and the copy are fully sorted
-	uint64_t *buffer2 = &buffer[half_buffer_size];
+	uint64_t* buffer2 = &buffer[half_buffer_size];
 	/*if (!num_sorted) {
 		std::sort(&buffer[num_sorted], &buffer[num_buffered]);
 		num_sorted = num_buffered;
@@ -4594,7 +4594,7 @@ void PractRand::Tests::BirthdaySystematic2::flush_buffer() {
 	cur_duplicates += dups;
 	cur_lambda += lambda;
 }
-void PractRand::Tests::BirthdaySystematic2::test_blocks(TestBlock *data, int numblocks) {
+void PractRand::Tests::BirthdaySystematic2::test_blocks(TestBlock* data, int numblocks) {
 	blocks_tested += numblocks;
 	if (autofail) return;
 	uint64_t buffer_size = 1ull << buffer_size_L2;
@@ -4707,14 +4707,14 @@ std::string PractRand::Tests::Transforms::FirstNofM::get_name() const {
 	return str.str();
 //	return make_string("[1st%d/%dB]%s", bytes_used, bytes_stride, Transform_Baseclass::get_name().c_str());
 }
-void PractRand::Tests::Transforms::FirstNofM::init( RNGs::vRNG *known_good ) {
+void PractRand::Tests::Transforms::FirstNofM::init( RNGs::vRNG* known_good ) {
 	Transform_Baseclass::init(known_good);
 	input_phase = 0;
 	if (bytes_stride < bytes_used) issue_error();
 }
-void PractRand::Tests::Transforms::FirstNofM::test_blocks(TestBlock *data, int numblocks) {
+void PractRand::Tests::Transforms::FirstNofM::test_blocks(TestBlock* data, int numblocks) {
 	int max = numblocks * TestBlock::SIZE;
-	uint8_t *inptr = &data->as8[0];
+	uint8_t* inptr = &data->as8[0];
 
 	int inv_input_phase = bytes_stride - input_phase;
 	if (!input_phase) inv_input_phase = 0;
@@ -4743,7 +4743,7 @@ void PractRand::Tests::Transforms::FirstNofM::test_blocks(TestBlock *data, int n
 		int blocks_more = (alloc_more + TestBlock::SIZE - 1) / TestBlock::SIZE;
 		buffered.resize(old_blocks + blocks_more);
 	}
-	uint8_t *outptr = total_out ? (&buffered[old_blocks].as8[0] - leftovers) : NULL;
+	uint8_t* outptr = total_out ? (&buffered[old_blocks].as8[0] - leftovers) : NULL;
 
 	if (begin_out) std::memcpy(outptr, inptr, begin_out);
 	outptr += begin_out;
@@ -4795,13 +4795,13 @@ std::string PractRand::Tests::Transforms::lowbits::get_name() const {
 	return str.str();
 	//return make_string("[Low%d/%d]%s", 1 << lowbitsL, 1<<(3+unitsL),TestTransform_Base::get_name().c_str());
 }
-void PractRand::Tests::Transforms::lowbits::init( RNGs::vRNG *known_good ) {
+void PractRand::Tests::Transforms::lowbits::init( RNGs::vRNG* known_good ) {
 	Transform_Baseclass::init(known_good);
 	if ((lowbitsL > 5) || (lowbitsL > unitsL+3) || (unitsL > 3) || (unitsL < -2) || (lowbitsL < 0)) {
 		issue_error();
 	}
 }
-void PractRand::Tests::Transforms::lowbits::test_blocks(TestBlock *data, int numblocks) {
+void PractRand::Tests::Transforms::lowbits::test_blocks(TestBlock* data, int numblocks) {
 	constexpr int MAX_BLOCKS_AT_ONCE = 16384;
 	while (numblocks > MAX_BLOCKS_AT_ONCE) {
 		test_blocks(data, MAX_BLOCKS_AT_ONCE);
@@ -4817,7 +4817,7 @@ void PractRand::Tests::Transforms::lowbits::test_blocks(TestBlock *data, int num
 		max = numblocks * TestBlock::SIZE;
 		lowbits = 1 << (lowbitsL - unitsL);
 	}
-	uint32_t *dest_ptr;
+	uint32_t* dest_ptr;
 	if (1) {//allocate space in vector:
 		int spare_words = (TestBlock::SIZE/4 - leftovers) & (TestBlock::SIZE/4-1);
 		int words_to_use = (max * lowbits) / 32;
@@ -4863,7 +4863,7 @@ void PractRand::Tests::Transforms::lowbits::test_blocks(TestBlock *data, int num
 				0,1,2,3,0,1,2,3,0,1,2,3,0,1,2,3,4,5,6,7,4,5,6,7,4,5,6,7,4,5,6,7,8,9,10,11,8,9,10,11,8,9,10,11,8,9,10,11,12,13,14,15,12,13,14,15,12,13,14,15,12,13,14,15,
 				0,1,2,3,0,1,2,3,0,1,2,3,0,1,2,3,4,5,6,7,4,5,6,7,4,5,6,7,4,5,6,7,8,9,10,11,8,9,10,11,8,9,10,11,8,9,10,11,12,13,14,15,12,13,14,15,12,13,14,15,12,13,14,15
 			};
-			const uint8_t *table = lowbitsL ? table1 : table0;
+			const uint8_t* table = lowbitsL ? table1 : table0;
 			long i = 0;
 			while (i < max) {
 				uint32_t word = table[data->as8[i++]];
@@ -4945,11 +4945,11 @@ std::string PractRand::Tests::Transforms::classify128to8::get_name() const {
 	str << "[C8]";
 	return str.str();
 }
-void PractRand::Tests::Transforms::classify128to8::init(RNGs::vRNG *known_good) {
+void PractRand::Tests::Transforms::classify128to8::init(RNGs::vRNG* known_good) {
 	internal_rng.seed(known_good->raw64());
 	Transform_Baseclass::init(known_good);
 }
-void PractRand::Tests::Transforms::classify128to8::test_blocks(TestBlock *data, int numblocks) {
+void PractRand::Tests::Transforms::classify128to8::test_blocks(TestBlock* data, int numblocks) {
 	constexpr int MAX_BLOCKS_AT_ONCE = 16384;
 	while (numblocks > MAX_BLOCKS_AT_ONCE) {
 		test_blocks(data, MAX_BLOCKS_AT_ONCE);
@@ -4963,7 +4963,7 @@ void PractRand::Tests::Transforms::classify128to8::test_blocks(TestBlock *data, 
 	using OUT_TYPE = uint8_t;
 	long total_classifications = numblocks * (TestBlock::SIZE / sizeof(IN_TYPE) / units_in);
 
-	OUT_TYPE *dest_ptr;
+	OUT_TYPE* dest_ptr;
 	if (1) {//allocate space in vector:
 		long spare_words = (TestBlock::SIZE / sizeof(OUT_TYPE) - leftovers) & (TestBlock::SIZE / sizeof(OUT_TYPE) - 1);
 		long words_to_use = total_classifications * units_out;
@@ -4994,7 +4994,7 @@ void PractRand::Tests::Transforms::classify128to8::test_blocks(TestBlock *data, 
 		1,
 		1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
 	};
-	const uint8_t *lookup_indirect[2] = { lookup_even, lookup_odd };
+	const uint8_t* lookup_indirect[2] = { lookup_even, lookup_odd };
 	long max = total_classifications * units_in;
 	long i = 0;
 	while (i < max) {

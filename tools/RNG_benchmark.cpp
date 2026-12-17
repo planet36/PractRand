@@ -44,7 +44,7 @@ template<typename RNG>
 double benchmark_seeding(/*PractRand::RNGs::vRNG *rng*/) {
 	//no real point to benchmarking non-polymorphic RNGs - seeding is sufficiently slow that the overhead will be insignificant
 	RNG _rng(PractRand::SEED_AUTO);
-	PractRand::RNGs::vRNG *rng = &_rng;
+	PractRand::RNGs::vRNG* rng = &_rng;
 	constexpr int NUM_CLOCKS_TO_TEST = 1 + int(CLOCKS_PER_SEC * 0.3 + 0.5);
 	PractRand::RNGs::LightWeight::sfc64 known_fast(13);
 	int clock0 = clock();
@@ -75,7 +75,7 @@ void benchmark_RNG_speeds() {
 #define PERF(RNG) printf(" %6.3f GB/s  :  %5.3f GB/s  :%7.0f KHz  :  %s\n", measure_RNG_performance< PractRand::RNGs::LightWeight:: RNG >(DURATION_IN_CLOCK_TICKS)/1024, measure_RNG_performance<PractRand::RNGs::Polymorphic:: RNG >(DURATION_IN_CLOCK_TICKS)/1024, benchmark_seeding<PractRand::RNGs::Polymorphic:: RNG >()/1000, #RNG );
 //#define PERF_POLYMORPHIC_ONLY(RNG) printf("  ----- GB/s  :  %5.3f GB/s  :  %s\n", measure_RNG_performance<PractRand::RNGs::Polymorphic:: RNG >()/1024, #RNG );
 #define PERF_POLYMORPHIC_ONLY(RNG) printf("  ----- GB/s  :  %5.3f GB/s  :%7.0f KHz  :  %s\n", measure_RNG_performance<PractRand::RNGs::Polymorphic:: RNG >(DURATION_IN_CLOCK_TICKS)/1024, benchmark_seeding<PractRand::RNGs::Polymorphic:: RNG >()/1000, #RNG );
-#define PERF_CANIDATE(rng) { typedef Candidates:: raw_ ## rng RawRNG;typedef Candidates:: polymorphic_ ## rng PolymorphicRNG; const char *name = #rng ; printf("  %5.3f GB/s  :  %5.3f GB/s  :%7.0f KHz  :  %s\n", measure_RNG_performance< PractRand::RNGs::Adaptors::RAW_TO_LIGHT_WEIGHT_RNG< RawRNG > >(DURATION_IN_CLOCK_TICKS)/1024, measure_RNG_performance<PolymorphicRNG>(DURATION_IN_CLOCK_TICKS)/1024, benchmark_seeding<PolymorphicRNG>()/1000, name ); }
+#define PERF_CANIDATE(rng) { typedef Candidates:: raw_ ## rng RawRNG;typedef Candidates:: polymorphic_ ## rng PolymorphicRNG; const char* name = #rng ; printf("  %5.3f GB/s  :  %5.3f GB/s  :%7.0f KHz  :  %s\n", measure_RNG_performance< PractRand::RNGs::Adaptors::RAW_TO_LIGHT_WEIGHT_RNG< RawRNG > >(DURATION_IN_CLOCK_TICKS)/1024, measure_RNG_performance<PolymorphicRNG>(DURATION_IN_CLOCK_TICKS)/1024, benchmark_seeding<PolymorphicRNG>()/1000, name ); }
 #define PERF_CHACHA(RNG,ROUNDS) { PractRand::RNGs::LightWeight::RNG light_rng(PractRand::SEED_AUTO); PractRand::RNGs::Polymorphic::RNG poly_rng(PractRand::SEED_AUTO); light_rng.set_rounds(ROUNDS); poly_rng.set_rounds(ROUNDS); printf("  %5.3f GB/s  :  %5.3f GB/s  :%7.0f KHz  :  %s(%d)\n", _measure_RNG_performance_32(&light_rng,DURATION_IN_CLOCK_TICKS)/1024, _measure_RNG_performance_32(&poly_rng,DURATION_IN_CLOCK_TICKS)/1024, benchmark_seeding<PractRand::RNGs::Polymorphic:: RNG >()/1000, #RNG, ROUNDS );}
 #define PERF_DUMMY() { printf("  ----- GB/s  :  %5.3f GB/s  :%7.0f KHz  :  %s\n", measure_RNG_performance<dummy_rng>(DURATION_IN_CLOCK_TICKS)/1024, benchmark_seeding<dummy_rng >()/1000, "dummy_rng" ); }
 //	printf("  light-weight   polymorphic    name\n");
@@ -155,7 +155,7 @@ union DataBlock {
 	uint32_t as32[SIZE/4];
 	uint64_t as64[SIZE/8];
 };
-#define DECLARE_EP_BENCH_FUNC(bits) double benchmark_entropy_pool_ ## bits (PractRand::RNGs::vRNG &entropy_pool, DataBlock *data) {\
+#define DECLARE_EP_BENCH_FUNC(bits) double benchmark_entropy_pool_ ## bits (PractRand::RNGs::vRNG& entropy_pool, DataBlock* data) {\
 	constexpr int NUM_CLOCKS_TO_TEST = int(CLOCKS_PER_SEC * .15) + 1;\
 	int clock0 = clock();\
 	int clock1, clock2;\
@@ -177,7 +177,7 @@ DECLARE_EP_BENCH_FUNC(8)
 DECLARE_EP_BENCH_FUNC(16)
 DECLARE_EP_BENCH_FUNC(32)
 DECLARE_EP_BENCH_FUNC(64)
-double benchmark_entropy_pool_N (PractRand::RNGs::vRNG &entropy_pool, DataBlock *data) {\
+double benchmark_entropy_pool_N (PractRand::RNGs::vRNG& entropy_pool, DataBlock* data) {\
 	constexpr int NUM_CLOCKS_TO_TEST = int(CLOCKS_PER_SEC * .15) + 1;
 	int clock0 = clock();
 	int clock1, clock2;
@@ -218,18 +218,18 @@ void benchmark_entropy_pool_input() {
 	POLYPERF(sha2_based)
 }
 
-const char *get_exec_name(const char *argv0) {
-	const char *p = std::strpbrk(argv0, "/\\");
+const char* get_exec_name(const char* argv0) {
+	const char* p = std::strpbrk(argv0, "/\\");
 	if (p) return get_exec_name(p + 1);
 	else return argv0;
 }
 
-int main(int argc, char **argv) {
+int main(int argc, char** argv) {
 	PractRand::initialize_PractRand();
 //	PractRand::self_test_PractRand();
 
 	if (argc > 1) {
-		const char *name = get_exec_name(argv[0]);
+		const char* name = get_exec_name(argv[0]);
 		if (!std::strcmp(argv[1], "-version") || !std::strcmp(argv[1], "--version") || !std::strcmp(argv[1], "-v")) {
 			std::printf("%s version %s\n", name, PractRand::version_str);
 			// arbitrarily declaring the version number of RNG_benchmark to match the version number of PractRand

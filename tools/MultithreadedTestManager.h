@@ -2,8 +2,8 @@
 
 class MultithreadedTestManager : public TestManager {
 	class TestThread {
-		PractRand::Tests::TestBlock *base_block;
-		PractRand::Tests::TestBaseclass *test;
+		PractRand::Tests::TestBlock* base_block;
+		PractRand::Tests::TestBaseclass* test;
 		uint64_t numblocks;
 		Threading::Lock lock;
 		bool finished;
@@ -20,7 +20,7 @@ class MultithreadedTestManager : public TestManager {
 			delete this;
 			return true;
 		}
-		TestThread(PractRand::Tests::TestBaseclass *test_, PractRand::Tests::TestBlock * base_block_, uint64_t numblocks_)
+		TestThread(PractRand::Tests::TestBaseclass* test_, PractRand::Tests::TestBlock* base_block_, uint64_t numblocks_)
 		:
 			base_block(base_block_),
 			test(test_),
@@ -30,8 +30,8 @@ class MultithreadedTestManager : public TestManager {
 			//_thread_func(this);
 			Threading::create_thread(_thread_func, this);
 		}
-		static THREADFUNC_RETURN_TYPE THREADFUNC_CALLING_CONVENTION _thread_func(void *param_) {
-			TestThread *param = (TestThread*)param_;
+		static THREADFUNC_RETURN_TYPE THREADFUNC_CALLING_CONVENTION _thread_func(void* param_) {
+			TestThread* param = (TestThread*)param_;
 			param->lock.enter();
 			constexpr int MAX_BLOCKS_PER_CALL = 1ull << 18;
 			while (param->numblocks > MAX_BLOCKS_PER_CALL) {
@@ -45,10 +45,10 @@ class MultithreadedTestManager : public TestManager {
 			return 0;
 		}
 	};
-	std::vector<TestThread *> threads;
+	std::vector<TestThread* > threads;
 	void wait_on_threads() {
 		while(!threads.empty()) {
-			TestThread *last = threads.back();
+			TestThread* last = threads.back();
 			if (last->retire()) threads.pop_back();
 		}
 	}
@@ -81,7 +81,7 @@ public:
 		blocks_so_far += main_blocks;
 	}
 public:
-	MultithreadedTestManager(PractRand::Tests::ListOfTests *tests_, PractRand::RNGs::vRNG *known_good_, int max_buffer_amount_ = 1 << (27-10)) : TestManager(tests_, known_good_, max_buffer_amount_) {
+	MultithreadedTestManager(PractRand::Tests::ListOfTests* tests_, PractRand::RNGs::vRNG* known_good_, int max_buffer_amount_ = 1 << (27-10)) : TestManager(tests_, known_good_, max_buffer_amount_) {
 		//buffer1.resize(max_buffer_amount + Tests::TestBaseclass::REPEATED_BLOCKS);
 	}
 	void test(uint64_t num_blocks) override {
@@ -96,7 +96,7 @@ public:
 		}
 		wait_on_threads();
 	}
-	void reset(PractRand::RNGs::vRNG *rng_ = NULL) override {//resets contents for starting a new test run ; if rng is NULL then it will reuse the current RNG
+	void reset(PractRand::RNGs::vRNG* rng_ = NULL) override {//resets contents for starting a new test run ; if rng is NULL then it will reuse the current RNG
 		if (!freshly_created) for (unsigned int i = 0; i < tests->tests.size(); i++) tests->tests[i]->deinit();
 		freshly_created = false;
 		for (unsigned int i = 0; i < tests->tests.size(); i++) tests->tests[i]->init(known_good);

@@ -11,12 +11,12 @@ namespace PractRand {
 			BRank(
 				uint32_t rate_hl2_ // 2 * log2(time units per KB)
 				);
-			void init(PractRand::RNGs::vRNG *known_good) override;
+			void init(PractRand::RNGs::vRNG* known_good) override;
 			std::string get_name() const override;
-			void get_results(std::vector<TestResult> &results) override;
+			void get_results(std::vector<TestResult>& results) override;
 			void deinit() override;
 
-			void test_blocks(TestBlock *data, int numblocks) override;
+			void test_blocks(TestBlock* data, int numblocks) override;
 		protected:
 			//configuration:
 			uint32_t rate_hl2;
@@ -24,7 +24,7 @@ namespace PractRand {
 
 			//partially complete matrix:
 			void finish_matrix();
-			Internals::XBG_helpers::BitMatrix *in_progress;
+			Internals::XBG_helpers::BitMatrix* in_progress;
 			uint64_t blocks_in_progress;
 			uint64_t blocks_needed;
 
@@ -52,12 +52,12 @@ namespace PractRand {
 			BRank_old(
 				uint32_t rate_hl2_ // 2 * log2(time units per KB)
 			);
-			void init( PractRand::RNGs::vRNG *known_good ) override;
+			void init( PractRand::RNGs::vRNG* known_good ) override;
 			std::string get_name() const override;
-			void get_results ( std::vector<TestResult> &results ) override;
+			void get_results ( std::vector<TestResult>& results ) override;
 			void deinit() override;
 
-			void test_blocks(TestBlock *data, int numblocks) override;
+			void test_blocks(TestBlock* data, int numblocks) override;
 		protected:
 			uint32_t rate_hl2;
 			uint64_t rate;
@@ -68,7 +68,7 @@ namespace PractRand {
 			uint64_t saved_time;
 
 			//partially complete matrix:
-			Internals::XBG_helpers::BitMatrix *in_progress;
+			Internals::XBG_helpers::BitMatrix* in_progress;
 			uint32_t blocks_in_progress;
 			int size_index;//which PerSize is active atm?
 

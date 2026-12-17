@@ -22,7 +22,7 @@ namespace PractRand {
 					return old;
 				}
 				std::string mmr16::get_name() const { return "mmr16"; }
-				void mmr16::walk_state(StateWalkingObject *walker) {
+				void mmr16::walk_state(StateWalkingObject* walker) {
 					walker->handle(a);
 					walker->handle(b);
 					walker->handle(c);
@@ -35,7 +35,7 @@ namespace PractRand {
 					return old;
 				}
 				std::string mmr32::get_name() const { return "mmr32"; }
-				void mmr32::walk_state(StateWalkingObject *walker) {
+				void mmr32::walk_state(StateWalkingObject* walker) {
 					walker->handle(a);
 					walker->handle(b);
 					walker->handle(c);
@@ -49,7 +49,7 @@ namespace PractRand {
 					return value;
 				}
 				std::string garthy16::get_name() const { return "garthy16"; }
-				void garthy16::walk_state(StateWalkingObject *walker) {
+				void garthy16::walk_state(StateWalkingObject* walker) {
 					walker->handle(value); walker->handle(counter); walker->handle(scale);
 					scale |= 1;
 				}
@@ -61,7 +61,7 @@ namespace PractRand {
 					return value;
 				}
 				std::string garthy32::get_name() const { return "garthy32"; }
-				void garthy32::walk_state(StateWalkingObject *walker) {
+				void garthy32::walk_state(StateWalkingObject* walker) {
 					walker->handle(value); walker->handle(counter); walker->handle(scale);
 					scale |= 1;
 				}
@@ -75,7 +75,7 @@ namespace PractRand {
 					return a;
 				}
 				std::string binarymult16::get_name() const { return "binarymult16"; }
-				void binarymult16::walk_state(StateWalkingObject *walker) {
+				void binarymult16::walk_state(StateWalkingObject* walker) {
 					walker->handle(a); walker->handle(b); walker->handle(c); walker->handle(d);
 				}
 				uint32_t binarymult32::raw32() {
@@ -86,7 +86,7 @@ namespace PractRand {
 					return a;
 				}
 				std::string binarymult32::get_name() const { return "binarymult32"; }
-				void binarymult32::walk_state(StateWalkingObject *walker) {
+				void binarymult32::walk_state(StateWalkingObject* walker) {
 					walker->handle(a); walker->handle(b); walker->handle(c); walker->handle(d);
 				}
 
@@ -99,7 +99,7 @@ namespace PractRand {
 					return tmp + a;
 				}
 				std::string rxmult16::get_name() const { return "rxmult16"; }
-				void rxmult16::walk_state(StateWalkingObject *walker) {
+				void rxmult16::walk_state(StateWalkingObject* walker) {
 					walker->handle(a); walker->handle(b); walker->handle(c); walker->handle(d);
 					d |= 1;
 				}
@@ -111,7 +111,7 @@ namespace PractRand {
 					return old;
 				}
 				std::string multish2x64::get_name() const { return "multish2x64"; }
-				void multish2x64::walk_state(StateWalkingObject *walker) {
+				void multish2x64::walk_state(StateWalkingObject* walker) {
 					walker->handle(a); walker->handle(b);
 				}
 				uint32_t multish3x32::raw32() {
@@ -121,7 +121,7 @@ namespace PractRand {
 					return old;
 				}
 				std::string multish3x32::get_name() const { return "multish3x32"; }
-				void multish3x32::walk_state(StateWalkingObject *walker) {
+				void multish3x32::walk_state(StateWalkingObject* walker) {
 					walker->handle(a); walker->handle(b); walker->handle(c);
 				}
 				uint16_t multish4x16::raw16() {
@@ -132,7 +132,7 @@ namespace PractRand {
 					return old;
 				}
 				std::string multish4x16::get_name() const { return "multish4x16"; }
-				void multish4x16::walk_state(StateWalkingObject *walker) {
+				void multish4x16::walk_state(StateWalkingObject* walker) {
 					walker->handle(a); walker->handle(b); walker->handle(c); walker->handle(d);
 				}
 
@@ -143,7 +143,7 @@ namespace PractRand {
 					return a + b;
 				}
 				std::string mwrca16::get_name() const { return "mwrca16"; }
-				void mwrca16::walk_state(StateWalkingObject *walker) {
+				void mwrca16::walk_state(StateWalkingObject* walker) {
 					walker->handle(a);
 					walker->handle(b);
 				}
@@ -154,7 +154,7 @@ namespace PractRand {
 					return a + b;
 				}
 				std::string mwrca32::get_name() const { return "mwrca32"; }
-				void mwrca32::walk_state(StateWalkingObject *walker) {
+				void mwrca32::walk_state(StateWalkingObject* walker) {
 					walker->handle(a);
 					walker->handle(b);
 				}
@@ -165,7 +165,7 @@ namespace PractRand {
 					return a + b;
 				}
 				std::string mwrca64::get_name() const { return "mwrca64"; }
-				void mwrca64::walk_state(StateWalkingObject *walker) {
+				void mwrca64::walk_state(StateWalkingObject* walker) {
 					walker->handle(a);
 					walker->handle(b);
 				}
@@ -178,7 +178,7 @@ namespace PractRand {
 					return a;
 				}
 				std::string mwrcc16::get_name() const { return "mwrcc16"; }
-				void mwrcc16::walk_state(StateWalkingObject *walker) {
+				void mwrcc16::walk_state(StateWalkingObject* walker) {
 					walker->handle(a);
 					walker->handle(b);
 					walker->handle(counter);
@@ -191,7 +191,7 @@ namespace PractRand {
 					return a;
 				}
 				std::string mwrcc32::get_name() const { return "mwrcc32"; }
-				void mwrcc32::walk_state(StateWalkingObject *walker) {
+				void mwrcc32::walk_state(StateWalkingObject* walker) {
 					walker->handle(a);
 					walker->handle(b);
 					walker->handle(counter);
@@ -205,7 +205,7 @@ namespace PractRand {
 					return a + b;
 				}
 				std::string mwrcca16::get_name() const { return "mwrcca16"; }
-				void mwrcca16::walk_state(StateWalkingObject *walker) {
+				void mwrcca16::walk_state(StateWalkingObject* walker) {
 					walker->handle(a);
 					walker->handle(b);
 					walker->handle(counter);
@@ -218,7 +218,7 @@ namespace PractRand {
 					return a + b;
 				}
 				std::string mwrcca32::get_name() const { return "mwrcca32"; }
-				void mwrcca32::walk_state(StateWalkingObject *walker) {
+				void mwrcca32::walk_state(StateWalkingObject* walker) {
 					walker->handle(a);
 					walker->handle(b);
 					walker->handle(counter);
@@ -231,7 +231,7 @@ namespace PractRand {
 					return a + b;
 				}
 				std::string mwrcca64::get_name() const { return "mwrcca64"; }
-				void mwrcca64::walk_state(StateWalkingObject *walker) {
+				void mwrcca64::walk_state(StateWalkingObject* walker) {
 					walker->handle(a);
 					walker->handle(b);
 					walker->handle(counter);
@@ -247,7 +247,7 @@ namespace PractRand {
 					return c;
 				}
 				std::string old_mwlac16::get_name() const { return "old_mwlac16"; }
-				void old_mwlac16::walk_state(StateWalkingObject *walker) {
+				void old_mwlac16::walk_state(StateWalkingObject* walker) {
 					walker->handle(a); walker->handle(b); walker->handle(c); walker->handle(d);
 				}
 				uint16_t mwlac_varA::raw16() {
@@ -259,7 +259,7 @@ namespace PractRand {
 					return c;
 				}
 				std::string mwlac_varA::get_name() const { return "mwlac_varA"; }
-				void mwlac_varA::walk_state(StateWalkingObject *walker) {
+				void mwlac_varA::walk_state(StateWalkingObject* walker) {
 					walker->handle(a); walker->handle(b); walker->handle(c);
 				}
 				uint16_t mwlac_varB::raw16() {
@@ -272,7 +272,7 @@ namespace PractRand {
 					return c;
 				}
 				std::string mwlac_varB::get_name() const { return "mwlac_varB"; }
-				void mwlac_varB::walk_state(StateWalkingObject *walker) {
+				void mwlac_varB::walk_state(StateWalkingObject* walker) {
 					walker->handle(a); walker->handle(b); walker->handle(c);
 				}
 				uint16_t mwlac_varC::raw16() {
@@ -285,7 +285,7 @@ namespace PractRand {
 					return b;
 				}
 				std::string mwlac_varC::get_name() const { return "mwlac_varC"; }
-				void mwlac_varC::walk_state(StateWalkingObject *walker) {
+				void mwlac_varC::walk_state(StateWalkingObject* walker) {
 					walker->handle(a); walker->handle(b); walker->handle(c);
 				}
 				uint16_t mwlac_varD::raw16() {
@@ -298,7 +298,7 @@ namespace PractRand {
 					return a;
 				}
 				std::string mwlac_varD::get_name() const { return "mwlac_varD"; }
-				void mwlac_varD::walk_state(StateWalkingObject *walker) {
+				void mwlac_varD::walk_state(StateWalkingObject* walker) {
 					walker->handle(a); walker->handle(b); walker->handle(c);
 				}
 				uint16_t mwlac_varE::raw16() {
@@ -313,7 +313,7 @@ namespace PractRand {
 					return a;
 				}
 				std::string mwlac_varE::get_name() const { return "mwlac_varE"; }
-				void mwlac_varE::walk_state(StateWalkingObject *walker) {
+				void mwlac_varE::walk_state(StateWalkingObject* walker) {
 					walker->handle(a); walker->handle(b); walker->handle(c);
 				}
 				uint16_t mwlac_varF::raw16() {
@@ -328,7 +328,7 @@ namespace PractRand {
 					return a;
 				}
 				std::string mwlac_varF::get_name() const { return "mwlac_varF"; }
-				void mwlac_varF::walk_state(StateWalkingObject *walker) {
+				void mwlac_varF::walk_state(StateWalkingObject* walker) {
 					walker->handle(a); walker->handle(b); walker->handle(c);
 				}
 
@@ -339,7 +339,7 @@ namespace PractRand {
 					return x ^ c;
 				}
 				std::string mwc64x::get_name() const { return "mwc64x"; }
-				void mwc64x::walk_state(StateWalkingObject *walker) {
+				void mwc64x::walk_state(StateWalkingObject* walker) {
 					walker->handle(state);
 				}
 				uint64_t cxm64_varqual::raw64() {
@@ -360,7 +360,7 @@ namespace PractRand {
 					str << "cxm" << num_mult << "n64";
 					return str.str();
 				}
-				void cxm64_varqual::walk_state(StateWalkingObject *walker) {
+				void cxm64_varqual::walk_state(StateWalkingObject* walker) {
 					walker->handle(low);
 					walker->handle(high);
 					//walker->handle(num_mult);
@@ -372,7 +372,7 @@ namespace PractRand {
 					return state;
 				}
 				std::string mo_Cmfr32::get_name() const { return "mo_Cmfr32"; }
-				void mo_Cmfr32::walk_state(StateWalkingObject *walker) {
+				void mo_Cmfr32::walk_state(StateWalkingObject* walker) {
 					walker->handle(state);
 				}
 				uint32_t mo_Cmr32::raw32() {
@@ -380,7 +380,7 @@ namespace PractRand {
 					return state;
 				}
 				std::string mo_Cmr32::get_name() const { return "mo_Cmr32"; }
-				void mo_Cmr32::walk_state(StateWalkingObject *walker) {
+				void mo_Cmr32::walk_state(StateWalkingObject* walker) {
 					walker->handle(state);
 				}
 				uint32_t mo_Cmr32of64::raw32() {
@@ -388,7 +388,7 @@ namespace PractRand {
 					return uint32_t(state);
 				}
 				std::string mo_Cmr32of64::get_name() const { return "mo_Cmr32of64"; }
-				void mo_Cmr32of64::walk_state(StateWalkingObject *walker) {
+				void mo_Cmr32of64::walk_state(StateWalkingObject* walker) {
 					walker->handle(state);
 				}
 
@@ -407,7 +407,7 @@ namespace PractRand {
 					str << "murmlac32(" << rounds << ")";
 					return str.str();
 				}
-				void murmlac32::walk_state(StateWalkingObject *walker) {
+				void murmlac32::walk_state(StateWalkingObject* walker) {
 					walker->handle(state1); walker->handle(state2);
 				}
 
@@ -419,7 +419,7 @@ namespace PractRand {
 					return rv;
 				}
 				std::string mulcr64::get_name() const { return "mulcr64"; }
-				void mulcr64::walk_state(StateWalkingObject *walker) {
+				void mulcr64::walk_state(StateWalkingObject* walker) {
 					walker->handle(a);
 					walker->handle(b);
 					walker->handle(count);
@@ -432,7 +432,7 @@ namespace PractRand {
 					return rv;
 				}
 				std::string mulcr32::get_name() const { return "mulcr32"; }
-				void mulcr32::walk_state(StateWalkingObject *walker) {
+				void mulcr32::walk_state(StateWalkingObject* walker) {
 					walker->handle(a);
 					walker->handle(b);
 					walker->handle(count);
@@ -444,7 +444,7 @@ namespace PractRand {
 					return rv;
 				}
 				std::string mulcr16::get_name() const { return "mulcr16"; }
-				void mulcr16::walk_state(StateWalkingObject *walker) {
+				void mulcr16::walk_state(StateWalkingObject* walker) {
 					walker->handle(a);
 					walker->handle(b);
 					walker->handle(count);
@@ -462,7 +462,7 @@ namespace PractRand {
 					return rv;
 				}
 				std::string mulcrax8::get_name() const { return "mulcrax8"; }
-				void mulcrax8::walk_state(StateWalkingObject *walker) {
+				void mulcrax8::walk_state(StateWalkingObject* walker) {
 					walker->handle(a);
 					walker->handle(b);
 					walker->handle(count_low);
@@ -482,7 +482,7 @@ namespace PractRand {
 					return rv;
 				}
 				std::string mulcrax16::get_name() const { return "mulcrax16"; }
-				void mulcrax16::walk_state(StateWalkingObject *walker) {
+				void mulcrax16::walk_state(StateWalkingObject* walker) {
 					walker->handle(a);
 					walker->handle(b);
 					walker->handle(count_low);
@@ -502,7 +502,7 @@ namespace PractRand {
 					return rv;
 				}
 				std::string mulcrax32::get_name() const { return "mulcrax32"; }
-				void mulcrax32::walk_state(StateWalkingObject *walker) {
+				void mulcrax32::walk_state(StateWalkingObject* walker) {
 					walker->handle(a);
 					walker->handle(b);
 					walker->handle(count_low);
@@ -522,7 +522,7 @@ namespace PractRand {
 					return rv ^ a;
 				}
 				std::string mulcrx16::get_name() const { return "mulcrx16"; }
-				void mulcrx16::walk_state(StateWalkingObject *walker) {
+				void mulcrx16::walk_state(StateWalkingObject* walker) {
 					walker->handle(a);
 					walker->handle(count_low);
 					walker->handle(count_high);
@@ -540,7 +540,7 @@ namespace PractRand {
 					return rv ^ a;
 				}
 				std::string mulcrx32::get_name() const { return "mulcrx32"; }
-				void mulcrx32::walk_state(StateWalkingObject *walker) {
+				void mulcrx32::walk_state(StateWalkingObject* walker) {
 					walker->handle(a);
 					walker->handle(count_low);
 					walker->handle(count_high);
@@ -558,7 +558,7 @@ namespace PractRand {
 					return rv ^ a;
 				}
 				std::string mulcrx64::get_name() const { return "mulcrx64"; }
-				void mulcrx64::walk_state(StateWalkingObject *walker) {
+				void mulcrx64::walk_state(StateWalkingObject* walker) {
 					walker->handle(a);
 					walker->handle(count_low);
 					walker->handle(count_high);
@@ -574,7 +574,7 @@ namespace PractRand {
 					return tmp;
 				}
 				std::string varrotA::get_name() const { return "varrotA"; }
-				void varrotA::walk_state(StateWalkingObject *walker) {
+				void varrotA::walk_state(StateWalkingObject* walker) {
 					walker->handle(a);
 					walker->handle(b);
 					walker->handle(c);
@@ -588,7 +588,7 @@ namespace PractRand {
 					return b;
 				}
 				std::string varrotB::get_name() const { return "varrotB"; }
-				void varrotB::walk_state(StateWalkingObject *walker) {
+				void varrotB::walk_state(StateWalkingObject* walker) {
 					walker->handle(a);
 					walker->handle(b);
 					walker->handle(c);
@@ -602,7 +602,7 @@ namespace PractRand {
 					return a;
 				}
 				std::string varrotC::get_name() const { return "varrotC"; }
-				void varrotC::walk_state(StateWalkingObject *walker) {
+				void varrotC::walk_state(StateWalkingObject* walker) {
 					walker->handle(a);
 					walker->handle(b);
 					walker->handle(c);
@@ -616,7 +616,7 @@ namespace PractRand {
 					return a;
 				}
 				std::string varrotD::get_name() const { return "varrotD"; }
-				void varrotD::walk_state(StateWalkingObject *walker) {
+				void varrotD::walk_state(StateWalkingObject* walker) {
 					walker->handle(a);
 					walker->handle(b);
 					walker->handle(c);
@@ -630,7 +630,7 @@ namespace PractRand {
 					return a;
 				}
 				std::string varrotE::get_name() const { return "varrotE"; }
-				void varrotE::walk_state(StateWalkingObject *walker) {
+				void varrotE::walk_state(StateWalkingObject* walker) {
 					walker->handle(a);
 					walker->handle(b);
 					walker->handle(c);
@@ -646,7 +646,7 @@ namespace PractRand {
 					return a;
 				}
 				std::string varrotF::get_name() const { return "varrotF"; }
-				void varrotF::walk_state(StateWalkingObject *walker) {
+				void varrotF::walk_state(StateWalkingObject* walker) {
 					walker->handle(a);
 					walker->handle(b);
 					walker->handle(c);
@@ -661,7 +661,7 @@ namespace PractRand {
 					return b;
 				}
 				std::string lxwm16::get_name() const { return "lxwm16"; }
-				void lxwm16::walk_state(StateWalkingObject *walker) {
+				void lxwm16::walk_state(StateWalkingObject* walker) {
 					walker->handle(a);
 					walker->handle(b);
 					walker->handle(c);
@@ -674,7 +674,7 @@ namespace PractRand {
 					return a;
 				}
 				std::string lxwm32::get_name() const { return "lxwm32"; }
-				void lxwm32::walk_state(StateWalkingObject *walker) {
+				void lxwm32::walk_state(StateWalkingObject* walker) {
 					walker->handle(a);
 					walker->handle(b);
 				}
@@ -685,7 +685,7 @@ namespace PractRand {
 					return old+a;//*/
 				}
 				std::string mrsf16::get_name() const { return "mrsf16"; }
-				void mrsf16::walk_state(StateWalkingObject *walker) {
+				void mrsf16::walk_state(StateWalkingObject* walker) {
 					walker->handle(a);
 					walker->handle(b);
 				}
@@ -728,7 +728,7 @@ namespace PractRand {
 					c = Internals::fast_forward_lcg32(uint32_t(int32_t(-253)), 0, b, 137);
 				}
 				std::string hierarchyA::get_name() const { return "hierarchyA"; }
-				void hierarchyA::walk_state(StateWalkingObject *walker) {
+				void hierarchyA::walk_state(StateWalkingObject* walker) {
 					walker->handle(top_a); walker->handle(top_b); walker->handle(top_c);
 					if (walker->get_properties() & walker->FLAG_SEEDER) {
 						set_frame();

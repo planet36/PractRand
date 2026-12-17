@@ -4,13 +4,13 @@ namespace PractRand {
 	namespace Tests {
 		class Gap16 : public TestBaseclass {
 		public:
-			void init( PractRand::RNGs::vRNG *known_good ) override;
+			void init( PractRand::RNGs::vRNG* known_good ) override;
 			std::string get_name() const override;// {return std::string("Gap16");}
 			//virtual double get_result();
 			//virtual double result_to_pvalue ( uint64_t blocks, double r );
-			void get_results ( std::vector<TestResult> &results ) override;
+			void get_results ( std::vector<TestResult>& results ) override;
 
-			void test_blocks(TestBlock *data, int numblocks) override;
+			void test_blocks(TestBlock* data, int numblocks) override;
 		protected:
 			static constexpr int SIZE1 = 1<<9; //handles very short lags, tracks sets of (1 << SET1_SHIFT) gaps
 			static constexpr int SIZE2 = 1<<14; //handles medium lags, tracks each set of (1 << SET2_SHIFT) gaps
@@ -39,12 +39,12 @@ namespace PractRand {
 		class LimitedBigGapPrototype : public TestBaseclass {
 		public:
 			LimitedBigGapPrototype() { last = NULL; }
-			void init(PractRand::RNGs::vRNG *known_good) override;
+			void init(PractRand::RNGs::vRNG* known_good) override;
 			void deinit() override;
 			std::string get_name() const override;// {return std::string("LG64");}
-			void get_results(std::vector<TestResult> &results) override;
+			void get_results(std::vector<TestResult>& results) override;
 
-			void test_blocks(TestBlock *data, int numblocks) override;
+			void test_blocks(TestBlock* data, int numblocks) override;
 		protected:
 			static constexpr int TOTAL_BITS = 64;//don't change
 			static constexpr int TOTAL_BITS_L2 = 6;//log2 of the above
@@ -61,12 +61,12 @@ namespace PractRand {
 				uint64_t value;
 				uint64_t position;
 			};
-			Entry *last;
-			Entry *first;
+			Entry* last;
+			Entry* first;
 			uint64_t counts[NUM_DISTANCE_BUCKETS * MATCH_LEVELS];
 			long warmup1, warmup2;
 			long distance_to_bucket(uint64_t gap_value);
-			void bucket_to_distance_range(long distance_bucket, uint64_t &min_distance, uint64_t &max_distance);//inclusive on both sides
+			void bucket_to_distance_range(long distance_bucket, uint64_t& min_distance, uint64_t& max_distance);//inclusive on both sides
 			//void handle_gap(uint64_t gap_value);
 		};
 		/*
@@ -103,12 +103,12 @@ namespace PractRand {
 		class LimitedBigGapPrototype2 : public TestBaseclass {
 		public:
 			LimitedBigGapPrototype2() {}
-			void init(PractRand::RNGs::vRNG *known_good) override;
+			void init(PractRand::RNGs::vRNG* known_good) override;
 			void deinit() override;
 			std::string get_name() const override;
-			void get_results(std::vector<TestResult> &results) override;
+			void get_results(std::vector<TestResult>& results) override;
 
-			void test_blocks(TestBlock *data, int numblocks) override;
+			void test_blocks(TestBlock* data, int numblocks) override;
 		protected:
 			static constexpr int MINIMUM_ZEROES = 4;
 			static constexpr int MAX_EXP = 16;
@@ -120,13 +120,13 @@ namespace PractRand {
 				uint64_t position;
 			};
 			struct Platter {
-				Entry *last;
-				Entry *first;
+				Entry* last;
+				Entry* first;
 				uint64_t counts[NUM_DISTANCE_BUCKETS * MATCH_LEVELS];
 			};
 			long warmup1, warmup2;
 			long distance_to_bucket(uint64_t gap_value);
-			void bucket_to_distance_range(long distance_bucket, uint64_t &min_distance, uint64_t &max_distance);//inclusive on both sides
+			void bucket_to_distance_range(long distance_bucket, uint64_t& min_distance, uint64_t& max_distance);//inclusive on both sides
 			//void handle_gap(uint64_t gap_value);
 		};
 
@@ -144,11 +144,11 @@ namespace PractRand {
 					but uses far less space for the gap distribution, making possible innovations that would otherwise have been infeasible.
 			*/
 		public:
-			void init(PractRand::RNGs::vRNG *known_good) override;
+			void init(PractRand::RNGs::vRNG* known_good) override;
 			std::string get_name() const override;
-			void get_results(std::vector<TestResult> &results) override;
+			void get_results(std::vector<TestResult>& results) override;
 
-			void test_blocks(TestBlock *data, int numblocks) override;
+			void test_blocks(TestBlock* data, int numblocks) override;
 		protected:
 			static const double expected_log_gap;
 			static const double gap_log2_variance;
@@ -211,11 +211,11 @@ namespace PractRand {
 				If integrating in to FPG/FPM, #2 would work well, but the bitfields for #3 would be utterly impossible.
 		*/
 		public:
-			void init(PractRand::RNGs::vRNG *known_good) override;
+			void init(PractRand::RNGs::vRNG* known_good) override;
 			std::string get_name() const override;// {return std::string("Gap16");}
-			void get_results(std::vector<TestResult> &results) override;
+			void get_results(std::vector<TestResult>& results) override;
 
-			void test_blocks(TestBlock *data, int numblocks) override;
+			void test_blocks(TestBlock* data, int numblocks) override;
 		protected:
 			static constexpr uint32_t DUMMY_VALUE32 = 0xFFffFFfful;
 			static const double expected_inverse;
@@ -237,11 +237,11 @@ namespace PractRand {
 				Like the above GapUniversal2, but with variation #2 from its comments applied.
 			*/
 		public:
-			void init(PractRand::RNGs::vRNG *known_good) override;
+			void init(PractRand::RNGs::vRNG* known_good) override;
 			std::string get_name() const override;// {return std::string("Gap16");}
-			void get_results(std::vector<TestResult> &results) override;
+			void get_results(std::vector<TestResult>& results) override;
 
-			void test_blocks(TestBlock *data, int numblocks) override;
+			void test_blocks(TestBlock* data, int numblocks) override;
 		protected:
 			static constexpr uint32_t DUMMY_VALUE32 = 0xFFffFFfful;
 			static constexpr int LOW_BITS = 8;
@@ -258,7 +258,7 @@ namespace PractRand {
 			double variances[1 << LOW_BITS];
 			double overall_mean;
 			double overall_variance;
-			void normalize(LBI &lbi);
+			void normalize(LBI& lbi);
 			void handle_gap(long gap_value);
 			int warmup;
 			bool autofail;

@@ -83,7 +83,7 @@ void PractRand::RNGs::Raw::mrc64::seed(uint64_t seed_low, uint64_t seed_high) {
 	counter = 1;
 	for (int i = 0; i < 6; i++) raw64();
 }
-void PractRand::RNGs::Raw::mrc64::walk_state(StateWalkingObject *walker) {
+void PractRand::RNGs::Raw::mrc64::walk_state(StateWalkingObject* walker) {
 	walker->handle(a);
 	walker->handle(b);
 	walker->handle(counter);
@@ -137,7 +137,7 @@ void PractRand::RNGs::Raw::mrc32::seed(uint64_t seed_low, uint64_t seed_high) {
 	counter = 1;
 	for (int i = 0; i < 7; i++) raw32();
 }
-void PractRand::RNGs::Raw::mrc32::walk_state(StateWalkingObject *walker) {
+void PractRand::RNGs::Raw::mrc32::walk_state(StateWalkingObject* walker) {
 	walker->handle(a);
 	walker->handle(b);
 	walker->handle(counter);
@@ -178,7 +178,7 @@ void PractRand::RNGs::Raw::mrc16::seed(uint64_t seed_low, uint64_t seed_high) {
 	counter = seed_low >> 32;
 	for (int i = 0; i < 9; i++) raw16();//12 - I'd say 14, but it already performs better on seeding testing than it does on output testing, so further increases are likely wasted
 }
-void PractRand::RNGs::Raw::mrc16::walk_state(StateWalkingObject *walker) {
+void PractRand::RNGs::Raw::mrc16::walk_state(StateWalkingObject* walker) {
 	walker->handle(a);
 	walker->handle(b);
 	walker->handle(counter);

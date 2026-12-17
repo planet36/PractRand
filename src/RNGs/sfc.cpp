@@ -66,7 +66,7 @@ void PractRand::RNGs::Raw::sfc16::seed_fast(uint64_t s) {
 	counter = 1;
 	for (int i = 0; i < 8; i++) raw16();
 }
-void PractRand::RNGs::Raw::sfc16::walk_state(StateWalkingObject *walker) {
+void PractRand::RNGs::Raw::sfc16::walk_state(StateWalkingObject* walker) {
 	walker->handle(a);
 	walker->handle(b);
 	walker->handle(c);
@@ -98,7 +98,7 @@ void PractRand::RNGs::Raw::sfc32::seed_fast(uint64_t s) {
 	counter = 1;
 	for (int i = 0; i < 8; i++) raw32();//8
 }
-void PractRand::RNGs::Raw::sfc32::walk_state(StateWalkingObject *walker) {
+void PractRand::RNGs::Raw::sfc32::walk_state(StateWalkingObject* walker) {
 	walker->handle(a);
 	walker->handle(b);
 	walker->handle(c);
@@ -149,7 +149,7 @@ void PractRand::RNGs::Raw::sfc64::seed_fast(uint64_t s) {
 	counter = 1;
 	for (int i = 0; i < 8; i++) raw64();
 }
-void PractRand::RNGs::Raw::sfc64::walk_state(StateWalkingObject *walker) {
+void PractRand::RNGs::Raw::sfc64::walk_state(StateWalkingObject* walker) {
 	walker->handle(a);
 	walker->handle(b);
 	walker->handle(c);

@@ -28,8 +28,8 @@ namespace PractRand {
 				}
 				void seed(uint64_t seed_low, uint64_t seed_high = 0);
 				void seed(uint64_t s[256]);
-				void seed(vRNG *seeder_rng);
-				void walk_state(StateWalkingObject *walker);
+				void seed(vRNG* seeder_rng);
+				void walk_state(StateWalkingObject* walker);
 				//static void self_test();
 			};
 		}
@@ -38,7 +38,7 @@ namespace PractRand {
 			class isaac64x256 : public vRNG64 {
 				PRACTRAND__POLYMORPHIC_RNG_BASICS_H(isaac64x256)
 				void seed(uint64_t seed_low, uint64_t seed_high = 0) override;
-				void seed(vRNG *seeder_rng) override;
+				void seed(vRNG* seeder_rng) override;
 				void flush_buffers() override;
 			};
 		}

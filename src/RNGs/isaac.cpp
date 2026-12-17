@@ -13,13 +13,13 @@ using namespace PractRand;
 //polymorphic:
 PRACTRAND__POLYMORPHIC_RNG_BASICS_C32(isaac32x256)
 void PractRand::RNGs::Polymorphic::isaac32x256::seed(uint64_t seed_low, uint64_t seed_high) { implementation.seed(seed_low, seed_high); }
-void PractRand::RNGs::Polymorphic::isaac32x256::seed(vRNG *seeder_rng) { implementation.seed(seeder_rng); }
+void PractRand::RNGs::Polymorphic::isaac32x256::seed(vRNG* seeder_rng) { implementation.seed(seeder_rng); }
 void PractRand::RNGs::Polymorphic::isaac32x256::flush_buffers() { implementation.flush_buffers(); }
 std::string PractRand::RNGs::Polymorphic::isaac32x256::get_name() const {return "isaac32x256";}
 
 PRACTRAND__POLYMORPHIC_RNG_BASICS_C64(isaac64x256)
 void PractRand::RNGs::Polymorphic::isaac64x256::seed(uint64_t seed_low, uint64_t seed_high) {implementation.seed(seed_low, seed_high);}
-void PractRand::RNGs::Polymorphic::isaac64x256::seed(vRNG *seeder_rng) { implementation.seed(seeder_rng); }
+void PractRand::RNGs::Polymorphic::isaac64x256::seed(vRNG* seeder_rng) { implementation.seed(seeder_rng); }
 void PractRand::RNGs::Polymorphic::isaac64x256::flush_buffers() { implementation.flush_buffers(); }
 std::string PractRand::RNGs::Polymorphic::isaac64x256::get_name() const {return "isaac64x256";}
 
@@ -27,7 +27,7 @@ std::string PractRand::RNGs::Polymorphic::isaac64x256::get_name() const {return 
 PractRand::RNGs::Raw::isaac32x256::~isaac32x256() {std::memset(this, 0, sizeof(*this));}
 PractRand::RNGs::Raw::isaac64x256::~isaac64x256() {std::memset(this, 0, sizeof(*this));}
 
-#define ind32(mm,x)  (*(uint32_t *)((uint8_t *)(mm) + ((x) & ((SIZE-1)<<2))))
+#define ind32(mm,x)  (*(uint32_t* )((uint8_t* )(mm) + ((x) & ((SIZE-1)<<2))))
 #define rngstep32(mix,a,b,mm,m,m2,r,x) \
 { \
   x = *m;  \
@@ -124,14 +124,14 @@ void PractRand::RNGs::Raw::isaac32x256::seed(uint64_t seed_low, uint64_t seed_hi
 	for (int i = 4; i < SIZE; i++) state[i] = 0;
 	_seed(true);
 }
-void PractRand::RNGs::Raw::isaac32x256::seed(vRNG *seeder_rng) {//LOCKED, do not change
+void PractRand::RNGs::Raw::isaac32x256::seed(vRNG* seeder_rng) {//LOCKED, do not change
 	for (int i = 0; i < SIZE; i += 2) {
 		state[i] = seeder_rng->raw32();
 		state[i + 1] = 0;
 	}
 	_seed(true);
 }
-void PractRand::RNGs::Raw::isaac32x256::walk_state(StateWalkingObject *walker) {
+void PractRand::RNGs::Raw::isaac32x256::walk_state(StateWalkingObject* walker) {
 	//LOCKED, do not change
 	//exception - changed in 0.85 to fix broken seeding
 	for (unsigned int i = 0; i < SIZE; i++) walker->handle(state[i]);
@@ -159,7 +159,7 @@ void PractRand::RNGs::Raw::isaac32x256::self_test() {
 
 
 
-#define ind64(mm,x)  (*(uint64_t *)((uint8_t *)(mm) + ((x) & ((SIZE-1)<<3))))
+#define ind64(mm,x)  (*(uint64_t* )((uint8_t* )(mm) + ((x) & ((SIZE-1)<<3))))
 #define rngstep64(mix,a,b,mm,m,m2,r,x) \
 { \
   x = *m;  \
@@ -255,14 +255,14 @@ void PractRand::RNGs::Raw::isaac64x256::seed(uint64_t seed_low, uint64_t seed_hi
 	for (int i = 2; i < SIZE; i++) state[i] = 0;
 	_seed(true);
 }
-void PractRand::RNGs::Raw::isaac64x256::seed(vRNG *seeder_rng) {//LOCKED, do not change
+void PractRand::RNGs::Raw::isaac64x256::seed(vRNG* seeder_rng) {//LOCKED, do not change
 	for (int i = 0; i < SIZE; i += 2) {
 		state[i] = seeder_rng->raw64();
 		state[i + 1] = 0;
 	}
 	_seed(true);
 }
-void PractRand::RNGs::Raw::isaac64x256::walk_state(StateWalkingObject *walker) {
+void PractRand::RNGs::Raw::isaac64x256::walk_state(StateWalkingObject* walker) {
 	//LOCKED, do not change
 	//exception - changed in 0.85 to fix broken seeding
 	for (unsigned int i = 0; i < SIZE; i++) walker->handle(state[i]);

@@ -70,17 +70,17 @@ void PractRand::RNGs::Raw::arbee::seed(uint64_t seed1, uint64_t seed2) {
 			outdated, redo
 	*/
 }
-void PractRand::RNGs::Raw::arbee::seed(vRNG *rng) {
+void PractRand::RNGs::Raw::arbee::seed(vRNG* rng) {
 	uint64_t seed1 = rng->raw64();
 	uint64_t seed2 = rng->raw64();
 	seed(seed1, seed2);
 }
 void PractRand::RNGs::Raw::arbee::autoseed() {
-	StateWalkingObject *walker = Internals::get_autoseeder(this);
+	StateWalkingObject* walker = Internals::get_autoseeder(this);
 	this->walk_state(walker);
 	delete walker;
 }
-void PractRand::RNGs::Raw::arbee::walk_state(StateWalkingObject *walker) {
+void PractRand::RNGs::Raw::arbee::walk_state(StateWalkingObject* walker) {
 	walker->handle(a);
 	walker->handle(b);
 	walker->handle(c);
@@ -88,8 +88,8 @@ void PractRand::RNGs::Raw::arbee::walk_state(StateWalkingObject *walker) {
 	walker->handle(i);
 	if (walker->is_seeder()) i = 0;
 }
-void PractRand::RNGs::Raw::arbee::add_entropy_N(const void *_data, size_t length) {
-	const uint8_t *data = (const uint8_t*) _data;
+void PractRand::RNGs::Raw::arbee::add_entropy_N(const void* _data, size_t length) {
+	const uint8_t* data = (const uint8_t*) _data;
 	while (length >= 8) {
 		uint64_t in = uint64_t(*(data++));
 		in |= uint64_t(*(data++)) << 8;
@@ -160,7 +160,7 @@ uint32_t PractRand::RNGs::Polymorphic::arbee::raw32() {
 uint64_t PractRand::RNGs::Polymorphic::arbee::raw64() {
 	return uint64_t(implementation.raw64());
 }
-void PractRand::RNGs::Polymorphic::arbee::add_entropy_N(const void *data, size_t length) {
+void PractRand::RNGs::Polymorphic::arbee::add_entropy_N(const void* data, size_t length) {
 	implementation.add_entropy_N(data, length);
 }
 void PractRand::RNGs::Polymorphic::arbee::add_entropy8 (uint8_t  value) {
@@ -178,13 +178,13 @@ void PractRand::RNGs::Polymorphic::arbee::add_entropy64(uint64_t value) {
 void PractRand::RNGs::Polymorphic::arbee::seed(uint64_t seed_low, uint64_t seed_high) {
 	implementation.seed(seed_low, seed_high);
 }
-void PractRand::RNGs::Polymorphic::arbee::seed(vRNG *rng) {
+void PractRand::RNGs::Polymorphic::arbee::seed(vRNG* rng) {
 	implementation.seed(rng);
 }
 void PractRand::RNGs::Polymorphic::arbee::reset_entropy() {
 	implementation.reset_entropy();
 }
-void PractRand::RNGs::Polymorphic::arbee::walk_state(StateWalkingObject *walker) {
+void PractRand::RNGs::Polymorphic::arbee::walk_state(StateWalkingObject* walker) {
 	implementation.walk_state(walker);
 }
 void PractRand::RNGs::Polymorphic::arbee::flush_buffers() {

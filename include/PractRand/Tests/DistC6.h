@@ -8,11 +8,11 @@ namespace PractRand {
 				int bits_clipped_0_ = 1,
 				int bits_clipped_1_ = 0,
 				int bits_clipped_2_ = 0 );
-			void init( PractRand::RNGs::vRNG *known_good ) override;
+			void init( PractRand::RNGs::vRNG* known_good ) override;
 			std::string get_name() const override;
-			void get_results ( std::vector<TestResult> &results ) override;
+			void get_results ( std::vector<TestResult>& results ) override;
 
-			void test_blocks(TestBlock *data, int numblocks) override;
+			void test_blocks(TestBlock* data, int numblocks) override;
 
 		protected:
 			static constexpr int ENABLE_REORDER = 1;
@@ -58,11 +58,11 @@ namespace PractRand {
 				int bits_clipped_1_ = 0,
 				int bits_clipped_2_ = 0
 				);
-			void init(PractRand::RNGs::vRNG *known_good) override;
+			void init(PractRand::RNGs::vRNG* known_good) override;
 			std::string get_name() const override;
-			void get_results(std::vector<TestResult> &results) override;
+			void get_results(std::vector<TestResult>& results) override;
 
-			void test_blocks(TestBlock *data, int numblocks) override;
+			void test_blocks(TestBlock* data, int numblocks) override;
 		protected:
 			//configuration:
 			//precalcs:
@@ -80,11 +80,11 @@ namespace PractRand {
 				currently uncallibrated
 			*/
 			SimpleClassifyWord();
-			void init(PractRand::RNGs::vRNG *known_good) override;
+			void init(PractRand::RNGs::vRNG* known_good) override;
 			std::string get_name() const override;
-			void get_results(std::vector<TestResult> &results) override;
+			void get_results(std::vector<TestResult>& results) override;
 
-			void test_blocks(TestBlock *data, int numblocks) override;
+			void test_blocks(TestBlock* data, int numblocks) override;
 		protected:
 			uint8_t word_to_code(uint16_t word);
 			uint32_t word_to_reordered_code(uint16_t word);

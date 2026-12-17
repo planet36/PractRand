@@ -182,7 +182,7 @@ namespace PractRand {
 				}
 			}
 		}
-		void SHA2_512::handle_input ( const uint8_t *input, unsigned long input_length ) {
+		void SHA2_512::handle_input ( const uint8_t* input, unsigned long input_length ) {
 			using Constants = SHA2_512_constants;
 			unsigned long input_left = input_length;
 			length += input_length;

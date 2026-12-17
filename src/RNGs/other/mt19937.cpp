@@ -16,7 +16,7 @@ void PractRand::RNGs::Polymorphic::NotRecommended::mt19937::seed(uint32_t s[], i
 void PractRand::RNGs::Polymorphic::NotRecommended::mt19937::flush_buffers() { implementation.flush_buffers(); }
 uint64_t PractRand::RNGs::Polymorphic::NotRecommended::mt19937::get_flags() const { return implementation.FLAGS; }
 std::string PractRand::RNGs::Polymorphic::NotRecommended::mt19937::get_name() const { return "mt19937"; }
-void PractRand::RNGs::Polymorphic::NotRecommended::mt19937::walk_state(StateWalkingObject *walker) { implementation.walk_state(walker); }
+void PractRand::RNGs::Polymorphic::NotRecommended::mt19937::walk_state(StateWalkingObject* walker) { implementation.walk_state(walker); }
 uint32_t PractRand::RNGs::Polymorphic::NotRecommended::mt19937::raw32() { return implementation.raw32(); }
 
 //raw:
@@ -25,7 +25,7 @@ static inline unsigned long twist32( unsigned long m, unsigned long s0, unsigned
 	return m ^ gfsr_twist_table[s1&1] ^ (((s0&0x80000000ul)|(s1&0x7ffffffful))>>1);
 }
 void PractRand::RNGs::Raw::NotRecommended::mt19937::_advance_state() {//LOCKED, do not change
-	uint32_t *p = state;
+	uint32_t* p = state;
 	long i;
 	for( i = ARRAY_SIZE - OFFSET; i--; ++p )
 		*p = uint32_t(twist32( p[OFFSET], p[0], p[1] ));
@@ -91,7 +91,7 @@ void PractRand::RNGs::Raw::NotRecommended::mt19937::seed(uint32_t s[], int seed_
 	}
 	state[0] = 0x80000000UL;
 }
-void PractRand::RNGs::Raw::NotRecommended::mt19937::walk_state(StateWalkingObject *walker) {
+void PractRand::RNGs::Raw::NotRecommended::mt19937::walk_state(StateWalkingObject* walker) {
 	//LOCKED, do not change
 	//exception - in version 0.85 added check for invalid state
 	walker->handle(used);

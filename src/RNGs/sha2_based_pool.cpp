@@ -71,7 +71,7 @@ void PractRand::RNGs::Polymorphic::sha2_based_pool::seed(uint64_t seed_low, uint
 void PractRand::RNGs::Polymorphic::sha2_based_pool::reset_state() {
 	seed(uint64_t(0));
 }
-void PractRand::RNGs::Polymorphic::sha2_based_pool::walk_state(StateWalkingObject *walker) {
+void PractRand::RNGs::Polymorphic::sha2_based_pool::walk_state(StateWalkingObject* walker) {
 	for (int i = 0; i < STATE_SIZE; i++) walker->handle(state[i]);
 	for (int i = 0; i < 128; i++) walker->handle(input_buffer[i]);
 	for (int i = 0; i < 64; i++) walker->handle(output_buffer[i]);

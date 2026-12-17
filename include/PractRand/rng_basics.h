@@ -4,7 +4,7 @@
 #include <cstdint>
 
 namespace PractRand {
-	extern const char *version_str;//like "0.91", for PractRand 0.91
+	extern const char* version_str;//like "0.91", for PractRand 0.91
 
 	bool initialize_PractRand(); //returns true normally
 	//will return false if it failed to find a good source of entropy
@@ -13,8 +13,8 @@ namespace PractRand {
 	//NOTE: initialize_PractRand() is NOT threadsafe, it should be called before threads get spun off
 
 	void self_test_PractRand();
-	void issue_error(const char *msg = 0);//PractRand calls this any time there is an internal error
-	void hook_error_handler(void(*callback)(const char *));//this can be used to replace the default behavior of issue_error
+	void issue_error(const char* msg = 0);//PractRand calls this any time there is an internal error
+	void hook_error_handler(void(*callback)(const char* ));//this can be used to replace the default behavior of issue_error
 
 	class StateWalkingObject;
 
@@ -35,14 +35,14 @@ namespace PractRand {
 			virtual void seed(uint64_t seed_low, uint64_t seed_high = 0); // seed from 128 bits is the new standard -
 			// if there are fewer than 2**128 valid seeds, then every 128 bit seed from 0 up to 1 less than the number of valid seeds should act as a distinct valid seed
 			virtual void seed_fast(uint64_t seed_value);//fast but low-quality seeding, if that is supported ; otherwise, just a wrapper for the normal seeding function
-			virtual void seed(vRNG *rng); // by default, this uses the seeder vRNG to generate a 128 bit integer seed, then passes those 128 bits to the seedee's normal seed() method
+			virtual void seed(vRNG* rng); // by default, this uses the seeder vRNG to generate a 128 bit integer seed, then passes those 128 bits to the seedee's normal seed() method
 			// individual PRNGs can also define algorithm-specific seed functions with different parameter lists, but all should support these methods
 			void autoseed();
-			long serialize( char *buffer, long buffer_size );//returns serialized size, or zero on failure
-			char *serialize( size_t *size );//returns malloced block, or NULL on error, sets *size to size of block
-			bool deserialize( const char *buffer, long size );//returns true on success, false on failure
+			long serialize( char* buffer, long buffer_size );//returns serialized size, or zero on failure
+			char* serialize( size_t* size );//returns malloced block, or NULL on error, sets *size to size of block
+			bool deserialize( const char* buffer, long size );//returns true on success, false on failure
 			std::string print_state();//returns RNG state as a comma-delimited sequence of numbers
-			virtual void walk_state(StateWalkingObject *) = 0;
+			virtual void walk_state(StateWalkingObject* ) = 0;
 
 #if defined __SIZEOF_INT128__
 			// if 128 bit integers are supported, then these might be more convenient equivalents to the above
@@ -80,7 +80,7 @@ namespace PractRand {
 			virtual uint64_t get_flags() const;
 			virtual std::string get_name() const = 0;
 			virtual int get_native_output_size() const = 0;//generally 8, 16, 32, 64, or -1 (unknown)
-			virtual void get_maximum_seed(uint64_t &seed_low, uint64_t &seed_high) const;//returns the highest seed to produce a seeded state distinct from that of all lower seed values
+			virtual void get_maximum_seed(uint64_t& seed_low, uint64_t& seed_high) const;//returns the highest seed to produce a seeded state distinct from that of all lower seed values
 			//if seed_low and seed_high are both set to zero, that means that the highest distinct seed is unknown (should only happen for non-recommended PRNGs)
 			//good quality PRNGs should both set both to 0xFFFFFFFFFFFFFFFFull (meaning that all 2**128 possible seeds produce distinct seeded states)
 #if defined __SIZEOF_INT128__
@@ -105,7 +105,7 @@ namespace PractRand {
 			virtual void add_entropy64(uint64_t);
 			//note that "add_entropy_N(&byte_buffer[0], 13)" will typically NOT produce the same state transition
 			//  as "add_entropy_N(&byte_buffer[0], 7);add_entropy_N(&byte_buffer[7], 6);"
-			virtual void add_entropy_N(const void *, size_t length);//beware of endianness issues
+			virtual void add_entropy_N(const void* , size_t length);//beware of endianness issues
 #if defined __SIZEOF_INT128__
 			void add_entropy128(unsigned __int128 data) { uint64_t low = uint64_t(data); uint64_t high = uint64_t(data >> 64); add_entropy64(low); add_entropy64(high); }
 #endif

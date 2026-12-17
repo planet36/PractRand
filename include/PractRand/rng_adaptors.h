@@ -19,17 +19,17 @@ namespace PractRand {
 				public:
 					static constexpr int FLAGS = (base_rng::FLAGS & ~RNGs::FLAG::NEEDS_GENERIC_SEEDING);
 					using base_rng_type = base_rng;
-					void seed(uint64_t seed_low, uint64_t seed_high) {StateWalkingObject *walker = Internals::int_to_rng_seeder(seed_low, seed_high); this->walk_state(walker); delete walker;}
-					void seed(vRNG *seeder){ StateWalkingObject *walker = Internals::vrng_to_rng_seeder(seeder); this->walk_state(walker); delete walker; }
-					void autoseed()        { StateWalkingObject *walker = Internals::get_autoseeder(this); this->walk_state(walker); delete walker; }
+					void seed(uint64_t seed_low, uint64_t seed_high) {StateWalkingObject* walker = Internals::int_to_rng_seeder(seed_low, seed_high); this->walk_state(walker); delete walker;}
+					void seed(vRNG* seeder){ StateWalkingObject* walker = Internals::vrng_to_rng_seeder(seeder); this->walk_state(walker); delete walker; }
+					void autoseed()        { StateWalkingObject* walker = Internals::get_autoseeder(this); this->walk_state(walker); delete walker; }
 				};
 				template<class base_rng> class ADAPT_SEEDING<false, base_rng> : public base_rng {
 				public:
 					static constexpr int FLAGS = (base_rng::FLAGS & ~RNGs::FLAG::NEEDS_GENERIC_SEEDING);
 					using base_rng_type = base_rng;
 					using base_rng_type::seed;
-					void seed(vRNG *seeder){ StateWalkingObject *walker = Internals::vrng_to_rng_seeder(seeder); this->walk_state(walker); delete walker; }
-					void autoseed()        { StateWalkingObject *walker = Internals::get_autoseeder(this); this->walk_state(walker); delete walker; }
+					void seed(vRNG* seeder){ StateWalkingObject* walker = Internals::vrng_to_rng_seeder(seeder); this->walk_state(walker); delete walker; }
+					void autoseed()        { StateWalkingObject* walker = Internals::get_autoseeder(this); this->walk_state(walker); delete walker; }
 				};
 
 				template<class base_rng> class ADAPT_OUTPUT_1_TO_ALL<8, base_rng> : public base_rng {
@@ -136,7 +136,7 @@ namespace PractRand {
 				RAW_TO_LIGHT_WEIGHT_RNG(SEED_AUTO_TYPE) { this->autoseed(); }
 				RAW_TO_LIGHT_WEIGHT_RNG(SEED_NONE_TYPE) {}
 				RAW_TO_LIGHT_WEIGHT_RNG(uint64_t seed_low, uint64_t seed_high=0) {this->seed(seed_low, seed_high);}
-				RAW_TO_LIGHT_WEIGHT_RNG(vRNG *seeder) {this->seed(seeder);}
+				RAW_TO_LIGHT_WEIGHT_RNG(vRNG* seeder) {this->seed(seeder);}
 			};
 			//to do:
 			//template<class base_rng> class RAW_TO_POLYMORPHIC_RNG;

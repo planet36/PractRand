@@ -38,7 +38,7 @@ int64_t PractRand::Internals::high_resolution_time() {
 #endif
 }
 
-bool PractRand::Internals::add_entropy_automatically( PractRand::RNGs::vRNG *rng, int milliseconds ) {
+bool PractRand::Internals::add_entropy_automatically( PractRand::RNGs::vRNG* rng, int milliseconds ) {
 	//the intention is for "millisecond" to be an amount of time that this function is permitted to spend on obtaining entropy
 	//but currently nothing that spends time in a controlled fashion is implemented, so it's meaningless
 
@@ -49,7 +49,7 @@ bool PractRand::Internals::add_entropy_automatically( PractRand::RNGs::vRNG *rng
 #if 1
 	{//unix (linux/bsd/osx/etc, all flavors supposedly)
 		//mostly safe to use even on platforms where it won't work
-		std::FILE *f;
+		std::FILE* f;
 		uint64_t buf[N64];
 		if ((f = std::fopen("/dev/urandom", "rb"))) {
 			if (std::fread(buf,N64*sizeof(buf[0]),1,f) == 1) {
@@ -84,7 +84,7 @@ bool PractRand::Internals::add_entropy_automatically( PractRand::RNGs::vRNG *rng
 		rng->add_entropy64((uint64_t)std::time(NULL));
 		rng->add_entropy64((uint64_t)std::clock());
 		rng->add_entropy64((uint64_t)rng);
-		uint64_t *p = (uint64_t*)std::malloc(sizeof(uint64_t));
+		uint64_t* p = (uint64_t*)std::malloc(sizeof(uint64_t));
 		rng->add_entropy64((uint64_t)p);
 		//rng->add_entropy64(*p);//commented to avoid issues with memory debuggers
 		free(p);

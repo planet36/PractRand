@@ -16,7 +16,7 @@ std::string PractRand::RNGs::Polymorphic::hc256::get_name() const {return "hc256
 void PractRand::RNGs::Polymorphic::hc256::flush_buffers() {implementation.flush_buffers();}
 void PractRand::RNGs::Polymorphic::hc256::seed(uint64_t seed_low, uint64_t seed_high) { implementation.seed(seed_low, seed_high); }
 void PractRand::RNGs::Polymorphic::hc256::seed(uint32_t key_and_iv[16]) { implementation.seed(key_and_iv); }
-void PractRand::RNGs::Polymorphic::hc256::seed(vRNG *seeder_rng) { implementation.seed(seeder_rng); }
+void PractRand::RNGs::Polymorphic::hc256::seed(vRNG* seeder_rng) { implementation.seed(seeder_rng); }
 
 //raw:
 PractRand::RNGs::Raw::hc256::~hc256() {std::memset(this, 0, sizeof(*this));}
@@ -60,7 +60,7 @@ PractRand::RNGs::Raw::hc256::~hc256() {std::memset(this, 0, sizeof(*this));}
 }
 
 void PractRand::RNGs::Raw::hc256::_do_batch() {//do not change
-	uint32_t *data = &outbuf[0];
+	uint32_t* data = &outbuf[0];
 	unsigned long cc = counter & 0x3ff;
 	unsigned long end = (cc + OUTPUT_BUFFER_SIZE) & 0x3ff;
 
@@ -129,7 +129,7 @@ void PractRand::RNGs::Raw::hc256::seed(uint64_t seed_low, uint64_t seed_high) {/
 	for (int i = 4; i < 16; i++) seed_array[i] = 0;
 	seed(seed_array);
 }
-void PractRand::RNGs::Raw::hc256::seed(vRNG *seeder_rng) {//LOCKED, do not change
+void PractRand::RNGs::Raw::hc256::seed(vRNG* seeder_rng) {//LOCKED, do not change
 	uint32_t seed_array[16];
 	for (int i = 0; i < 16; i++) seed_array[i] = seeder_rng->raw32();
 	seed(seed_array);
@@ -209,7 +209,7 @@ void PractRand::RNGs::Raw::hc256::seed(uint32_t key_and_iv[16]) {//LOCKED, do no
 	//initialize output buffer
 	used = OUTPUT_BUFFER_SIZE;
 }
-void PractRand::RNGs::Raw::hc256::walk_state(StateWalkingObject *walker) {
+void PractRand::RNGs::Raw::hc256::walk_state(StateWalkingObject* walker) {
 	//LOCKED, do not change
 	for (unsigned int i = 0; i < 1024; i++) walker->handle(P[i]);
 	for (unsigned int i = 0; i < 1024; i++) walker->handle(Q[i]);

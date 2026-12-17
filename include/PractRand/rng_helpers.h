@@ -42,19 +42,19 @@ namespace PractRand {
 	class StateWalkingObject {
 	public:
 		virtual ~StateWalkingObject() {}
-		virtual void handle(bool  &) = 0;
+		virtual void handle(bool&) = 0;
 		/*virtual void handle(unsigned char &) = 0;
 		virtual void handle(unsigned short &) = 0;
 		virtual void handle(unsigned int &) = 0;
 		virtual void handle(unsigned long &) = 0;
 		virtual void handle(unsigned long long &) = 0;*/
-		virtual void handle(uint8_t &) = 0;
+		virtual void handle(uint8_t& ) = 0;
 		virtual void handle(uint16_t&) = 0;
 		virtual void handle(uint32_t&) = 0;
 		virtual void handle(uint64_t&) = 0;
 
-		virtual void handle(float &) = 0;
-		virtual void handle(double &) = 0;
+		virtual void handle(float& ) = 0;
+		virtual void handle(double& ) = 0;
 
 		//purposes:
 		// 1. serialization (serialize, deserialize, measure state size)
@@ -76,31 +76,31 @@ namespace PractRand {
 		void handle(signed int       &v) {handle((unsigned int)v);}
 		void handle(signed long      &v) {handle((unsigned long)v);}
 		void handle(signed long long &v) {handle((unsigned long long)v);}*/
-		void handle(int8_t &v) {handle((uint8_t &)v);}
+		void handle(int8_t& v) {handle((uint8_t& )v);}
 		void handle(int16_t&v) {handle((uint16_t&)v);}
 		void handle(int32_t&v) {handle((uint32_t&)v);}
 		void handle(int64_t&v) {handle((uint64_t&)v);}
 
-		StateWalkingObject &operator<<(uint8_t &v) {handle(v);return *this;}
-		StateWalkingObject &operator<<(uint16_t&v) {handle(v);return *this;}
-		StateWalkingObject &operator<<(uint32_t&v) {handle(v);return *this;}
-		StateWalkingObject &operator<<(uint64_t&v) {handle(v);return *this;}
-		StateWalkingObject &operator<<(int8_t &v) {handle(v);return *this;}
-		StateWalkingObject &operator<<(int16_t&v) {handle(v);return *this;}
-		StateWalkingObject &operator<<(int32_t&v) {handle(v);return *this;}
-		StateWalkingObject &operator<<(int64_t&v) { handle(v); return *this; }
-		StateWalkingObject &operator<<(float  &v){ handle(v); return *this; }
-		StateWalkingObject &operator<<(double &v){handle(v);return *this;}
+		StateWalkingObject& operator<<(uint8_t& v) {handle(v);return *this;}
+		StateWalkingObject& operator<<(uint16_t&v) {handle(v);return *this;}
+		StateWalkingObject& operator<<(uint32_t&v) {handle(v);return *this;}
+		StateWalkingObject& operator<<(uint64_t&v) {handle(v);return *this;}
+		StateWalkingObject& operator<<(int8_t& v) {handle(v);return *this;}
+		StateWalkingObject& operator<<(int16_t&v) {handle(v);return *this;}
+		StateWalkingObject& operator<<(int32_t&v) {handle(v);return *this;}
+		StateWalkingObject& operator<<(int64_t&v) { handle(v); return *this; }
+		StateWalkingObject& operator<<(float&  v){ handle(v); return *this; }
+		StateWalkingObject& operator<<(double& v){handle(v);return *this;}
 #if defined __SIZEOF_INT128__
-		void handle(unsigned __int128 &v) {
-			uint64_t *ptr = reinterpret_cast<uint64_t*>(&v);
+		void handle(unsigned __int128& v) {
+			uint64_t* ptr = reinterpret_cast<uint64_t*>(&v);
 			// first low, then high
 			handle(ptr[0]);
 			handle(ptr[1]);
 		}
-		void handle(signed __int128 &v) { handle((unsigned __int128&)v); }
-		StateWalkingObject &operator<<(unsigned __int128 &v) { handle(v); return *this; }
-		StateWalkingObject &operator<<(signed __int128 &v) { handle(v); return *this; }
+		void handle(signed __int128& v) { handle((unsigned __int128&)v); }
+		StateWalkingObject& operator<<(unsigned __int128& v) { handle(v); return *this; }
+		StateWalkingObject& operator<<(signed __int128& v) { handle(v); return *this; }
 #endif
 	};
 	namespace RNGs {
@@ -112,9 +112,9 @@ namespace PractRand {
 		float rand_float_implementation(uint32_t random_bits);//maps 32 random bits to a random ieee754 single-precision floating point number ; output is in the range [0,1)
 		double rand_double_implementation(uint64_t random_bits);//maps 64 random bits to a random ieee754 double-precision floating point number ; output is in the range [0,1)
 
-		StateWalkingObject *int_to_rng_seeder(uint64_t seed_low, uint64_t seed_high=0);//must be deleted after use
-		StateWalkingObject *vrng_to_rng_seeder(RNGs::vRNG *);//must be deleted after use
-		StateWalkingObject *get_autoseeder(const void *);//must be deleted after use
+		StateWalkingObject* int_to_rng_seeder(uint64_t seed_low, uint64_t seed_high=0);//must be deleted after use
+		StateWalkingObject* vrng_to_rng_seeder(RNGs::vRNG* );//must be deleted after use
+		StateWalkingObject* get_autoseeder(const void* );//must be deleted after use
 		//non_uniform.cpp
 		// I'm going to get rid of some of these after I have more time to test them out
 		// each converts raw random bits to gaussian distribution
@@ -125,7 +125,7 @@ namespace PractRand {
 		double generate_gaussian_popcount_sum(uint64_t, uint64_t);// 228 M/sec on test computer
 		double generate_gaussian_popcount_sum2(uint64_t, uint64_t, uint64_t, uint64_t, uint64_t);// 114 M/sec on test computer
 		double generate_gaussian_high_quality(uint64_t a, uint64_t b, uint64_t c);//
-		bool _generate_gaussian_ziggurat(double &result, uint64_t, uint64_t);// ziggurat-based implementation needs slightly different interface
+		bool _generate_gaussian_ziggurat(double& result, uint64_t, uint64_t);// ziggurat-based implementation needs slightly different interface
 		template<typename RNG> double generate_with_ziggurat(RNG& rng) { // 173 M/sec on test computer
 			while (true) {
 				double rv;  uint64_t a = rng.raw64(); uint64_t b = rng.raw64();
@@ -202,7 +202,7 @@ namespace PractRand {
 		return r | (uint64_t(raw32()) << 32);\
 	}\
 	uint64_t PractRand::RNGs::Polymorphic:: RNG ::get_flags() const {return implementation.FLAGS;}\
-	void PractRand::RNGs::Polymorphic:: RNG ::walk_state(StateWalkingObject *walker) {\
+	void PractRand::RNGs::Polymorphic:: RNG ::walk_state(StateWalkingObject* walker) {\
 		implementation.walk_state(walker);\
 	}
 #define PRACTRAND__POLYMORPHIC_RNG_BASICS_C16(RNG) \
@@ -219,7 +219,7 @@ namespace PractRand {
 		return r | (uint64_t(implementation.raw16()) << 48);\
 	}\
 	uint64_t PractRand::RNGs::Polymorphic:: RNG ::get_flags() const {return implementation.FLAGS;}\
-	void PractRand::RNGs::Polymorphic:: RNG ::walk_state(StateWalkingObject *walker) {\
+	void PractRand::RNGs::Polymorphic:: RNG ::walk_state(StateWalkingObject* walker) {\
 		implementation.walk_state(walker);\
 	}
 #define PRACTRAND__POLYMORPHIC_RNG_BASICS_C32(RNG) \
@@ -231,7 +231,7 @@ namespace PractRand {
 		return (r << 32) | implementation.raw32();\
 	}\
 	uint64_t PractRand::RNGs::Polymorphic:: RNG ::get_flags() const {return implementation.FLAGS;}\
-	void PractRand::RNGs::Polymorphic:: RNG ::walk_state(StateWalkingObject *walker) {\
+	void PractRand::RNGs::Polymorphic:: RNG ::walk_state(StateWalkingObject* walker) {\
 		implementation.walk_state(walker);\
 	}
 #define PRACTRAND__POLYMORPHIC_RNG_BASICS_C64(RNG) \
@@ -240,7 +240,7 @@ namespace PractRand {
 	uint32_t PractRand::RNGs::Polymorphic:: RNG ::raw32() {return uint32_t(implementation.raw64());}\
 	uint64_t PractRand::RNGs::Polymorphic:: RNG ::raw64() {return implementation.raw64();}\
 	uint64_t PractRand::RNGs::Polymorphic:: RNG ::get_flags() const {return implementation.FLAGS;}\
-	void PractRand::RNGs::Polymorphic:: RNG ::walk_state(StateWalkingObject *walker) {\
+	void PractRand::RNGs::Polymorphic:: RNG ::walk_state(StateWalkingObject* walker) {\
 		implementation.walk_state(walker);\
 	}
 #define PRACTRAND__POLYMORPHIC_RNG_BASICS_H(RNG) public:\
@@ -249,7 +249,7 @@ namespace PractRand {
 		static constexpr int FLAGS = Raw:: RNG ::FLAGS;\
 		Raw:: RNG implementation;\
 		RNG (uint64_t seed_low, uint64_t seed_high=0) {seed(seed_low, seed_high);}\
-		RNG (vRNG *seeder) {seed(seeder);}\
+		RNG (vRNG* seeder) {seed(seeder);}\
 		RNG (SEED_AUTO_TYPE ) {autoseed();}\
 		RNG (SEED_NONE_TYPE ) {}\
 		uint8_t  raw8 () override;\
@@ -259,7 +259,7 @@ namespace PractRand {
 		using vRNG::seed;\
 		uint64_t get_flags() const override;\
 		std::string get_name() const override;\
-		void walk_state(StateWalkingObject *walker) override;
+		void walk_state(StateWalkingObject* walker) override;
 
 #if defined PRACTRAND_NO_LIGHT_WEIGHT_RNGS
 #define PRACTRAND__LIGHT_WEIGHT_RNG(RNG)

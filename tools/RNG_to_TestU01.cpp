@@ -26,7 +26,7 @@ class PractRand_unif01_buffered_adaptor {
 	//the buffering is done for 64 bit RNGs
 	//since it doesn't hurt non-64-bit RNGs much I only bothered with the buffering implementation
 	int used;
-	PractRand::RNGs::PolymorphicRNG *real_rng;
+	PractRand::RNGs::PolymorphicRNG* real_rng;
 	static void init_reverse_bits() {
 		for (unsigned int i = 0; i < 256; i++) {
 			uint8_t reversed = 0;
@@ -57,24 +57,24 @@ class PractRand_unif01_buffered_adaptor {
 		refill();
 		return blocks[0].as32[used++];
 	}
-	static unsigned long _unif01_buffered_GetBits(void *param, void *rng_) {
-		PractRand_unif01_buffered_adaptor *rng = (PractRand_unif01_buffered_adaptor*)rng_;
+	static unsigned long _unif01_buffered_GetBits(void* param, void* rng_) {
+		PractRand_unif01_buffered_adaptor* rng = (PractRand_unif01_buffered_adaptor*)rng_;
 		return rng->buffered_get32();
 	}
-	static unsigned long _unif01_buffered_bitreversed_GetBits(void *param, void *rng_) {
-		PractRand_unif01_buffered_adaptor *rng = (PractRand_unif01_buffered_adaptor*)rng_;
+	static unsigned long _unif01_buffered_bitreversed_GetBits(void* param, void* rng_) {
+		PractRand_unif01_buffered_adaptor* rng = (PractRand_unif01_buffered_adaptor*)rng_;
 		return bit_reverse32(rng->buffered_get32());
 	}
-	static unsigned long _unif01_buffered_bytereversed_GetBits(void *param, void *rng_) {
-		PractRand_unif01_buffered_adaptor *rng = (PractRand_unif01_buffered_adaptor*)rng_;
+	static unsigned long _unif01_buffered_bytereversed_GetBits(void* param, void* rng_) {
+		PractRand_unif01_buffered_adaptor* rng = (PractRand_unif01_buffered_adaptor*)rng_;
 		return byte_reverse32(rng->buffered_get32());
 	}
-	static double _unif01_buffered_GetU01(void *param, void *rng_) { return _unif01_buffered_GetBits(param, rng_) / 4294967296.0; }
-	static double _unif01_buffered_bitreversed_GetU01(void *param, void *rng_) { return _unif01_buffered_bitreversed_GetBits(param, rng_) / 4294967296.0; }
-	static double _unif01_buffered_bytereversed_GetU01(void *param, void *rng_) { return _unif01_buffered_bytereversed_GetBits(param, rng_) / 4294967296.0; }
-	static void _unif01_Write(void *rng) { printf("(printing RNG states is not supported)\n"); }
+	static double _unif01_buffered_GetU01(void* param, void* rng_) { return _unif01_buffered_GetBits(param, rng_) / 4294967296.0; }
+	static double _unif01_buffered_bitreversed_GetU01(void* param, void* rng_) { return _unif01_buffered_bitreversed_GetBits(param, rng_) / 4294967296.0; }
+	static double _unif01_buffered_bytereversed_GetU01(void* param, void* rng_) { return _unif01_buffered_bytereversed_GetBits(param, rng_) / 4294967296.0; }
+	static void _unif01_Write(void* rng) { printf("(printing RNG states is not supported)\n"); }
 public:
-	void bind( unif01_Gen *u, unif01_Gen *bit_reversed = NULL, unif01_Gen *byte_reversed = NULL) {
+	void bind( unif01_Gen* u, unif01_Gen* bit_reversed = NULL, unif01_Gen* byte_reversed = NULL) {
 		u->GetBits = _unif01_buffered_GetBits;
 		u->GetU01 = _unif01_buffered_GetU01;
 		u->Write = _unif01_Write;
@@ -99,9 +99,9 @@ public:
 			byte_reversed->param = NULL;
 		}
 	}
-	PractRand_unif01_buffered_adaptor(PractRand::RNGs::vRNG *rng) : real_rng(rng), used(N) {}
+	PractRand_unif01_buffered_adaptor(PractRand::RNGs::vRNG* rng) : real_rng(rng), used(N) {}
 };
-void do_crush(PractRand::RNGs::vRNG *rng, int quality, int n = 1, int reversal_mode = 0) {
+void do_crush(PractRand::RNGs::vRNG* rng, int quality, int n = 1, int reversal_mode = 0) {
 	swrite_Basic = FALSE;
 	swrite_Parameters = FALSE;
 	swrite_Collectors = FALSE;
@@ -109,7 +109,7 @@ void do_crush(PractRand::RNGs::vRNG *rng, int quality, int n = 1, int reversal_m
 	swrite_Classes = FALSE;
 
 	unif01_Gen gen, bit_reverse, byte_reverse;
-	PractRand_unif01_buffered_adaptor *binding = new PractRand_unif01_buffered_adaptor( rng );
+	PractRand_unif01_buffered_adaptor* binding = new PractRand_unif01_buffered_adaptor( rng );
 	binding->bind(&gen, &bit_reverse, &byte_reverse);
 	if (reversal_mode == 1) {
 		gen = bit_reverse;
@@ -127,7 +127,7 @@ void do_crush(PractRand::RNGs::vRNG *rng, int quality, int n = 1, int reversal_m
 	delete binding;
 }
 
-bool interpret_seed(const std::string &seedstr, uint64_t &seed) {
+bool interpret_seed(const std::string& seedstr, uint64_t& seed) {
 	//would prefer strtol, but that is insufficiently portable when it has to handle 64 bit values
 	uint64_t value = 0;
 	int position = 0;
@@ -145,7 +145,7 @@ bool interpret_seed(const std::string &seedstr, uint64_t &seed) {
 	return true;
 }
 
-int main(int argc, char **argv) {
+int main(int argc, char** argv) {
 /*
 arguments:
 	arg0 is the executable name
@@ -169,7 +169,7 @@ arguments:
 	RNG_Factories::register_nonrecommended_RNGs();
 	RNG_Factories::register_input_RNGs();
 	std::string errmsg;
-	PractRand::RNGs::vRNG *rng = RNG_Factories::create_rng(argv[1], &errmsg);
+	PractRand::RNGs::vRNG* rng = RNG_Factories::create_rng(argv[1], &errmsg);
 	if (!rng) {
 		if (errmsg.empty()) std::fprintf(stderr, "unrecognized RNG name \"%s\".  aborting.\n", argv[1]);
 		else std::fprintf(stderr, "%s\n", errmsg.c_str());

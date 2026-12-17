@@ -13,7 +13,7 @@ namespace PractRand {
 			public:
 				arbee() {reset_entropy();}
 				arbee(uint64_t seed_low, uint64_t seed_high = 0) { seed(seed_low, seed_high); }
-				arbee(vRNG *seeder) { seed(seeder); }
+				arbee(vRNG* seeder) { seed(seeder); }
 				arbee(SEED_NONE_TYPE ) {}
 				arbee(SEED_AUTO_TYPE) { autoseed(); }
 				uint8_t  raw8 () {return uint8_t (raw64());}
@@ -21,15 +21,15 @@ namespace PractRand {
 				uint32_t raw32() {return uint32_t(raw64());}
 				uint64_t raw64();
 				void seed(uint64_t seed1, uint64_t seed2 = 0);
-				void seed(vRNG *rng);
+				void seed(vRNG* rng);
 				void autoseed();
-				void walk_state(StateWalkingObject *walker);
+				void walk_state(StateWalkingObject* walker);
 				void reset_entropy();
 				void add_entropy8 (uint8_t  value);
 				void add_entropy16(uint16_t value);
 				void add_entropy32(uint32_t value);
 				void add_entropy64(uint64_t value);
-				void add_entropy_N(const void *, size_t length);
+				void add_entropy_N(const void* , size_t length);
 				void flush_buffers();
 				//static void self_test();
 			};
@@ -43,7 +43,7 @@ namespace PractRand {
 				uint64_t get_flags() const override;
 				std::string get_name() const override;
 				arbee(uint64_t seed_low, uint64_t seed_high=0) : implementation(seed_low,seed_high) {}
-				arbee(vRNG *seeder) : implementation(seeder) {}
+				arbee(vRNG* seeder) : implementation(seeder) {}
 				arbee(SEED_AUTO_TYPE ) {autoseed();}
 				arbee(SEED_NONE_TYPE ) {}
 				arbee() {}
@@ -52,14 +52,14 @@ namespace PractRand {
 				uint32_t raw32() override;
 				uint64_t raw64() override;
 				void seed(uint64_t seed1, uint64_t seed2 = 0) override;
-				void seed(vRNG *rng) override;
-				void walk_state(StateWalkingObject *walker) override;
+				void seed(vRNG* rng) override;
+				void walk_state(StateWalkingObject* walker) override;
 				void reset_entropy() override;
 				void add_entropy8 (uint8_t  value) override;
 				void add_entropy16(uint16_t value) override;
 				void add_entropy32(uint32_t value) override;
 				void add_entropy64(uint64_t value) override;
-				void add_entropy_N(const void *, size_t length) override;
+				void add_entropy_N(const void* , size_t length) override;
 				void flush_buffers() override;
 			};
 		}

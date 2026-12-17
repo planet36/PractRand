@@ -978,7 +978,7 @@ namespace PractRand {
 			}
 #endif//GENERATE_ZIGGURAT_STUFF
 		};
-		bool _generate_gaussian_ziggurat(double &result, uint64_t raw64_a, uint64_t raw64_b) {
+		bool _generate_gaussian_ziggurat(double& result, uint64_t raw64_a, uint64_t raw64_b) {
 			/*
 				there are a lot of variations on the ziggurat algorithm
 				This particular version changes two things compared to the classic:

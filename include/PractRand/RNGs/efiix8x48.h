@@ -21,14 +21,14 @@ namespace PractRand {
 				uint8_t raw8();
 				void seed(uint64_t seed_low, uint64_t seed_high = 0);
 				//void seed(vRNG *source_rng);
-				void walk_state(StateWalkingObject *walker);
+				void walk_state(StateWalkingObject* walker);
 
 				void reset_entropy();
 				void add_entropy8(uint8_t  value);
 				//void add_entropy16(uint16_t value);
 				//void add_entropy32(uint32_t value);
 				//void add_entropy64(uint64_t value);
-				void add_entropy_N(const void *, size_t length);
+				void add_entropy_N(const void* , size_t length);
 				void flush_buffers();
 				//				static void self_test();
 			};

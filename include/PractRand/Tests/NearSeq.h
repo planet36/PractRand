@@ -52,20 +52,20 @@ namespace PractRand {
 			//FixedSizeCount<uint16_t, 1 << RARES_SIZE_L2> count_rares;
 			//FixedSizeCount<uint16_t, NUM_BUCKETS * EXTRA_WORDS * 16> count_region;
 			//void handle_rare(uint8_t one);
-			uint8_t *lookup_table;//used by core_to_index
-			uint8_t *lookup_table2;//used by is_core_good
-			int core_to_index(const Word *core) const;//returns -1 on invalid core
-			int is_core_good(const Word *core) const;
-			int get_core_distance(const Word *core, int bucket_index) const;
-			int get_extra_distance(const Word *core, int bucket_index) const;
+			uint8_t* lookup_table;//used by core_to_index
+			uint8_t* lookup_table2;//used by is_core_good
+			int core_to_index(const Word* core) const;//returns -1 on invalid core
+			int is_core_good(const Word* core) const;
+			int get_core_distance(const Word* core, int bucket_index) const;
+			int get_extra_distance(const Word* core, int bucket_index) const;
 		public:
 			NearSeq();
-			void init(PractRand::RNGs::vRNG *known_good) override;
+			void init(PractRand::RNGs::vRNG* known_good) override;
 			void deinit() override;
 			std::string get_name() const override;
-			void get_results(std::vector<TestResult> &results) override;
+			void get_results(std::vector<TestResult>& results) override;
 
-			void test_blocks(TestBlock *data, int numblocks) override;
+			void test_blocks(TestBlock* data, int numblocks) override;
 		};
 
 
@@ -143,9 +143,9 @@ namespace PractRand {
 			double hdist_bin_probs[HDIST_BINS];
 			double hdist_scores[MAX_TOTAL_HDIST + 1];
 
-			int8_t *lookup_table1;//bit 7: valid or invalid value for a core block, bit 0: high or low value for core block
-			uint8_t *lookup_table2;//hamming distance from idealized value for core block
-			uint8_t *lookup_table3;//hdist -> bin
+			int8_t* lookup_table1;//bit 7: valid or invalid value for a core block, bit 0: high or low value for core block
+			uint8_t* lookup_table2;//hamming distance from idealized value for core block
+			uint8_t* lookup_table3;//hdist -> bin
 
 			int8_t lookup1(Word value) const {
 				using namespace PractRand::Internals;
@@ -172,7 +172,7 @@ namespace PractRand {
 				else if (BITS_PER_BLOCK <= 32) return lookup_table2[std::popcount(uint32_t(value))];
 				else return lookup_table2[std::popcount(value)];
 			}
-			void analyze_block(Word block_value, long &bucket, int bucket_bit, long &hdist) const {
+			void analyze_block(Word block_value, long& bucket, int bucket_bit, long& hdist) const {
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wshift-count-overflow"
 				if (BITS_PER_BLOCK < WORD_BITS) block_value &= Word((1ull << BITS_PER_BLOCK) - 1);
@@ -182,17 +182,17 @@ namespace PractRand {
 			}
 			int get_hdist_bin(int hdist) const;
 			bool is_word_bad(Word word) const;
-			bool is_core_bad(const Word *core) const;
-			void core_analysis(const Word *core, int &index, int &ham) const;//only call on valid cores
-			void count_ones_distribution(Word bits, uint64_t *counts, int num = WORD_BITS);
+			bool is_core_bad(const Word* core) const;
+			void core_analysis(const Word* core, int& index, int& ham) const;//only call on valid cores
+			void count_ones_distribution(Word bits, uint64_t* counts, int num = WORD_BITS);
 		public:
 			NearSeq2();
-			void init(PractRand::RNGs::vRNG *known_good) override;
+			void init(PractRand::RNGs::vRNG* known_good) override;
 			void deinit() override;
 			std::string get_name() const override;
-			void get_results(std::vector<TestResult> &results) override;
+			void get_results(std::vector<TestResult>& results) override;
 
-			void test_blocks(TestBlock *data, int numblocks) override;
+			void test_blocks(TestBlock* data, int numblocks) override;
 		};
 		class NearSeq3 : public TestBaseclass {
 				/*
@@ -260,23 +260,23 @@ namespace PractRand {
 
 				//double running_score_core;
 				void tighten_threshold();
-				void handle_sample(long weight, Word *position);
-				long do_scoring(ScoringData &data, bool filter);
+				void handle_sample(long weight, Word* position);
+				long do_scoring(ScoringData& data, bool filter);
 			};
-			static double _basic_hw_scoring_function(std::vector<double> &pdf, std::vector<double> &cdf, long hw);
+			static double _basic_hw_scoring_function(std::vector<double>& pdf, std::vector<double>& cdf, long hw);
 			PerSizeData per_size_data[NUM_SIZES];
-			void handle_excess_sizes(long si, long weight, Word *ptr);
+			void handle_excess_sizes(long si, long weight, Word* ptr);
 
 		public:
 			NearSeq3();
 			~NearSeq3() override;
-			void init(PractRand::RNGs::vRNG *known_good) override;
+			void init(PractRand::RNGs::vRNG* known_good) override;
 			void deinit() override;
 			std::string get_name() const override;
-			void get_results(std::vector<TestResult> &results) override;
+			void get_results(std::vector<TestResult>& results) override;
 			//int get_blocks_to_repeat() const;
 
-			void test_blocks(TestBlock *data, int numblocks) override;
+			void test_blocks(TestBlock* data, int numblocks) override;
 		};
 
 		/*class NLHWE : public TestBaseclass {
@@ -330,7 +330,7 @@ namespace PractRand {
 				long num_samples;
 				long parity;
 				long carry_data[6 + 1 + MAX_LEVELS];//replace with some kind of dynamic allocation?
-				Word *storage;
+				Word* storage;
 
 				long threshold_low, threshold_high;
 				std::vector<long> count_at_weight;//number of commons at each hamming weight from theshold_low to threshold_high, inclusive on both ends
@@ -345,21 +345,21 @@ namespace PractRand {
 			bool autofail;
 
 			//void make_room(unsigned long level);
-			static void sample_to_counts(unsigned long level, Word *sample, long counts[]);//returns hamming weight of entire region
+			static void sample_to_counts(unsigned long level, Word* sample, long counts[]);//returns hamming weight of entire region
 			//static long large_sample_to_counts(unsigned long level, TestBlock *blocks, unsigned long blocks_available, long counts[]);//returns number of testblocks used
 			static Classification counts_to_classification(unsigned long level, long counts[]);
-			void handle_sample(unsigned long level, Word *sample);
+			void handle_sample(unsigned long level, Word* sample);
 			//void handle_next_level(unsigned long level, Word *sample, )
 		public:
 			LHWSCN(unsigned long _minimum_level);
 			~LHWSCN() override;
-			void init(PractRand::RNGs::vRNG *known_good) override;
+			void init(PractRand::RNGs::vRNG* known_good) override;
 			//virtual void deinit();
 			//virtual std::string get_name() const;
 			//virtual void get_results(std::vector<TestResult> &results);
 			//virtual int get_blocks_to_repeat() const;//number needed varies depending upon MAX_LEVELS, unless I add some kind of internal buffering or accumulation
 
-			void test_blocks(TestBlock *data, int numblocks) override;
+			void test_blocks(TestBlock* data, int numblocks) override;
 		};
 	}//Tests
 }//PractRand

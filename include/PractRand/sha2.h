@@ -22,7 +22,7 @@ namespace PractRand {
 		public:
 			static constexpr int RESULT_LENGTH = 64;
 			void reset();
-			void handle_input(const uint8_t *input, unsigned long length);
+			void handle_input(const uint8_t* input, unsigned long length);
 			void finish(uint8_t destination[RESULT_LENGTH]);
 			SHA2_512() {reset();}
 		};

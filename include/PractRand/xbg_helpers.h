@@ -4,13 +4,13 @@ namespace PractRand {
 	namespace Internals {
 		namespace XBG_helpers {
 			namespace BinarySignalOperations {
-				void xor64x(long length, const uint64_t *k, uint64_t *value);
-				void xor32x(long length, const uint32_t *k, uint32_t *value);
-				void xor16x(long length, const uint16_t *k, uint16_t *value);
+				void xor64x(long length, const uint64_t* k, uint64_t* value);
+				void xor32x(long length, const uint32_t* k, uint32_t* value);
+				void xor16x(long length, const uint16_t* k, uint16_t* value);
 
-				void x2mod64x(long length, const uint64_t *mod, uint64_t *value);
-				void x2mod32x(long length, const uint32_t *mod, uint32_t *value);
-				void x2mod16x(long length, const uint16_t *mod, uint16_t *value);
+				void x2mod64x(long length, const uint64_t* mod, uint64_t* value);
+				void x2mod32x(long length, const uint32_t* mod, uint32_t* value);
+				void x2mod16x(long length, const uint16_t* mod, uint16_t* value);
 
 				void mulmod16x(long length, const uint16_t* mod, const uint16_t* a, const uint16_t* b, uint16_t* result);
 				void mulmod32x(long length, const uint32_t* mod, const uint32_t* a, const uint32_t* b, uint32_t* result);
@@ -24,10 +24,10 @@ namespace PractRand {
 			//returns true on success ; advance_state takes as input a pointer at an array of length xbg_length which represents an xor-based-generator (LFSR or equivalent), alters the state of that array to represent the next state in sequence
 			bool generate_xbg_characteristic_polynomial64x(long xbg_length, void (*advance_state)(uint64_t*), uint64_t* cp);
 
-			void generate_xbg_distance_code64x(long xbg_length, const uint64_t *cp, uint64_t *destination, bool backwards, uint64_t distance_low, uint64_t distance_high = 0);
-			void add_xbg_distance_code64x(long xbg_length, const uint64_t *cp, uint64_t *destination, const uint64_t *dc1, const uint64_t *dc2);
-			void multiply_xbg_distance_code64x(long xbg_length, const uint64_t *cp, uint64_t *destination, const uint64_t *dc, uint64_t multiplier_low, uint64_t multiplier_high=0);
-			void fastforward_xbg64x(long xbg_length, uint64_t *state, void (*advance_state)(uint64_t*), const uint64_t *distance_code);
+			void generate_xbg_distance_code64x(long xbg_length, const uint64_t* cp, uint64_t* destination, bool backwards, uint64_t distance_low, uint64_t distance_high = 0);
+			void add_xbg_distance_code64x(long xbg_length, const uint64_t* cp, uint64_t* destination, const uint64_t* dc1, const uint64_t* dc2);
+			void multiply_xbg_distance_code64x(long xbg_length, const uint64_t* cp, uint64_t* destination, const uint64_t* dc, uint64_t multiplier_low, uint64_t multiplier_high=0);
+			void fastforward_xbg64x(long xbg_length, uint64_t* state, void (*advance_state)(uint64_t*), const uint64_t* distance_code);
 
 			class BitMatrix {
 				/*
@@ -49,15 +49,15 @@ namespace PractRand {
 				BitMatrix(long w_, long h_);
 				void clear_to_zeroes();
 				void clear_to_identity();//all zeroes except a diagonal of 1s - contrary to the name, this IS legal to use on non-square matrices
-				bool operator==(const BitMatrix &other) const;
-				bool operator!=(const BitMatrix &other) const { return !(*this == other); }
-				BitMatrix operator*(const BitMatrix &other) const;
+				bool operator==(const BitMatrix& other) const;
+				bool operator!=(const BitMatrix& other) const { return !(*this == other); }
+				BitMatrix operator*(const BitMatrix& other) const;
 
 				bool bit_read(long x, long y) const { return (data[y*ww + (x >> WORD_BITS_L2)] >> (x & WORD_BITS_MASK)) & 1; }
-				void bit_write(long x, long y, bool value) { Word &indexed = data[y*ww + (x >> WORD_BITS_L2)]; Word bit = 1; bit <<= x & WORD_BITS_MASK; Word old = indexed & ~bit; if (value) old |= bit; indexed = old; }
-				void bit_clear(long x, long y) { Word &indexed = data[y*ww + (x >> WORD_BITS_L2)]; Word bit = 1; bit <<= x & WORD_BITS_MASK; indexed &= ~bit; }
-				void bit_set(long x, long y) { Word &indexed = data[y*ww + (x >> WORD_BITS_L2)]; Word bit = 1; bit <<= x & WORD_BITS_MASK; indexed |= bit; }
-				void bit_toggle(long x, long y) { Word &indexed = data[y*ww + (x >> WORD_BITS_L2)]; Word bit = 1; bit <<= x & WORD_BITS_MASK; indexed ^= bit; }
+				void bit_write(long x, long y, bool value) { Word& indexed = data[y*ww + (x >> WORD_BITS_L2)]; Word bit = 1; bit <<= x & WORD_BITS_MASK; Word old = indexed & ~bit; if (value) old |= bit; indexed = old; }
+				void bit_clear(long x, long y) { Word& indexed = data[y*ww + (x >> WORD_BITS_L2)]; Word bit = 1; bit <<= x & WORD_BITS_MASK; indexed &= ~bit; }
+				void bit_set(long x, long y) { Word& indexed = data[y*ww + (x >> WORD_BITS_L2)]; Word bit = 1; bit <<= x & WORD_BITS_MASK; indexed |= bit; }
+				void bit_toggle(long x, long y) { Word& indexed = data[y*ww + (x >> WORD_BITS_L2)]; Word bit = 1; bit <<= x & WORD_BITS_MASK; indexed ^= bit; }
 
 				uint64_t raw64_read(long xw, long y);
 				uint32_t raw32_read(long xw, long y);
@@ -68,26 +68,26 @@ namespace PractRand {
 				//void _import64(long x, long y, uint64_t packed_bits);// x must be a multiple of 64
 				//void _import32(long x, long y, uint32_t packed_bits);// x must be a multiple of 32
 				//void _import16(long x, long y, uint16_t packed_bits);// x must be a multiple of 16
-				void _import_words(long offset, const Word *input, long length);
+				void _import_words(long offset, const Word* input, long length);
 				//void import_partial_row(long x, long y, Word *input, long bits, long bit_offset, bool zeroed=false); // not worth the trouble
 				void xor_rows(long destination, long source);
 				void xor_rows_skip_start(long destination, long source, long skip_words);
 				void clear_rectangle(long min_x, long max_x, long min_y, long max_y);// [min,max]
 
 				long normalize_and_rank();
-				long normalize_and_rank_and_report(std::vector<int32_t> &rank_positions);
+				long normalize_and_rank_and_report(std::vector<int32_t>& rank_positions);
 				long large_normalize_and_rank();
-				void multiply_by_vector(const std::vector<bool> &input, std::vector<bool> &output);
-				void square_multiply_in_place(const BitMatrix &other);
+				void multiply_by_vector(const std::vector<bool>& input, std::vector<bool>& output);
+				void square_multiply_in_place(const BitMatrix& other);
 				BitMatrix exponentiation(uint64_t pow) const;
 				BitMatrix exponentiation128(uint64_t pow_low, uint64_t pow_high) const;
 				BitMatrix exponentiation2totheXminus1(uint64_t X) const;
-				void multiply_by_vector(unsigned int length_in_bits, uint64_t *in, uint64_t *out) const;
-				void multiply_by_vector(unsigned int length_in_bits, uint32_t *in, uint32_t *out) const;
-				void multiply_by_vector(unsigned int length_in_bits, uint16_t *in, uint16_t *out) const;
+				void multiply_by_vector(unsigned int length_in_bits, uint64_t* in, uint64_t* out) const;
+				void multiply_by_vector(unsigned int length_in_bits, uint32_t* in, uint32_t* out) const;
+				void multiply_by_vector(unsigned int length_in_bits, uint16_t* in, uint16_t* out) const;
 
-				bool verify_period_factorization(const std::vector<uint64_t> &factors) const;
-				bool verify_period_factorization128(const std::vector<uint64_t> &factors) const;//factors are stored as pairs, the low 64 bits then the high 64 bits
+				bool verify_period_factorization(const std::vector<uint64_t>& factors) const;
+				bool verify_period_factorization128(const std::vector<uint64_t>& factors) const;//factors are stored as pairs, the low 64 bits then the high 64 bits
 			};
 			/*class XorshiftMatrix {
 				//matrix representing a state transition function for an RNG that uses only xors and fixed shifts

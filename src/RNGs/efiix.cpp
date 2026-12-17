@@ -360,7 +360,7 @@ void PractRand::RNGs::Raw::efiix8min::seed(uint64_t seed_low, uint64_t seed_high
 		redo tests
 	*/
 }
-void PractRand::RNGs::Raw::efiix8min::walk_state(StateWalkingObject *walker) {
+void PractRand::RNGs::Raw::efiix8min::walk_state(StateWalkingObject* walker) {
 	walker->handle(a);
 	walker->handle(b);
 	walker->handle(c);
@@ -401,7 +401,7 @@ void PractRand::RNGs::Raw::efiix8x48::seed(uint64_t seed_low, uint64_t seed_high
 	//ought to be a secure seeding if source_rng->get_flags() includes FLAG::CRYPTOGRAPHIC_SECURITY, so...
 	for (int x = 0; x < ITERATION_SIZE; x++) raw8();
 }*/
-void PractRand::RNGs::Raw::efiix8x48::walk_state(StateWalkingObject *walker) {
+void PractRand::RNGs::Raw::efiix8x48::walk_state(StateWalkingObject* walker) {
 	for (unsigned long w = 0; w < ITERATION_SIZE; w++) walker->handle(iteration_table[w]);
 	for (unsigned long w = 0; w < INDIRECTION_SIZE; w++) walker->handle(indirection_table[w]);
 	walker->handle(i);
@@ -433,7 +433,7 @@ void PractRand::RNGs::Raw::efiix16x48::seed(uint64_t seed_low, uint64_t seed_hig
 	//ought to be a secure seeding if source_rng->get_flags() includes FLAG::CRYPTOGRAPHIC_SECURITY, so...
 	for (int x = 0; x < ITERATION_SIZE; x++) raw16();
 }*/
-void PractRand::RNGs::Raw::efiix16x48::walk_state(StateWalkingObject *walker) {
+void PractRand::RNGs::Raw::efiix16x48::walk_state(StateWalkingObject* walker) {
 	for (unsigned long w = 0; w < ITERATION_SIZE; w++) walker->handle(iteration_table[w]);
 	for (unsigned long w = 0; w < INDIRECTION_SIZE; w++) walker->handle(indirection_table[w]);
 	walker->handle(i);
@@ -447,7 +447,7 @@ uint32_t PractRand::RNGs::Raw::efiix32x48::raw32() {
 	static_assert((ITERATION_SIZE & (ITERATION_SIZE-1)) == 0 && (INDIRECTION_SIZE & (INDIRECTION_SIZE-1)) == 0);
 	EFIIX_ALGORITHM(32, 13)
 }
-static void mix4x32(uint32_t &a, uint32_t &b, uint32_t &c, uint32_t &d) {
+static void mix4x32(uint32_t& a, uint32_t& b, uint32_t& c, uint32_t& d) {
 	b ^= a + (a << 13);
 	c += b ^ (b >> 5);
 	d ^= c + b;
@@ -477,7 +477,7 @@ void PractRand::RNGs::Raw::efiix32x48::seed(uint64_t seed_low, uint64_t seed_hig
 }*/
 //void PractRand::RNGs::Raw::efiix32x48::seed(const Word *seeds, int num_seeds, int seeding_quality) {
 //}
-void PractRand::RNGs::Raw::efiix32x48::walk_state(StateWalkingObject *walker) {
+void PractRand::RNGs::Raw::efiix32x48::walk_state(StateWalkingObject* walker) {
 	for (unsigned long w = 0; w < ITERATION_SIZE; w++) walker->handle(iteration_table[w]);
 	for (unsigned long w = 0; w < INDIRECTION_SIZE; w++) walker->handle(indirection_table[w]);
 	walker->handle(i);
@@ -525,7 +525,7 @@ void PractRand::RNGs::Raw::efiix64x48::seed(uint64_t seed_low, uint64_t seed_hig
 	//ought to be a secure seeding if source_rng->get_flags() includes FLAG::CRYPTOGRAPHIC_SECURITY, so...
 	for (int x = 0; x < ITERATION_SIZE; x++) raw64();
 }*/
-void PractRand::RNGs::Raw::efiix64x48::walk_state(StateWalkingObject *walker) {
+void PractRand::RNGs::Raw::efiix64x48::walk_state(StateWalkingObject* walker) {
 	for (unsigned long w = 0; w < ITERATION_SIZE; w++) walker->handle(iteration_table[w]);
 	for (unsigned long w = 0; w < INDIRECTION_SIZE; w++) walker->handle(indirection_table[w]);
 	walker->handle(i);

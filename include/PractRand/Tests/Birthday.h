@@ -103,12 +103,12 @@ later:
 			void flush_buffer();
 		public:
 			Birthday32();
-			void init(PractRand::RNGs::vRNG *known_good) override;
+			void init(PractRand::RNGs::vRNG* known_good) override;
 			//virtual void deinit();
 			std::string get_name() const override;
-			void get_results(std::vector<TestResult> &results) override;
+			void get_results(std::vector<TestResult>& results) override;
 
-			void test_blocks(TestBlock *data, int numblocks) override;
+			void test_blocks(TestBlock* data, int numblocks) override;
 		};
 		class Birthday64 : public TestBaseclass {
 			static constexpr int BUFFER_SIZE_L2 = 23; // must be at least 7
@@ -117,36 +117,36 @@ later:
 			static constexpr int SORT_HELPER_BITS = 10;
 			uint64_t buffer[1 << BUFFER_SIZE_L2];
 			uint64_t counts[MAX_DUPLICATES];
-			static void _histogram_in_place_sort64(uint64_t *base, long length, long bits_already, uint32_t freq_counts[1 << SORT_HELPER_BITS]);
-			static void _histogram_in_place_sort64(uint64_t *base, long length);
-			static void _histogram_sort64(uint64_t *base, long length, long bits_already, uint32_t freq_counts[1 << SORT_HELPER_BITS]);
-			static void _histogram_sort64(uint64_t *base, long length);
-			static void _weird_sort64(uint64_t *base, long length);
+			static void _histogram_in_place_sort64(uint64_t* base, long length, long bits_already, uint32_t freq_counts[1 << SORT_HELPER_BITS]);
+			static void _histogram_in_place_sort64(uint64_t* base, long length);
+			static void _histogram_sort64(uint64_t* base, long length, long bits_already, uint32_t freq_counts[1 << SORT_HELPER_BITS]);
+			static void _histogram_sort64(uint64_t* base, long length);
+			static void _weird_sort64(uint64_t* base, long length);
 			int num_buffered;
 			void flush_buffer();
 		public:
 			Birthday64();
-			void init(PractRand::RNGs::vRNG *known_good) override;
+			void init(PractRand::RNGs::vRNG* known_good) override;
 			//virtual void deinit();
 			std::string get_name() const override;
-			void get_results(std::vector<TestResult> &results) override;
+			void get_results(std::vector<TestResult>& results) override;
 
-			void test_blocks(TestBlock *data, int numblocks) override;
+			void test_blocks(TestBlock* data, int numblocks) override;
 		};
 		namespace BirthdayHelpers {
 			constexpr int SORT_HELPER_BITS = 8;
 			struct i128 {
 				uint64_t low;
 				uint64_t high;
-				bool operator==(const i128 &other) const {
+				bool operator==(const i128& other) const {
 					return high == other.high && low == other.low;
 				}
-				bool operator<(const i128 &other) const {
+				bool operator<(const i128& other) const {
 					if (high < other.high) return true;
 					if (high > other.high) return false;
 					return low < other.low;
 				}
-				i128 operator-(const i128 &other) const {
+				i128 operator-(const i128& other) const {
 					i128 rv;
 					rv.high = high - other.high;
 					rv.low = low - other.low;
@@ -157,25 +157,25 @@ later:
 
 			// this is the fastest in-place sort I've tried so far
 			// in-place is important if I want to sort something huge without assuming I can allocate a comparable amount of memory to help with the sorting
-			void histogram_in_place_sort128(i128 *base, uint64_t length, long bits_already, uint64_t freq_counts[1 << SORT_HELPER_BITS]);
-			void histogram_in_place_sort128(i128 *base, uint64_t length, long bits_already = 0);
+			void histogram_in_place_sort128(i128* base, uint64_t length, long bits_already, uint64_t freq_counts[1 << SORT_HELPER_BITS]);
+			void histogram_in_place_sort128(i128* base, uint64_t length, long bits_already = 0);
 
 			// ..but sometimes I'm sorting smaller buffers, with pre-allocated regions to sort into..., so maybe another interface for that would help
-			void histogram_sort_and_copy(i128 *base, i128 *dest, uint64_t length, long bits_already, uint64_t freq_counts[1 << SORT_HELPER_BITS]);
-			void histogram_sort_and_copy(i128 *base, i128 *dest, uint64_t length, long bits_already = 0);
+			void histogram_sort_and_copy(i128* base, i128* dest, uint64_t length, long bits_already, uint64_t freq_counts[1 << SORT_HELPER_BITS]);
+			void histogram_sort_and_copy(i128* base, i128* dest, uint64_t length, long bits_already = 0);
 			//possibly faster algorithm for the same interface?
-			void radix_sort_and_copy(i128 *base, i128 *dest, uint64_t length, long bits_already = 0);
+			void radix_sort_and_copy(i128* base, i128* dest, uint64_t length, long bits_already = 0);
 
-			void _sorted_deltas_of_sorted_values(i128 *base, long length_L2, uint64_t freq_counts[1 << SORT_HELPER_BITS]);
-			void _sorted_deltas_of_sorted_values(i128 *base, long length_L2);
+			void _sorted_deltas_of_sorted_values(i128* base, long length_L2, uint64_t freq_counts[1 << SORT_HELPER_BITS]);
+			void _sorted_deltas_of_sorted_values(i128* base, long length_L2);
 
-			void histogram_in_place_sort64(uint64_t *buffer, uint64_t length, long bits_already, uint64_t freq_counts[1 << SORT_HELPER_BITS]);
-			void histogram_in_place_sort64(uint64_t *buffer, uint64_t length, long bigs_alreaady = 0);
-			void histogram_sort_and_copy64(uint64_t *buffer, uint64_t *dest, uint64_t length, long bits_already, uint64_t freq_counts[1 << SORT_HELPER_BITS]);
-			void histogram_sort_and_copy64(uint64_t *buffer, uint64_t *dest, uint64_t length, long bigs_alreaady = 0);
-			void radix_sort_and_copy64(uint64_t *buffer, uint64_t *dest, uint64_t length, long bits_already = 0);
+			void histogram_in_place_sort64(uint64_t* buffer, uint64_t length, long bits_already, uint64_t freq_counts[1 << SORT_HELPER_BITS]);
+			void histogram_in_place_sort64(uint64_t* buffer, uint64_t length, long bigs_alreaady = 0);
+			void histogram_sort_and_copy64(uint64_t* buffer, uint64_t* dest, uint64_t length, long bits_already, uint64_t freq_counts[1 << SORT_HELPER_BITS]);
+			void histogram_sort_and_copy64(uint64_t* buffer, uint64_t* dest, uint64_t length, long bigs_alreaady = 0);
+			void radix_sort_and_copy64(uint64_t* buffer, uint64_t* dest, uint64_t length, long bits_already = 0);
 
-			bool count_low16_duplicates(uint64_t *buffer, uint64_t length, uint64_t &count);// untested and not used by anything yet ; returns true if every value was less than 2**16
+			bool count_low16_duplicates(uint64_t* buffer, uint64_t length, uint64_t& count);// untested and not used by anything yet ; returns true if every value was less than 2**16
 
 			//void _sorted_deltas_of_sorted_values(uint64_t *buffer, long length_L2, uint64_t freq_counts[1 << SORT_HELPER_BITS]);
 			//void _sorted_deltas_of_sorted_values(uint64_t *buffer, long length_L2);
@@ -197,7 +197,7 @@ later:
 			uint64_t sort_helper_counts[1 << SORT_HELPER_BITS];
 			//i128 buffer[1 << BUFFER_SIZE_L2];//can't have arrays this large inside a class due to object file or executable file format constraints
 			//std::vector<i128> buffer;// ... and the STL vector implementation I'm using throws some kind of exception if it exceeds about 4 GB or so
-			i128 *buffer;
+			i128* buffer;
 			uint64_t num_buffered;
 			virtual uint64_t flush_buffer();
 			double duplicates;
@@ -208,12 +208,12 @@ later:
 		public:
 			BirthdayLambda1(int buffer_size_L2_ = 26);
 			~BirthdayLambda1() override;
-			void init(PractRand::RNGs::vRNG *known_good) override;
+			void init(PractRand::RNGs::vRNG* known_good) override;
 			//virtual void deinit();
 			std::string get_name() const override;
-			void get_results(std::vector<TestResult> &results) override;
+			void get_results(std::vector<TestResult>& results) override;
 
-			void test_blocks(TestBlock *data, int numblocks) override;
+			void test_blocks(TestBlock* data, int numblocks) override;
 		};
 		/*
 		class BirthdaySystematic64 {
@@ -249,10 +249,10 @@ later:
 			double incomplete_expected_duplicates;
 		public:
 			BirthdaySystematic128(int max_bufsize_L2_ = 28);
-			void init(PractRand::RNGs::vRNG *known_good) override;
+			void init(PractRand::RNGs::vRNG* known_good) override;
 			std::string get_name() const override;
-			void get_results(std::vector<TestResult> &results) override;
-			void test_blocks(TestBlock *data, int numblocks) override;
+			void get_results(std::vector<TestResult>& results) override;
+			void test_blocks(TestBlock* data, int numblocks) override;
 		};
 		class BirthdayAlt : public TestBaseclass {
 			//as for BirthdayLambda1, but:
@@ -263,7 +263,7 @@ later:
 			//static constexpr int FILTER_BITS = 0;
 			//i128 buffer[1 << BUFFER_SIZE_L2];
 			//std::vector<i128> buffer;
-			i128 *buffer;
+			i128* buffer;
 			int num_buffered;
 			int buffer_size_L2;
 			int filter_bits;
@@ -275,16 +275,16 @@ later:
 			double score_sum_log2;
 			double score_sum_log_sqr;
 			uint64_t count;
-			static void _lookup_constants(int buffer_size_L2, long double *offset, long double *deviation, long double *samples);
+			static void _lookup_constants(int buffer_size_L2, long double* offset, long double* deviation, long double* samples);
 		public:
 			BirthdayAlt(int buffer_size_L2_, int filter_bits_ = 0);
 			~BirthdayAlt() override;
-			void init(PractRand::RNGs::vRNG *known_good) override;
+			void init(PractRand::RNGs::vRNG* known_good) override;
 			//virtual void deinit();
 			std::string get_name() const override;
-			void get_results(std::vector<TestResult> &results) override;
+			void get_results(std::vector<TestResult>& results) override;
 
-			void test_blocks(TestBlock *data, int numblocks) override;
+			void test_blocks(TestBlock* data, int numblocks) override;
 		};//*/
 		class BirthdaySystematic2 : public TestBaseclass {
 			// Birthday test
@@ -314,7 +314,7 @@ later:
 			static constexpr int LAMBDA_PER_LEVEL = 128;//don't increase above 128, the aproximation as poisson distribution breaks down if it's too high ; higher values are better for p-value granularity and should be slightly worse for actual test sensitivity
 			static constexpr int DISABLE_FILTERING = 0;
 
-			uint64_t *buffer;
+			uint64_t* buffer;
 			uint64_t num_buffered;
 			uint64_t num_sorted;
 			uint64_t buffer_size_L2;
@@ -339,10 +339,10 @@ later:
 		public:
 			BirthdaySystematic2(uint8_t skip_level, uint8_t buffer_size_L2_);
 			~BirthdaySystematic2() override;
-			void init(PractRand::RNGs::vRNG *known_good) override;
+			void init(PractRand::RNGs::vRNG* known_good) override;
 			std::string get_name() const override;
-			void get_results(std::vector<TestResult> &results) override;
-			void test_blocks(TestBlock *data, int numblocks) override;
+			void get_results(std::vector<TestResult>& results) override;
+			void test_blocks(TestBlock* data, int numblocks) override;
 		};
 	/*	class BirthdaySystematic3 : public TestBaseclass {
 			//	previous version worked well in a lot of ways, but still had some problems

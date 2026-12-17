@@ -16,9 +16,9 @@ namespace PractRand {
 				uint32_t raw32();
 				void seed(uint64_t seed_low, uint64_t seed_high = 0);
 				void seed_fast(uint64_t s);
-				void seed(vRNG *seeder_rng);
+				void seed(vRNG* seeder_rng);
 				void seed(uint32_t seed1, uint32_t seed2, uint32_t seed3, uint32_t seed4);//custom seeding
-				void walk_state(StateWalkingObject *walker);
+				void walk_state(StateWalkingObject* walker);
 				static void self_test();
 			};
 		}

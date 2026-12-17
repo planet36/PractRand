@@ -25,17 +25,17 @@ namespace PractRand {
 	namespace Internals {
 		namespace XBG_helpers {
 			namespace BinarySignalOperations {
-				void xor64x(long length, const uint64_t *k, uint64_t *value) {
+				void xor64x(long length, const uint64_t* k, uint64_t* value) {
 					for (int i = 0; i < length; i++) value[i] ^= k[i];
 				}
-				void xor32x(long length, const uint32_t *k, uint32_t *value) {
+				void xor32x(long length, const uint32_t* k, uint32_t* value) {
 					for (int i = 0; i < length; i++) value[i] ^= k[i];
 				}
-				void xor16x(long length, const uint16_t *k, uint16_t *value) {
+				void xor16x(long length, const uint16_t* k, uint16_t* value) {
 					for (int i = 0; i < length; i++) value[i] ^= k[i];
 				}
 
-				void x2mod64x(long length, const uint64_t *mod, uint64_t *value) {
+				void x2mod64x(long length, const uint64_t* mod, uint64_t* value) {
 					// result is written to the same memory that the value was passed in
 					// this basically leftshifts value by 1, and if the overflow bit was 1 it xors it by mod
 					constexpr int WORDSIZE = 8 * sizeof(*mod);
@@ -50,7 +50,7 @@ namespace PractRand {
 						value[0] <<= 1;
 					}
 				}
-				void x2mod32x(long length, const uint32_t *mod, uint32_t *value) {
+				void x2mod32x(long length, const uint32_t* mod, uint32_t* value) {
 					constexpr int WORDSIZE = 8 * sizeof(*mod);
 					int i;
 					length -= 1;
@@ -63,7 +63,7 @@ namespace PractRand {
 						value[0] <<= 1;
 					}
 				}
-				void x2mod16x(long length, const uint16_t *mod, uint16_t *value) {
+				void x2mod16x(long length, const uint16_t* mod, uint16_t* value) {
 					constexpr int WORDSIZE = 8 * sizeof(*mod);
 					int i;
 					length -= 1;
@@ -509,7 +509,7 @@ namespace PractRand {
 				for (long w = 0; w < xbg_length; w++) cp[w] = matrix.raw64_read(xbg_length + w, bits);
 				return ranks_found == bits;
 			}
-			void generate_xbg_distance_code64x(long xbg_length, const uint64_t *cp, uint64_t *destination, bool backwards, uint64_t distance_low, uint64_t distance_high) {
+			void generate_xbg_distance_code64x(long xbg_length, const uint64_t* cp, uint64_t* destination, bool backwards, uint64_t distance_low, uint64_t distance_high) {
 				if (!xbg_length) return;
 				if (distance_low == 0 && distance_high == 0) {
 					destination[0] = 1;
@@ -518,7 +518,7 @@ namespace PractRand {
 				}
 				std::vector<uint64_t> _tmp;
 				_tmp.resize(xbg_length);
-				uint64_t *tmp = &_tmp[0];
+				uint64_t* tmp = &_tmp[0];
 				if (!backwards) {
 					tmp[0] = 2;
 					for (int i = 1; i < xbg_length; i++) tmp[i] = 0;
@@ -639,7 +639,7 @@ namespace PractRand {
 				int min = w > h ? h : w;
 				for (int i = 0; i < min; i++) bit_set(i, i);
 			}
-			bool BitMatrix::operator==(const BitMatrix &other) const {
+			bool BitMatrix::operator==(const BitMatrix& other) const {
 				return w == other.w && h == other.h && data == other.data;
 			}
 			uint64_t BitMatrix::raw64_read(long xw, long y) {
@@ -831,16 +831,16 @@ namespace PractRand {
 					}
 				}
 			}*/
-			void BitMatrix::_import_words(long offset, const Word *input, long length) {
+			void BitMatrix::_import_words(long offset, const Word* input, long length) {
 				for (long i = 0; i < length; i++) data[offset + i] = input[i];
 			}
 #if 0
-			void BitMatrix::import_partial_row(long x, long y, Word *input, long bits, long bit_offset, bool zeroed) {
+			void BitMatrix::import_partial_row(long x, long y, Word* input, long bits, long bit_offset, bool zeroed) {
 				//49 seconds
 				//added zeroed
 				//46 seconds
 				//added shifts
-				Word *dest = &data[y*ww + (x >> WORD_BITS_L2)];
+				Word* dest = &data[y*ww + (x >> WORD_BITS_L2)];
 				if (false) {
 					/*	//clear partial words at begining & end of region
 					long end = x + bits;
@@ -940,7 +940,7 @@ namespace PractRand {
 				}
 				return ranks_found;
 			}
-			long BitMatrix::normalize_and_rank_and_report(std::vector<int32_t> &rank_positions) {
+			long BitMatrix::normalize_and_rank_and_report(std::vector<int32_t>& rank_positions) {
 				long ranks_found = 0;
 				for (long x = 0; x < w; x++) {
 					if (bit_read(x, ranks_found)) {//row already in correct position
@@ -1038,7 +1038,7 @@ namespace PractRand {
 				}
 				return ranks_found;
 			}
-			BitMatrix BitMatrix::operator*(const BitMatrix &other) const {
+			BitMatrix BitMatrix::operator*(const BitMatrix& other) const {
 				BitMatrix rv(other.w, this->h);
 				if (other.h != this->w) issue_error("BitMatrix::operator* - matrix sizes incompatible");
 				rv.clear_to_zeroes();
@@ -1095,7 +1095,7 @@ namespace PractRand {
 				}
 				return rv;
 			}
-			void BitMatrix::multiply_by_vector(unsigned int length_in_bits, uint64_t *in, uint64_t *out) const {
+			void BitMatrix::multiply_by_vector(unsigned int length_in_bits, uint64_t* in, uint64_t* out) const {
 				if (length_in_bits > w || length_in_bits > h) issue_error();
 				using OutWord = uint64_t;
 				constexpr int INTERFACE_WORD_BITS = sizeof(OutWord)* 8;
@@ -1109,7 +1109,7 @@ namespace PractRand {
 					out[y >> INTERFACE_WORD_BITS_L2] |= OutWord(r ? 1 : 0) << (y & (INTERFACE_WORD_BITS - 1));
 				}
 			}
-			void BitMatrix::multiply_by_vector(unsigned int length_in_bits, uint32_t *in, uint32_t *out) const {
+			void BitMatrix::multiply_by_vector(unsigned int length_in_bits, uint32_t* in, uint32_t* out) const {
 				if (length_in_bits > w || length_in_bits > h) issue_error();
 				using OutWord = uint32_t;
 				constexpr int INTERFACE_WORD_BITS = sizeof(OutWord)* 8;
@@ -1123,7 +1123,7 @@ namespace PractRand {
 					out[y >> INTERFACE_WORD_BITS_L2] |= OutWord(r ? 1 : 0) << (y & (INTERFACE_WORD_BITS - 1));
 				}
 			}
-			void BitMatrix::multiply_by_vector(unsigned int length_in_bits, uint16_t *in, uint16_t *out) const {
+			void BitMatrix::multiply_by_vector(unsigned int length_in_bits, uint16_t* in, uint16_t* out) const {
 				if (length_in_bits > w || length_in_bits > h) issue_error();
 				using OutWord = uint16_t;
 				constexpr int INTERFACE_WORD_BITS = sizeof(OutWord)* 8;
@@ -1137,7 +1137,7 @@ namespace PractRand {
 					out[y >> INTERFACE_WORD_BITS_L2] |= OutWord(r ? 1 : 0) << (y & (INTERFACE_WORD_BITS - 1));
 				}
 			}
-			bool BitMatrix::verify_period_factorization(const std::vector<uint64_t> &factors) const {
+			bool BitMatrix::verify_period_factorization(const std::vector<uint64_t>& factors) const {
 				// we test that identity is reached if we use all factors
 				// we test that identity is *not* reached if we skip any single factor
 				// provided that all factors are prime, this is sufficient to guarantee that cycle length is equal to the product of all factors
@@ -1154,7 +1154,7 @@ namespace PractRand {
 				}
 				return true;
 			}
-			bool BitMatrix::verify_period_factorization128(const std::vector<uint64_t> &factors) const {
+			bool BitMatrix::verify_period_factorization128(const std::vector<uint64_t>& factors) const {
 				//factors are stored as pairs, the low 64 bits then the high 64 bits
 				if (w != h) issue_error("BitMatrix::verify_period_factorization128 - only supported on square matrices");
 				BitMatrix identity(w, h);

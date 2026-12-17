@@ -15,7 +15,7 @@ namespace PractRand {
 				uint32_t raw32();
 				void seed(uint64_t seed_value);
 				void seed(uint64_t seed_low, uint64_t seed_high);//only the bottom 64 bits are actually used
-				void walk_state(StateWalkingObject *walker);
+				void walk_state(StateWalkingObject* walker);
 			};
 		}
 

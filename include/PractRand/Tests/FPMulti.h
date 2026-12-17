@@ -42,7 +42,7 @@ namespace PractRand {
 			//static unsigned long count_leading_zeroes32( uint32_t value );
 			//const int stride_bits_L2, skip_platters;
 			bool autofail;
-			PractRand::RNGs::vRNG *internal_rng;
+			PractRand::RNGs::vRNG* internal_rng;
 			struct Platter {
 				uint64_t total_count;//total number of times this exponent has occurred
 
@@ -72,18 +72,18 @@ namespace PractRand {
 				//COUP_WORD coup_mask[COUP_MASK_SIZE];
 				//uint64_t last_coup;
 				//FixedSizeCount<uint16_t, 1024> coup_count;
-				void reset(PractRand::RNGs::vRNG *known_good, unsigned long e);
+				void reset(PractRand::RNGs::vRNG* known_good, unsigned long e);
 			};
 			Platter platter[MAX_EXP + 1];
 			void process(uint64_t position, unsigned long exp, unsigned long sig);
 		public:
 			FPMulti();// (int stride_bits_L2_ = 6, int skip_platters_ = 6);
-			void init(PractRand::RNGs::vRNG *known_good) override;
+			void init(PractRand::RNGs::vRNG* known_good) override;
 			void deinit() override;
 			std::string get_name() const override;
-			void get_results(std::vector<TestResult> &results) override;
+			void get_results(std::vector<TestResult>& results) override;
 
-			void test_blocks(TestBlock *data, int numblocks) override;
+			void test_blocks(TestBlock* data, int numblocks) override;
 		};
 	}//Tests
 }//PractRand

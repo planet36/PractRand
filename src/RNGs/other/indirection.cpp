@@ -25,7 +25,7 @@ namespace PractRand {
 					return arr[uint8_t(arr[a++] + arr[b])];
 				}
 				std::string rc4::get_name() const {return "rc4";}
-				void rc4::walk_state(StateWalkingObject *walker) {
+				void rc4::walk_state(StateWalkingObject* walker) {
 					walker->handle(a);
 					walker->handle(b);
 					if (walker->is_clumsy() && !walker->is_read_only()) {
@@ -82,7 +82,7 @@ namespace PractRand {
 					}
 					const int half_size = 1<<(table_size_L2-1);
 					const int mask = (1<<table_size_L2)-1;
-					uint8_t *base = &table[mask+1];
+					uint8_t* base = &table[mask+1];
 					for (int i = 0; i <= mask; i++) {
 						uint8_t x, y;
 						x = base[i];
@@ -101,7 +101,7 @@ namespace PractRand {
 					tmp << "ibaa8x(" << table_size_L2 << ")";
 					return tmp.str();
 				}
-				void ibaa8x::walk_state(StateWalkingObject *walker) {
+				void ibaa8x::walk_state(StateWalkingObject* walker) {
 					walker->handle(a);walker->handle(b);
 					int table_size = 1<<table_size_L2;
 					for (int i = 0; i < table_size * 2; i++) walker->handle(table[i]);
@@ -119,7 +119,7 @@ namespace PractRand {
 					}
 					const int half_size = 1<<(table_size_L2-1);
 					const int mask = (1<<table_size_L2)-1;
-					uint16_t *base = &table[mask+1];
+					uint16_t* base = &table[mask+1];
 					for (int i = 0; i <= mask; i++) {
 						uint16_t x, y;
 						x = base[i];
@@ -138,7 +138,7 @@ namespace PractRand {
 					tmp << "ibaa16x(" << table_size_L2 << ")";
 					return tmp.str();
 				}
-				void ibaa16x::walk_state(StateWalkingObject *walker) {
+				void ibaa16x::walk_state(StateWalkingObject* walker) {
 					walker->handle(a);walker->handle(b);
 					int table_size = 1<<table_size_L2;
 					for (int i = 0; i < table_size * 2; i++) walker->handle(table[i]);
@@ -156,7 +156,7 @@ namespace PractRand {
 					}
 					const int half_size = 1<<(table_size_L2-1);
 					const int mask = (1<<table_size_L2)-1;
-					uint32_t *base = &table[mask+1];
+					uint32_t* base = &table[mask+1];
 					for (int i = 0; i <= mask; i++) {
 						uint32_t x, y;
 						x = base[i];
@@ -175,7 +175,7 @@ namespace PractRand {
 					tmp << "ibaa32x(" << table_size_L2 << ")";
 					return tmp.str();
 				}
-				void ibaa32x::walk_state(StateWalkingObject *walker) {
+				void ibaa32x::walk_state(StateWalkingObject* walker) {
 					walker->handle(a);walker->handle(b);
 					unsigned long table_size = 1<<table_size_L2;
 					for (unsigned long i = 0; i < table_size * 2; i++) walker->handle(table[i]);
@@ -188,7 +188,7 @@ namespace PractRand {
 				ibaa32x::~ibaa32x() {delete[] table;}
 
 
-				#define ind32(mm,x)  (*(uint32_t *)(((uint8_t *)(mm)) + ((x) & ((MASK)<<2))))
+				#define ind32(mm,x)  (*(uint32_t* )(((uint8_t* )(mm)) + ((x) & ((MASK)<<2))))
 				#define rngstep32(mix,a,b,mm,m,m2,r,x) \
 				{ \
 				  x = *m;  \
@@ -202,7 +202,7 @@ namespace PractRand {
 					}
 					const int HALF_SIZE = 1<<(table_size_L2-1);
 					const int MASK = (1<<table_size_L2)-1;
-					uint32_t *base = &table[MASK+1];
+					uint32_t* base = &table[MASK+1];
 					uint32_t *m, *m2, *mend, *r;
 					uint32_t x, y;
 					m = base;
@@ -245,7 +245,7 @@ namespace PractRand {
 					tmp << "isaac32x(" << table_size_L2 << ")";
 					return tmp.str();
 				}
-				void isaac32x::walk_state(StateWalkingObject *walker) {
+				void isaac32x::walk_state(StateWalkingObject* walker) {
 					walker->handle(a);walker->handle(b);walker->handle(c);
 					unsigned long table_size = 1<<table_size_L2;
 					for (unsigned long i = 0; i < table_size*2; i++) walker->handle(table[i]);
@@ -262,7 +262,7 @@ namespace PractRand {
 
 
 
-				#define ind16(mm,x)  (*(uint16_t *)((uint8_t *)(mm) + ((x) & ((MASK)<<1))))
+				#define ind16(mm,x)  (*(uint16_t* )((uint8_t* )(mm) + ((x) & ((MASK)<<1))))
 				#define rngstep16(mix,a,b,mm,m,m2,r,x) \
 				{ \
 				  x = *m;  \
@@ -276,7 +276,7 @@ namespace PractRand {
 					}
 					const int HALF_SIZE = 1<<(table_size_L2-1);
 					const int MASK = (1<<table_size_L2)-1;
-					uint16_t *base = &table[MASK+1];
+					uint16_t* base = &table[MASK+1];
 					uint16_t *m, *m2, *mend, *r;
 					uint16_t x, y;
 					m = base;
@@ -320,7 +320,7 @@ namespace PractRand {
 					tmp << "isaac16x(" << table_size_L2 << ")";
 					return tmp.str();
 				}
-				void isaac16x::walk_state(StateWalkingObject *walker) {
+				void isaac16x::walk_state(StateWalkingObject* walker) {
 					walker->handle(a);walker->handle(b);walker->handle(c);
 					unsigned long table_size = 1<<table_size_L2;
 					for (unsigned long i = 0; i < table_size*2; i++) walker->handle(table[i]);
@@ -382,7 +382,7 @@ namespace PractRand {
 					c = old + rotate( c, 3 );
 					return b;//*/
 				}
-				void efiix8x::walk_state(StateWalkingObject *walker) {
+				void efiix8x::walk_state(StateWalkingObject* walker) {
 					walker->handle(a); walker->handle(b); walker->handle(c); walker->handle(i);
 					for (int x = 0; x <= iteration_table_size_m1  ; x++) walker->handle(iteration_table[  x]);
 					for (int x = 0; x <= indirection_table_size_m1; x++) walker->handle(indirection_table[x]);
@@ -1506,7 +1506,7 @@ namespace PractRand {
 				uint8_t efiix4x::raw8() {
 					uint8_t rv = raw4() & 15; return rv | ((raw4() & 15) << 4);
 				}
-				void efiix4x::walk_state(StateWalkingObject *walker) {
+				void efiix4x::walk_state(StateWalkingObject* walker) {
 					walker->handle(a); walker->handle(b); walker->handle(c); walker->handle(i);
 					for (int x = 0; x <= iteration_table_size_m1  ; x++) walker->handle(iteration_table[  x]);
 					for (int x = 0; x <= indirection_table_size_m1; x++) walker->handle(indirection_table[x]);
@@ -1555,7 +1555,7 @@ namespace PractRand {
 					a += table[i1] + o + i++;
 					return o;
 				}
-				void genindA::walk_state(StateWalkingObject *walker) {
+				void genindA::walk_state(StateWalkingObject* walker) {
 					walker->handle(a);
 					walker->handle(i);
 					for (int x = 0; x <= table_size_mask; x++) walker->handle(table[x]);
@@ -1578,8 +1578,8 @@ namespace PractRand {
 				uint16_t genindB::raw16() {
 					int i1 = a >> (16 - shift);
 					int i2 = i++ & table_size_mask;
-					uint16_t &t1 = table[i1];
-					uint16_t &t2 = table[i2];
+					uint16_t& t1 = table[i1];
+					uint16_t& t2 = table[i2];
 					uint16_t old = a ^ i;
 					a ^= t2 + b;
 					b = std::rotl(b, 5) + old;
@@ -1587,7 +1587,7 @@ namespace PractRand {
 					t2 = old;
 					return a;
 				}
-				void genindB::walk_state(StateWalkingObject *walker) {
+				void genindB::walk_state(StateWalkingObject* walker) {
 					walker->handle(a);
 					walker->handle(b);
 					walker->handle(i);
@@ -1613,7 +1613,7 @@ namespace PractRand {
 					int size = 1 << table_size_L2;
 					int half_size = 1 << (table_size_L2 - 1);
 					int mask = half_size - 1;
-					uint16_t *table2 = table + half_size;
+					uint16_t* table2 = table + half_size;
 					for (int i = 0; i < half_size; i++) {
 						uint16_t o = table[i];
 						table[i] += a;
@@ -1627,7 +1627,7 @@ namespace PractRand {
 					left = (1 << table_size_L2) - 1;
 					return table[left--];
 				}
-				void genindC::walk_state(StateWalkingObject *walker) {
+				void genindC::walk_state(StateWalkingObject* walker) {
 					int size = 1 << table_size_L2;
 					walker->handle(left);
 					if (left >= size) left = -1;
@@ -1659,7 +1659,7 @@ namespace PractRand {
 					a = std::rotl(a, 5);
 					return tmp;
 				}
-				void genindD::walk_state(StateWalkingObject *walker) {
+				void genindD::walk_state(StateWalkingObject* walker) {
 					walker->handle(i);
 					walker->handle(a);
 					for (int i = 0; i <= mask; i++) walker->handle(table[i]);
@@ -1691,13 +1691,13 @@ namespace PractRand {
 					a = B + A;
 					if (i > mask) {
 						i = 0;
-						uint16_t *tmp = table1;
+						uint16_t* tmp = table1;
 						table1 = table2;
 						table2 = tmp;
 					}
 					return B;
 				}
-				void genindE::walk_state(StateWalkingObject *walker) {
+				void genindE::walk_state(StateWalkingObject* walker) {
 					walker->handle(i);
 					i &= mask;
 					walker->handle(a);
@@ -1734,7 +1734,7 @@ namespace PractRand {
 					a += o1 ^ o2;
 					return a;
 				}
-				void genindF::walk_state(StateWalkingObject *walker) {
+				void genindF::walk_state(StateWalkingObject* walker) {
 					walker->handle(i);
 					i &= mask;
 					walker->handle(a);

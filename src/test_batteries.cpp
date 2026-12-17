@@ -37,13 +37,13 @@
 namespace PractRand {
 	namespace Tests {
 		namespace Batteries {
-			void destruct_tests(ListOfTests &tests) {
+			void destruct_tests(ListOfTests& tests) {
 				for (unsigned i = 0; i < tests.tests.size(); i++) {
 					delete tests.tests[i];
 				}
 			}
 			ListOfTests get_core_tests() {
-				Tests::TestBaseclass *minor_tests = new Tests::Transforms::multiplex("", Tests::ListOfTests(
+				Tests::TestBaseclass* minor_tests = new Tests::Transforms::multiplex("", Tests::ListOfTests(
 					new Tests::BirthdaySystematic2(4, 24),  //  ? - targetted at LCG-ish PRNGs, but also catches LFSRs and a fair variety of other PRNGs
 					new Tests::BRank(12),	//                  0.5 s/GB in isolation, +0.3 seconds in combined runs - targetted at LFSRs, but ends up catching a surprising amount of other PRNGs for how specialized it is
 					new Tests::mod3n(5),	//                  0.6 s/GB in isolation, +0.1 seconds in combined runs - the major tests rely upon hamming weights a lot, this catches PRNGs that ought to be vulnerable to those tests but manage to keep their patterns hidden when just looking at hamming weights
@@ -136,10 +136,10 @@ namespace PractRand {
 					default: return standard_foldings_generic(base_tests);
 				}
 			}
-			Tests::ListOfTests apply_standard_foldings( const RNGs::vRNG *rng, ListOfTests (*base_tests)() ) {
+			Tests::ListOfTests apply_standard_foldings( const RNGs::vRNG* rng, ListOfTests (*base_tests)() ) {
 				return apply_standard_foldings(rng->get_native_output_size(), base_tests);
 			}
-			Tests::ListOfTests get_standard_tests( const RNGs::vRNG *rng ) {
+			Tests::ListOfTests get_standard_tests( const RNGs::vRNG* rng ) {
 				return apply_standard_foldings(rng, get_core_tests);
 			}
 			ListOfTests apply_extended_foldings(ListOfTests (*base_tests)()) {
@@ -169,7 +169,7 @@ namespace PractRand {
 				tests_for_c128to8.tests.push_back(new Tests::mod3n(5));
 				tests_for_c128to8.tests.push_back(new Tests::TripleMirrorFreqN(2));
 
-				TestBaseclass *_list[] = {//*
+				TestBaseclass* _list[] = {//*
 					//long range linear tests:
 					//new Tests::BCFN(2, 13, false), //	3.4 seconds/GB
 					//new Tests::BCFN(1, 13, false), //	5.8 seconds/GB
@@ -243,7 +243,7 @@ namespace PractRand {
 				};
 				return Tests::ListOfTests(_list);
 			}
-			ListOfTests get_expanded_standard_tests(const RNGs::vRNG *rng) {
+			ListOfTests get_expanded_standard_tests(const RNGs::vRNG* rng) {
 				return apply_standard_foldings(rng, get_expanded_core_tests);
 			}
 			ListOfTests get_expanded_folded_tests() {

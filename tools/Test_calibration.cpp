@@ -109,7 +109,7 @@ double ref_p129_with_formatting[] = {
 	0.9999995, 0.9999998, 0.9999999, -2
 };
 
-void print_ss(const SampleSet &ss, const std::string &name, uint64_t blocks) {
+void print_ss(const SampleSet& ss, const std::string& name, uint64_t blocks) {
 //	std::printf("{\"BCFN-%d/%d\",%7.0f,%5d, %d, {", tbits, 1<<stride_L2, double(uint64_t(std::pow(2,length_L2) / 1024)), (int)ss.size(), (int)ss.num_duplicates());
 //	for (int i = 0; i < 117; i++) std::printf("%s%+7.3f", i ? "," : "", ss.get_result_by_percentile(ref_p[i]));
 //	std::printf("}, %+.4f, %+.4f, %.4f},\n", ss.get_result_by_percentile(0.5), ss.get_mean(), ss.get_stddev());
@@ -122,7 +122,7 @@ void print_ss(const SampleSet &ss, const std::string &name, uint64_t blocks) {
 }
 
 
-double fake_bcfn(PractRand::RNGs::vRNG *known_good, int tbits, uint64_t n) {
+double fake_bcfn(PractRand::RNGs::vRNG* known_good, int tbits, uint64_t n) {
 	PractRand::RNGs::LightWeight::sfc32 rng(known_good);
 	int size = 1 << tbits;
 	int mask = size - 1;
@@ -161,7 +161,7 @@ double fake_bcfn(PractRand::RNGs::vRNG *known_good, int tbits, uint64_t n) {
 	double rn = PractRand::Tests::math_chisquared_to_normal(rv, reduced_size-1);
 	return rn;
 }
-double fake_bcfn2(PractRand::RNGs::vRNG *known_good, int tbits, uint64_t n, double p) {
+double fake_bcfn2(PractRand::RNGs::vRNG* known_good, int tbits, uint64_t n, double p) {
 	if (p == 0.5) return fake_bcfn(known_good, tbits, n);
 	if (p <= 0 || p >= 1) issue_error();
 	PractRand::RNGs::LightWeight::sfc32 rng(known_good);
@@ -209,7 +209,7 @@ double fake_bcfn2(PractRand::RNGs::vRNG *known_good, int tbits, uint64_t n, doub
 	double rn = PractRand::Tests::math_chisquared_to_normal(rv, reduced_size-1);
 	return rn;
 }
-SampleSet fake_bcfn_dist(PractRand::RNGs::vRNG *known_good, int tbits, uint64_t n, uint32_t samples, double p) {
+SampleSet fake_bcfn_dist(PractRand::RNGs::vRNG* known_good, int tbits, uint64_t n, uint32_t samples, double p) {
 	SampleSet ss;
 	if (p == 0.5) for (uint32_t i = 0; i < samples; i++) ss._add(fake_bcfn(known_good, tbits, n));
 	else for (uint32_t i = 0; i < samples; i++) ss._add(fake_bcfn2(known_good, tbits, n, p));
@@ -255,7 +255,7 @@ void blah_bcfn() {
 		}
 	}
 }
-uint64_t generate_binomial_dist(PractRand::RNGs::vRNG *known_good, uint64_t sample_length) {
+uint64_t generate_binomial_dist(PractRand::RNGs::vRNG* known_good, uint64_t sample_length) {
 	//returns number of 0s in (sample_length) random bits
 	if (sample_length > 1ull << 12) {
 		double p = known_good->rand_float();
@@ -273,7 +273,7 @@ uint64_t generate_binomial_dist(PractRand::RNGs::vRNG *known_good, uint64_t samp
 	for (; len >= 1; len -= 1) rv += known_good->raw32() & 1;
 	return rv;
 }
-void fake_fpf_raw(PractRand::RNGs::vRNG *known_good, int tbits, uint64_t sample_length, int trials, SampleSet &ss_raw) {
+void fake_fpf_raw(PractRand::RNGs::vRNG* known_good, int tbits, uint64_t sample_length, int trials, SampleSet& ss_raw) {
 	std::vector<uint64_t> counts;
 	long size = 1 << tbits;
 	counts.resize(size);
@@ -429,7 +429,7 @@ void find_test_distributions() {
 				for (std::map<uint64_t,SampleSet>::iterator it2 = it->second.begin(); it2 != it->second.end(); it2++) {
 					uint64_t length = it2->first;
 					//int length_L2 = it2->first;
-					SampleSet &ss = it2->second;
+					SampleSet& ss = it2->second;
 					ss._normalize();
 					//std::printf("//mean= %f; median= %f; stddev= %f;\n", ss.get_mean(), ss.get_result_by_percentile(0.50), ss.get_stddev());
 					std::printf("  {\"%s\",%9.0f, %d,%4d, {", name.c_str(), double(length), (int)ss.rs.size(), (int)ss.num_duplicates());
@@ -447,7 +447,7 @@ void find_test_distributions() {
 						0.91, 0.92, 0.93, 0.94, 0.95, 0.96,	0.97, 0.98, 0.99, -1,
 						0.995, 0.998, 0.999, 0.9995, 0.9998, 0.9999, 0.99995, 0.99998, 0.99999, -2
 					};*/
-					double *p = ref_p129_with_formatting;
+					double* p = ref_p129_with_formatting;
 					for (int i = 0; p[i] != -2; i++) {
 						if (p[i] == -1) continue;
 						if (i) std::printf(",");
@@ -522,7 +522,7 @@ void find_test_distributions() {
 	}
 }
 
-static void calibrate_set_uniformity(SampleSet *calib, int n, PractRand::RNGs::vRNG *known_good) {
+static void calibrate_set_uniformity(SampleSet* calib, int n, PractRand::RNGs::vRNG* known_good) {
 	for (int i = 0; i < 1ull << 27; i++) {
 		SampleSet tmp;
 		for (int j = 0; j < n; j++) tmp._add(known_good->rand_double());
@@ -531,7 +531,7 @@ static void calibrate_set_uniformity(SampleSet *calib, int n, PractRand::RNGs::v
 	}
 	calib->_normalize();
 }
-static void compare_set_uniformity_to_table_uniformity(int n, int m, PractRand::RNGs::vRNG *known_good) {
+static void compare_set_uniformity_to_table_uniformity(int n, int m, PractRand::RNGs::vRNG* known_good) {
 	SampleSet _calib1, _calib2;
 	SampleSet *calib1 = &_calib1, *calib2 = &_calib2;
 	std::vector<uint64_t> counts; counts.resize(m);
@@ -558,7 +558,7 @@ static void compare_set_uniformity_to_table_uniformity(int n, int m, PractRand::
 //	std::printf("calib2: p=.001:%+5.2f    p=0.01:%+5.2f    p=0.100:%+5.2f    p=0.500:%+5.2f    p=0.900:%+5.2f    p=0.990:%+5.2f    p=0.999:%+5.2f\n",
 //		calib2->get_result_by_percentile(.001), calib2->get_result_by_percentile(.01), calib2->get_result_by_percentile(.1), calib2->get_result_by_percentile(.5), calib2->get_result_by_percentile(.9), calib2->get_result_by_percentile(.99), calib2->get_result_by_percentile(.999));
 }
-static double lowest_of_N_imp1(int n, PractRand::RNGs::Polymorphic::vRNG *known_good) {
+static double lowest_of_N_imp1(int n, PractRand::RNGs::Polymorphic::vRNG* known_good) {
 	double lowest = known_good->rand_double();
 	for (int i = 1; i < n; i++) {
 		double cur = known_good->rand_double();
@@ -566,12 +566,12 @@ static double lowest_of_N_imp1(int n, PractRand::RNGs::Polymorphic::vRNG *known_
 	}
 	return lowest;
 }
-static double lowest_of_N_imp2(double n, PractRand::RNGs::Polymorphic::vRNG *known_good) {
+static double lowest_of_N_imp2(double n, PractRand::RNGs::Polymorphic::vRNG* known_good) {
 	return 1 - std::pow(known_good->rand_double(), 1.0 / n);
 	//return 1 - std::pow(known_good->randlf(), 0.99 / n);
 	//return std::pow(known_good->randlf(), n);
 }
-static void validate_lowest_of_N(PractRand::RNGs::Polymorphic::vRNG *known_good) {
+static void validate_lowest_of_N(PractRand::RNGs::Polymorphic::vRNG* known_good) {
 	for (int n = 2; n < 10; n++) {
 		SampleSet set1, set2;
 		long size = 1 << 24;
@@ -593,7 +593,7 @@ static void validate_lowest_of_N(PractRand::RNGs::Polymorphic::vRNG *known_good)
 	}
 	std::printf("validate_lowest_of_N() finished\n");
 }
-static void simple_chisquare_test(PractRand::RNGs::vRNG *known_good) {
+static void simple_chisquare_test(PractRand::RNGs::vRNG* known_good) {
 	constexpr int SIZE = 1<<4;
 	uint64_t counts[SIZE];
 	double probs[SIZE];
@@ -665,7 +665,7 @@ void verify_test_distributions() {
 				std::string name = it->first;
 				for (std::map<int,SampleSet>::iterator it2 = it->second.begin(); it2 != it->second.end(); it2++) {
 					int length_L2 = it2->first;
-					SampleSet &ss = it2->second;
+					SampleSet& ss = it2->second;
 					ss._normalize();
 					//if (ss.num_duplicates()) continue;
 					std::printf("\n\n name=\"%s\"; length_L2=%d;\n", name.c_str(), length_L2);
@@ -712,7 +712,7 @@ void print_data() {
 		std::string name = it->first;
 		for (std::map<int,Data >::iterator it2 = it->second.begin(); it2 != it->second.end(); it2++) {
 			int length_L2 = it2->first;
-			const Data &d = it2->second;
+			const Data& d = it2->second;
 			std::printf("{ \"%s\", 1ull << (%d - 10), %.0f, {", name.c_str(), length_L2, (double)d.count );
 			for (int i = 0; i < 129; i++) {
 				if (ref_p129[i] >= 0.01 && ref_p129[i] <= 0.99) std::printf("%+7.3f", d.vec[i]);
@@ -823,7 +823,7 @@ void test_normal_distribution_a() {
 	}
 }
 
-uint64_t count_period(PractRand::RNGs::vRNG *rng) {
+uint64_t count_period(PractRand::RNGs::vRNG* rng) {
 	//must be a power of 2 greater than or equal to 8
 	constexpr int BYTES = 32;
 	if (rng->get_native_output_size() == 8) {
@@ -1072,7 +1072,7 @@ uint64_t _expmod64(uint64_t x, uint64_t e, uint64_t m) {
 	}
 	return result;
 }
-void check_np2lcg_optimization(const uint64_t modulus, const uint64_t multiplier, const uint64_t *factors, const uint64_t num_factors) {
+void check_np2lcg_optimization(const uint64_t modulus, const uint64_t multiplier, const uint64_t* factors, const uint64_t num_factors) {
 	if (double(multiplier) * double(modulus) >= 18446744073709551616.0) issue_error("overflow");
 	constexpr int WARMUP = 200;
 	const uint64_t shift = std::ceil(std::log2(double(modulus)));
@@ -1233,7 +1233,7 @@ void check_np2lcg_multiplier() {
 	}
 }
 
-int main(int argc, char **argv) {
+int main(int argc, char** argv) {
 	PractRand::initialize_PractRand();
 	std::printf("initialized\n");
 	PractRand::self_test_PractRand();

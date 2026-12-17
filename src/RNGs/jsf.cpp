@@ -64,7 +64,7 @@ void PractRand::RNGs::Raw::jsf32::seed_fast(uint64_t s) {
 	d = b;
 	for (int i = 0; i < 8; i++) raw32();
 }
-void PractRand::RNGs::Raw::jsf32::seed(vRNG *seeder_rng) {//custom seeding
+void PractRand::RNGs::Raw::jsf32::seed(vRNG* seeder_rng) {//custom seeding
 	a = b = seeder_rng->raw32();
 	c = seeder_rng->raw32();
 	d = ~c;
@@ -107,7 +107,7 @@ void PractRand::RNGs::Raw::jsf32::seed(uint32_t seed1, uint32_t seed2, uint32_t 
 	if (is_state_bad()) d++;
 	for (int i = 0; i < 12; i++) raw32();//12
 }
-void PractRand::RNGs::Raw::jsf32::walk_state(StateWalkingObject *walker) {
+void PractRand::RNGs::Raw::jsf32::walk_state(StateWalkingObject* walker) {
 	//LOCKED, do not change
 	//exception to the locked status -
 	//   when more bad cycles are found, more code might be added to prohibit them
@@ -171,7 +171,7 @@ void PractRand::RNGs::Raw::jsf64::seed_fast(uint64_t s) {
 	b = c = d = s;
 	for (int i = 0; i < 8; i++) raw64();
 }
-void PractRand::RNGs::Raw::jsf64::walk_state(StateWalkingObject *walker) {
+void PractRand::RNGs::Raw::jsf64::walk_state(StateWalkingObject* walker) {
 	//LOCKED, do not change
 	//exception: changed in 0.87 to to reduce correlation between similar seeds
 	walker->handle(a);

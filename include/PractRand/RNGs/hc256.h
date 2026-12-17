@@ -25,7 +25,7 @@ namespace PractRand {
 					_do_batch();
 					return outbuf[used++];
 				}
-				void walk_state(StateWalkingObject *walker);
+				void walk_state(StateWalkingObject* walker);
 
 				//The standard seeding algorithm for HC-256 uses a sequence
 				//  of 16 numbers to seed the state.  The first 8 of those
@@ -34,7 +34,7 @@ namespace PractRand {
 				//  32 bit value.  Seeding is very slow.
 				void seed(uint32_t key_and_iv[16]);
 				void seed(uint64_t seed_low, uint64_t seed_high = 0);
-				void seed(vRNG *seeder_rng);
+				void seed(vRNG* seeder_rng);
 				static void self_test();
 			};
 		}
@@ -44,7 +44,7 @@ namespace PractRand {
 				PRACTRAND__POLYMORPHIC_RNG_BASICS_H(hc256)
 				void seed(uint64_t seed_low, uint64_t seed_high = 0) override;
 				void seed(uint32_t seed_and_iv[16]);
-				void seed(vRNG *seeder_rng) override;
+				void seed(vRNG* seeder_rng) override;
 				void flush_buffers() override;
 			};
 		}

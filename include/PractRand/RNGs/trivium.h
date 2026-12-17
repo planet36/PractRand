@@ -14,12 +14,12 @@ namespace PractRand {
 			public:
 				~trivium();
 				uint64_t raw64();
-				void seed(const uint8_t *seed_and_iv, int length);//(length should not exceed 20) - standard algorithm for Trivium, not a good match for PractRand
+				void seed(const uint8_t* seed_and_iv, int length);//(length should not exceed 20) - standard algorithm for Trivium, not a good match for PractRand
 				void seed(uint64_t seed_low, uint64_t seed_high = 0);//Triviums standard seeding algorithm adapted to PractRand interface
 				void seed_fast(uint64_t s1, uint64_t s2, int quality = 9);//simplified algorithm, variable amount of outputs skipped (6-7 for LQ, 8-10 for HQ, 18+ for crypto)
 				void seed_fast(uint64_t seedval);//
-				void seed(vRNG *seeder_rng);
-				void walk_state(StateWalkingObject *walker);
+				void seed(vRNG* seeder_rng);
+				void walk_state(StateWalkingObject* walker);
 				static void self_test();
 			};
 		}
@@ -30,8 +30,8 @@ namespace PractRand {
 				void seed(uint64_t seed_low, uint64_t seed_high = 0) override;
 				void seed_fast(uint64_t s1, uint64_t s2, int quality=9);
 				void seed_fast(uint64_t s) override;
-				void seed(const uint8_t *seed_and_iv, int length);//length should not exeed 18
-				void seed(vRNG *seeder_rng) override;
+				void seed(const uint8_t* seed_and_iv, int length);//length should not exeed 18
+				void seed(vRNG* seeder_rng) override;
 			};
 		}
 		PRACTRAND__LIGHT_WEIGHT_RNG(trivium)

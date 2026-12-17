@@ -112,7 +112,7 @@ void PractRand::RNGs::Raw::mrsf64::seed_fast(uint64_t s) {
 	b = ~a;
 	for (int i = 0; i < 6; i++) raw64();//6
 }
-void PractRand::RNGs::Raw::mrsf64::walk_state(StateWalkingObject *walker) {
+void PractRand::RNGs::Raw::mrsf64::walk_state(StateWalkingObject* walker) {
 	walker->handle(a);
 	walker->handle(b);
 	if (!a && !b) b = 1;// zero is a forbidden state
@@ -192,7 +192,7 @@ void PractRand::RNGs::Raw::mrsf32::seed_fast(uint64_t s) {
 	b = uint32_t(s >> 32);
 	for (int i = 0; i < 6; i++) raw32();//6
 }
-void PractRand::RNGs::Raw::mrsf32::walk_state(StateWalkingObject *walker) {
+void PractRand::RNGs::Raw::mrsf32::walk_state(StateWalkingObject* walker) {
 	walker->handle(a);
 	walker->handle(b);
 	if (!a && !b) a = b = ~0ull;// zero is a forbidden state for the current version of the algorithm

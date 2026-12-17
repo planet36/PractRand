@@ -26,14 +26,14 @@ namespace PractRand {
 			uint64_t blocks;
 		public:
 			BCFN(int unitsL2_ = 0, int tbits_ = 10, int mode_ = 2);
-			void init( PractRand::RNGs::vRNG *known_good ) override;
+			void init( PractRand::RNGs::vRNG* known_good ) override;
 			void deinit( ) override;
 			std::string get_name() const override;
 			//virtual double get_result();
 			//virtual double result_to_pvalue ( uint64_t blocks, double r );
-			void get_results ( std::vector<TestResult> &results ) override;
+			void get_results ( std::vector<TestResult>& results ) override;
 
-			void test_blocks(TestBlock *data, int numblocks) override;
+			void test_blocks(TestBlock* data, int numblocks) override;
 			void handle_high_levels_balanced   ( long level, long bits );
 			void handle_high_levels_unbalanced(long level, long bits);
 			void handle_high_levels_parity(long level, long bits);
@@ -62,14 +62,14 @@ namespace PractRand {
 			uint64_t blocks;
 		public:
 			BCFN_FF(int unitsL2_ = 0, int tbits_ = 10, bool unbalanced_ = true);
-			void init( PractRand::RNGs::vRNG *known_good ) override;
+			void init( PractRand::RNGs::vRNG* known_good ) override;
 			void deinit( ) override;
 			std::string get_name() const override;
 			//virtual double get_result();
 			//virtual double result_to_pvalue ( uint64_t blocks, double r );
-			void get_results ( std::vector<TestResult> &results ) override;
+			void get_results ( std::vector<TestResult>& results ) override;
 
-			void test_blocks(TestBlock *data, int numblocks) override;
+			void test_blocks(TestBlock* data, int numblocks) override;
 			void handle_high_levels ( int level, int bits );
 		};
 	}//Tests

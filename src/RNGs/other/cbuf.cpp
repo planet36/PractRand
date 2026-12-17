@@ -30,7 +30,7 @@ namespace PractRand {
 					return cbuf[0];
 				}
 				std::string lfsr_medium::get_name() const {return "lfsr_medium";}
-				void lfsr_medium::walk_state(StateWalkingObject *walker) {
+				void lfsr_medium::walk_state(StateWalkingObject* walker) {
 					for (int i = 0; i < SIZE; i++) walker->handle(cbuf[i]);
 					walker->handle(used);
 					if (used >= SIZE) used = 0;
@@ -61,7 +61,7 @@ namespace PractRand {
 					return tmp;
 				}
 				std::string mm32::get_name() const {return "mm32";}
-				void mm32::walk_state(StateWalkingObject *walker) {
+				void mm32::walk_state(StateWalkingObject* walker) {
 					walker->handle(index1);
 					for (int i = 0; i < 55; i++) walker->handle(cbuf[i]);
 					if (index1 >= 55) index1 %= 55;
@@ -77,7 +77,7 @@ namespace PractRand {
 					return tmp >> 16;
 				}
 				std::string mm16of32::get_name() const {return "mm16of32";}
-				void mm16of32::walk_state(StateWalkingObject *walker) {
+				void mm16of32::walk_state(StateWalkingObject* walker) {
 					walker->handle(index1);
 					for (int i = 0; i < 55; i++) walker->handle(cbuf[i]);
 					if (index1 >= 55) index1 %= 55;
@@ -98,7 +98,7 @@ namespace PractRand {
 					return tmp3;
 				}
 				std::string mm32_awc::get_name() const { return "mm32_awc"; }
-				void mm32_awc::walk_state(StateWalkingObject *walker) {
+				void mm32_awc::walk_state(StateWalkingObject* walker) {
 					walker->handle(carry);
 					walker->handle(index1);
 					for (int i = 0; i < 55; i++) walker->handle(cbuf[i]);
@@ -121,7 +121,7 @@ namespace PractRand {
 					return uint16_t(tmp3);
 				}
 				std::string mm16of32_awc::get_name() const { return "mm16of32_awc"; }
-				void mm16of32_awc::walk_state(StateWalkingObject *walker) {
+				void mm16of32_awc::walk_state(StateWalkingObject* walker) {
 					walker->handle(carry);
 					walker->handle(index1);
 					for (int i = 0; i < 55; i++) walker->handle(cbuf[i]);
@@ -143,7 +143,7 @@ namespace PractRand {
 					return t;
 				}
 				std::string mwc4691::get_name() const {return "mwc4691";}
-				void mwc4691::walk_state(StateWalkingObject *walker) {
+				void mwc4691::walk_state(StateWalkingObject* walker) {
 					walker->handle(index);
 					walker->handle(carry);
 					for (int i = 0; i < 4691; i++) walker->handle(cbuf[i]);
@@ -158,7 +158,7 @@ namespace PractRand {
 					return accum;
 				}
 				std::string cbuf_accum::get_name() const { return "cbuf_accum"; }
-				void cbuf_accum::walk_state(StateWalkingObject *walker) {
+				void cbuf_accum::walk_state(StateWalkingObject* walker) {
 					walker->handle(index);
 					walker->handle(accum);
 					for (int i = 0; i < L; i++) walker->handle(cbuf[i]);
@@ -173,7 +173,7 @@ namespace PractRand {
 					return accum;
 				}
 				std::string cbuf_accum_big::get_name() const { return "cbuf_accum_big"; }
-				void cbuf_accum_big::walk_state(StateWalkingObject *walker) {
+				void cbuf_accum_big::walk_state(StateWalkingObject* walker) {
 					walker->handle(index);
 					walker->handle(accum);
 					for (int i = 0; i < L; i++) walker->handle(cbuf[i]);
@@ -198,7 +198,7 @@ namespace PractRand {
 					return accum2;
 				}
 				std::string cbuf_2accum_small::get_name() const { return "cbuf_2accum_small"; }
-				void cbuf_2accum_small::walk_state(StateWalkingObject *walker) {
+				void cbuf_2accum_small::walk_state(StateWalkingObject* walker) {
 					walker->handle(index);
 					walker->handle(accum1);
 					walker->handle(accum2);
@@ -215,7 +215,7 @@ namespace PractRand {
 					return accum2;
 				}
 				std::string cbuf_2accum::get_name() const { return "cbuf_2accum"; }
-				void cbuf_2accum::walk_state(StateWalkingObject *walker) {
+				void cbuf_2accum::walk_state(StateWalkingObject* walker) {
 					walker->handle(index);
 					walker->handle(accum1);
 					walker->handle(accum2);
@@ -234,7 +234,7 @@ namespace PractRand {
 					return tmp1 + tmp2;
 				}
 				std::string dual_cbuf_small::get_name() const { return "dual_cbuf_small"; }
-				void dual_cbuf_small::walk_state(StateWalkingObject *walker) {
+				void dual_cbuf_small::walk_state(StateWalkingObject* walker) {
 					walker->handle(index1);
 					walker->handle(index2);
 					for (int i = 0; i < L1; i++) walker->handle(cbuf1[i]);
@@ -255,7 +255,7 @@ namespace PractRand {
 					return tmp1 + tmp2;
 				}
 				std::string dual_cbuf::get_name() const { return "dual_cbuf"; }
-				void dual_cbuf::walk_state(StateWalkingObject *walker) {
+				void dual_cbuf::walk_state(StateWalkingObject* walker) {
 					walker->handle(index1);
 					walker->handle(index2);
 					for (int i = 0; i < L1; i++) walker->handle(cbuf1[i]);
@@ -276,7 +276,7 @@ namespace PractRand {
 					return tmp1 + tmp2;
 				}
 				std::string dual_cbuf_big::get_name() const { return "dual_cbuf_big"; }
-				void dual_cbuf_big::walk_state(StateWalkingObject *walker) {
+				void dual_cbuf_big::walk_state(StateWalkingObject* walker) {
 					walker->handle(index1);
 					walker->handle(index2);
 					for (int i = 0; i < L1; i++) walker->handle(cbuf1[i]);
@@ -298,7 +298,7 @@ namespace PractRand {
 					return accum;
 				}
 				std::string dual_cbufa_small::get_name() const { return "dual_cbufa_small"; }
-				void dual_cbufa_small::walk_state(StateWalkingObject *walker) {
+				void dual_cbufa_small::walk_state(StateWalkingObject* walker) {
 					walker->handle(index1);
 					walker->handle(index2);
 					walker->handle(accum);
@@ -321,7 +321,7 @@ namespace PractRand {
 					return accum;
 				}
 				std::string dual_cbuf_accum::get_name() const { return "dual_cbuf_accum"; }
-				void dual_cbuf_accum::walk_state(StateWalkingObject *walker) {
+				void dual_cbuf_accum::walk_state(StateWalkingObject* walker) {
 					walker->handle(index1);
 					walker->handle(index2);
 					walker->handle(accum);
@@ -342,7 +342,7 @@ namespace PractRand {
 					return tmp1;
 				}
 				std::string cbuf3tap_small::get_name() const { return "cbuf3tap_small"; }
-				void cbuf3tap_small::walk_state(StateWalkingObject *walker) {
+				void cbuf3tap_small::walk_state(StateWalkingObject* walker) {
 					walker->handle(index);
 					index &= LENGTH - 1;
 					for (int i = 0; i < LENGTH; i++) walker->handle(cbuf[i]);
@@ -356,7 +356,7 @@ namespace PractRand {
 					return tmp1;
 				}
 				std::string cbuf3tap::get_name() const { return "cbuf3tap"; }
-				void cbuf3tap::walk_state(StateWalkingObject *walker) {
+				void cbuf3tap::walk_state(StateWalkingObject* walker) {
 					walker->handle(index);
 					index &= LENGTH - 1;
 					for (int i = 0; i < LENGTH; i++) walker->handle(cbuf[i]);
@@ -370,7 +370,7 @@ namespace PractRand {
 					return tmp1;
 				}
 				std::string cbuf3tap_big::get_name() const { return "cbuf3tap_big"; }
-				void cbuf3tap_big::walk_state(StateWalkingObject *walker) {
+				void cbuf3tap_big::walk_state(StateWalkingObject* walker) {
 					walker->handle(index);
 					index &= LENGTH - 1;
 					for (int i = 0; i < LENGTH; i++) walker->handle(cbuf[i]);
@@ -387,7 +387,7 @@ namespace PractRand {
 					return accum;
 				}
 				std::string cbufa2tap_small::get_name() const { return "cbufa2tap_small"; }
-				void cbufa2tap_small::walk_state(StateWalkingObject *walker) {
+				void cbufa2tap_small::walk_state(StateWalkingObject* walker) {
 					walker->handle(index);
 					walker->handle(accum);
 					for (int i = 0; i < LENGTH; i++) walker->handle(cbuf[i]);
@@ -405,7 +405,7 @@ namespace PractRand {
 					return accum;
 				}
 				std::string cbufa2tap::get_name() const { return "cbufa2tap"; }
-				void cbufa2tap::walk_state(StateWalkingObject *walker) {
+				void cbufa2tap::walk_state(StateWalkingObject* walker) {
 					walker->handle(index);
 					walker->handle(accum);
 					for (int i = 0; i < LENGTH; i++) walker->handle(cbuf[i]);
@@ -421,7 +421,7 @@ namespace PractRand {
 					return accum;
 				}
 				std::string cbufa2tap_big::get_name() const { return "cbufa2tap_big"; }
-				void cbufa2tap_big::walk_state(StateWalkingObject *walker) {
+				void cbufa2tap_big::walk_state(StateWalkingObject* walker) {
 					walker->handle(index);
 					walker->handle(accum);
 					for (int i = 0; i < LENGTH; i++) walker->handle(cbuf[i]);
@@ -458,7 +458,7 @@ namespace PractRand {
 					return buffer[--position];
 				}
 				std::string ranrot32small::get_name() const { return "ranrot32small"; }
-				void ranrot32small::walk_state(StateWalkingObject *walker) {
+				void ranrot32small::walk_state(StateWalkingObject* walker) {
 					walker->handle(position);
 					for (int i = 0; i < LAG1; i++) walker->handle(buffer[i]);
 					if (position >= LAG1) position %= LAG1;
@@ -479,7 +479,7 @@ namespace PractRand {
 					return buffer[--position];
 				}
 				std::string ranrot32::get_name() const { return "ranrot32"; }
-				void ranrot32::walk_state(StateWalkingObject *walker) {
+				void ranrot32::walk_state(StateWalkingObject* walker) {
 					walker->handle(position);
 					for (int i = 0; i < LAG1; i++) walker->handle(buffer[i]);
 					if (position >= LAG1) position %= LAG1;
@@ -500,7 +500,7 @@ namespace PractRand {
 					return buffer[--position];
 				}
 				std::string ranrot32big::get_name() const { return "ranrot32big"; }
-				void ranrot32big::walk_state(StateWalkingObject *walker) {
+				void ranrot32big::walk_state(StateWalkingObject* walker) {
 					walker->handle(position);
 					for (int i = 0; i < LAG1; i++) walker->handle(buffer[i]);
 					if (position >= LAG1) position %= LAG1;
@@ -528,7 +528,7 @@ namespace PractRand {
 					return buffer[--position];
 				}
 				std::string ranrot3tap32small::get_name() const { return "ranrot3tap32small"; }
-				void ranrot3tap32small::walk_state(StateWalkingObject *walker) {
+				void ranrot3tap32small::walk_state(StateWalkingObject* walker) {
 					walker->handle(position);
 					for (int i = 0; i < LAG1; i++) walker->handle(buffer[i]);
 					if (position >= LAG1) position %= LAG1;
@@ -549,7 +549,7 @@ namespace PractRand {
 					return buffer[--position];
 				}
 				std::string ranrot3tap32::get_name() const { return "ranrot3tap32"; }
-				void ranrot3tap32::walk_state(StateWalkingObject *walker) {
+				void ranrot3tap32::walk_state(StateWalkingObject* walker) {
 					walker->handle(position);
 					for (int i = 0; i < LAG1; i++) walker->handle(buffer[i]);
 					if (position >= LAG1) position %= LAG1;
@@ -570,7 +570,7 @@ namespace PractRand {
 					return buffer[--position];
 				}
 				std::string ranrot3tap32big::get_name() const { return "ranrot3tap32big"; }
-				void ranrot3tap32big::walk_state(StateWalkingObject *walker) {
+				void ranrot3tap32big::walk_state(StateWalkingObject* walker) {
 					walker->handle(position);
 					for (int i = 0; i < LAG1; i++) walker->handle(buffer[i]);
 					if (position >= LAG1) position %= LAG1;
@@ -592,7 +592,7 @@ namespace PractRand {
 					return buffer[--position];
 				}
 				std::string ranrot32hetsmall::get_name() const { return "ranrot32hetsmall"; }
-				void ranrot32hetsmall::walk_state(StateWalkingObject *walker) {
+				void ranrot32hetsmall::walk_state(StateWalkingObject* walker) {
 					walker->handle(position);
 					for (int i = 0; i < LAG1; i++) walker->handle(buffer[i]);
 					if (position >= LAG1) position %= LAG1;
@@ -614,7 +614,7 @@ namespace PractRand {
 					return buffer[--position];
 				}
 				std::string ranrot32het::get_name() const { return "ranrot32het"; }
-				void ranrot32het::walk_state(StateWalkingObject *walker) {
+				void ranrot32het::walk_state(StateWalkingObject* walker) {
 					walker->handle(position);
 					for (int i = 0; i < LAG1; i++) walker->handle(buffer[i]);
 					if (position >= LAG1) position %= LAG1;
@@ -636,7 +636,7 @@ namespace PractRand {
 					return buffer[--position];
 				}
 				std::string ranrot32hetbig::get_name() const { return "ranrot32hetbig"; }
-				void ranrot32hetbig::walk_state(StateWalkingObject *walker) {
+				void ranrot32hetbig::walk_state(StateWalkingObject* walker) {
 					walker->handle(position);
 					for (int i = 0; i < LAG1; i++) walker->handle(buffer[i]);
 					if (position >= LAG1) position %= LAG1;
@@ -654,7 +654,7 @@ namespace PractRand {
 					return uint16_t(buffer[position++] >> 16);
 				}
 				std::string fibmul16of32::get_name() const {return "fibmul16of32";}
-				void fibmul16of32::walk_state(StateWalkingObject *walker) {
+				void fibmul16of32::walk_state(StateWalkingObject* walker) {
 					walker->handle(position);
 					for (int i = 0; i < LAG1; i++) walker->handle(buffer[i]);
 					if (position >= LAG1) position %= LAG1;
@@ -672,7 +672,7 @@ namespace PractRand {
 					return uint32_t(buffer[position++] >> 32);
 				}
 				std::string fibmul32of64::get_name() const {return "fibmul32of64";}
-				void fibmul32of64::walk_state(StateWalkingObject *walker) {
+				void fibmul32of64::walk_state(StateWalkingObject* walker) {
 					walker->handle(position);
 					for (int i = 0; i < LAG1; i++) walker->handle(buffer[i]);
 					if (position >= LAG1) position %= LAG1;
@@ -708,7 +708,7 @@ namespace PractRand {
 					return buffer[position++];
 				}
 				std::string fibmulmix16::get_name() const { return "fibmulmix16"; }
-				void fibmulmix16::walk_state(StateWalkingObject *walker) {
+				void fibmulmix16::walk_state(StateWalkingObject* walker) {
 					walker->handle(position);
 					for (int i = 0; i < LAG1; i++) walker->handle(buffer[i]);
 					if (position >= LAG1) position %= LAG1;
@@ -743,7 +743,7 @@ namespace PractRand {
 					return buffer[position++];
 				}
 				std::string fibmulmix32::get_name() const { return "fibmulmix32"; }
-				void fibmulmix32::walk_state(StateWalkingObject *walker) {
+				void fibmulmix32::walk_state(StateWalkingObject* walker) {
 					walker->handle(position);
 					for (int i = 0; i < LAG1; i++) walker->handle(buffer[i]);
 					if (position >= LAG1) position %= LAG1;
@@ -754,7 +754,7 @@ namespace PractRand {
 					return implementation.untempered_raw32();
 				}
 				std::string mt19937_unhashed::get_name() const {return "mt19937_unhashed";}
-				void mt19937_unhashed::walk_state(StateWalkingObject *walker) {
+				void mt19937_unhashed::walk_state(StateWalkingObject* walker) {
 					implementation.walk_state(walker);
 				}
 
@@ -819,7 +819,7 @@ namespace PractRand {
 					return buffer[0];
 				}
 				std::string chacha_weakenedA::get_name() const { return std::string("chacha_weakenedA(") + std::to_string(quality) + ")"; }
-				void chacha_weakenedA::walk_state(StateWalkingObject *walker) {
+				void chacha_weakenedA::walk_state(StateWalkingObject* walker) {
 					for (int i = 0; i < 9; i++) walker->handle(state[i]);
 					for (int i = 0; i < 9; i++) walker->handle(buffer[i]);
 					walker->handle(bufpos);
@@ -853,7 +853,7 @@ namespace PractRand {
 					return buffer[0];
 				}
 				std::string chacha_weakenedB::get_name() const { return std::string("chacha_weakenedB(") + std::to_string(quality) + ")"; }
-				void chacha_weakenedB::walk_state(StateWalkingObject *walker) {
+				void chacha_weakenedB::walk_state(StateWalkingObject* walker) {
 					for (int i = 0; i < 8; i++) walker->handle(state[i]);
 					for (int i = 0; i < 8; i++) walker->handle(buffer[i]);
 					walker->handle(bufpos);

@@ -21,11 +21,11 @@
 #endif
 
 namespace PractRand {
-	const char *version_str = "0.96";
+	const char* version_str = "0.96";
 	SEED_AUTO_TYPE SEED_AUTO;
 	SEED_NONE_TYPE SEED_NONE;
-	void (*error_callback)(const char *) = NULL;
-	void issue_error ( const char *msg) {
+	void (*error_callback)(const char* ) = NULL;
+	void issue_error ( const char* msg) {
 		if (error_callback) error_callback(msg);
 		else {
 			if (msg) std::fprintf(stderr, "%s\n", msg);
@@ -33,27 +33,27 @@ namespace PractRand {
 			std::exit(1);
 		}
 	}
-	void hook_error_handler(void (*callback)(const char *msg)) {
+	void hook_error_handler(void (*callback)(const char* msg)) {
 		error_callback = callback;
 	}
 	class SerializingStateWalker : public StateWalkingObject {
 	public:
-		char *buffer;
+		char* buffer;
 		std::size_t max_size;
 		std::size_t size_used;
-		SerializingStateWalker( char *buffer_, std::size_t max_size_ )
+		SerializingStateWalker( char* buffer_, std::size_t max_size_ )
 			: buffer(buffer_), max_size(max_size_), size_used(0)
 		{}
 		void push(uint8_t value) {
 			std::size_t index = size_used++;
 			if (index < max_size) buffer[index] = value;
 		}
-		void handle(bool   &v) override {push(v ? 1 : 0);}
-		void handle(uint8_t  &v) override {push(v);}
-		void handle(uint16_t &v) override {uint8_t  tmp=uint8_t (v); handle(tmp); tmp=uint8_t (v>> 8); handle(tmp);}
-		void handle(uint32_t &v) override {uint16_t tmp=uint16_t(v); handle(tmp); tmp=uint16_t(v>>16); handle(tmp);}
-		void handle(uint64_t &v) override {uint32_t tmp=uint32_t(v); handle(tmp); tmp=uint32_t(v>>32); handle(tmp);}
-		void handle(float  &v) override {
+		void handle(bool&   v) override {push(v ? 1 : 0);}
+		void handle(uint8_t&  v) override {push(v);}
+		void handle(uint16_t& v) override {uint8_t  tmp=uint8_t (v); handle(tmp); tmp=uint8_t (v>> 8); handle(tmp);}
+		void handle(uint32_t& v) override {uint16_t tmp=uint16_t(v); handle(tmp); tmp=uint16_t(v>>16); handle(tmp);}
+		void handle(uint64_t& v) override {uint32_t tmp=uint32_t(v); handle(tmp); tmp=uint32_t(v>>32); handle(tmp);}
+		void handle(float&  v) override {
 			//uses excess bits to hopefully safely handle floats that might not be exactly IEEE
 			bool sign = v < 0;
 			v = std::fabs(v);
@@ -64,7 +64,7 @@ namespace PractRand {
 			uint32_t tmp_sig = uint32_t(std::ldexp(n - 0.5, 32));
 			handle(tmp_sig);
 		}
-		void handle(double &v) override {
+		void handle(double& v) override {
 			//uses excess bits to hopefully safely handle floats that might not be exactly IEEE
 			bool sign = v < 0;
 			v = std::fabs(v);
@@ -79,10 +79,10 @@ namespace PractRand {
 	};
 	class DeserializingStateWalker : public StateWalkingObject {
 	public:
-		const char *buffer;
+		const char* buffer;
 		std::size_t max_size;
 		std::size_t size_used;
-		DeserializingStateWalker( const char *buffer_, std::size_t max_size_ )
+		DeserializingStateWalker( const char* buffer_, std::size_t max_size_ )
 			: buffer(buffer_), max_size(max_size_), size_used(0)
 		{}
 		uint8_t pop8() {
@@ -93,12 +93,12 @@ namespace PractRand {
 		uint16_t pop16() {uint16_t tmp=pop8 (); tmp|=uint16_t(pop8 ())<< 8; return tmp;}
 		uint32_t pop32() {uint32_t tmp=pop16(); tmp|=uint32_t(pop16())<<16; return tmp;}
 		uint64_t pop64() {uint64_t tmp=pop32(); tmp|=uint64_t(pop32())<<32; return tmp;}
-		void handle(bool   &v) override {v = pop8() ? true : false;}
-		void handle(uint8_t  &v) override {v = pop8();}
-		void handle(uint16_t &v) override {v = pop16();}
-		void handle(uint32_t &v) override {v = pop32();}
-		void handle(uint64_t &v) override {v = pop64();}
-		void handle(float  &v) override {
+		void handle(bool&   v) override {v = pop8() ? true : false;}
+		void handle(uint8_t&  v) override {v = pop8();}
+		void handle(uint16_t& v) override {v = pop16();}
+		void handle(uint32_t& v) override {v = pop32();}
+		void handle(uint64_t& v) override {v = pop64();}
+		void handle(float&  v) override {
 			uint16_t tmp_exp = pop16();
 			uint32_t tmp_sig = pop32();
 			bool sign = (tmp_exp & 1) ? true : false;
@@ -106,7 +106,7 @@ namespace PractRand {
 			if (exp >= 0x4000) exp -= 0x8000;
 			v = (sign ? -1.0f : 1.0f) * float(std::ldexp((double)tmp_sig, exp-32));
 		}
-		void handle(double &v) override {
+		void handle(double& v) override {
 			uint16_t tmp_exp = pop16();
 			uint64_t tmp_sig = pop64();
 			bool sign = (tmp_exp & 1) ? true : false;
@@ -125,13 +125,13 @@ namespace PractRand {
 		}
 	public:
 		PrintingStateWalker() : first(true) {}
-		void handle(bool   &v) override { pre(); outbuf << v; }
-		void handle(uint8_t  &v) override { pre(); outbuf << static_cast<unsigned int>(v); }
-		void handle(uint16_t &v) override { pre(); outbuf << v; }
-		void handle(uint32_t &v) override { pre(); outbuf << v; }
-		void handle(uint64_t &v) override { pre(); outbuf << v; }
-		void handle(float  &v) override { pre(); outbuf << v; }
-		void handle(double &v) override { pre(); outbuf << v; }
+		void handle(bool&   v) override { pre(); outbuf << v; }
+		void handle(uint8_t&  v) override { pre(); outbuf << static_cast<unsigned int>(v); }
+		void handle(uint16_t& v) override { pre(); outbuf << v; }
+		void handle(uint32_t& v) override { pre(); outbuf << v; }
+		void handle(uint64_t& v) override { pre(); outbuf << v; }
+		void handle(float&  v) override { pre(); outbuf << v; }
+		void handle(double& v) override { pre(); outbuf << v; }
 
 		uint32_t get_properties() const override { return FLAG_CLUMSY; }
 		std::string get_string() const { return outbuf.str(); }
@@ -141,13 +141,13 @@ namespace PractRand {
 	public:
 		PractRand::RNGs::Raw::arbee seeder;
 		GenericIntegerSeedingStateWalker(uint64_t seed1, uint64_t seed2) : seeder(seed1, seed2) {}
-		void handle(bool   &v) override {v = (seeder.raw8() & 1) ? true : false;}
-		void handle(uint8_t  &v) override {v = seeder.raw8 ();}
-		void handle(uint16_t &v) override {v = seeder.raw16();}
-		void handle(uint32_t &v) override {v = seeder.raw32();}
-		void handle(uint64_t &v) override {v = seeder.raw64();}
-		void handle(float  &) override {issue_error("RNGs with default integer seeding should not contain floating point values");}
-		void handle(double &) override {issue_error("RNGs with default integer seeding should not contain floating point values");}
+		void handle(bool&   v) override {v = (seeder.raw8() & 1) ? true : false;}
+		void handle(uint8_t&  v) override {v = seeder.raw8 ();}
+		void handle(uint16_t& v) override {v = seeder.raw16();}
+		void handle(uint32_t& v) override {v = seeder.raw32();}
+		void handle(uint64_t& v) override {v = seeder.raw64();}
+		void handle(float&) override {issue_error("RNGs with default integer seeding should not contain floating point values");}
+		void handle(double& ) override {issue_error("RNGs with default integer seeding should not contain floating point values");}
 		uint32_t get_properties() const override { return FLAG_CLUMSY | FLAG_SEEDER; }
 	};
 	/*class GenericSeedingStateWalker : public StateWalkingObject {
@@ -176,7 +176,7 @@ namespace PractRand {
 			enough_entropy_found = entropy_pool.add_entropy_automatically(1);
 			for (int i = 0; i < POOL_SIZE; i++) shared_entropy[i] = entropy_pool.raw64();
 		}
-		static void get_autoseed_fixed_entropy(uint64_t entropy[5], const void *target) {
+		static void get_autoseed_fixed_entropy(uint64_t entropy[5], const void* target) {
 			// NOT thread-safe the first time it's run
 			if (!initialized) initialize();
 			static thread_local uint64_t intrathread_count = 0;
@@ -214,7 +214,7 @@ namespace PractRand {
 		class AutoSeedingStateWalker : public StateWalkingObject {
 		public:
 			PractRand::RNGs::Polymorphic::arbee seeder;
-			AutoSeedingStateWalker(const void *target) {
+			AutoSeedingStateWalker(const void* target) {
 				//get_autoseed_entropy(&seeder, target);
 				uint32_t seed_and_iv[10];
 				get_autoseed_fixed_entropy((uint64_t*)&seed_and_iv[0], &seeder);
@@ -224,20 +224,20 @@ namespace PractRand {
 				std::memset(seed_and_iv, 0, sizeof(seed_and_iv));
 				seeder.seed(&bootstrap);
 			}
-			void handle(bool   &v) override {v = (seeder.raw8() & 1) ? true : false;}
-			void handle(uint8_t  &v) override {v = seeder.raw8 ();}
-			void handle(uint16_t &v) override {v = seeder.raw16();}
-			void handle(uint32_t &v) override {v = seeder.raw32();}
-			void handle(uint64_t &v) override {v = seeder.raw64();}
-			void handle(float  &v) override {issue_error("RNGs with auto-seeding should not contain floating point values");}
-			void handle(double &v) override {issue_error("RNGs with auto-seeding should not contain floating point values");}
+			void handle(bool&   v) override {v = (seeder.raw8() & 1) ? true : false;}
+			void handle(uint8_t&  v) override {v = seeder.raw8 ();}
+			void handle(uint16_t& v) override {v = seeder.raw16();}
+			void handle(uint32_t& v) override {v = seeder.raw32();}
+			void handle(uint64_t& v) override {v = seeder.raw64();}
+			void handle(float&  v) override {issue_error("RNGs with auto-seeding should not contain floating point values");}
+			void handle(double& v) override {issue_error("RNGs with auto-seeding should not contain floating point values");}
 			uint32_t get_properties() const override {return FLAG_CLUMSY | FLAG_SEEDER;}
 		};
 		class CryptoAutoSeedingStateWalker : public StateWalkingObject {
 		public:
 			//PractRand::RNGs::Polymorphic::sha2_based_pool seeder;
 			PractRand::RNGs::Polymorphic::trivium seeder;
-			CryptoAutoSeedingStateWalker(void *ptr1) : seeder(PractRand::SEED_NONE) {
+			CryptoAutoSeedingStateWalker(void* ptr1) : seeder(PractRand::SEED_NONE) {
 				PractRand::RNGs::Polymorphic::sha2_based_pool entropy_pool;
 				if (!entropy_pool.add_entropy_automatically())
 					issue_error("PractRand: failed to obtain entropy for cryptographic quality autoseeding");
@@ -258,13 +258,13 @@ namespace PractRand {
 					for (int i = 0; i < 4; i++) seeder.raw64();//strength of Trivium might be improved by skipping a few outputs after seeding
 				}
 			}
-			void handle(bool   &v) override {v = (seeder.raw8() & 1) ? true : false;}
-			void handle(uint8_t  &v) override {v = seeder.raw8 ();}
-			void handle(uint16_t &v) override {v = seeder.raw16();}
-			void handle(uint32_t &v) override {v = seeder.raw32();}
-			void handle(uint64_t &v) override {v = seeder.raw64();}
-			void handle(float  &) override {issue_error("RNGs with auto-seeding should not contain floating point values");}
-			void handle(double &) override {issue_error("RNGs with auto-seeding should not contain floating point values");}
+			void handle(bool&   v) override {v = (seeder.raw8() & 1) ? true : false;}
+			void handle(uint8_t&  v) override {v = seeder.raw8 ();}
+			void handle(uint16_t& v) override {v = seeder.raw16();}
+			void handle(uint32_t& v) override {v = seeder.raw32();}
+			void handle(uint64_t& v) override {v = seeder.raw64();}
+			void handle(float&) override {issue_error("RNGs with auto-seeding should not contain floating point values");}
+			void handle(double& ) override {issue_error("RNGs with auto-seeding should not contain floating point values");}
 			uint32_t get_properties() const override {return FLAG_CLUMSY | FLAG_SEEDER;}
 		};
 	}
@@ -272,14 +272,14 @@ namespace PractRand {
 		uint32_t rand_i32_fast_implementation(uint32_t random_value, uint32_t max) {
 			return uint32_t((uint64_t(max) * random_value) >> 32);
 		}
-		StateWalkingObject *int_to_rng_seeder(uint64_t seed_low, uint64_t seed_high) {
+		StateWalkingObject* int_to_rng_seeder(uint64_t seed_low, uint64_t seed_high) {
 			return new GenericIntegerSeedingStateWalker(seed_low, seed_high);
 		}
-		StateWalkingObject *vrng_to_rng_seeder(RNGs::vRNG *rng) {
+		StateWalkingObject* vrng_to_rng_seeder(RNGs::vRNG* rng) {
 			uint64_t seed_low, seed_high; seed_low = rng->raw64(); seed_high = rng->raw64();// have to make sure they're generated in order
 			return new GenericIntegerSeedingStateWalker(seed_low, seed_high);
 		}
-		StateWalkingObject *get_autoseeder(const void *target) {
+		StateWalkingObject* get_autoseeder(const void* target) {
 			return new AutoSeeder::AutoSeedingStateWalker(target);
 		}
 		float rand_float_implementation(uint32_t raw) {
@@ -300,7 +300,7 @@ namespace PractRand {
 					if multiplication is slow, then the multiplication can be slower than add-reinterpret-subtract alternative
 			*/
 		}
-		void test_random_access(PractRand::RNGs::vRNG *rng, PractRand::RNGs::vRNG *known_good, uint64_t period_low64=0, uint64_t period_high64=0) {
+		void test_random_access(PractRand::RNGs::vRNG* rng, PractRand::RNGs::vRNG* known_good, uint64_t period_low64=0, uint64_t period_high64=0) {
 			uint64_t seed = known_good->raw64();
 			uint8_t a1, a2, a3, b1, b2, b3;
 			//basic check
@@ -365,23 +365,23 @@ namespace PractRand {
 	}
 	namespace RNGs {
 		vRNG::~vRNG() {}
-		void vRNG::get_maximum_seed(uint64_t &seed_low, uint64_t &seed_high) const {
+		void vRNG::get_maximum_seed(uint64_t& seed_low, uint64_t& seed_high) const {
 			seed_low = 0;
 			seed_high = 0;
 		}
-		long vRNG::serialize( char *buffer, long buffer_size ) {//returns serialized size, or zero on failure
+		long vRNG::serialize( char* buffer, long buffer_size ) {//returns serialized size, or zero on failure
 			SerializingStateWalker serializer(buffer, buffer_size);
 			walk_state(&serializer);
 			if (serializer.size_used <= (std::size_t)buffer_size) return serializer.size_used;
 			return 0;
 		}
-		char *vRNG::serialize( std::size_t *size_ ) {//returns malloced block, or NULL on error, sets *size to size of block
+		char* vRNG::serialize( std::size_t* size_ ) {//returns malloced block, or NULL on error, sets *size to size of block
 			SerializingStateWalker byte_counter(NULL, 0);
 			walk_state(&byte_counter);
 			std::size_t size = byte_counter.size_used;
 			*size_ = size;
 			if (!size) return NULL;
-			char *buffer = (char*)std::malloc(size);
+			char* buffer = (char*)std::malloc(size);
 			if (!buffer) return NULL;
 			SerializingStateWalker serializer(buffer, size);
 			walk_state(&serializer);
@@ -396,7 +396,7 @@ namespace PractRand {
 			walk_state(&printer);
 			return printer.get_string();
 		}
-		bool vRNG::deserialize( const char *buffer, long size ) {//returns number of bytes used, or zero on error
+		bool vRNG::deserialize( const char* buffer, long size ) {//returns number of bytes used, or zero on error
 			DeserializingStateWalker deserializer(buffer, size);
 			walk_state(&deserializer);
 			return deserializer.size_used == size;
@@ -409,7 +409,7 @@ namespace PractRand {
 		void vRNG::seed_fast(uint64_t i) {
 			seed(i, 0);
 		}
-		void vRNG::seed(vRNG *rng) {
+		void vRNG::seed(vRNG* rng) {
 			uint64_t s1 = rng->raw64();
 			uint64_t s2 = rng->raw64();
 			seed(s1, s2);
@@ -494,8 +494,8 @@ namespace PractRand {
 		void vRNG::add_entropy16(uint16_t) {}
 		void vRNG::add_entropy32(uint32_t) {}
 		void vRNG::add_entropy64(uint64_t) {}
-		void vRNG::add_entropy_N(const void *_data, std::size_t length) {
-			const uint8_t *data = (const uint8_t*)_data;
+		void vRNG::add_entropy_N(const void* _data, std::size_t length) {
+			const uint8_t* data = (const uint8_t*)_data;
 			for (unsigned long i = 0; i < length; i++) add_entropy8(data[i]);
 		}
 		bool vRNG::add_entropy_automatically(int milliseconds) {
