@@ -27,7 +27,7 @@ std::string PractRand::RNGs::Polymorphic::mrsf32::get_name() const { return "mrs
 	basic algorithm:
 		Word old = a;
 		a = b * K;
-		b = rotate(b, SHIFT) ^ old;
+		b = std::rotl(b, SHIFT) ^ old;
 		return old + a;
 	current shift (leftward rotation) values used:
 		23 for 64 bit integers
@@ -74,24 +74,24 @@ uint64_t PractRand::RNGs::Raw::mrsf64::raw64() {
 	if (ORDER == 0) {
 		old = a;
 		a = b * K;
-		b = rotate64(b, SHIFT) ^ old;
+		b = std::rotl(b, SHIFT) ^ old;
 		return old + a;
 	}
 	else if (ORDER == 1) {// SLOW
 		old = a * K;
 		a = b;
-		b = rotate64(b, SHIFT) ^ old;
+		b = std::rotl(b, SHIFT) ^ old;
 		return old + a;
 	}
 	else if (ORDER == 2) {
 		old = a * K;
-		a = rotate64(a, SHIFT) ^ b;
+		a = std::rotl(a, SHIFT) ^ b;
 		b = old;
 		return a+b;
 	}
 	else if (ORDER == 3) {
 		old = a;
-		a = rotate64(a, SHIFT) ^ b;
+		a = std::rotl(a, SHIFT) ^ b;
 		b = old * K;
 		return old + a;
 	}//*/
@@ -158,24 +158,24 @@ uint32_t PractRand::RNGs::Raw::mrsf32::raw32() {
 	if (ORDER == 0) {
 		uint32_t old = a;
 		a = b * K;
-		b = rotate32(b, SHIFT) ^ old;
+		b = std::rotl(b, SHIFT) ^ old;
 		return old + a;
 	}
 	else if (ORDER == 1) {
 		uint32_t old = a * K;
 		a = b;
-		b = rotate32(b, SHIFT) ^ old;
+		b = std::rotl(b, SHIFT) ^ old;
 		return old + a;
 	}
 	else if (ORDER == 2) {
 		uint32_t old = a * K;
-		a = rotate32(a, SHIFT) ^ b;
+		a = std::rotl(a, SHIFT) ^ b;
 		b = old;
 		return a+b;
 	}
 	else if (ORDER == 3) {
 		uint32_t old = a;
-		a = rotate32(a, SHIFT) ^ b;
+		a = std::rotl(a, SHIFT) ^ b;
 		b = old * K;
 		return a + old;
 	}//*/

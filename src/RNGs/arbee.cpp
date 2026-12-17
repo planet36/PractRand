@@ -35,9 +35,9 @@ uint64_t PractRand::RNGs::Raw::arbee::raw64() {
 
 	// the original:
 	/*
-	uint64_t e = a - rotate(b,7);
-	a = b ^ rotate(c, 13);
-	b = c + rotate(d, 37);
+	uint64_t e = a - std::rotl(b,7);
+	a = b ^ std::rotl(c, 13);
+	b = c + std::rotl(d, 37);
 	c = e + d;
 	d = e + a;
 	return d;//*/

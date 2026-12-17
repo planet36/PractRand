@@ -356,7 +356,7 @@ namespace PractRand {
 					uint8_t old = a + i++;
 					a = b + iterated;
 					b = c ^ indirect;
-					c = old + rotate( c, 3 );
+					c = old + std::rotl( c, 3 );
 					return b;//*/
 
 					//"^b" - 1+1: 38, 1+2: >36
@@ -368,7 +368,7 @@ namespace PractRand {
 					uint8_t old = a + b;
 					a = b + iterated;
 					b = c + indirect;
-					c = old ^ rotate( c, 3 );
+					c = old ^ std::rotl( c, 3 );
 					i++; return old;//*/
 
 					//1+1: 36?, 2+2: 25, 4+4: 33, 8+8: 35,
@@ -379,7 +379,7 @@ namespace PractRand {
 					uint8_t old = a ^ b;
 					a = b + indirect;
 					b = c + iterated;
-					c = old + rotate( c, 3 );
+					c = old + std::rotl( c, 3 );
 					return b;//*/
 				}
 				void efiix8x::walk_state(StateWalkingObject* walker) {

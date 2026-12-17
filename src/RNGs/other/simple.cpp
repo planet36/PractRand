@@ -445,7 +445,7 @@ namespace PractRand {
 				Word old = a + b + counter++;
 				a = b ^ (b >> SHIFT2);
 				b = c + (c << SHIFT3);
-				c = old + rotate(c,SHIFT1);
+				c = old + std::rotl(c,SHIFT1);
 				return old;
 				steps:
 				load a			load b			load c				load counter
