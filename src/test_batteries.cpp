@@ -188,6 +188,7 @@ namespace PractRand::Tests::Batteries {
 					new Tests::mod3n(0),//				7.5 s/GB with EXP==9, 8.1 with EXP==10
 					new Tests::BRank(18), //			~4.0 s/GB          18
 					new Tests::TripleMirrorFreqN(0),//	?
+					new Tests::NearSeq3(),
 
 					//short range tests:
 					new Tests::DistC7(9,0, 1,0,0),//	3.3->2.7 s/GB

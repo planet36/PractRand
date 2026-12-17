@@ -158,4 +158,87 @@ namespace PractRand::Tests {
 
 			void test_blocks(TestBlock* data, int numblocks) override;
 		};
+		class NearSeq3 final : public TestBaseclass {
+				/*
+					NEWEST PLAN:
+						look for aligned blocks of 64,128,256,512,etc bits that have unusually low hamming weights
+						unusual defined as 1/1K, 1/1M, 1/1B, etc
+							but there is no value to (much) less than the best available rarity, is there?
+						for the last ~64 such blocks, record the preceding block and following block
+							actually, might as well just stop once the max is reached?
+						record & test the hamming distance distribution among preceding & following blocks
+							not a chi-squared (or equivalent) test - the events we're looking for will be too low likelyhood
+								do something like what we did for BRank
+							theoretically, using the same block more than twice biases the results, and we use them a LOT more than twice eventually
+								but in practice I think we can ignore that, so long as the number of times used is less than the dimensionality, which has a minimum of 64
+						ideally also checking the hamming distance distribution among center blocks, but what it should be is too hard to figure out
+
+					DONE:
+						this idea was significantly more actionable than prior ones
+						still need to support larger block sizes - it's currently capping out at 512 bytes, could up that to 8KB without too much work
+						but there's not a lot of point
+						could also look at the number of cores meeting the tightest threshold too?
+
+					*/
+			using Word = uint64_t;
+
+			static constexpr int BITS_PER_WORD = sizeof(Word) * 8;
+			static constexpr int NUM_SIZES = 7;
+			static constexpr int BUNCH_SIZE = 2048;
+			static constexpr int DUMP_ALL_ON_THRESHOLD_CHANGE = 0;
+			static constexpr int THRESHOLD_TIGHTENING_FRACTION = 500;//out of 1,000
+			//uint32_t current_thresholds[NUM_SIZES];
+			//uint32_t partial_counts[NUM_SIZES];
+			struct ScoringData {
+				uint32_t threshold{};
+				uint32_t total_pairs{};
+				uint16_t count{};
+				uint16_t flushed{};
+				double score_hw_pre{};
+				double score_hw_post{};
+				double score_hw_core{};
+				double score_hw_both{};
+				double score_pd_pre{};
+				double score_pd_post{};
+				//double score_pd_core;
+				double score_pd_both{};
+			};
+			struct PerSizeData {
+				int32_t threshold{};//inclusive
+				int32_t count{};
+				int32_t max_count{};//should be some function of block size... possibly quite large for block size 1
+				uint32_t num_bits{};
+				uint32_t partial_hw{};
+				uint8_t size_index{};
+				bool even{};
+				//bool warmup_needed;//not used for anything smaller than 1 KB
+
+				std::vector<ScoringData> old_thresholds;
+
+				std::vector<Word> raw_core;
+				std::vector<Word> raw_pre_;
+				std::vector<Word> raw_post;
+				std::vector<int32_t> hw_core;
+				std::vector<int32_t> hw_pre_;
+				std::vector<int32_t> hw_post;
+
+				//double running_score_core;
+				void tighten_threshold();
+				void handle_sample(long weight, Word* position);
+				long do_scoring(ScoringData& data, bool filter);
+			};
+			static double _basic_hw_scoring_function(std::vector<double>& pdf, std::vector<double>& cdf, long hw);
+			PerSizeData per_size_data[NUM_SIZES];
+			void handle_excess_sizes(long si, long hw, Word* data);
+
+		public:
+			NearSeq3();
+			void init(PractRand::RNGs::vRNG* known_good) override;
+			void deinit() override;
+			[[nodiscard]] std::string get_name() const override;
+			void get_results(std::vector<TestResult>& results) override;
+			//int get_blocks_to_repeat() const;
+
+			void test_blocks(TestBlock* data, int numblocks) override;
+		};
 }//PractRand

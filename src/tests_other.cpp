@@ -28,6 +28,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <format>
 #include <list>
 #include <map>
 #include <numbers>
@@ -4283,6 +4284,527 @@ void PractRand::Tests::NearSeq2::test_blocks(TestBlock* data, int numblocks) {
 		}
 	}
 	blocks_tested += numblocks;
+}
+
+PractRand::Tests::NearSeq3::NearSeq3() {
+	//typedef char _compiletime_assert_[(1ull << (NUM_SIZES-1)) <= (TestBlock::SIZE / sizeof(Word)) ? 1 : -1];
+	static_assert((sizeof(Word) << (NUM_SIZES-1)) <= TestBlock::SIZE / 2, "NearSeq3 - don't have code to safely handle these sizes yet");
+	static_assert(NUM_SIZES >= 4);//optimization assumes there's at least that many
+	static_assert(THRESHOLD_TIGHTENING_FRACTION < 9000);//is parts per ten-thousand
+	/*
+		initially, max out at a half block
+		if we like the results, then expand it to support maybe up to a megabyte
+	*/
+}
+void PractRand::Tests::NearSeq3::init(PractRand::RNGs::vRNG* known_good) {
+	TestBaseclass::init(known_good);
+	for (long si = 0; si < NUM_SIZES; si++) {
+		PerSizeData& psd = per_size_data[si];
+		long block_size = 1 << si;
+		psd.size_index = si;
+		long long num_bits = block_size * 8 * sizeof(Word);
+		//static char initial_threshold_lookup[2] = { 5, 7 };
+		//psd.threshold = (num_bits >> 1) - (initial_threshold_lookup[si & 1] << (si >> 1));
+		psd.threshold = (num_bits >> 1) - std::sqrt(BITS_PER_WORD * 1.0 + si * 24.0) * std::pow(2.0, si * 0.5);
+		psd.count = 0;
+		psd.max_count = BUNCH_SIZE;
+		psd.partial_hw = 0;
+		psd.num_bits = num_bits;
+		psd.even = true;
+
+		psd.old_thresholds.resize(0);
+		psd.hw_core.resize(psd.max_count);
+		psd.hw_pre_.resize(psd.max_count);
+		psd.hw_post.resize(psd.max_count);
+		psd.raw_core.resize(psd.max_count << si);
+		psd.raw_pre_.resize(psd.max_count << si);
+		psd.raw_post.resize(psd.max_count << si);
+	}
+}
+void PractRand::Tests::NearSeq3::handle_excess_sizes(long si, long hw, Word* data) {
+	si += 1;
+	while (si < NUM_SIZES) {
+		PerSizeData& psd = per_size_data[si];
+		if (psd.even) {
+			psd.even = false;
+			psd.partial_hw = hw;
+			return;
+		}
+		else {
+			psd.even = true;
+			hw += psd.partial_hw;
+			if (hw < psd.threshold) psd.handle_sample(hw, data - (1 << si));
+		}
+		//data -= 1 << si;
+		si += 1;
+	}
+}
+double PractRand::Tests::NearSeq3::_basic_hw_scoring_function(std::vector<double>& pdf, std::vector<double>& cdf, long hw) {
+	if (hw >= std::ssize(pdf)) hw = ((std::ssize(pdf) - 1) << 1) - hw;
+	//return -std::log(pdf[hw]);
+	return -std::log(cdf[hw]);
+	//return -std::log(cdf[hw] - pdf[hw] * 0.5);
+	//return -(std::log(cdf[hw]) + std::log(1 - std::log(cdf[hw])));
+}
+long PractRand::Tests::NearSeq3::PerSizeData::do_scoring(ScoringData& data, bool filter) {
+	long block_size = 1 << size_index;
+	long num_bits = BITS_PER_WORD << size_index;
+	long midpoint = num_bits >> 1;
+	data.threshold = threshold;
+	data.count = count;
+	data.total_pairs = 0;
+	data.flushed = 0;
+
+	if (num_bits <= 16384) {//really this should be able to work for larger num_bits, maybe up to the point where memory usage becomes an issue?
+		// gathering basic PDFs & CDFs
+		std::vector<double> pdf, cdf;
+		get_hamming_weight_chances(num_bits, pdf, cdf);
+		std::vector<double> dw_pdf, dw_cdf;
+		get_hamming_weight_chances(num_bits*2, dw_pdf, dw_cdf);
+
+		// picking next threshold
+		double old_rate = cdf[threshold];
+		double new_rate = 0;
+		long new_threshold = threshold - 1;
+		while (new_threshold >= 0) {
+			new_rate = cdf[new_threshold];
+			if (new_rate <= (THRESHOLD_TIGHTENING_FRACTION / 1000.0) * old_rate) break;
+			new_threshold -= 1;
+		}
+		long filter_threshold = filter ? new_threshold : -1;
+		long filter_rate = filter ? cdf[filter_threshold] : 0;
+
+		// basic callibration of basic scoring
+		double mean = 0;
+		double mean_sqr = 0;
+		//double sum_p = 0;
+		for (long i = 0; i <= midpoint; i++) {
+			double p = pdf[i];
+			double score = p ? _basic_hw_scoring_function(pdf, cdf, i) : 0;
+			if (i == midpoint) {
+				mean *= 2;
+				//sum_p *= 2;
+			}
+			mean += score * p;
+			//sum_p += p;
+		}
+		for (long i = 0; i <= midpoint; i++) {
+			double p = pdf[i];
+			double score = p ? (_basic_hw_scoring_function(pdf, cdf, i) - mean) : 0;
+			if (i == midpoint) mean_sqr *= 2;
+			mean_sqr += score * score * p;
+			//sum_p += p;
+		}
+		double scale = 1.0 / std::sqrt(mean_sqr);
+
+		// basic callibration of double-width scoring
+		double dw_mean = 0;
+		double dw_mean_sqr = 0;
+		//double dw_sum_p = 0;
+		long dw_midpoint = midpoint * 2;
+		for (long i = 0; i <= dw_midpoint; i++) {
+			double p = dw_pdf[i];
+			double score = p ? _basic_hw_scoring_function(dw_pdf, dw_cdf, i) : 0;
+			if (i == dw_midpoint) {
+				dw_mean *= 2;
+				//dw_sum_p *= 2;
+			}
+			dw_mean += score * p;
+			//dw_sum_p += p;
+		}
+		for (long i = 0; i <= dw_midpoint; i++) {
+			double p = dw_pdf[i];
+			double score = p ? (_basic_hw_scoring_function(dw_pdf, dw_cdf, i) - dw_mean) : 0;
+			if (i == dw_midpoint) dw_mean_sqr *= 2;
+			dw_mean_sqr += score * score * p;
+			//dw_sum_p += p;
+		}
+		double dw_scale = 1.0 / std::sqrt(dw_mean_sqr);
+
+		// basic HW scoring, and counting how many samples get filtered
+		data.score_hw_pre = 0;
+		long filtered_count = 0;
+		for (long i = 0; i < count; i++) {
+			if (hw_core[i] <= filter_threshold) continue;
+			long hw = hw_pre_[i];
+			data.score_hw_pre += _basic_hw_scoring_function(pdf, cdf, hw) - mean;
+			filtered_count++;
+		}
+		data.count = filtered_count;
+		data.score_hw_pre *= scale;
+		data.score_hw_post = 0;
+		for (long i = 0; i < count; i++) {
+			if (hw_core[i] <= filter_threshold) continue;
+			long hw = hw_post[i];
+			data.score_hw_post += _basic_hw_scoring_function(pdf, cdf, hw) - mean;
+		}
+		data.score_hw_post *= scale;
+
+		// double-width HW scoring
+		data.score_hw_both = 0;
+		for (long i = 0; i < count; i++) {
+			if (hw_core[i] <= filter_threshold) continue;
+			long hw = hw_pre_[i] + hw_post[i];
+			data.score_hw_both += _basic_hw_scoring_function(dw_pdf, dw_cdf, hw) - dw_mean;
+		}
+		data.score_hw_both *= dw_scale;
+
+		// the more complicated case of core HW scoring
+		double biased_mean = 0;
+		double biased_mean_sqr = 0;
+		//double biased_sum_p = 0;
+		//double threshold_cdf = cdf[threshold];
+		double threshold_cdf_inv = 1.0 / (cdf[threshold] - filter_rate);
+		for (long i = filter_threshold + 1; i <= threshold; i++) {
+			double p = pdf[i] * threshold_cdf_inv;
+			double score = p ? _basic_hw_scoring_function(pdf, cdf, i) : 0;
+			biased_mean += score * p;
+			//biased_sum_p += p;
+		}
+		for (long i = filter_threshold + 1; i <= threshold; i++) {
+			double p = pdf[i] * threshold_cdf_inv;
+			double score = p ? (_basic_hw_scoring_function(pdf, cdf, i) - biased_mean) : 0;
+			biased_mean_sqr += score * score * p;
+			//sum_p += p;
+		}
+		double biased_scale = 1.0 / std::sqrt(biased_mean_sqr * count);
+		data.score_hw_core = 0;
+		for (long i = 0; i < count; i++) {
+			long hw = hw_core[i];
+			if (hw <= new_threshold) continue;
+			data.score_hw_core += _basic_hw_scoring_function(pdf, cdf, hw) - biased_mean;
+		}
+		data.score_hw_core *= biased_scale;
+
+		// the original hypothesis is that regions of PRNG output will have low hamming distance from other parts of the same stream, lower than they should be
+		// in particular, based upon observations of chaotic PRNGs, there will be a central region of lowest hamming distance, surrounded on both sides with small regions where hamming distance is still lower than it should be but greater than the central region
+		// directly testing this for the whole stream seems infeasible, so instead I look for regions of increasinly low hamming weight
+		// theoretically this converges towards having samples where the core regions are all zeroes, but that functionally takes forever, more realistically it's just a gentle decrease in the hamming weights of core regions
+		// any two such regions should naturally have relatively low hamming distance from each other, because they are both (relatively) close to all zeros
+		// earlier tests checked that the number of low hamming weight regions was reasonable, that the distribution of their hamming weights was reasonable, and that the distributions of surrounding regions did too
+		// here I test the distribution of hamming distances *between* different samples surrounding regions
+		// only the closest pairs matter, but I check every pair because I can figure out the expected distribution more easily for that
+		// I'd like to text the distribution of hamming distances between entire samples, but the math for that looks uglier
+		long total_pairs = 0;
+		double score_pd_pre = 0;
+		double score_pd_post = 0;
+		double score_pd_both = 0;
+		// todo: add a half-both option, that looks at half-sized regions surrounding the core
+		//double score_pd_core = 0;  // todo: maybe someday
+		//double score_pd_all = 0;  // todo: maybe someday
+		for (long i1 = 0; i1 < count; i1++) {
+			if (hw_core[i1] <= filter_threshold) continue;
+			const long base_pos = i1 << size_index;
+			for (long i2 = 0; i2 < i1; i2++) {
+				if (hw_core[i2] <= filter_threshold) continue;
+				const long base_pos2 = i2 << size_index;
+				long dist_pre = 0;
+				long dist_post = 0;
+				//long dist_core = 0;
+				for (long i3 = 0; i3 < block_size; i3++) dist_pre += std::popcount(raw_pre_[base_pos + i3] ^ raw_pre_[base_pos2 + i3]);
+				for (long i3 = 0; i3 < block_size; i3++) dist_post += std::popcount(raw_post[base_pos + i3] ^ raw_post[base_pos2 + i3]);
+				//for (long i3 = 0; i3 < block_size; i3++) dist_core += std::popcount(raw_core[base_pos + i3] ^ raw_core[base_pos2 + i3]);
+				long dist_both = dist_pre + dist_post;
+				//long dist_all = dist_both + dist_core;
+
+				score_pd_pre += _basic_hw_scoring_function(pdf, cdf, dist_pre) - mean;
+				score_pd_post += _basic_hw_scoring_function(pdf, cdf, dist_post) - mean;
+				score_pd_both += _basic_hw_scoring_function(dw_pdf, dw_cdf, dist_both) - dw_mean;
+				//nothing doable for core
+				//nothing doable for all
+				total_pairs += 1;
+			}
+		}
+		data.score_pd_pre = score_pd_pre * scale;
+		data.score_pd_post = score_pd_post * scale;
+		data.score_pd_both = score_pd_both * dw_scale;
+		data.total_pairs = total_pairs;
+
+		// todo: I would also like to comparing hamming distances between the XOR results of closest pairs for each each sample.
+		//		Faintly analogous to Birthday spacing tests, though my earlier attempts at doing things analogous to Birthday Spacings yielded poor results
+		//attempting now
+		//pausing: more low-hanging fruit elsewhere in this function
+		/*long total_pairpairs = 0;
+		std::vector<int32_t> closest_distance;
+		std::vector<int32_t> emperical;
+		std::vector<Word> closest_pre; closest_pre.resize(block_size * count);
+		std::vector<Word> closest_core;
+		std::vector<Word> closest_post; closest_pre.resize(block_size * count);
+		for (long i1 = 0; i1 < count; i1++) {
+			long closest_index = -1;
+			long closest_distance = 999999999;
+			if (hw_core[i1] <= filter_threshold) continue;
+			const long base_pos = i1 << size_index;
+			for (long i2 = 0; i2 < i1; i2++) {
+				if (hw_core[i2] <= filter_threshold) continue;
+				const long base_pos2 = i2 << size_index;
+				long dist_core = 0;
+				long dist_pre = 0;
+				long dist_post = 0;
+				for (long i3 = 0; i3 < block_size; i3++) dist_core += std::popcount(raw_core[base_pos + i3] ^ raw_core[base_pos2 + i3]);
+				for (long i3 = 0; i3 < block_size; i3++) dist_pre += std::popcount(raw_pre_[base_pos + i3] ^ raw_pre_[base_pos2 + i3]);
+				for (long i3 = 0; i3 < block_size; i3++) dist_post += std::popcount(raw_post[base_pos + i3] ^ raw_post[base_pos2 + i3]);
+				long dist_both = dist_pre + dist_post;
+				long dist_all = dist_both + dist_core;
+
+				score_pd_pre += _basic_hw_scoring_function(pdf, cdf, dist_pre) - mean;
+				score_pd_post += _basic_hw_scoring_function(pdf, cdf, dist_post) - mean;
+				total_pairs += 1;
+			}
+		}//*/
+
+		return new_threshold;
+	}
+	else {
+		// when calibrating, start in the middle, proceed towards the edge until cdf[i] drops below 1/million
+		issue_error("PractRand::Tests::NearSeq3::PSD::archive - this path isn't written yet");
+		return -1;
+	}
+}
+void PractRand::Tests::NearSeq3::PerSizeData::tighten_threshold() {
+	long block_size = 1 << size_index;
+	old_thresholds.resize(old_thresholds.size() + 1);
+	ScoringData& data = old_thresholds.back();
+	long new_threshold = do_scoring(data, !DUMP_ALL_ON_THRESHOLD_CHANGE);
+	if (new_threshold < 0) issue_error("NearSeq3::PSD::tighten_threshold() - threshold dropped below 0");
+
+	if (!DUMP_ALL_ON_THRESHOLD_CHANGE) {
+		long kept = 0;
+		long src_index = 0;
+		long dest_index = 0;
+		for (long i = 0; i < count; i++) {
+			if (hw_core[i] <= new_threshold) {
+				if (kept != i) {
+					for (long i2 = 0; i2 < block_size; i2++) raw_core[dest_index + i2] = raw_core[src_index + i2];
+					for (long i2 = 0; i2 < block_size; i2++) raw_pre_[dest_index + i2] = raw_pre_[src_index + i2];
+					for (long i2 = 0; i2 < block_size; i2++) raw_post[dest_index + i2] = raw_post[src_index + i2];
+					//std::copy(&raw_core[src_index], &raw_core[src_index + block_size], &raw_core[dest_index]);
+					//std::copy(&raw_pre_[src_index], &raw_pre_[src_index + block_size], &raw_pre_[dest_index]);
+					//std::copy(&raw_post[src_index], &raw_post[src_index + block_size], &raw_post[dest_index]);
+					hw_core[kept] = hw_core[i];
+					hw_pre_[kept] = hw_pre_[i];
+					hw_post[kept] = hw_post[i];
+				}
+				src_index += block_size;
+				dest_index += block_size;
+				kept++;
+			}
+			else {
+				src_index += block_size;
+			}
+		}
+		data.flushed = count - kept;
+		if (data.count != data.flushed) issue_error("NearSeq3::tighten_threshold() - data.count != data.kept");
+		count = kept;
+	}
+	else {
+		data.flushed = count;
+		if (int{data.count} != count) issue_error("NearSeq3::tighten_threshold() - data.count != old_count");
+		count = 0;
+	}
+	threshold = new_threshold;
+}
+void PractRand::Tests::NearSeq3::PerSizeData::handle_sample(long weight, Word* position) {
+	if (weight > threshold) return; // this *should* only be called if weight already meets the threshold, but for optimization reasons that might not be fully up to date with recent adjustments to the threshold
+	while (count >= max_count) tighten_threshold();
+	long block_size = 1 << size_index;
+
+	if (true) {
+		//long memsize = sizeof(Word) * block_size;
+		long base_pos = count << size_index;
+		std::copy(position, position + block_size, &raw_core[base_pos]);
+		std::copy(position - block_size, position, &raw_pre_[base_pos]);
+		std::copy(position + block_size, position + block_size + block_size, &raw_post[base_pos]);
+	}
+
+	if (true) {
+		long base_pos = count << size_index;
+		long hw = 0;
+		for (long i2 = 0; i2 < block_size; i2++) hw += std::popcount(raw_core[base_pos + i2]);
+		hw_core[count] = weight;
+		if (hw != weight) issue_error();
+		hw = 0;
+		for (long i2 = 0; i2 < block_size; i2++) hw += std::popcount(raw_pre_[base_pos + i2]);
+		hw_pre_[count] = hw;
+		hw = 0;
+		for (long i2 = 0; i2 < block_size; i2++) hw += std::popcount(raw_post[base_pos + i2]);
+		hw_post[count] = hw;
+	}
+
+	count += 1;
+}
+void PractRand::Tests::NearSeq3::test_blocks(TestBlock* data, int numblocks) {
+	//uint64_t offset = blocks_tested;
+	//uint64_t margin_needed =
+
+	constexpr int HALF_BLOCK = TestBlock::SIZE / sizeof(Word) / 2;
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Warray-bounds"
+	Word* p = &data[0].as64[blocks_tested ? -HALF_BLOCK : HALF_BLOCK];
+	Word* end = &data[numblocks].as64[-HALF_BLOCK];
+#pragma GCC diagnostic pop
+	blocks_tested += numblocks;
+
+	if (p >= end) return;
+
+	constexpr int FAST_SIZES = 5;
+	long threshold[FAST_SIZES];
+	for (long i = 0; i < FAST_SIZES; i++) threshold[i] = per_size_data[i].threshold;
+
+	auto bottom_level = [&] [[gnu::always_inline]] (long position) {
+		long count = std::popcount(p[position]);
+		if (count <= threshold[0]) per_size_data[0].handle_sample(count, &p[position]);
+		return count;
+	};
+	auto mid_level = [&] [[gnu::always_inline]] (long count_low, long count_high, int level, long position) {
+		long count = count_low + count_high;
+		if (count <= threshold[level]) per_size_data[level].handle_sample(count, &p[position]);
+		return count;
+	};
+	while (p != end) {
+		long countA = 0, count0 = 0, count1 = 0, count2 = 0, count3 = 0;
+
+//#define DO_BOTTOM_LEVEL(VARIABLE,POSITION) VARIABLE = std::popcount(p[POSITION]); if (VARIABLE <= threshold[0]) per_size_data[0].handle_sample(VARIABLE, &p[POSITION]);
+//#define DO_MID_LEVEL(NVAR,OVAR1,OVAR2,LEVEL,POSITION) NVAR = OVAR1 + OVAR2; if (NVAR <= threshold[LEVEL]) per_size_data[LEVEL].handle_sample(NVAR, &p[POSITION]);
+//#define DO_BOTTOM_LEVEL(VARIABLE,POSITION) VARIABLE = std::popcount(p[POSITION]); if (VARIABLE <= per_size_data[0].threshold) per_size_data[0].handle_sample(VARIABLE, &p[POSITION]);
+//#define DO_MID_LEVEL(NVAR,OVAR1,OVAR2,LEVEL,POSITION) NVAR = OVAR1 + OVAR2; if (NVAR <= per_size_data[LEVEL].threshold) per_size_data[LEVEL].handle_sample(NVAR, &p[POSITION]);
+		count0 = bottom_level(0);
+		countA = bottom_level(1);
+			count1 = mid_level(count0, countA, 1, 0);
+		count0 = bottom_level(2);
+		countA = bottom_level(3);
+			countA = mid_level(count0, countA, 1, 2);
+				count2 = mid_level(count1, countA, 2, 0);
+		count0 = bottom_level(4);
+		countA = bottom_level(5);
+			count1 = mid_level(count0, countA, 1, 4);
+		count0 = bottom_level(6);
+		countA = bottom_level(7);
+			countA = mid_level(count0, countA, 1, 6);
+				countA = mid_level(count1, countA, 2, 4);
+					count3 = mid_level(count2, countA, 3, 0);
+		count0 = bottom_level(8);
+		countA = bottom_level(9);
+			count1 = mid_level(count0, countA, 1, 8);
+		count0 = bottom_level(10);
+		countA = bottom_level(11);
+			countA = mid_level(count0, countA, 1, 10);
+				count2 = mid_level(count1, countA, 2, 8);
+		count0 = bottom_level(12);
+		countA = bottom_level(13);
+			count1 = mid_level(count0, countA, 1, 12);
+		count0 = bottom_level(14);
+		countA = bottom_level(15);
+			countA = mid_level(count0, countA, 1, 14);
+				countA = mid_level(count1, countA, 2, 12);
+					countA = mid_level(count2, countA, 3, 8);
+						countA = mid_level(count3, countA, 4, 0);
+		handle_excess_sizes(4, countA, &p[16]);
+		p += 16;
+	}
+}
+void PractRand::Tests::NearSeq3::get_results(std::vector<TestResult>& results) {
+	if (blocks_tested < 2) return;
+	for (long si = 0; si < NUM_SIZES; si++) {
+		PerSizeData& psd = per_size_data[si];
+		std::string sis = std::to_string(si);
+		//per_size_data[si].get_results(results);
+/*		if (!DUMP_ALL_ON_THRESHOLD_CHANGE) {
+			for (long oi = 0; oi < psd.old_thresholds.size(); oi++) {
+				ScoringData &data = psd.old_thresholds[oi];
+				results.push_back(TestResult("NS3[" + sis + ":hw-:" + std::to_string(oi) + "]", data.score_hw_pre, -math_normaldist_to_suspicion(data.score_hw_pre), TestResult::TYPE_BAD_S, 1.0 / (1.0 + si)));
+				results.push_back(TestResult("NS3[" + sis + ":hw0:" + std::to_string(oi) + "]", data.score_hw_core, -math_normaldist_to_suspicion(data.score_hw_core), TestResult::TYPE_BAD_S, 1.0 / (1.0 + si)));
+				results.push_back(TestResult("NS3[" + sis + ":hw+:" + std::to_string(oi) + "]", data.score_hw_post, -math_normaldist_to_suspicion(data.score_hw_post), TestResult::TYPE_BAD_S, 1.0 / (1.0 + si)));
+				results.push_back(TestResult("NS3[" + sis + ":hw*:" + std::to_string(oi) + "]", (data.score_hw_post + data.score_hw_core + data.score_hw_pre) / std::sqrt(3.0), -math_normaldist_to_suspicion((data.score_hw_post + data.score_hw_pre) / std::sqrt(2.0)), TestResult::TYPE_BAD_S, 1.0 / (1.0 + si)));
+			}
+			if (psd.count) {
+				ScoringData data;
+				psd.do_scoring(data, false);
+				long oi = psd.old_thresholds.size();
+				results.push_back(TestResult("NS3[" + sis + ":hw-:" + std::to_string(oi) + "]:" + std::to_string(data.count), data.score_hw_pre, -math_normaldist_to_suspicion(data.score_hw_pre), TestResult::TYPE_BAD_S, 1.0 / (1.0 + si)));
+				results.push_back(TestResult("NS3[" + sis + ":hw0:" + std::to_string(oi) + "]:" + std::to_string(data.count), data.score_hw_core, -math_normaldist_to_suspicion(data.score_hw_core), TestResult::TYPE_BAD_S, 1.0 / (1.0 + si)));
+				results.push_back(TestResult("NS3[" + sis + ":hw+:" + std::to_string(oi) + "]:" + std::to_string(data.count), data.score_hw_post, -math_normaldist_to_suspicion(data.score_hw_post), TestResult::TYPE_BAD_S, 1.0 / (1.0 + si)));
+				results.push_back(TestResult("NS3[" + sis + ":hw*:" + std::to_string(oi) + "]:" + std::to_string(data.count), (data.score_hw_post + data.score_hw_core + data.score_hw_pre) / std::sqrt(3.0), -math_normaldist_to_suspicion((data.score_hw_post + data.score_hw_core + data.score_hw_pre) / std::sqrt(3.0)), TestResult::TYPE_BAD_S, 1.0 / (1.0 + si)));
+				// todo: :hw0 for the core, but it requires threshold-dependent normalization so is a lot more complicated
+			}
+		}
+		else {*/
+		if (true) {//all modes  should now use this, right?
+			[[maybe_unused]] double score_hw_pre = 0;
+			double score_hw_core = 0;
+			double score_hw_both = 0;
+			[[maybe_unused]] double score_hw_post = 0;
+			[[maybe_unused]] double score_pd_pre = 0;
+			[[maybe_unused]] double score_pd_post = 0;
+			//double score_pd_core = 0;
+			double score_pd_both = 0;
+			double hw_variance = 0;
+			double pd_variance = 0;
+			const double step_mult = std::pow(THRESHOLD_TIGHTENING_FRACTION / 1000.0, 1.5);//pretty sure the exponent should be above 0.5, but not sure how far above
+			const double step_mult2 = step_mult * step_mult;
+			for (long oi = 0; oi <= std::ssize(psd.old_thresholds); oi++) {
+				ScoringData data{};
+				if (oi < std::ssize(psd.old_thresholds)) data = psd.old_thresholds[oi];
+				else psd.do_scoring(data, false);
+
+				hw_variance *= step_mult2;
+				score_hw_pre *= step_mult; score_hw_core *= step_mult; score_hw_post *= step_mult; score_hw_both *= step_mult;
+				pd_variance *= step_mult2;
+				score_pd_pre *= step_mult; score_pd_post *= step_mult; score_pd_both *= step_mult;
+
+				hw_variance += data.count;
+				score_hw_pre += data.score_hw_pre;
+				score_hw_core += data.score_hw_core;
+				score_hw_post += data.score_hw_post;
+				score_hw_both += data.score_hw_both;
+
+				pd_variance += data.total_pairs;
+				score_pd_pre += data.score_pd_pre;
+				score_pd_post += data.score_pd_post;
+				//score_pd_core += data.score_pd_core;
+				score_pd_both += data.score_pd_both;
+			}
+			std::string history_string;// "{" + std::to_string(psd.old_thresholds.size()) + /*"," + std::to_string(long(hw_variance)) +*/ "}";
+			/*if (true && !DUMP_ALL_ON_THRESHOLD_CHANGE) {
+				std::vector<double> pdf, cdf;
+				get_hamming_weight_chances(BITS_PER_WORD << si, pdf, cdf);
+				double chances = (blocks_tested - 1) * (1024.0 / sizeof(Word)) * std::pow(0.5, si);
+				double e = cdf[psd.threshold] * chances;
+				double o = psd.count;
+				double n = (o - e) / std::sqrt(e) / 2;
+				//results.push_back(TestResult("NS3[" + sis + ":f]", n, math_normaldist_to_suspicion(n), TestResult::TYPE_BAD_S, 0.5 / (1.0 + si)));
+				//results.push_back(TestResult("NS3[" + sis + ":f]" + "{" + std::to_string(psd.count) + "/" + std::to_string(long(e)) + "}", n, math_normaldist_to_suspicion(n), TestResult::TYPE_BAD_S, 0.5 / (1.0 + si)));
+			}*/
+			if (!hw_variance) continue;
+			double hw_scale = 1.0 / std::sqrt(hw_variance);
+			score_hw_pre *= hw_scale;
+			score_hw_core *= hw_scale;
+			score_hw_post *= hw_scale;
+			score_hw_both *= hw_scale;
+			//results.push_back(TestResult("NS3[" + sis + ":hw:pre]" + history_string, score_hw_pre, -math_normaldist_to_suspicion(score_hw_pre), TestResult::TYPE_BAD_S, 0.05 / std::sqrt(1.0 + si)));
+			results.emplace_back(std::format("NS3[{}:hw:core]{}", sis, history_string), score_hw_core, -math_normaldist_to_suspicion(score_hw_core), TestResult::TYPE_BAD_S, 0.2 / std::sqrt(1.0 + si));
+			//results.push_back(TestResult("NS3[" + sis + ":hw:post]" + history_string, score_hw_post, -math_normaldist_to_suspicion(score_hw_post), TestResult::TYPE_BAD_S, 0.05 / std::sqrt(1.0 + si)));
+			results.emplace_back(std::format("NS3[{}:hw:both]{}", sis, history_string), score_hw_both, -math_normaldist_to_suspicion(score_hw_both), TestResult::TYPE_BAD_S, 0.5 / std::sqrt(1.0 + si));
+			results.emplace_back(std::format("NS3[{}:hw:all-]{}", sis, history_string), (score_hw_both + 0.5 * score_hw_core) / std::sqrt(1.25), -math_normaldist_to_suspicion(score_hw_both + 0.5 * score_hw_core) / std::sqrt(1.25), TestResult::TYPE_BAD_S, 0.2 / std::sqrt(1.0 + si));
+
+			if (!pd_variance) continue;
+			history_string = "";// "{" + std::to_string(psd.old_thresholds.size()) + /*"," + std::to_string(long(pd_variance)) +*/ "}";
+			double pd_scale = 1.0 / std::sqrt(pd_variance);
+			score_pd_pre *= pd_scale;
+			score_pd_post *= pd_scale;
+			//score_pd_core *= pd_scale;
+			score_pd_both *= pd_scale;
+			//results.push_back(TestResult("NS3[" + sis + ":pd:pre]" + history_string, score_pd_pre, -math_normaldist_to_suspicion(score_pd_pre), TestResult::TYPE_BAD_S, 0.1 / std::sqrt(1.0 + si)));
+			//results.push_back(TestResult("NS3[" + sis + ":pd:post]" + history_string, score_pd_post, -math_normaldist_to_suspicion(score_pd_post), TestResult::TYPE_BAD_S, 0.1 / std::sqrt(1.0 + si)));
+			results.emplace_back(std::format("NS3[{}:pd:both]{}", sis, history_string), score_pd_both, -math_normaldist_to_suspicion(score_pd_both), TestResult::TYPE_BAD_S, 1.0 / std::sqrt(1.0 + si));
+		}
+	}
+}
+std::string PractRand::Tests::NearSeq3::get_name() const {
+	return "NearSeq3";
+}
+void PractRand::Tests::NearSeq3::deinit() {
+	TestBaseclass::deinit();
 }
 
 
