@@ -369,10 +369,10 @@ bool interpret_seed(const std::string& seedstr, uint64_t& seed) {
 PractRand::Tests::ListOfTests testset_BirthdaySystematic() {
 	//return PractRand::Tests::ListOfTests(new PractRand::Tests::BirthdayAlt(10), new PractRand::Tests::Birthday32());
 	//return PractRand::Tests::ListOfTests(new PractRand::Tests::BirthdayAlt(22));
-	return PractRand::Tests::ListOfTests(new PractRand::Tests::BirthdaySystematic128(26));
+	//return PractRand::Tests::ListOfTests(new PractRand::Tests::BirthdaySystematic128(28));
 	//return PractRand::Tests::ListOfTests(new PractRand::Tests::Birthday32());
-	//return PractRand::Tests::ListOfTests(new PractRand::Tests::Birthday64());
-	//return PractRand::Tests::ListOfTests(new PractRand::Tests::BirthdayLamda1(20));
+	return PractRand::Tests::ListOfTests(new PractRand::Tests::Birthday64());
+	//return PractRand::Tests::ListOfTests(new PractRand::Tests::BirthdayLambda1(20));
 }
 PractRand::Tests::ListOfTests testset_experimental() {
 	//return PractRand::Tests::ListOfTests(new PractRand::Tests::FPMulti(3,0));
@@ -381,7 +381,7 @@ PractRand::Tests::ListOfTests testset_experimental() {
 	//return PractRand::Tests::ListOfTests(new PractRand::Tests::BirthdaySystematic128(25));
 	//return PractRand::Tests::ListOfTests(new PractRand::Tests::Birthday32());
 	//return PractRand::Tests::ListOfTests(new PractRand::Tests::Birthday64());
-	//return PractRand::Tests::ListOfTests(new PractRand::Tests::BirthdayLamda1(20));
+	//return PractRand::Tests::ListOfTests(new PractRand::Tests::BirthdayLambda1(20));
 	//return PractRand::Tests::ListOfTests(new PractRand::Tests::Rep16());
 	//return PractRand::Tests::ListOfTests(new PractRand::Tests::FPMulti());
 	//return PractRand::Tests::ListOfTests(new PractRand::Tests::NearSeq2());

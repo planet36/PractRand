@@ -2277,6 +2277,43 @@ void PractRand::Tests::Birthday32::test_blocks(TestBlock* data, int numblocks) {
 }
 
 
+#if 0 // never terminates, since its break leaves only the inner loop and the outer loop has no other exit
+void PractRand::Tests::Birthday64::_weird_sort64(uint64_t* base, long length) {
+	if (!length) return;
+	uint64_t ends[64 + 1];
+	for (long i = 0; i <= 64; i++) ends[i] = 0;
+	for (long i = 0; i < length; i++) ends[std::popcount(base[i])]++;
+	for (long i = 1; i <= 64; i++) ends[i] += ends[i - 1];
+	uint64_t starts[64 + 1];
+	starts[0] = 0;
+	for (long i = 1; i <= 64; i++) starts[i] = ends[i-1];
+	long hw = 0;
+	while (!ends[hw]) hw++;
+	long i = 0;
+	while (true) {
+		uint64_t v = base[i];
+		long bc = std::popcount(v);
+		long i2 = starts[bc]++;
+		if (i2 > i) {
+			base[i] = base[i2];
+			base[i2] = v;
+			continue;
+		}
+		else {
+			i++;
+			while (i >= ends[hw]) {
+				if (hw >= 64) break;
+				hw++;
+				i = starts[hw];
+			}
+		}
+	}
+	i = 0;
+	for (hw = 0; hw <= 64; hw++) {
+		if (i < ends[hw]) std::sort(&base[i], &base[ends[hw]]);
+	}
+}
+#endif
 void PractRand::Tests::Birthday64::_histogram_in_place_sort64(uint64_t* buffer, long length, long bits_already, uint32_t region_counts[1 << SORT_HELPER_BITS]) {
 	if (length <= 1) return;
 	if (length < (4 << SORT_HELPER_BITS) || 64 - bits_already - SORT_HELPER_BITS < SORT_HELPER_BITS) {
@@ -2294,7 +2331,7 @@ void PractRand::Tests::Birthday64::_histogram_in_place_sort64(uint64_t* buffer, 
 		region_bases2[i + 1] = region_bases[i + 1];
 		total += region_counts[i];
 	}
-	if (total != length) issue_error("Birthday64::_histogram_sort64 - bad region counts");
+	if (total != length) issue_error("Birthday64::_histogram_in_place_sort64 - bad region counts");
 
 	long region = 0;
 	while (region < (1 << SORT_HELPER_BITS)) {
@@ -2473,14 +2510,14 @@ void PractRand::Tests::Birthday64::flush_buffer() {
 	//std::printf("\nlog2(mean)=%.6f   log2(low)=%.6f   log2(high)=%.6f\n", std::log2(mean), std::log2(low), std::log2(high));
 	*/
 	int duplicates = 0;
-	std::vector<std::pair<uint64_t, uint64_t> > repeated_values;
+	//std::vector<std::pair<uint64_t, uint64_t> > repeated_values;
 	for (int i = 0; i < BUFFER_SIZE - 2; i++) {
 		if (buffer[i] == buffer[i + 1]) {
 			//run found
 			int first = i;
 			while (i < BUFFER_SIZE - 2 && buffer[i] == buffer[i + 1]) i++;
 			int run_len = i - first + 1;
-			repeated_values.emplace_back(buffer[i], run_len);
+			//repeated_values.emplace_back(buffer[i], run_len);
 			duplicates += run_len - 1;
 		}
 	}
@@ -2514,7 +2551,7 @@ void PractRand::Tests::BirthdayHelpers::histogram_sort_and_copy(i128* buffer, i1
 		region_counts[i] += region_counts[i - 1];
 	}
 	for (uint64_t i = 0; i < length; i++) {
-		long bin = (buffer[i].high >> shift) & ((1 << bits_already) - 1);
+		long bin = (buffer[i].high >> shift) & ((1 << SORT_HELPER_BITS) - 1);
 		dest[region_counts[bin]++] = buffer[i];
 	}
 
@@ -2534,7 +2571,7 @@ void PractRand::Tests::BirthdayHelpers::histogram_sort_and_copy(i128* buffer, i1
 	for (long i = 0; i < (1 << SORT_HELPER_BITS); i++) regions[i] = 0;
 	long shift = 64 - SORT_HELPER_BITS - bits_already;
 	for (uint64_t i = 0; i < length; i++) {
-		long bin = (buffer[i].high >> shift) & ((1 << bits_already) - 1);
+		long bin = (buffer[i].high >> shift) & ((1 << SORT_HELPER_BITS) - 1);
 		regions[1 + bin]++;
 	}
 	histogram_sort_and_copy(buffer, dest, length, bits_already, regions);
@@ -2869,24 +2906,144 @@ void PractRand::Tests::BirthdayHelpers::histogram_in_place_sort64(uint64_t* buff
 	}
 	histogram_in_place_sort64(buffer, length, bits_already, region_count);
 }
-PractRand::Tests::BirthdayLamda1::~BirthdayLamda1() {
+void PractRand::Tests::BirthdayHelpers::histogram_sort_and_copy64(uint64_t* buffer, uint64_t* dest, uint64_t length, long bits_already, uint64_t freq_counts[1 << SORT_HELPER_BITS]) {
+	long shift = 64 - SORT_HELPER_BITS - bits_already;
+	for (long i = 1; i < (1 << SORT_HELPER_BITS); i++) {
+		freq_counts[i] += freq_counts[i - 1];
+	}
+	for (uint64_t i = 0; i < length; i++) {
+		long bin = (buffer[i] >> shift) & ((1 << SORT_HELPER_BITS) - 1);
+		dest[freq_counts[bin]++] = buffer[i];
+	}
+
+	for (long i = (1 << SORT_HELPER_BITS) - 1; i > 0; i--) {
+		freq_counts[i] = freq_counts[i - 1];
+	}
+	freq_counts[0] = 0;
+	bits_already += SORT_HELPER_BITS;
+	for (long i = 0; i < (1 << SORT_HELPER_BITS); i++) {
+		uint64_t sublength = freq_counts[i + 1] - freq_counts[i];
+		histogram_in_place_sort64(dest + freq_counts[i], sublength, bits_already);
+	}
+	for (uint64_t i = 0; i < length; i++) buffer[i] = dest[i];
+}
+void PractRand::Tests::BirthdayHelpers::histogram_sort_and_copy64(uint64_t* buffer, uint64_t* dest, uint64_t length, long bits_already) {
+	uint64_t regions[(1 << SORT_HELPER_BITS) + 1];
+	for (long i = 0; i < (1 << SORT_HELPER_BITS); i++) regions[i] = 0;
+	long shift = 64 - SORT_HELPER_BITS - bits_already;
+	for (uint64_t i = 0; i < length; i++) {
+		long bin = (buffer[i] >> shift) & ((1 << SORT_HELPER_BITS) - 1);
+		regions[1 + bin]++;
+	}
+	histogram_sort_and_copy64(buffer, dest, length, bits_already, regions);
+}
+void PractRand::Tests::BirthdayHelpers::radix_sort_and_copy64(uint64_t* buffer, uint64_t* dest, uint64_t length, long bits_already) {
+	if (length <= 1) return;
+	constexpr int COMBINED_PASSES = 3;
+	uint64_t regions[COMBINED_PASSES << SORT_HELPER_BITS];
+	if constexpr (true) {//count frequencies for each pass
+		for (auto& region : regions) region = 0;
+		//long shift = 64 - SORT_HELPER_BITS - bits_already;
+		uint64_t already_check_mask = ((1ULL << bits_already) - 1) << (64 - bits_already);//debugging check, remove sometime
+		uint64_t already_check_value = buffer[0] & already_check_mask;//debugging check, remove sometime
+		for (uint64_t i = 0; i < length; i++) {
+			uint64_t value = buffer[i];
+			if ((value & already_check_mask) != already_check_value) issue_error();//debugging check, remove sometime
+			value <<= bits_already;
+
+			for (long region_base = 0; region_base < (COMBINED_PASSES << SORT_HELPER_BITS); region_base += (1 << SORT_HELPER_BITS)) {
+				long bin = value >> (64 - SORT_HELPER_BITS);
+				regions[region_base + bin]++;
+
+				value <<= SORT_HELPER_BITS;
+			}
+		}
+	}
+	if constexpr (true) {//convert from frequency counts to destination regions
+		for (long region_base = 0; region_base < (COMBINED_PASSES << SORT_HELPER_BITS); region_base += (1 << SORT_HELPER_BITS)) {
+			uint64_t sum = 0;
+			for (long i = 1; i < (1 << SORT_HELPER_BITS); i++) {
+				uint64_t new_sum = sum + regions[region_base + i];
+				regions[region_base + i] = sum;
+				sum = new_sum;
+			}
+		}
+	}
+	long shift = 64 - COMBINED_PASSES * SORT_HELPER_BITS - bits_already;
+	for (long dimension = COMBINED_PASSES - 1; dimension >= 0; dimension--) {
+		// now the actual sorting passes, least significant first
+		uint64_t* region_base = &regions[dimension << SORT_HELPER_BITS];
+		for (uint64_t i = 0; i < length; i++) {
+			long bin = (buffer[i] >> shift) & ((1 << SORT_HELPER_BITS) - 1);
+			dest[region_base[bin]++] = buffer[i];
+		}
+
+		shift += SORT_HELPER_BITS;
+		uint64_t* tmp = buffer; buffer = dest; dest = tmp;
+	}
+	// now the copy and recursive sorting in case that wasn't enough:
+	uint64_t sorted_mask = uint64_t(0) - ((1ULL << (64 - SORT_HELPER_BITS * COMBINED_PASSES - bits_already)) - 1);
+	uint64_t run_value = buffer[0] & sorted_mask;
+	uint64_t run_length = 0;
+	for (long i = 1; i < (1 << SORT_HELPER_BITS); i++) {
+		uint64_t value = buffer[i] & sorted_mask;
+		if (value == run_value) { run_length++; }//run continuing
+		else {
+			run_value = value;
+			if (!run_length) {// no run, needs a single-copy
+				dest[i - 1] = buffer[i - 1];
+			}
+			else {//run ends, needs internal sorting and a multiple-copy
+				uint64_t start_index = i - run_length - 1;
+				std::sort(&buffer[start_index], &buffer[i]);
+				std::copy(&buffer[start_index], &buffer[i], &dest[start_index]);
+				run_length = 0;
+			}
+		}
+	}
+}
+bool PractRand::Tests::BirthdayHelpers::count_low16_duplicates(uint64_t* buffer, uint64_t length, uint64_t& count) {
+	constexpr int BITS = 16;
+	constexpr int WORD_BITS_L2 = 6;
+	constexpr int WORD_BITS = 1 << WORD_BITS_L2;
+	constexpr int ARRAY_BITS = 1 << BITS;
+	uint64_t bitmask[ARRAY_BITS / WORD_BITS];// that's 8 kilobytes for 16 bits
+	std::memset(bitmask, 0, ARRAY_BITS / 8);
+	long duplicates = 0;
+	uint64_t ored = 0;
+	uint64_t* end = buffer + length;
+	for (; buffer != end; buffer++) {uint64_t current = *buffer;
+	//for (uint64_t i = 0; i < length; i++) {uint64_t current = buffer[i];
+		ored |= current;
+		long low16 = current  & (ARRAY_BITS - 1);
+		long shift = low16 & 63;
+		long index = low16 >> WORD_BITS_L2;
+		uint64_t shifted = 1ULL << shift;
+		uint64_t& indexed = bitmask[index];
+		if (indexed & shifted) duplicates++;
+		indexed |= shifted;
+	}
+	count = duplicates;
+	return (ored >> BITS) == 0;
+}
+PractRand::Tests::BirthdayLambda1::~BirthdayLambda1() {
 	delete[] buffer;
 }
-PractRand::Tests::BirthdayLamda1::BirthdayLamda1(int buffer_size_L2_) : buffer_size_L2(buffer_size_L2_), bits_to_use(buffer_size_L2 * 3 - 2) {
+PractRand::Tests::BirthdayLambda1::BirthdayLambda1(int buffer_size_L2_) : buffer_size_L2(buffer_size_L2_), bits_to_use(buffer_size_L2 * 3 - 2) {
 	buffer = new i128[1 << buffer_size_L2];
 	//buffer.resize(1 << buffer_size_L2);
 	//const double lambda = std::pow(2.0, buffer_size_L2 * 3 - BITS_TO_USE - 2);
 	//if (lambda != 1.0) issue_error("BirthdayLambda1 - bad configuration");
 	duplicates = expected_duplicates = 0;
-	if (bits_to_use > 128 || bits_to_use < 1) issue_error("BirthdayLamda1 - bad bits_to_use");
-	if ((1ULL << buffer_size_L2) * sizeof(buffer[0]) < TestBlock::SIZE) issue_error("BirthdayLamda1 - bad buffer size");
+	if (bits_to_use > 128 || bits_to_use < 1) issue_error("BirthdayLambda1 - bad bits_to_use");
+	if ((1ULL << buffer_size_L2) * sizeof(buffer[0]) < TestBlock::SIZE) issue_error("BirthdayLambda1 - bad buffer size");
 }
-void PractRand::Tests::BirthdayLamda1::init([[maybe_unused]] PractRand::RNGs::vRNG* known_good) {
+void PractRand::Tests::BirthdayLambda1::init([[maybe_unused]] PractRand::RNGs::vRNG* known_good) {
 	num_buffered = 0;
 	for (auto& sort_helper_count : sort_helper_counts) sort_helper_count = 0;
 	autofail = false;
 }
-std::string PractRand::Tests::BirthdayLamda1::get_name() const {
+std::string PractRand::Tests::BirthdayLambda1::get_name() const {
 	std::stringstream buf;
 	buf << "BDayL1(" << buffer_size_L2 << ")";
 	return buf.str();
@@ -2922,7 +3079,7 @@ static double largest_spacing_cdf(uint64_t N, double value) {
 	if (invert_result) p = 1 - p;
 	return p;
 }
-void PractRand::Tests::BirthdayLamda1::get_results(std::vector<TestResult>& results) {
+void PractRand::Tests::BirthdayLambda1::get_results(std::vector<TestResult>& results) {
 	if (autofail) {
 		results.emplace_back(get_name() + ":!", -1, 1, TestResult::TYPE_PASSFAIL, 0.125);
 		return;
@@ -2954,9 +3111,9 @@ void PractRand::Tests::BirthdayLamda1::get_results(std::vector<TestResult>& resu
 		// would be better passed through calibration, but this will do for now
 	}
 }
-uint64_t PractRand::Tests::BirthdayLamda1::flush_buffer() {
+uint64_t PractRand::Tests::BirthdayLambda1::flush_buffer() {
 	const uint64_t buffer_size = 1ULL << buffer_size_L2;
-	if (num_buffered != buffer_size) issue_error("BirthdayLamda1::flush_buffer - buffer not full?");
+	if (num_buffered != buffer_size) issue_error("BirthdayLambda1::flush_buffer - buffer not full?");
 	num_buffered = 0;
 	if (autofail) return 0;
 
@@ -3011,7 +3168,7 @@ uint64_t PractRand::Tests::BirthdayLamda1::flush_buffer() {
 	expected_duplicates += std::pow(2.0, buffer_size_L2 * 3 - (bits_to_use + 2));
 	return rv;
 }
-void PractRand::Tests::BirthdayLamda1::test_blocks(TestBlock* data, int numblocks) {
+void PractRand::Tests::BirthdayLambda1::test_blocks(TestBlock* data, int numblocks) {
 	if (autofail) return;
 	//const long shift1 = (64 - bits_to_use) & 63;
 	//const long shift2 = (bits_to_use - 64) & 63;
@@ -3041,6 +3198,7 @@ void PractRand::Tests::BirthdayLamda1::test_blocks(TestBlock* data, int numblock
 		num_buffered += TestBlock::SIZE / sizeof(i128);
 		if (num_buffered >> buffer_size_L2) {
 			flush_buffer();
+#if 0 // bits_to_use never changes, so the masks set above still hold
 			mask_high = uint64_t(int64_t(-1));
 			if (bits_to_use < 64) {
 				mask_low = 0;
@@ -3050,6 +3208,7 @@ void PractRand::Tests::BirthdayLamda1::test_blocks(TestBlock* data, int numblock
 			else if (bits_to_use < 128) {
 				mask_low = mask_high << (128 - bits_to_use);
 			}
+#endif
 		}
 		numblocks--;
 		data++;
@@ -3057,9 +3216,9 @@ void PractRand::Tests::BirthdayLamda1::test_blocks(TestBlock* data, int numblock
 }
 
 
-PractRand::Tests::BirthdaySystematic128::BirthdaySystematic128(int bufsize_L2_) : BirthdayLamda1(bufsize_L2_) {}
+PractRand::Tests::BirthdaySystematic128::BirthdaySystematic128(int bufsize_L2_) : BirthdayLambda1(bufsize_L2_) {}
 void PractRand::Tests::BirthdaySystematic128::init(PractRand::RNGs::vRNG* known_good) {
-	BirthdayLamda1::init(known_good);
+	BirthdayLambda1::init(known_good);
 
 	already_sorted = 0;
 	score = 0;
@@ -3158,8 +3317,8 @@ void PractRand::Tests::BirthdaySystematic128::get_results(std::vector<TestResult
 		results.emplace_back(get_name() + ":!", 0, 1.0, TestResult::TYPE_PASSFAIL, 0.01);
 		return;
 	}
-	double total_expected_duplicates = BirthdayLamda1::expected_duplicates;
-	double total_actual_duplicates = BirthdayLamda1::duplicates;
+	double total_expected_duplicates = BirthdayLambda1::expected_duplicates;
+	double total_actual_duplicates = BirthdayLambda1::duplicates;
 	if (!total_expected_duplicates) {// we have not yet completed a full pass
 		if (!num_buffered) return;;
 		const uint64_t half_buffer_size = 1ULL << (buffer_size_L2 - 1);
@@ -3175,7 +3334,7 @@ void PractRand::Tests::BirthdaySystematic128::get_results(std::vector<TestResult
 	double norm = (total_actual_duplicates - total_expected_duplicates) / std::sqrt(total_expected_duplicates);
 	std::ostringstream buf;
 	buf << get_name();
-	if (BirthdayLamda1::expected_duplicates) buf << ":all";
+	if (BirthdayLambda1::expected_duplicates) buf << ":all";
 	else buf << ":inc";
 	if (total_expected_duplicates < 100) {
 		if (norm <= 0) {
@@ -3223,7 +3382,7 @@ double PractRand::Tests::BirthdaySystematic128::evaluate_score(double lambda, ui
 	return (-std::log(poisson_pmf(lambda, num_duplicates)) - mean) / dev;
 }
 uint64_t PractRand::Tests::BirthdaySystematic128::flush_buffer() {
-	uint64_t dups = BirthdayLamda1::flush_buffer();
+	uint64_t dups = BirthdayLambda1::flush_buffer();
 	if (autofail) return dups;
 
 	if (expected_duplicates == 1) score = 0;
