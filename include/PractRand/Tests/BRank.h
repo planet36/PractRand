@@ -3,6 +3,8 @@
 #include "PractRand/test_helpers.h"
 #include "PractRand/tests.h"
 
+namespace PractRand::Internals::XBG_helpers { class BitMatrix; }
+
 namespace PractRand::Tests {
 		//class BitMatrix;
 		class BRank final : public TestBaseclass {
@@ -26,7 +28,7 @@ namespace PractRand::Tests {
 			int64_t saved_time{};
 
 			//partially complete matrix:
-			BitMatrix* in_progress{nullptr};
+			Internals::XBG_helpers::BitMatrix* in_progress{nullptr};
 			int32_t blocks_in_progress{};
 			int size_index{};//which PerSize is active atm?
 

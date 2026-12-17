@@ -18,6 +18,7 @@
 #include "PractRand/test_batteries.h"
 #include "PractRand/test_helpers.h"
 #include "PractRand/tests.h"
+#include "PractRand/xbg_helpers.h"
 
 #include <algorithm>
 #include <bit>
@@ -3185,17 +3186,16 @@ void PractRand::Tests::BRank::pick_next_size() {
 		std::exit(0);
 	}
 	size_index = best;
-	in_progress = new BitMatrix();
+	in_progress = new Internals::XBG_helpers::BitMatrix(ps[size_index].size, ps[size_index].size);
 	if (!in_progress) {
 		std::println("BRank::pick_next_size : new BitMatrix failed");
 		std::exit(0);
 	}
-	in_progress->init(ps[size_index].size, ps[size_index].size);
 	blocks_in_progress = 0;
 }
 void PractRand::Tests::BRank::finish_matrix() {
 	PerSize& s = ps[size_index];
-	int result = (s.size > 1000) ? in_progress->large_normalize_and_rank() : in_progress->normalize_and_rank();
+	int result = static_cast<int>((s.size > 1000) ? in_progress->large_normalize_and_rank() : in_progress->normalize_and_rank());
 	result = s.size - result;
 	if (result < PerSize::NUM_COUNTS) s.counts[result]++;
 	else if (s.outliers.size() < PerSize::MAX_OUTLIERS) s.outliers.push_back(result);
@@ -3227,9 +3227,9 @@ void PractRand::Tests::BRank::test_blocks(TestBlock* data, int numblocks) {
 		}
 		else {//throttling done, begin actually using blocks
 			blocks_needed -= blocks_in_progress;
-			int offset = (blocks_in_progress * TestBlock::SIZE) >> (BitMatrix::WORD_BITS_L2 - 3);
+			int offset = (blocks_in_progress * TestBlock::SIZE) >> (Internals::XBG_helpers::BitMatrix::WORD_BITS_L2 - 3);
 			if (numblocks >= blocks_needed) {//whole matrix
-				in_progress->raw_import(offset, &data[0].as32[0], (bytes - blocks_in_progress * TestBlock::SIZE) >> (BitMatrix::WORD_BITS_L2 - 3));
+				in_progress->_import_words(offset, &data[0].as64[0], (bytes - blocks_in_progress * TestBlock::SIZE) >> (Internals::XBG_helpers::BitMatrix::WORD_BITS_L2 - 3));
 				finish_matrix();//this will reset blocks_in_progress
 				data += blocks_needed;
 				saved_time -= s.time_per;
@@ -3237,7 +3237,7 @@ void PractRand::Tests::BRank::test_blocks(TestBlock* data, int numblocks) {
 				numblocks -= blocks_needed;
 			}
 			else {//partial matrix
-				in_progress->raw_import(offset, &data[0].as32[0], numblocks << (TestBlock::SIZE_L2 - (BitMatrix::WORD_BITS_L2 - 3)));
+				in_progress->_import_words(offset, &data[0].as64[0], numblocks << (TestBlock::SIZE_L2 - (Internals::XBG_helpers::BitMatrix::WORD_BITS_L2 - 3)));
 				blocks_in_progress += numblocks;
 				//data += numblocks; //we're now done here, so need to update the local variable
 				saved_time += rate * numblocks;

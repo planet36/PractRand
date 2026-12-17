@@ -2,7 +2,6 @@
 
 #include "PractRand/rng_basics.h"
 
-#include <bit>
 #include <cmath>
 #include <limits>
 #include <map>
@@ -182,25 +181,6 @@ namespace PractRand::Tests {
 				high.swap(other.high);
 			}
 			void force_count(int index, uint64_t value) { low[index] = 0; high[index] = value; }
-		};
-
-		class BitMatrix {
-			using Word = uint32_t;
-			std::vector<Word> data;
-			int w{}, h{}, ww{};
-		public:
-			static constexpr int WORD_BITS = sizeof(Word)*8;
-			static constexpr int WORD_BITS_MASK = WORD_BITS-1;
-			static constexpr int WORD_BITS_L2 = std::countr_zero(sizeof(Word)*8);
-			void init(int w_, int h_);
-			void raw_import(int offset, const Word* input, int length);
-			void import_partial_row(int x, int y, const Word* input, int bits, int bit_offset, bool zeroed=false);
-			[[nodiscard]] bool read_position(int x, int y) const;
-			void xor_rows(int destination, int source);
-			void xor_rows_skip_start(int destination, int source, int skip);//skip is measured in words?
-			void clear_rectangle(int min_x, int max_x, int min_y, int max_y);
-			int normalize_and_rank();
-			int large_normalize_and_rank();
 		};
 
 		struct RawTestCalibrationData_117 {
