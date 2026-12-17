@@ -3,6 +3,7 @@
 #include <cmath>
 #include <ctime>
 #include <cstring>
+#include <print>
 #include <string>
 #include <map>
 #include <vector>
@@ -99,9 +100,9 @@ int main(int argc, char** argv) {
 		print_usage(argv[0]);
 	}
 	if (!std::strcmp(argv[1], "-version") || !std::strcmp(argv[1], "--version") || !std::strcmp(argv[1], "-v")) {
-		std::printf("%s version %s\n", get_exec_name(argv[0]), PractRand::version_str);
+		std::println("{} version {}", get_exec_name(argv[0]), PractRand::version_str);
 		// arbitrarily declaring the version number of RNG_output to match the version number of PractRand
-		std::printf("A command line tool for generating a stream of random bytes.\n");
+		std::println("A command line tool for generating a stream of random bytes.");
 		std::exit(0);
 	}
 	if (!std::strcmp(argv[1], "-help") || !std::strcmp(argv[1], "--help") || !std::strcmp(argv[1], "-h")) {
@@ -131,10 +132,10 @@ int main(int argc, char** argv) {
 		else if (!std::strcmp(argv[2], "nonrecommended_rngs_oddball")) n = PractRand::RNG_Sets::num_nonrecommended_oddball;
 		else if (!std::strcmp(argv[2], "nonrecommended_rngs")) n = PractRand::RNG_Sets::num_nonrecommended;
 		else {
-			std::printf("unrecognized RNG set name ; options include recommended_rngs, nonrecommended_rngs_simple, nonrecommended_rngs_lcgish, nonrecommended_rngs_cbuf, nonrecommended_rngs_indirect, nonrecommended_rngs_oddball, and nonrecommended_rngs\n");
+			std::println("unrecognized RNG set name ; options include recommended_rngs, nonrecommended_rngs_simple, nonrecommended_rngs_lcgish, nonrecommended_rngs_cbuf, nonrecommended_rngs_indirect, nonrecommended_rngs_oddball, and nonrecommended_rngs");
 			std::exit(1);
 		}
-		std::printf("%d\n", n);
+		std::println("{}", n);
 		std::exit(0);
 	}
 
@@ -143,11 +144,11 @@ int main(int argc, char** argv) {
 
 	if (!rng) {
 		if (errmsg.empty()) {
-			std::fprintf(stderr, "unrecognized RNG name \"%s\".  aborting.\n", argv[1]);
+			std::println(stderr, "unrecognized RNG name \"{}\".  aborting.", argv[1]);
 			std::exit(1);
 		}
 		else {
-			std::fprintf(stderr, "%s\n", errmsg.c_str());
+			std::println(stderr, "{}", errmsg);
 			std::exit(1);
 		}
 	}
@@ -156,7 +157,7 @@ int main(int argc, char** argv) {
 	uint64_t n;
 	if (_n <= 0 || _n >= 18446744073709551616.0) {
 		if (!strcmp(argv[2], "name")) {
-			std::printf("%s\n", rng->get_name().c_str());
+			std::println("{}", rng->get_name());
 			delete rng;
 			exit(0);
 		}
@@ -165,7 +166,7 @@ int main(int argc, char** argv) {
 			n = 0xFFFFffffFFFFffffull;
 		}
 		else {
-			std::fprintf(stderr, "RNG_output ERROR: invalid number of output bytes\n"); print_usage(argv[0]);
+			std::println(stderr, "RNG_output ERROR: invalid number of output bytes"); print_usage(argv[0]);
 		}
 	}
 	else n = uint64_t(_n);
@@ -173,7 +174,7 @@ int main(int argc, char** argv) {
 	if (argc == 3) rng->autoseed();
 	else {
 		uint64_t seed;
-		if (!interpret_seed(argv[3],seed)) {std::fprintf(stderr, "RNG_output ERROR: \"%s\" is not a valid 64 bit hexadecimal seed\n", argv[3]); std::exit(0);}
+		if (!interpret_seed(argv[3],seed)) {std::println(stderr, "RNG_output ERROR: \"{}\" is not a valid 64 bit hexadecimal seed", argv[3]); std::exit(0);}
 		rng->seed(seed);
 	}
 

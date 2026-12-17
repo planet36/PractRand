@@ -1,4 +1,5 @@
 #include <bit>
+#include <print>
 #include <string>
 //#include <ostream>
 #include <sstream>
@@ -338,7 +339,7 @@ void PractRand::Tests::TestCalibrationData::init() {
 		dy = y2 - y1;//dy >= 0
 		low_a = dy / dx;//should be a semi-large positive number
 		if (low_a < 0) {
-			std::printf("%s   dy:%f  dx:%f  \n", raw->name, dy, dx);
+			std::println("{}   dy:{:f}  dx:{:f}  ", raw->name, dy, dx);
 			issue_error("calibration data has negative slope for low region?");
 		}
 		if (low_a > 100) low_a = 100;//I'd rather not have it be THAT large, even if the data supports it... maybe?
@@ -3608,13 +3609,13 @@ void PractRand::Tests::BRank_old::pick_next_size() {
 		}
 	}
 	if (best == -1) {
-		std::printf("BRank::pick_next_size : best is -1\n");
+		std::println("BRank::pick_next_size : best is -1");
 		std::exit(0);
 	}
 	size_index = best;
 	in_progress = new Internals::XBG_helpers::BitMatrix(ps[size_index].size, ps[size_index].size);
 	if (!in_progress) {
-		std::printf("BRank::pick_next_size : new BitMatrix failed\n");
+		std::println("BRank::pick_next_size : new BitMatrix failed");
 		std::exit(0);
 	}
 	blocks_in_progress = 0;

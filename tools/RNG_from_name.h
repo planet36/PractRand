@@ -15,6 +15,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <map>
+#include <print>
 #include <string>
 #include <vector>
 
@@ -43,7 +44,7 @@ namespace Special_RNGs {
 	template<typename Word>
 	class _file_reader {
 		static void read_failed() {
-			std::fprintf(stderr, "error reading from file\n");
+			std::println(stderr, "error reading from file");
 			std::exit(0);
 		}
 		static constexpr int BUFF_SIZE = 4096 / sizeof(Word);

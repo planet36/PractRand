@@ -1,3 +1,5 @@
+#include <print>
+
 #pragma once
 
 //template<typename RNG> double measure_RNG_performance();
@@ -23,7 +25,7 @@ template<typename RNG> double _measure_RNG_performance_16(RNG* rng, int duration
 	//just to make very sure that some smart compiler won't optimize everything away:
 	uint16_t a = 0;
 	for (int i = 0; i < 1024; i++) a |= buffy[i];
-	if (a == 0) std::printf("unlikely!");
+	if (a == 0) std::print("unlikely!");
 
 	return rate;
 }
@@ -47,7 +49,7 @@ template<typename RNG> double _measure_RNG_performance_32(RNG* rng, int duration
 	//just to make very sure that some smart compiler won't optimize everything away:
 	uint32_t a = 0;
 	for (int i = 0; i < 1024; i++) a |= buffy[i];
-	if (a == 0) std::printf("unlikely!");
+	if (a == 0) std::print("unlikely!");
 
 	return rate;
 }
@@ -71,7 +73,7 @@ template<typename RNG> double _measure_RNG_performance_64(RNG* rng, int duration
 	//just to make very sure that some smart compiler won't optimize everything away:
 	uint64_t a = 0;
 	for (int i = 0; i < 1024; i++) a |= buffy[i];
-	if (a == 0) std::printf("unlikely!");
+	if (a == 0) std::print("unlikely!");
 
 	return rate;
 }

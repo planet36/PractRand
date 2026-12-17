@@ -1,5 +1,6 @@
 #include <ctime>
 #include <cstdio>
+#include <print>
 #include <string>
 #include <vector>
 #include <cmath>
@@ -28,8 +29,8 @@ namespace PractRand {
 	void issue_error ( const char* msg) {
 		if (error_callback) error_callback(msg);
 		else {
-			if (msg) std::fprintf(stderr, "%s\n", msg);
-			std::fprintf(stderr, "an error occurred, aborting\n");
+			if (msg) std::println(stderr, "{}", msg);
+			std::println(stderr, "an error occurred, aborting");
 			std::exit(1);
 		}
 	}

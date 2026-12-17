@@ -4,6 +4,7 @@
 #include <ctime>
 //#include <string>
 #include <cstring>
+#include <print>
 #include <sstream>
 //#include <map>
 //#include <vector>
@@ -64,7 +65,7 @@ double benchmark_seeding(/*PractRand::RNGs::vRNG *rng*/) {
 	double rate = amount / delta;
 
 	//just to make very sure that some smart compiler won't optimize everything away:
-	if (sum == 0) std::printf("unlikely!");
+	if (sum == 0) std::print("unlikely!");
 
 	return rate;
 }
@@ -79,20 +80,20 @@ void benchmark_RNG_speeds() {
 #define PERF_CHACHA(RNG,ROUNDS) { PractRand::RNGs::LightWeight::RNG light_rng(PractRand::SEED_AUTO); PractRand::RNGs::Polymorphic::RNG poly_rng(PractRand::SEED_AUTO); light_rng.set_rounds(ROUNDS); poly_rng.set_rounds(ROUNDS); printf("  %5.3f GB/s  :  %5.3f GB/s  :%7.0f KHz  :  %s(%d)\n", _measure_RNG_performance_32(&light_rng,DURATION_IN_CLOCK_TICKS)/1024, _measure_RNG_performance_32(&poly_rng,DURATION_IN_CLOCK_TICKS)/1024, benchmark_seeding<PractRand::RNGs::Polymorphic:: RNG >()/1000, #RNG, ROUNDS );}
 #define PERF_DUMMY() { printf("  ----- GB/s  :  %5.3f GB/s  :%7.0f KHz  :  %s\n", measure_RNG_performance<dummy_rng>(DURATION_IN_CLOCK_TICKS)/1024, benchmark_seeding<dummy_rng >()/1000, "dummy_rng" ); }
 //	printf("  light-weight   polymorphic    name\n");
-	printf("  light-weight   polymorphic    seeding       name\n");
-	printf("small fast 64-bit RNGs:\n");
+	std::println("  light-weight   polymorphic    seeding       name");
+	std::println("small fast 64-bit RNGs:");
 	PERF(jsf64);
 	PERF(sfc64);
 	PERF(mrsf64);
 	PERF(mrc64);
-	printf("small fast 32-bit RNGs:\n");
+	std::println("small fast 32-bit RNGs:");
 	PERF(jsf32);
 	PERF(sfc32);
 	PERF(mrsf32);
 	PERF(mrc32);
-	printf("dummy RNG: (varies / experimental / whatever)\n");
+	std::println("dummy RNG: (varies / experimental / whatever)");
 	PERF_DUMMY()
-	printf("random access RNGs:\n");
+	std::println("random access RNGs:");
 	//PERF(lcg64of128);
 	//PERF(xsm32);
 	//PERF(xsm64);
@@ -102,10 +103,10 @@ void benchmark_RNG_speeds() {
 	PERF_CHACHA(chacha, 4);
 	PERF_CHACHA(chacha, 8);
 	PERF_CHACHA(salsa, 8);
-	printf("entropy pooling RNGs:\n");
+	std::println("entropy pooling RNGs:");
 	PERF(arbee);
 	PERF_POLYMORPHIC_ONLY(sha2_based_pool);
-	printf("crypto / high quality RNGs:\n");
+	std::println("crypto / high quality RNGs:");
 	PERF(hc256);
 	PERF(trivium);
 	PERF(isaac32x256);
@@ -119,12 +120,12 @@ void benchmark_RNG_speeds() {
 	PERF_CHACHA(salsa, 20);
 	//printf("popular RNGs:\n");
 	//PERF_POLYMORPHIC_ONLY(NotRecommended::mt19937)
-	printf("16 bit variants:\n");
+	std::println("16 bit variants:");
 	PERF(sfc16);
 	PERF(mrc16);
 	PERF(efiix16x48);
 	//PERF(xsm16);
-	printf("8 bit variants:\n");
+	std::println("8 bit variants:");
 	PERF(efiix8min);
 	PERF(efiix8x48);
 	/*printf("candidate RNGs: (not recommended, but almost)\n");
@@ -192,7 +193,7 @@ double benchmark_entropy_pool_N (PractRand::RNGs::vRNG& entropy_pool, DataBlock*
 	double rate = amount / delta;
 	entropy_pool.flush_buffers();
 	uint64_t a = entropy_pool.raw64() & entropy_pool.raw64();
-	if (a == 0) printf("unlikely!");
+	if (a == 0) std::print("unlikely!");
 	return rate;
 }
 void benchmark_random_access_rngs() {
@@ -231,24 +232,24 @@ int main(int argc, char** argv) {
 	if (argc > 1) {
 		const char* name = get_exec_name(argv[0]);
 		if (!std::strcmp(argv[1], "-version") || !std::strcmp(argv[1], "--version") || !std::strcmp(argv[1], "-v")) {
-			std::printf("%s version %s\n", name, PractRand::version_str);
+			std::println("{} version {}", name, PractRand::version_str);
 			// arbitrarily declaring the version number of RNG_benchmark to match the version number of PractRand
-			std::printf("Benchmarks all current recommended PRNGs in PractRand.\n");
+			std::println("Benchmarks all current recommended PRNGs in PractRand.");
 			//           12345678901234567890123456789012345678901234567890123456789012345678901234567890
 			std::exit(0);
 		}
-		std::printf("usage: %s    (benchmarks all recommended PRNGs)\n", name);
-		std::printf("or: %s --help    (displays this message)\n", name);
-		std::printf("or: %s --version    (displays version information)\n", name);
+		std::println("usage: {}    (benchmarks all recommended PRNGs)", name);
+		std::println("or: {} --help    (displays this message)", name);
+		std::println("or: {} --version    (displays version information)", name);
 		std::exit(0);
 	}
 
-	printf("Random number generation speeds:\n");
+	std::println("Random number generation speeds:");
 	benchmark_RNG_speeds();
-	printf("\n");
-	printf("Entropy pool input speeds:\n");
+	std::println("");
+	std::println("Entropy pool input speeds:");
 	benchmark_entropy_pool_input();
-	printf("\n");
+	std::println("");
 
 	return 0;
 }

@@ -1,4 +1,5 @@
 #include <bit>
+#include <print>
 #include <string>
 //#include <ostream>
 #include <sstream>
@@ -429,15 +430,15 @@ void PractRand::Tests::GapUniversal1::init(PractRand::RNGs::vRNG* known_good) {
 			total_chance += chance;
 		}
 		mean += accum1; mean2 += accum2; mean3 += accum3;
-		std::printf("\n mean = %.15f\n", double(mean));
+		std::println("\n mean = {:.15f}", double(mean));
 		//std::printf("\n variance = %.15f\n", mean2 - mean * mean);
 		//std::printf("\n variance = %.15f\n", mean3 + 2 * mean * expected - expected * expected - mean * mean);
-		std::printf("\n variance = %.15f\n", double(mean3 - std::pow(mean - expected, 2.0)));
+		std::println("\n variance = {:.15f}", double(mean3 - std::pow(mean - expected, 2.0)));
 		//long double variance = mean3 - std::pow(mean - expected, 2.0);
 		//long double cLK = 0.7 - 0.8 / 16 + (4 + 32.0 / 16) / 15.0 / std::pow(1024 * 1024 * 1024, 3.0 / 16);
 		//std::printf("\n modified variance = %.15f\n", variance * cLK * cLK);
-		std::printf("\n chance = %.15f\n", double(total_chance));
-		std::printf("\n (1-chance_modifier) = %.15g\n", double(1 - chance_modifier));
+		std::println("\n chance = {:.15f}", double(total_chance));
+		std::println("\n (1-chance_modifier) = {:.15g}", double(1 - chance_modifier));
 		std::exit(0);
 	}
 }
@@ -4120,15 +4121,15 @@ void PractRand::Tests::BirthdayAlt::flush_buffer() {
 		}
 	}
 	if (count > 1 && !(count & (count-1))) {
-		std::printf("\n");
-		std::printf("sum_log obs ofs: %+.10Lf\n", (long double)score_sum_log / count / std::sqrt(double(buffer_size - 2)) + expected_log_offset);
-		std::printf("sum_log exp ofs: %+.10Lf\n", expected_log_offset);
-		std::printf("sum_log   delta: %+.12Lf\n", (long double)score_sum_log / count / std::sqrt((long double)(buffer_size - 2)));
-		std::printf("revised obs ofs: %+.10Lf\n", score_sum_log / count / std::sqrt(double(buffer_size - 2)) + adjusted_expected_log2 - expected_log2);
-		std::printf("revised exp ofs: %+.10Lf\n", expected_log2 * expected_log_offset);
-		std::printf("sum_log obs dev: %.9Lf\n", (long double)std::sqrt(score_sum_log_sqr / count - (score_sum_log / count * score_sum_log / count)));
-		std::printf("sum_log exp dev: %.9Lf\n", deviation);
-		std::printf("count: %.0Lf\n\n", (long double)(count));
+		std::println("");
+		std::println("sum_log obs ofs: {:+.10f}", (long double)score_sum_log / count / std::sqrt(double(buffer_size - 2)) + expected_log_offset);
+		std::println("sum_log exp ofs: {:+.10f}", expected_log_offset);
+		std::println("sum_log   delta: {:+.12f}", (long double)score_sum_log / count / std::sqrt((long double)(buffer_size - 2)));
+		std::println("revised obs ofs: {:+.10f}", score_sum_log / count / std::sqrt(double(buffer_size - 2)) + adjusted_expected_log2 - expected_log2);
+		std::println("revised exp ofs: {:+.10f}", expected_log2 * expected_log_offset);
+		std::println("sum_log obs dev: {:.9f}", (long double)std::sqrt(score_sum_log_sqr / count - (score_sum_log / count * score_sum_log / count)));
+		std::println("sum_log exp dev: {:.9f}", deviation);
+		std::println("count: {:.0f}\n", (long double)(count));
 		//std::exit(0);
 	}
 }
@@ -7843,7 +7844,7 @@ void PractRand::Tests::LPerm16::get_results(std::vector<TestResult>& results) {
 		uint8_t rawperm[8];
 		uint8_t used = 0;
 		if (i == 1736) {
-			std::printf("");
+			std::print("");
 		}
 		int u = i;
 		int d;
@@ -7862,7 +7863,7 @@ void PractRand::Tests::LPerm16::get_results(std::vector<TestResult>& results) {
 			used |= 1 << td;
 			rawperm[x] = td;
 		}
-		if (used != 255) std::printf("duplicated values\n");
+		if (used != 255) std::println("duplicated values");
 		int limited = _lperm8_8(rawperm);
 		lperm8_chances[limited] += 1.0 / fact8;
 	}
@@ -8063,7 +8064,7 @@ void PractRand::Tests::LPerm16A::get_results(std::vector<TestResult>& results) {
 		uint8_t rawperm[8];
 		uint8_t used = 0;
 		if (i == 1736) {
-			std::printf("");
+			std::print("");
 		}
 		int u = i;
 		int d;
@@ -8082,7 +8083,7 @@ void PractRand::Tests::LPerm16A::get_results(std::vector<TestResult>& results) {
 			used |= 1 << td;
 			rawperm[x] = td;
 		}
-		if (used != 255) std::printf("duplicated values\n");
+		if (used != 255) std::println("duplicated values");
 		int limited = _lperm8_8(rawperm);
 		lperm8_chances[limited] += 1.0 / fact8;
 	}

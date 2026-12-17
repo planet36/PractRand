@@ -37,11 +37,13 @@ namespace Threading {
 #include <unistd.h>
 #include <pthread.h>
 #include <time.h>
+
+#include <print>
 namespace Threading {
 	//compile time assert that Lock is big enough:
 	static_assert(sizeof(Lock) >= sizeof(pthread_mutex_t));
 	static void _issue_pthread_error(int number, const char* msg) {
-		std::fprintf(stderr, "errno = %d: %s", number, std::strerror(number));
+		std::print(stderr, "errno = {}: {}", number, std::strerror(number));
 		issue_error(msg);
 	}
 	void sleep(int milliseconds) {
