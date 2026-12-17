@@ -2,6 +2,7 @@
 #include "PractRand/RNGs/efiix64x48.h"
 #include "PractRand/rng_basics.h"
 #include "PractRand/test_helpers.h"
+
 #include <algorithm>
 #include <cmath>
 #include <cstdint>

@@ -3,6 +3,7 @@
 #include "PractRand/RNGs/sfc64.h"
 #include "PractRand/rng_basics.h"
 #include "PractRand/rng_helpers.h"
+
 #include <bit>
 #include <cstdint>
 #include <string>

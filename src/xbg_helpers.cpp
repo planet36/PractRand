@@ -4,6 +4,7 @@
 #include "PractRand/rng_helpers.h"
 #include "PractRand/test_helpers.h"
 #include "PractRand/xbg_helpers.h"
+
 #include <algorithm>
 #include <bit>
 #include <cmath>
