@@ -73,12 +73,12 @@ double benchmark_seeding(/*PractRand::RNGs::vRNG *rng*/) {
 void benchmark_RNG_speeds() {
 	constexpr int DURATION_IN_CLOCK_TICKS = int(CLOCKS_PER_SEC * 0.9) + 1;
 //#define PERF(RNG) printf("  %5.3f GB/s  :  %5.3f GB/s  :  %s\n", measure_RNG_performance< PractRand::RNGs::LightWeight:: RNG >()/1024, measure_RNG_performance<PractRand::RNGs::Polymorphic:: RNG >()/1024, #RNG );
-#define PERF(RNG) printf(" %6.3f GB/s  :  %5.3f GB/s  :%7.0f KHz  :  %s\n", measure_RNG_performance< PractRand::RNGs::LightWeight:: RNG >(DURATION_IN_CLOCK_TICKS)/1024, measure_RNG_performance<PractRand::RNGs::Polymorphic:: RNG >(DURATION_IN_CLOCK_TICKS)/1024, benchmark_seeding<PractRand::RNGs::Polymorphic:: RNG >()/1000, #RNG );
+#define PERF(RNG) std::println(" {:6.3f} GB/s  :  {:5.3f} GB/s  :{:7.0f} KHz  :  {}", measure_RNG_performance< PractRand::RNGs::LightWeight:: RNG >(DURATION_IN_CLOCK_TICKS)/1024, measure_RNG_performance<PractRand::RNGs::Polymorphic:: RNG >(DURATION_IN_CLOCK_TICKS)/1024, benchmark_seeding<PractRand::RNGs::Polymorphic:: RNG >()/1000, #RNG );
 //#define PERF_POLYMORPHIC_ONLY(RNG) printf("  ----- GB/s  :  %5.3f GB/s  :  %s\n", measure_RNG_performance<PractRand::RNGs::Polymorphic:: RNG >()/1024, #RNG );
-#define PERF_POLYMORPHIC_ONLY(RNG) printf("  ----- GB/s  :  %5.3f GB/s  :%7.0f KHz  :  %s\n", measure_RNG_performance<PractRand::RNGs::Polymorphic:: RNG >(DURATION_IN_CLOCK_TICKS)/1024, benchmark_seeding<PractRand::RNGs::Polymorphic:: RNG >()/1000, #RNG );
-#define PERF_CANIDATE(rng) { typedef Candidates:: raw_ ## rng RawRNG;typedef Candidates:: polymorphic_ ## rng PolymorphicRNG; const char* name = #rng ; printf("  %5.3f GB/s  :  %5.3f GB/s  :%7.0f KHz  :  %s\n", measure_RNG_performance< PractRand::RNGs::Adaptors::RAW_TO_LIGHT_WEIGHT_RNG< RawRNG > >(DURATION_IN_CLOCK_TICKS)/1024, measure_RNG_performance<PolymorphicRNG>(DURATION_IN_CLOCK_TICKS)/1024, benchmark_seeding<PolymorphicRNG>()/1000, name ); }
-#define PERF_CHACHA(RNG,ROUNDS) { PractRand::RNGs::LightWeight::RNG light_rng(PractRand::SEED_AUTO); PractRand::RNGs::Polymorphic::RNG poly_rng(PractRand::SEED_AUTO); light_rng.set_rounds(ROUNDS); poly_rng.set_rounds(ROUNDS); printf("  %5.3f GB/s  :  %5.3f GB/s  :%7.0f KHz  :  %s(%d)\n", _measure_RNG_performance_32(&light_rng,DURATION_IN_CLOCK_TICKS)/1024, _measure_RNG_performance_32(&poly_rng,DURATION_IN_CLOCK_TICKS)/1024, benchmark_seeding<PractRand::RNGs::Polymorphic:: RNG >()/1000, #RNG, ROUNDS );}
-#define PERF_DUMMY() { printf("  ----- GB/s  :  %5.3f GB/s  :%7.0f KHz  :  %s\n", measure_RNG_performance<dummy_rng>(DURATION_IN_CLOCK_TICKS)/1024, benchmark_seeding<dummy_rng >()/1000, "dummy_rng" ); }
+#define PERF_POLYMORPHIC_ONLY(RNG) std::println("  ----- GB/s  :  {:5.3f} GB/s  :{:7.0f} KHz  :  {}", measure_RNG_performance<PractRand::RNGs::Polymorphic:: RNG >(DURATION_IN_CLOCK_TICKS)/1024, benchmark_seeding<PractRand::RNGs::Polymorphic:: RNG >()/1000, #RNG );
+#define PERF_CANIDATE(rng) { typedef Candidates:: raw_ ## rng RawRNG;typedef Candidates:: polymorphic_ ## rng PolymorphicRNG; const char* name = #rng ; std::println("  {:5.3f} GB/s  :  {:5.3f} GB/s  :{:7.0f} KHz  :  {}", measure_RNG_performance< PractRand::RNGs::Adaptors::RAW_TO_LIGHT_WEIGHT_RNG< RawRNG > >(DURATION_IN_CLOCK_TICKS)/1024, measure_RNG_performance<PolymorphicRNG>(DURATION_IN_CLOCK_TICKS)/1024, benchmark_seeding<PolymorphicRNG>()/1000, name ); }
+#define PERF_CHACHA(RNG,ROUNDS) { PractRand::RNGs::LightWeight::RNG light_rng(PractRand::SEED_AUTO); PractRand::RNGs::Polymorphic::RNG poly_rng(PractRand::SEED_AUTO); light_rng.set_rounds(ROUNDS); poly_rng.set_rounds(ROUNDS); std::println("  {:5.3f} GB/s  :  {:5.3f} GB/s  :{:7.0f} KHz  :  {}({})", _measure_RNG_performance_32(&light_rng,DURATION_IN_CLOCK_TICKS)/1024, _measure_RNG_performance_32(&poly_rng,DURATION_IN_CLOCK_TICKS)/1024, benchmark_seeding<PractRand::RNGs::Polymorphic:: RNG >()/1000, #RNG, ROUNDS );}
+#define PERF_DUMMY() { std::println("  ----- GB/s  :  {:5.3f} GB/s  :{:7.0f} KHz  :  {}", measure_RNG_performance<dummy_rng>(DURATION_IN_CLOCK_TICKS)/1024, benchmark_seeding<dummy_rng >()/1000, "dummy_rng" ); }
 //	printf("  light-weight   polymorphic    name\n");
 	std::println("  light-weight   polymorphic    seeding       name");
 	std::println("small fast 64-bit RNGs:");
@@ -171,7 +171,7 @@ union DataBlock {
 	double rate = amount / delta;\
 	entropy_pool.flush_buffers();\
 	uint64_t a = entropy_pool.raw64() & entropy_pool.raw64();\
-	if (a == 0) printf("unlikely!");\
+	if (a == 0) std::print("unlikely!");\
 	return rate;\
 }
 DECLARE_EP_BENCH_FUNC(8)
@@ -203,7 +203,7 @@ void benchmark_random_access_rngs() {
 	for (unsigned int i = 0; i < DataBlock::SIZE / sizeof(uint64_t); i++) data.as64[i] = rng.raw64();
 	RNGs::Polymorphic::arbee poly_arbee;
 	RNGs::Polymorphic::sha2_based_pool sha2_based;
-#define POLYPERF(a) {printf("  %s\n", a.get_name().c_str() ); printf("    add_entropy8  :%6.1f MB/s\n    add_entropy16 :%6.1f MB/s\n    add_entropy32 :%6.1f MB/s\n    add_entropy64 :%6.1f MB/s\n    add_entropy_N :%6.1f MB/s\n", benchmark_entropy_pool_8(a, &data), benchmark_entropy_pool_16(a, &data), benchmark_entropy_pool_32(a, &data), benchmark_entropy_pool_64(a, &data), benchmark_entropy_pool_N(a, &data));}
+#define POLYPERF(a) {std::println("  {}", a.get_name() ); std::println("    add_entropy8  :{:6.1f} MB/s\n    add_entropy16 :{:6.1f} MB/s\n    add_entropy32 :{:6.1f} MB/s\n    add_entropy64 :{:6.1f} MB/s\n    add_entropy_N :{:6.1f} MB/s", benchmark_entropy_pool_8(a, &data), benchmark_entropy_pool_16(a, &data), benchmark_entropy_pool_32(a, &data), benchmark_entropy_pool_64(a, &data), benchmark_entropy_pool_N(a, &data));}
 	POLYPERF(poly_arbee)
 	POLYPERF(sha2_based)
 }
@@ -214,7 +214,7 @@ void benchmark_entropy_pool_input() {
 	for (unsigned int i = 0; i < DataBlock::SIZE / sizeof(uint64_t); i++) data.as64[i] = rng.raw64();
 	RNGs::Polymorphic::arbee poly_arbee;
 	RNGs::Polymorphic::sha2_based_pool sha2_based;
-#define POLYPERF(a) {printf("  %s\n", a.get_name().c_str() ); printf("    add_entropy8  :%6.1f MB/s\n    add_entropy16 :%6.1f MB/s\n    add_entropy32 :%6.1f MB/s\n    add_entropy64 :%6.1f MB/s\n    add_entropy_N :%6.1f MB/s\n", benchmark_entropy_pool_8(a, &data), benchmark_entropy_pool_16(a, &data), benchmark_entropy_pool_32(a, &data), benchmark_entropy_pool_64(a, &data), benchmark_entropy_pool_N(a, &data));}
+#define POLYPERF(a) {std::println("  {}", a.get_name() ); std::println("    add_entropy8  :{:6.1f} MB/s\n    add_entropy16 :{:6.1f} MB/s\n    add_entropy32 :{:6.1f} MB/s\n    add_entropy64 :{:6.1f} MB/s\n    add_entropy_N :{:6.1f} MB/s", benchmark_entropy_pool_8(a, &data), benchmark_entropy_pool_16(a, &data), benchmark_entropy_pool_32(a, &data), benchmark_entropy_pool_64(a, &data), benchmark_entropy_pool_N(a, &data));}
 	POLYPERF(poly_arbee)
 	POLYPERF(sha2_based)
 }

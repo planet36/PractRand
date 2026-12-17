@@ -182,7 +182,7 @@ double print_result(const PractRand::TestResult& result, bool print_header = fal
 		else if (result.type == result.TYPE_BAD_P || result.type == result.TYPE_GOOD_P || result.type == result.TYPE_RAW_NORMAL) {
 			double p = result.get_pvalue();
 			double a = std::fabs(p-0.5);
-			std::printf((result.type != result.TYPE_GOOD_P) ? "p~= " : "p = ");
+			std::print("{}", (result.type != result.TYPE_GOOD_P) ? "p~= " : "p = ");
 			if (a > 0.49) {
 				double s = result.get_suspicion();
 				double ns = std::fabs(s) + 1;
@@ -204,7 +204,7 @@ double print_result(const PractRand::TestResult& result, bool print_header = fal
 		else if (result.type == result.TYPE_BAD_S || result.type == result.TYPE_GOOD_S) {
 			double s = result.get_suspicion();
 			double p = result.get_pvalue();
-			std::printf((result.type == result.TYPE_BAD_S || result.type == result.TYPE_RAW_NORMAL) ? "p~=" : "p =");
+			std::print("{}", (result.type == result.TYPE_BAD_S || result.type == result.TYPE_RAW_NORMAL) ? "p~=" : "p =");
 			if (p >= 0.01 && p <= 0.99) std::print(" {:.3f}     ", p);
 			else {
 				double ns = std::fabs(s) + 1;
@@ -668,7 +668,8 @@ void print_rng_list(const char** list, int list_length, const char* name) {
 	for (int index = 0; index < list_length; index++) {
 		int len = std::strlen(list[index]);
 		if (!so_far_in_line) std::print("{:>{}}", "", LEADING_SPACES);
-		std::printf(USE_QUOTATION_MARKS ? "\"%s\"" : "%s", list[index]);
+		if (USE_QUOTATION_MARKS) std::print("\"{}\"", list[index]);
+		else std::print("{}", list[index]);
 		if (index != list_length - 1) {
 			std::print(",");
 			if (++so_far_in_line < NAMES_PER_LINE) {
