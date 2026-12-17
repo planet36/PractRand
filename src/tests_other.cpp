@@ -3239,7 +3239,7 @@ void PractRand::Tests::Pat5::get_results(std::vector<TestResult>& results) {
 		if (total_matches < 100) return;
 		if (INCLUDE_NON_MATCHES) counts2[TOTAL_SIZE] = total_opportunities - total_matches;
 		if (total_opportunities > 300) {
-			double rarity = Tests::rarity_test(TOTAL_SIZE + INCLUDE_NON_MATCHES, probs2.data(), counts2.data());
+			double rarity = Tests::rarity_test(TOTAL_SIZE + INCLUDE_NON_MATCHES, probs2.data(), counts2.data(), false, true);
 			std::ostringstream ss; ss << get_name() << "(*,r)"; results.emplace_back(ss.str(), rarity, 0, TestResult::TYPE_RAW_NORMAL, 0.125);
 		}
 		if (total_opportunities > 3000) {
@@ -3255,7 +3255,7 @@ void PractRand::Tests::Pat5::get_results(std::vector<TestResult>& results) {
 		std::vector<uint64_t> local_counts; local_counts.resize(BASE_SIZE);
 		std::copy(&_counts[pi * BASE_SIZE], &_counts[pi * BASE_SIZE + BASE_SIZE], local_counts.data());
 		if constexpr (true) {
-			double rarity = Tests::rarity_test(BASE_SIZE, local_probs.data(), local_counts.data());
+			double rarity = Tests::rarity_test(BASE_SIZE, local_probs.data(), local_counts.data(), false, true);
 			std::ostringstream ss; ss << get_name() << "(" << pi << ",r)"; results.emplace_back(ss.str(), rarity, 0, TestResult::TYPE_RAW_NORMAL, 0.001 / TOTAL_PATTERNS);
 		}
 		if (patterns[pi].total_count > 300) {

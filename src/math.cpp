@@ -235,13 +235,15 @@ namespace PractRand {
 		//	double normal = (V-(categories-1))/sqrt((double)(categories-1));
 			return static_cast<double>(v);
 		}
-		double rarity_test(unsigned long categories, const double* prob_table, const uint64_t* counts) {
+		double rarity_test_old(unsigned long categories, const double* prob_table, const uint64_t* counts) {
 			long double total = 0;
 			std::vector<double> logs; logs.resize(categories);
 			long double mean = 0.0;
 			for (unsigned long i = 0; i < categories; i++) {
 				total += counts[i];
+				if (prob_table[i] <= 0) issue_error("rarity_test - prob <= 0");
 				logs[i] = std::log(prob_table[i]);
+				if (logs[i] < -720) logs[i] = -720;
 				mean += prob_table[i] * logs[i];
 			}
 			long double dev = 0.0;
@@ -277,6 +279,106 @@ namespace PractRand {
 			*/
 
 			return sum / std::sqrt(total);
+		}
+		double rarity_test(unsigned long categories, const double* prob_table, const uint64_t* counts, bool ordered, bool accept_zero) {
+			if (!ordered) {
+				constexpr double MAX_SCORE = 750.0;//doesn't need to be exact, this is just a plausible value for a probability low enough to fall below the lowest possible 64 bit floating point value greater than zero
+				double score_actual = 0;
+				double score_mean = 0;
+				//double score_mean_sqr = 0;
+				double prob_sum = 0;
+				uint64_t total = 0;
+
+				for (unsigned long i = 0; i < categories; i++) {
+					//double score = prob_table[i] > 0 ? -std::log(prob_table[i]) : 999.0;
+					double score = -std::log(prob_table[i]);
+					if (prob_table[i] <= 0) {
+						if (!accept_zero) issue_error("rarity_test(unordered,nozeroes) - prob <= 0, accept_zero = false");
+						if (prob_table[i] < 0) issue_error("rarity_test(unordered,zeroes) - prob < 0");
+					}
+					if (score > MAX_SCORE) score = MAX_SCORE;
+					score_mean += prob_table[i] * score;
+					//score_mean_sqr += prob_table[i] * score * score;
+					prob_sum += prob_table[i];
+				}
+				//score_mean /= prob_sum; // this doesn't look right...
+				if (std::abs(prob_sum - 1) > 0.000001) issue_error("my_test() - prob_sum deviated");
+				//score_mean_sqr /= prob_sum;
+				double score_variance = 0;
+				for (unsigned long i = 0; i < categories; i++) {
+					//double score = prob_table[i] > 0 ? -std::log(prob_table[i]) : 999.0;
+					double score = -std::log(prob_table[i]);
+					if (score > MAX_SCORE) score = MAX_SCORE;
+					score -= score_mean;
+					score_variance += score * score * prob_table[i];
+					score_actual += score * counts[i];
+					total += counts[i];
+				}
+				double score_deviation = std::sqrt(score_variance * total);
+				double score_normalized = score_actual;
+				//score_normalized -= score_mean * total;
+				score_normalized /= score_deviation;
+				return score_normalized;
+			}
+			else {//ordered
+				constexpr double MAX_SCORE = 35.0;// maximum score is lower here because resolution is lower just below 1.0 than just above 0.0
+				double score_actual = 0;
+				double score_mean = 0;
+				//double score_mean_sqr = 0;
+				double prob_sum = 0;
+				uint64_t total = 0;
+				long mid_point = -1;
+				double mid_prob = 1.5;
+				for (unsigned long i = 0; i < categories; i++) {
+					double p = prob_sum + prob_table[i] * 0.5;
+					double score = -std::log(p) - std::log(1 - p);
+					if (score > MAX_SCORE) score = MAX_SCORE;
+					if (prob_table[i] <= 0) {
+						if (!accept_zero) issue_error("rarity_test(ordered,nozeroes) - prob <= 0, accept_zero = false");
+						if (prob_table[i] < 0) issue_error("rarity_test(ordered,zeroes) - prob < 0");
+					}
+					score_mean += prob_table[i] * score;
+					//score_mean_sqr += prob_table[i] * score * score;
+					prob_sum += prob_table[i];
+					if (std::abs(p - 0.5) < mid_prob) {
+						mid_point = static_cast<long>(i);
+						mid_prob = std::abs(prob_sum - 0.5);
+					}
+				}
+				//score_mean /= prob_sum; // this doesn't look right...
+				if (std::abs(prob_sum - 1) > 0.001) issue_error("rarity_test() - prob_sum deviated substantially");
+				if (std::abs(prob_sum - 1) > 0.000001) issue_error("rarity_test() - prob_sum deviated slightly");
+				//score_mean_sqr /= prob_sum;
+				double score_variance = 0;
+				prob_sum = 0;
+				for (long i = 0; i < mid_point; i++) {
+					double p = prob_sum + prob_table[i] * 0.5;
+					prob_sum += prob_table[i];
+					double score = -std::log(p) - std::log(1 - p);
+					if (score > MAX_SCORE) score = MAX_SCORE;
+					score -= score_mean;
+					score_variance += score * score * prob_table[i];
+					score_actual += score * counts[i];
+					total += counts[i];
+				}
+				//numeric stability is better in some cases if the tail is handled in reverse order
+				double prob_sum2 = 0;
+				for (long i = static_cast<long>(categories) - 1; i >= mid_point; i--) {
+					double p = prob_sum2 + prob_table[i] * 0.5;
+					prob_sum2 += prob_table[i];
+					double score = -std::log(p) - std::log(1 - p);
+					if (score > MAX_SCORE) score = MAX_SCORE;
+					score -= score_mean;
+					score_variance += score * score * prob_table[i];
+					score_actual += score * counts[i];
+					total += counts[i];
+				}
+				double score_deviation = std::sqrt(score_variance * total);
+				double score_normalized = score_actual;
+				//score_normalized -= score_mean * total;
+				score_normalized /= score_deviation;
+				return score_normalized;
+			}
 		}
 		double my_test(unsigned long categories, const double* prob_table, const uint64_t* counts) {
 			double score_actual = 0;

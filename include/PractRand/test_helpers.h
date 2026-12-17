@@ -19,7 +19,8 @@ namespace PractRand::Tests {
 		//ordered combines only adjacent entries; un-ordered is not yet implemented
 		int simplify_prob_table ( unsigned long categories, double N, double* prob_table, uint64_t* counts, bool ordered, bool aggressive );
 		double chi_squared_test ( unsigned long categories, const double* prob_table, const uint64_t* counts );
-		double rarity_test(unsigned long categories, const double* prob_table, const uint64_t* counts);
+		double rarity_test(unsigned long categories, const double* prob_table, const uint64_t* counts, bool ordered, bool accept_zero);//if events are independent, this should converge to a normal distribution (mean 0 variance 1) ; intended for extremely unequal probability distributions like {0.5,0.25,0.125,0.0625,0.03125,..}
+		//double rarity_test(unsigned long categories, const double *prob_table, const uint64_t *counts, const double *base_scores);//base_scores are normally the logs of the probabilities from prob_table - except if the probability is zero, which IS legal, in which case the base score should be a large (but finite) negative number
 		class G_TEST {
 			long double total{}, sum{}, prob_sum{}, minimum_prob{}, partial_count{}, partial_prob{};
 			long categories{};
