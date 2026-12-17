@@ -39,7 +39,7 @@ namespace PractRand::Tests::Batteries {
 			ListOfTests get_core_tests() {
 				return Tests::ListOfTests(
 					//major tests - we spend a lot of time on them, and they catch a lot of stuff
-					new Tests::BCFN(2, 13, true), //        1.6 s/GB in isolation, +1.4 seconds in combined test runs
+					new Tests::BCFN(2, 13, 1), //        1.6 s/GB in isolation, +1.4 seconds in combined test runs
 					new Tests::DistC6(9, 0, 1, 0, 0), //    1.8 s/GB in isolation, +1.5 seconds in combined test runs
 					new Tests::Gap16(),//                   2.4 s/GB in isolation, +2.1 seconds in combined test runs
 					new Tests::FPF(4, 14, 6), //            1.8 s/GB in isolation, +1.5 seconds in combined test runs
@@ -141,7 +141,7 @@ namespace PractRand::Tests::Batteries {
 					//new Tests::BCFN(0, 13, false), //	9.9 seconds/GB
 					//new Tests::BCFN(2, 13, true ), //	2.8 seconds/GB
 					//new Tests::BCFN(1, 13, true ), //	4.1 seconds/GB
-					new Tests::BCFN(0, 13, true ), //	6.8 seconds/GB
+					new Tests::BCFN(0, 13, 1 ), //	6.8 seconds/GB
 					//new Tests::BCFN_FF(2, 13),    //	4.0 seconds/GB		the :freq results p-values aren't very good atm
 					//new Tests::BCFN_FF(1, 13),  //	6.9 seconds/GB
 					//new Tests::BCFN_FF(0, 13),  //	12.0 seconds/GB

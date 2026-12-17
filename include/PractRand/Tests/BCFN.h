@@ -5,8 +5,8 @@
 
 namespace PractRand::Tests {
 		/*
-			BCFN now has a 3rd parameter.  Set to false it acts like the BCFN in versions 0.90 and earlier.
-				Set to false it acts in a broadly similar manner, but is faster.  I don't *think* it's any worse, but am not sure.
+			BCFN now has a 3rd parameter, the mode.  Mode 0 (B) acts like the BCFN in versions 0.90 and earlier.
+				Mode 1 (U) acts in a broadly similar manner, but is faster.  I don't *think* it's any worse, but am not sure.
 			Also, BCFN now has some variants:
 				BCFN_FF - slightly slower, but perhaps slightly more powerful?
 					looks like it doesn't add much
@@ -24,10 +24,12 @@ namespace PractRand::Tests {
 			long warmup[LEVELS]{};   // <4 is never used?
 			long tbits;
 			long unitsL2;
-			bool unbalanced;
+			// 0 (B) skips words with exactly half their bits set, and 1 (U) counts them with the
+			// words above half.
+			long mode;
 			uint64_t blocks{};
 		public:
-			explicit BCFN(int unitsL2_ = 0, int tbits_ = 10, bool unbalanced_ = true);
+			explicit BCFN(int unitsL2_ = 0, int tbits_ = 10, int mode_ = 1);
 			void init( PractRand::RNGs::vRNG* known_good ) override;
 			void deinit( ) override;
 			[[nodiscard]] std::string get_name() const override;

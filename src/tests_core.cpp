@@ -1791,7 +1791,10 @@ void PractRand::Tests::DistC6::get_results(std::vector<TestResult>& results) {
 
 
 
-PractRand::Tests::BCFN::BCFN( int unitsL2_, int tbits_, bool unbalanced_ ) : tbits(tbits_), unitsL2(unitsL2_), unbalanced(unbalanced_) {
+PractRand::Tests::BCFN::BCFN( int unitsL2_, int tbits_, int mode_ ) : tbits(tbits_), unitsL2(unitsL2_), mode(mode_) {
+	if (unitsL2 < 0 || unitsL2 > 3) issue_error("BCFN - invalid unitsL2 parameter");
+	if (tbits < 0) issue_error("BCFN - invalid tbits parameter");
+	if (mode < 0 || mode > 1) issue_error("BCFN - invalid mode parameter");
 }
 void PractRand::Tests::BCFN::init([[maybe_unused]] PractRand::RNGs::vRNG* known_good ) {
 	for (int i = 0; i < LEVELS; i++) {
@@ -1817,7 +1820,7 @@ void PractRand::Tests::BCFN::deinit() {
 }
 std::string PractRand::Tests::BCFN::get_name() const {
 	std::ostringstream f;
-	f << "BCFN(" << unitsL2 << "," << tbits << (unbalanced ? 'U' : 'B') << ")";
+	f << "BCFN(" << unitsL2 << "," << tbits << "BU"[mode] << ")";
 	return f.str();
 	//return make_string("BCFN-%d", tbits);
 }
@@ -1836,7 +1839,7 @@ void PractRand::Tests::BCFN::get_results(std::vector<TestResult>& results) {
 		int nlevel = level + unitsL2 + 3;
 		double chance_balanced = calculate_center_bit_combination_chance(nlevel);
 		double samples = blocks_tested * TestBlock::SIZE * pow(0.5, level+unitsL2);
-		if (!unbalanced) samples *= 1 - chance_balanced;
+		if (mode == 0) samples *= 1 - chance_balanced;
 		samples -= tbits + 1;
 		if (samples < 0) samples = 0;
 		int effective_bits = 0;
@@ -1848,7 +1851,7 @@ void PractRand::Tests::BCFN::get_results(std::vector<TestResult>& results) {
 		*/
 		double safety_factor = 1;
 		static constexpr float unbalanced_safety_table[6] = {8,6,4.5,3,2,1.5};
-		if (unbalanced) safety_factor = unbalanced_safety_table[nlevel>=9?5:nlevel-3];
+		if (mode == 1) safety_factor = unbalanced_safety_table[nlevel>=9?5:nlevel-3];
 		double adjusted_samples = samples / safety_factor;
 		if constexpr (false) ;
 		else if (adjusted_samples >= 256 * 1024 * 1024) effective_bits = 15;
@@ -1905,7 +1908,7 @@ void PractRand::Tests::BCFN::get_results(std::vector<TestResult>& results) {
 		*/
 		counts[level].flush();
 		for (unsigned int i = 0; i < tempcount.size(); i++) tempcount[i] = counts[level][i];
-		if (unbalanced) {
+		if (mode == 1) {
 			double p1 = 0.5 - 0.5 * chance_balanced;
 			double p1L = std::log(p1), p0L = std::log(1-p1);
 			for (unsigned int i = 0; i < probs.size(); i++) {
@@ -1919,7 +1922,7 @@ void PractRand::Tests::BCFN::get_results(std::vector<TestResult>& results) {
 		}
 
 		if (calib) {
-			name << unitsL2 << "+" << level << "," << tbits << "-" << (tbits - effective_bits) << (unbalanced ? 'U' : 'B') << ")";
+			name << unitsL2 << "+" << level << "," << tbits << "-" << (tbits - effective_bits) << "BU"[mode] << ")";
 			truncate_table_bits(tempcount.data(), probs.data(), tbits, effective_bits);
 			double rv = g_test(1 << effective_bits, probs.data(), tempcount.data());
 			//for (int i = 0; i < 1<<effective_bits; i++) if (tempcount[i]) overall_raw += tempcount[i] * std::log(tempcount[i] / (probs[i] * samples));
@@ -2004,7 +2007,7 @@ void PractRand::Tests::BCFN::test_blocks(TestBlock* data, int numblocks) {
 		data += 1;
 		numblocks -= 1;
 	}
-	if (unbalanced) while (warmup[4]) {
+	if (mode == 1) while (warmup[4]) {
 		switch (unitsL2) {
 			case 0: {
 				for (int i = 0; i < TestBlock::SIZE / 1; i+=1) {
@@ -2112,7 +2115,7 @@ void PractRand::Tests::BCFN::test_blocks(TestBlock* data, int numblocks) {
 		numblocks -= 1;
 		if (!numblocks) return;
 	}
-	if (unbalanced) {
+	if (mode == 1) {
 		unsigned long max = numblocks * TestBlock::SIZE >> unitsL2;
 		switch (unitsL2) {
 			case 0: {
