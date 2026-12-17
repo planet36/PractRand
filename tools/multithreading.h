@@ -34,17 +34,23 @@ namespace Threading {
 
 //the implementation details:
 
+#include "PractRand/rng_basics.h"
+
 #include <unistd.h>
 #include <pthread.h>
 #include <time.h>
 
+#include <cerrno>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
 #include <print>
 namespace Threading {
 	//compile time assert that Lock is big enough:
 	static_assert(sizeof(Lock) >= sizeof(pthread_mutex_t));
 	static void _issue_pthread_error(int number, const char* msg) {
 		std::print(stderr, "errno = {}: {}", number, std::strerror(number));
-		issue_error(msg);
+		PractRand::issue_error(msg);
 	}
 	void sleep(int milliseconds) {
 		struct timespec ts;

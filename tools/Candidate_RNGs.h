@@ -3,6 +3,8 @@
 #include "RNG_from_name.h"
 
 #include <bit>
+#include <sstream>
+#include <string>
 
 namespace Candidates {
 
@@ -101,7 +103,7 @@ public:\
 	polymorphic_ ## rng ## bits (uint64_t seed_value) {seed(seed_value);}\
 	ImplementationType implementation;\
 	uint ## bits ## _t raw ## bits () override {return implementation.raw ## bits ();}\
-	void walk_state(StateWalkingObject* walker) override {implementation.walk_state(walker);}\
+	void walk_state(PractRand::StateWalkingObject* walker) override {implementation.walk_state(walker);}\
 	std::string get_name() const override {return std::string(#rng) + #bits ;}\
 };
 #define SEEDED_POLYMORPHIC_CANDIDATE(rng, bits) \
@@ -116,7 +118,7 @@ public:\
 	polymorphic_ ## rng ## bits (uint64_t seed_value) {implementation.seed(seed_value);}\
 	void seed(uint64_t seed_value) {implementation.seed(seed_value);}\
 	uint ## bits ## _t raw ## bits () override {return implementation.raw ## bits ();}\
-	void walk_state(StateWalkingObject* walker) override {implementation.walk_state(walker);}\
+	void walk_state(PractRand::StateWalkingObject* walker) override {implementation.walk_state(walker);}\
 	std::string get_name() const override {return std::string(#rng) + #bits ;}\
 };
 
@@ -157,7 +159,7 @@ public:
 		//refill();
 		return refill();
 	}
-	void walk_state(StateWalkingObject* walker) {
+	void walk_state(PractRand::StateWalkingObject* walker) {
 		for (int i = 0; i < LAG1; i++) walker->handle(buffer[i]);
 		walker->handle(position);
 		walker->handle(counter1);
@@ -456,7 +458,7 @@ public:
 		b ^= old;
 		return old;//*/
 	}
-	void walk_state(StateWalkingObject* walker) {
+	void walk_state(PractRand::StateWalkingObject* walker) {
 		walker->handle(a);
 		walker->handle(b);
 		walker->handle(c);
@@ -684,7 +686,7 @@ public:
 		else if (OUTPUT_BITS == 8) {s ^= s >> 32;a = s; b = s >> 8; c = s >> 16; counter = s >> 24;}
 		for (int i = 0; i < SEEDING_ROUNDS; i++) _raw_native();
 	}
-	void walk_state(StateWalkingObject* walker) {
+	void walk_state(PractRand::StateWalkingObject* walker) {
 		walker->handle(a);
 		walker->handle(b);
 		walker->handle(c);
@@ -863,7 +865,7 @@ public:
 		b += K + ((a < K) ? 1 : 0);
 		return (rv * K) + a;*/
 	}
-	void walk_state(StateWalkingObject* walker) {
+	void walk_state(PractRand::StateWalkingObject* walker) {
 		//walker->handle(a); walker->handle(b);walker->handle(c); walker->handle(d); walker->handle(e);
 		//walker->handle(f); walker->handle(g); walker->handle(h);
 		walker->handle(state_0); walker->handle(state_1); walker->handle(state_2); walker->handle(state_3);
@@ -1026,7 +1028,7 @@ public:
 	polymorphic_siphash(uint64_t seed_value) { seed(seed_value); }
 	ImplementationType implementation;
 	uint64_t raw64() override { return implementation.raw64(); }
-	void walk_state(StateWalkingObject* walker) override { implementation.walk_state(walker); }
+	void walk_state(PractRand::StateWalkingObject* walker) override { implementation.walk_state(walker); }
 	[[nodiscard]] std::string get_name() const override { return implementation.get_name(); }
 };
 

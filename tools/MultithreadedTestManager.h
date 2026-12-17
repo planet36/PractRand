@@ -1,5 +1,11 @@
 #pragma once
 
+#include "TestManager.h"
+#include "multithreading.h"
+
+#include <cstring>
+#include <vector>
+
 class MultithreadedTestManager : public TestManager {
 	class TestThread {
 		PractRand::Tests::TestBlock* base_block;
@@ -108,7 +114,7 @@ public:
 		buffer.resize(max_buffer_amount + blocks_to_repeat);
 		alt_buffer.resize(max_buffer_amount + blocks_to_repeat);
 		if (rng_) rng = rng_;
-		if (!rng) issue_error();
+		if (!rng) PractRand::issue_error();
 		main_blocks = 0;
 		prefix_blocks = 0;
 		blocks_so_far = 0;

@@ -1,5 +1,13 @@
 #pragma once
 
+#include "PractRand/RNGs/hc256.h"
+#include "PractRand/rng_basics.h"
+#include "PractRand/test_batteries.h"
+#include "PractRand/tests.h"
+
+#include <cstring>
+#include <vector>
+
 class TestManager {
 protected:
 	std::vector<PractRand::Tests::TestBlock> buffer;

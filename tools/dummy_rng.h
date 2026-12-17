@@ -16,6 +16,8 @@ Actually, I change this all the time to whatever I'm looking at the moment - I s
 
 */
 
+#include "PractRand/rng_helpers.h"
+
 #include <bit>
 
 #if defined __GNUC__

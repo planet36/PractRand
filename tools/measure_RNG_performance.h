@@ -1,6 +1,9 @@
-#include <print>
-
 #pragma once
+
+#include "PractRand/rng_basics.h"
+
+#include <ctime>
+#include <print>
 
 //template<typename RNG> double measure_RNG_performance();
 //returns megabytes per second, of calls to raw64() on 64 bit RNGs or raw32 on other RNGs

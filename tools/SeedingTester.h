@@ -1,7 +1,20 @@
 #pragma once
 
+#include "PractRand/RNGs/hc256.h"
+#include "PractRand/rng_basics.h"
+#include "RNG_from_name.h"
+
 #include <bit>
+#include <cstdlib>
+#include <cstring>
+#include <deque>
+#include <map>
 #include <print>
+#include <set>
+#include <sstream>
+#include <string>
+#include <utility>
+#include <vector>
 
 /*class Seeder_MetaRNG : public PractRand::RNGs::vRNG64 {
 public:
@@ -354,7 +367,7 @@ public:
 		tmp << ")";
 		return tmp.str();
 	}
-	void walk_state(StateWalkingObject* ) override {}
+	void walk_state(PractRand::StateWalkingObject* ) override {}
 	static PractRand::RNGs::vRNG* _factory(std::vector<std::string>& params) {
 		if (params.size() < 1 || params.size() > 2) { params.push_back("wrong number of parameters - should be SeedingTester128(rng) or SeedingTester128(rng,seed_bits)"); return NULL; }
 		PractRand::RNGs::vRNG* rng = RNG_Factories::create_rng(params[0]);
@@ -391,7 +404,7 @@ public:
 		tmp << "RecursiveSeed64(" << base_rng->get_name() << ")";
 		return tmp.str();
 	}
-	void walk_state(StateWalkingObject* ) override {}
+	void walk_state(PractRand::StateWalkingObject* ) override {}
 	static PractRand::RNGs::vRNG* _factory(std::vector<std::string>& params) {
 		if (params.size() != 1) { params.push_back("wrong number of parameters - should be RecursiveSeed64(rng)"); return NULL; }
 		PractRand::RNGs::vRNG* rng = RNG_Factories::create_rng(params[0]);
