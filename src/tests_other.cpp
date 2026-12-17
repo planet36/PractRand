@@ -455,6 +455,527 @@ void  PractRand::Tests::Rep16::get_results([[maybe_unused]] std::vector<TestResu
 		std::println("{}: {}", i, counts2[i]);
 	}
 }
+const double PractRand::Tests::GapUniversal1::expected_log_gap = 15.167378763679226;
+const double PractRand::Tests::GapUniversal1::gap_log2_variance = 3.421308342472359;
+std::string PractRand::Tests::GapUniversal1::get_name() const {
+	return {"GapUni1"};
+}
+void PractRand::Tests::GapUniversal1::init(PractRand::RNGs::vRNG* known_good) {
+	TestBaseclass::init(known_good);
+	for (auto& l : last) l = 0;
+	log_gap_sum = 0.0;
+	num_gaps = 0;
+	warmup = WARMUP;
+
+	if constexpr (false) {
+		long double expected = expected_log_gap;
+		long double mean = 0;
+		//long double mean2 = 0;
+		long double mean3 = 0;
+		long double accum1 = 0;
+		//long double accum2 = 0;
+		long double accum3 = 0;
+		long double total_chance = 0;
+		long biggest_gap = 65536 * 40;
+		long double chance_modifier = 1 - std::pow((65535.0 / 65536), biggest_gap);
+		for (int i = biggest_gap; i >= 1; i--) {
+			long double lg = std::log2(static_cast<long double>(i));
+			long double chance = std::pow(65535.0 / 65536, i) / 65535.0;
+			chance /= chance_modifier;
+			accum1 += lg * chance;
+			if (accum1 > 0.001) { mean += accum1; accum1 = 0; }
+			//accum2 += std::pow(lg, 2.0) * chance;
+			//if (accum2 > 0.001) { mean2 += accum2; accum2 = 0; }
+			accum3 += std::pow(lg - expected, 2.0) * chance;
+			if (accum3 > 0.001) { mean3 += accum3; accum3 = 0; }
+			// (A-B)^2 = A^2 - 2AB + B^2
+			total_chance += chance;
+		}
+		mean += accum1; /*mean2 += accum2;*/ mean3 += accum3;
+		std::println("\n mean = {:.15f}", double(mean));
+		//std::printf("\n variance = %.15f\n", mean2 - mean * mean);
+		//std::printf("\n variance = %.15f\n", mean3 + 2 * mean * expected - expected * expected - mean * mean);
+		std::println("\n variance = {:.15f}", double(mean3 - std::pow(mean - expected, 2.0)));
+		//long double variance = mean3 - std::pow(mean - expected, 2.0);
+		//long double cLK = 0.7 - 0.8 / 16 + (4 + 32.0 / 16) / 15.0 / std::pow(1024 * 1024 * 1024, 3.0 / 16);
+		//std::printf("\n modified variance = %.15f\n", variance * cLK * cLK);
+		std::println("\n chance = {:.15f}", double(total_chance));
+		std::println("\n (1-chance_modifier) = {:.15g}", double(1 - chance_modifier));
+		std::exit(0);
+	}
+}
+void PractRand::Tests::GapUniversal1::handle_gap(uint64_t gap_value) {
+	log_gap_sum += std::log2(double(gap_value)) - expected_log_gap;
+	num_gaps += 1;
+}
+void PractRand::Tests::GapUniversal1::test_blocks(TestBlock* data, int numblocks) {
+	uint64_t ofs = blocks_tested * (TestBlock::SIZE / 2);
+	uint64_t max = TestBlock::SIZE * numblocks / 2;
+	uint64_t max2 = ofs + max;
+	uint16_t* base = &data[0].as16[0];
+	while (warmup && ofs != max2) {
+		uint16_t a = *(base++);
+		last[a] = ++ofs;
+		warmup -= 1;
+	}
+	while (ofs != max2) {
+		uint16_t a = *(base++);
+		uint64_t prior = last[a];
+		last[a] = ++ofs;
+		handle_gap(ofs - prior);
+	}
+	//uint64_t oblocks = blocks_tested;
+	blocks_tested += numblocks;
+}
+void PractRand::Tests::GapUniversal1::get_results(std::vector<TestResult>& results) {
+	if (!num_gaps) return;
+	long double cLK = 0.7 - 0.8 / 16 + (4 + 32.0 / 16) / 15.0 / std::pow(num_gaps, 3.0 / 16);
+	double normalized_lg = log_gap_sum / (cLK * std::sqrt(double(num_gaps) * gap_log2_variance));
+	results.emplace_back(get_name(), normalized_lg, math_normaldist_to_pvalue(normalized_lg), TestResult::TYPE_GOOD_P, 1.0);
+}
+
+
+
+const double PractRand::Tests::GapUniversal2::expected_inverse = 1.0 / 36798.99546100125;
+const double PractRand::Tests::GapUniversal2::gap_log2_variance = 3.421308342472359;
+std::string PractRand::Tests::GapUniversal2::get_name() const {
+	return {"GapUni2"};
+}
+void PractRand::Tests::GapUniversal2::init(PractRand::RNGs::vRNG* known_good) {
+	TestBaseclass::init(known_good);
+	for (auto& l : last) l = DUMMY_VALUE32;
+	for (auto& f : first) f = 0;
+	for (auto& s : state) s = 0;
+	gap_product = 1.0;
+	gap_product_extracted_L2 = 0;
+	autofail = false;
+	warmup = 65536;
+}
+void PractRand::Tests::GapUniversal2::normalize() {
+	int n = 0;
+	gap_product = std::frexp(gap_product, &n);
+	gap_product_extracted_L2 += n;
+}
+void PractRand::Tests::GapUniversal2::handle_gap(uint32_t gap_value) {
+	gap_product *= gap_value * expected_inverse;
+}
+void PractRand::Tests::GapUniversal2::test_blocks(TestBlock* data, int numblocks) {
+	if (autofail) return;
+	uint32_t ofs = uint32_t(blocks_tested) * (TestBlock::SIZE / 2);
+	unsigned long max = TestBlock::SIZE * numblocks / 2;
+	uint32_t max2 = ofs + max;
+	uint16_t* base = &data[0].as16[0];
+	if (warmup) while (ofs != max2) {
+		uint16_t a = 0;
+		uint32_t prior = 0;
+		//uint32_t lag;
+
+		a = *(base++);
+		ofs += 1;
+		prior = last[a];
+		if (prior == DUMMY_VALUE32) {
+			if (state[a] == 0) {
+				first[a] = ofs;
+				state[a] = 1;
+			}
+			else if (state[a] == 1) {
+				last[a] = ofs;
+				handle_gap(ofs - first[a]);
+				state[a] = 2;
+				warmup -= 1;
+			}
+			else {
+				issue_error("GapUniversal2: during warmup, prior == DUMMY_VALUE32 but state > 1");
+			}
+		}
+		else {
+			last[a] = ofs;
+			handle_gap(ofs - prior);
+		}
+		if (!(ofs & 63)) normalize();
+	}
+	else while (ofs != max2) {
+		uint16_t a = 0;
+		uint32_t prior = 0;
+
+		a = *(base++);
+		prior = last[a];
+		last[a] = ++ofs;
+		handle_gap(ofs - prior);
+
+		a = *(base++);
+		prior = last[a];
+		last[a] = ++ofs;
+		handle_gap(ofs - prior);
+
+		a = *(base++);
+		prior = last[a];
+		last[a] = ++ofs;
+		handle_gap(ofs - prior);
+
+		a = *(base++);
+		prior = last[a];
+		last[a] = ++ofs;
+		handle_gap(ofs - prior);
+
+		if (!(ofs & 63)) normalize();
+	}
+	uint64_t oblocks = blocks_tested;
+	blocks_tested += numblocks;
+	if ((oblocks >> 19) != (blocks_tested >> 19)) {//once every 512 megabytes or so... prevent overflow
+		for (int i = 0; i < 65536; i++) {
+			uint32_t n = last[i];
+			if (ofs - n > 0x18000000) {
+				autofail = true;
+			}
+			if (first[i] == DUMMY_VALUE32) autofail = true;
+		}
+	}
+}
+void PractRand::Tests::GapUniversal2::get_results(std::vector<TestResult>& results) {
+	if (autofail) {
+		results.emplace_back(get_name() + "!", 1, 1, TestResult::TYPE_PASSFAIL, 1.0);
+		return;
+	}
+	if (!blocks_tested) return;
+	normalize();
+	uint64_t base_length = blocks_tested * TestBlock::SIZE / sizeof(uint16_t);
+	uint64_t running_gap = 0;
+	uint64_t first_extra_gap = 0;
+	double extra_lg = 0;
+	//uint64_t extra_hits = 0;
+	for (int i = 0; i < 65536; i++) {
+		if (state[i] == 0) {
+			running_gap += base_length;
+		}
+		else {
+			if (!first_extra_gap) {
+				first_extra_gap = running_gap + first[i];
+				if (state[i] == 1) running_gap = uint32_t(base_length - first[i]);
+				else if (state[i] == 2) running_gap = uint32_t(base_length - last[i]);
+			}
+			else if (state[i] == 1) {
+				uint64_t g = running_gap + first[i];
+				extra_lg += std::log2(g * expected_inverse);
+				//extra_hits++;
+				running_gap = uint32_t(base_length - first[i]);
+			}
+			else if (state[i] == 2) {
+				uint64_t g = running_gap + first[i];
+				extra_lg += std::log2(g * expected_inverse);
+				//extra_hits++;
+				running_gap = uint32_t(base_length - last[i]);
+			}
+		}
+	}
+	if (true) {
+		uint64_t g = running_gap + first_extra_gap;
+		extra_lg += std::log2(g * expected_inverse);
+		//extra_hits++;
+	}
+
+	if (true) {
+		std::ostringstream o;
+		o << get_name() << "";
+		double combined_lg = gap_product_extracted_L2 + std::log2(gap_product) + extra_lg;
+		//long double cLK = 0.7 - 0.8 / 16 + (4 + 32.0 / 16) / 15.0 / std::pow(base_length, 3.0 / 16);
+		combined_lg -= 0.7;
+		//double normalized_lg = combined_lg / (std::sqrt(double(base_length) * gap_log2_variance));
+		double normalized_lg = combined_lg / std::sqrt(double(base_length) * gap_log2_variance * 0.3916);
+		TestCalibrationData* calib = get_calibration_manager().get_calibration_data("GapUni2", blocks_tested);
+		double s = calib->sample_to_suspicion(normalized_lg);
+		results.emplace_back(o.str(), normalized_lg, s, TestResult::TYPE_GOOD_S, 1.0);
+	}
+
+	//double total_lg = std::log2(gap_product) + gap_product_extracted_L2 + extra_lg;
+	//double normalized_lg = total_lg / std::sqrt(double(base_length - 1) * gap_log2_variance);
+
+	//results.push_back(TestResult(this->get_name() + ":LB:F", ))
+
+	//results.push_back(TestResult(this->get_name(), normalized_lg, math_normaldist_to_pvalue(normalized_lg), TestResult::TYPE_GOOD_P, 1.0));
+
+	/*const int N = 1 << 16;
+	const double x = 1.0 / N;
+	double guess = std::log2(N) - 1/6;
+	long double sum = 0;
+	long double sum2 = 0;
+	for (int i = 1; i <= 1<<24; i++) {
+	double chance = x * std::pow(1 - x, i - 1);
+	double L = std::log2(double(i)) - guess;
+	sum += chance * L;
+	sum2 += std::pow(L, 2.0) * chance;
+	double mean_log2 = sum + guess;
+	double mean_square = sum2 - guess * guess + 2 * guess * mean_log2;
+	double variance1 = mean_square - mean_log2*mean_log2;
+	double variance2 = sum2 - sum * sum;
+	if (!(i & (i - 1))) std::printf("\n %6d:  %.12f %.12f        dev: %.7f", i, mean_log2, mean_log2 * std::log(2.0), variance2);
+	}
+	//*/
+}
+
+
+
+
+
+
+//const double PractRand::Tests::GapUniversal3::expected_inverse = 1.0 / 36798.99546100125;
+//const double PractRand::Tests::GapUniversal3::gap_log2_variance = 3.421308342472359;
+std::string PractRand::Tests::GapUniversal3::get_name() const {
+	return {"GapUni3"};
+}
+void PractRand::Tests::GapUniversal3::init([[maybe_unused]] PractRand::RNGs::vRNG* known_good) {
+	for (auto& l : last) l = DUMMY_VALUE32;
+	for (auto& f : first) f = 0;
+	for (auto& s : state) s = 0;
+	count_pow2 = 0;
+	if (true) {//mandatory, atm - theoretically these are all constants that could be hardwired in, but they're not atm, have to be calculated here
+		//plus, almost all of this depends upon the value of LOW_BITS
+		overall_mean = 0;
+		overall_variance = 0;
+		const long double expected_mean = 15.16737;
+		//long double overall_total_chance = 0;
+		for (int i = 0; i < 1 << LOW_BITS; i++) {
+			low_bit_indexed_data[i].gap_product = 1.0;
+			low_bit_indexed_data[i].gap_product_extracted_L2 = 0;
+			low_bit_indexed_data[i].hits = 0;
+			low_bit_indexed_data[i].expected_gap_inverse = 1.0 / (37288.5 + i);
+
+			const long double root = 65535.0 / 65536;
+			long double mean = 0;
+			long double mean2 = 0;
+			long double accum = 0;
+			long double accum2 = 0;
+			long double chance_accum = 0;
+			long double total_chance = 0;
+			long gap_value = i + 1;
+			while (gap_value < 65536 * 40) {
+				long double gl = std::log2(double(gap_value));
+				long double chance = std::pow(root, gap_value) / 65535.0;
+				accum += gl * chance;
+				gl -= expected_mean;
+				accum2 += (gl * gl) * chance;
+				chance_accum += chance;
+				if (accum > 0.001 / (1 << LOW_BITS)) { mean += accum; accum = 0; }
+				if (accum2 > 0.001 / (1 << LOW_BITS)) { mean2 += accum2; accum2 = 0; }
+				if (chance_accum > 0.001 / (1 << LOW_BITS)) { total_chance += chance_accum; chance_accum = 0; }
+				gap_value += (1 << LOW_BITS);
+			}
+			mean += accum; mean2 += accum2; total_chance += chance_accum;
+			overall_mean += mean;
+			overall_variance += mean2;
+			//overall_total_chance += total_chance;
+			mean /= total_chance;
+			mean2 /= total_chance;
+			long double variance = mean2 - std::pow(mean - expected_mean, 2.0);
+			low_bit_indexed_data[i].expected_gap_inverse = std::pow(0.5, mean);
+			mean_lg[i] = mean;
+			freq_probs[i] = total_chance;
+			variances[i] = variance;
+		}
+		overall_variance -= std::pow(overall_mean - expected_mean, 2.0);
+	}
+
+	autofail = false;
+	blocks_tested = 0;
+	warmup = 65536;
+
+}
+void PractRand::Tests::GapUniversal3::normalize(LBI& lbi) {
+	if (!std::isnormal(lbi.gap_product)) autofail = true;
+	int n = 0;
+	lbi.gap_product = std::frexp(lbi.gap_product, &n);
+	lbi.gap_product_extracted_L2 += n;
+}
+void PractRand::Tests::GapUniversal3::handle_gap(long gap_value) {
+	LBI& lbi = low_bit_indexed_data[(gap_value - 1) & ((1 << LOW_BITS)-1)];
+	lbi.hits++;
+	lbi.gap_product *= gap_value * lbi.expected_gap_inverse;
+	count_pow2 += (gap_value & (gap_value - 1)) ? 0 : 1;
+	if (!(lbi.hits & 63)) normalize(lbi);
+}
+void PractRand::Tests::GapUniversal3::test_blocks(TestBlock* data, int numblocks) {
+	if (autofail) return;
+	uint32_t ofs = uint32_t(blocks_tested) * (TestBlock::SIZE / 2);
+	unsigned long max = TestBlock::SIZE * numblocks / 2;
+	uint32_t max2 = ofs + max;
+	uint16_t* base = &data[0].as16[0];
+	if (warmup) while (ofs != max2) {
+		uint16_t a = 0;
+		uint32_t prior = 0;
+		//uint32_t lag;
+
+		a = *(base++);
+		ofs += 1;
+		prior = last[a];
+		if (prior == DUMMY_VALUE32) {
+			if (state[a] == 0) {
+				first[a] = ofs;
+				state[a] = 1;
+			}
+			else if (state[a] == 1) {
+				last[a] = ofs;
+				handle_gap(ofs - first[a]);
+				state[a] = 2;
+				warmup -= 1;
+			}
+			else {
+				issue_error("GapUniversal3: during warmup, prior == DUMMY_VALUE32 but state > 1");
+			}
+		}
+		else {
+			last[a] = ofs;
+			handle_gap(ofs - prior);
+		}
+	}
+	else while (ofs != max2) {
+		uint16_t a = 0;
+		uint32_t prior = 0;
+
+		a = *(base++);
+		prior = last[a];
+		last[a] = ++ofs;
+		handle_gap(ofs - prior);
+
+		a = *(base++);
+		prior = last[a];
+		last[a] = ++ofs;
+		handle_gap(ofs - prior);
+
+		a = *(base++);
+		prior = last[a];
+		last[a] = ++ofs;
+		handle_gap(ofs - prior);
+
+		a = *(base++);
+		prior = last[a];
+		last[a] = ++ofs;
+		handle_gap(ofs - prior);
+	}
+	uint64_t oblocks = blocks_tested;
+	blocks_tested += numblocks;
+	if ((oblocks >> 19) != (blocks_tested >> 19)) {//once every 512 megabytes or so... prevent overflow
+		for (int i = 0; i < 65536; i++) {
+			uint32_t n = last[i];
+			if (ofs - n > 0x18000000) {
+				autofail = true;
+			}
+			if (first[i] == DUMMY_VALUE32) autofail = true;
+		}
+	}
+}
+void PractRand::Tests::GapUniversal3::get_results(std::vector<TestResult>& results) {
+	if (autofail) {
+		results.emplace_back(get_name() + "!", 1, 1, TestResult::TYPE_PASSFAIL, 1.0);
+		return;
+	}
+	if (!blocks_tested) return;
+	for (auto& lbi : low_bit_indexed_data) {
+		normalize(lbi);
+	}
+	uint64_t base_length = blocks_tested * TestBlock::SIZE / sizeof(uint16_t);
+	//int64_t _base_length = 0; for (int i = 0; i < (1 << LOW_BITS); i++) _base_length += low_bit_indexed_data[i].hits;
+	LBI rollback_data[1 << LOW_BITS];
+	for (int i = 0; i < (1 << LOW_BITS); i++) rollback_data[i] = low_bit_indexed_data[i];
+	uint64_t running_gap = 0;
+	uint64_t first_extra_gap = 0;
+	//for (int i = 0; i < (1 << LOW_BITS); i++) {extra_lg[i] = 0; extra_hits[i] = 0;}
+	for (int i = 0; i < 65536; i++) {
+		if (state[i] == 0) {
+			running_gap += base_length;
+		}
+		else {
+			if (!first_extra_gap) {
+				first_extra_gap = running_gap + first[i];
+				if (state[i] == 1) running_gap = uint32_t(base_length - first[i]);
+				else if (state[i] == 2) running_gap = uint32_t(base_length - last[i]);
+			}
+			else if (state[i] == 1) {
+				uint64_t g = running_gap + first[i];
+				handle_gap(g);
+				running_gap = uint32_t(base_length - first[i]);
+			}
+			else if (state[i] == 2) {
+				uint64_t g = running_gap + first[i];
+				handle_gap(g);
+				running_gap = uint32_t(base_length - last[i]);
+			}
+		}
+	}
+	if (true) {
+		uint64_t g = running_gap + first_extra_gap;
+		handle_gap(g);
+	}
+
+	int target_lowbits = (std::log2(base_length) - 10) / 3;
+	if (target_lowbits < 0) target_lowbits = 0;
+	if (target_lowbits > LOW_BITS) target_lowbits = LOW_BITS;
+	std::vector<double> reduced_lg; reduced_lg.resize(1 << target_lowbits, 0);
+	std::vector<double> reduced_variance; reduced_variance.resize(1 << target_lowbits, 0);
+	std::vector<uint64_t> reduced_hits; reduced_hits.resize(1 << target_lowbits, 0);
+	//std::vector<double> reduced_lg_bias; reduced_lg_bias.resize(1 << target_lowbits, 0);
+
+	for (int i = 0; i < (1 << LOW_BITS); i++) {
+		int i2 = i & ((1 << target_lowbits) - 1);
+		reduced_hits[i2] += low_bit_indexed_data[i].hits;
+		reduced_lg[i2] += low_bit_indexed_data[i].gap_product_extracted_L2 + std::log2(low_bit_indexed_data[i].gap_product);
+		reduced_variance[i2] += variances[i] * low_bit_indexed_data[i].hits;
+	}
+
+	double single_lg = 0;
+	double single_variance = 0;
+	//uint64_t single_hits = 0;
+	//double single_lg_bias = 0;
+	for (int i = 0; i < (1 << LOW_BITS); i++) {
+		single_lg += low_bit_indexed_data[i].gap_product_extracted_L2 + std::log2(low_bit_indexed_data[i].gap_product);
+		single_variance += low_bit_indexed_data[i].hits * variances[i];
+		//single_hits += low_bit_indexed_data[i].hits;
+		//single_lg_bias += low_bit_indexed_data[i].hits * (mean_lg[i] - overall_mean);
+	}
+
+	//=================================================================================
+	for (int i = 0; i < (1 << LOW_BITS); i++) low_bit_indexed_data[i] = rollback_data[i];
+	//=================================================================================
+
+	double lowest_lbr = 0, highest_lbr = 0;
+	double lowest_lbp = 2.0;
+	double highest_lbp = -1.0;
+	//std::vector<double> reduced_normalized_lg; reduced_normalized_lg.resize(1 << target_lowbits, 0);
+	for (int i = 0; i < (1 << target_lowbits); i++) {
+		//single_lg += reduced_lg[i];
+		//single_hits += reduced_hits[i];
+		//reduced_normalized_lg[i]
+		if (!reduced_variance[i]) autofail = true;
+		double r = reduced_lg[i] / std::sqrt(reduced_variance[i]);
+		double p = math_normaldist_to_pvalue(r);
+		if (p < lowest_lbp) {
+			lowest_lbp = p;
+			lowest_lbr = r;
+		}
+		if (p > highest_lbp) {
+			highest_lbp = p;
+			highest_lbr = r;
+		}
+	}
+	if (autofail) {
+		results.emplace_back(get_name() + "!", 1, 1, TestResult::TYPE_PASSFAIL, 1.0);
+		return;
+	}
+	if (target_lowbits > 1) {
+		std::ostringstream o;
+		o << get_name() << ":" << target_lowbits << ":high";
+		results.emplace_back(o.str(), highest_lbr, 1 - std::pow(1 - highest_lbp, 1.0 / (1 << target_lowbits)), TestResult::TYPE_BAD_P, 1.0);
+	}
+	if (target_lowbits > 1) {
+		std::ostringstream o;
+		o << get_name() << ":" << target_lowbits << ":low";
+		results.emplace_back(o.str(), lowest_lbr, std::pow(lowest_lbp, 1.0 / (1 << target_lowbits)), TestResult::TYPE_BAD_P, 1.0);
+	}
+	if (true) {
+		std::ostringstream o;
+		double single_normalized_lg = single_lg / std::sqrt(single_variance);
+		results.emplace_back(this->get_name() + ":0:sin", single_normalized_lg, math_normaldist_to_pvalue(single_normalized_lg), TestResult::TYPE_BAD_P, 1.0);
+	}
+}
 std::string PractRand::Tests::LimitedBigGapPrototype::get_name() const {
 	return {"LBGP"};
 }
