@@ -12,6 +12,7 @@
 #include "PractRand/Tests/Pat5.h"
 #include "PractRand/Tests/coup16.h"
 #include "PractRand/Tests/mod3.h"
+#include "PractRand/Tests/permutation.h"
 #include "PractRand/Tests/transforms.h"
 #include "PractRand/rng_basics.h"
 #include "PractRand/rng_helpers.h"
@@ -153,7 +154,7 @@ namespace PractRand::Tests::Batteries {
 				return apply_extended_foldings(get_core_tests);
 			}
 			ListOfTests get_expanded_core_tests() {
-				return Tests::ListOfTests(
+				TestBaseclass* list[] = {
 					//long range linear tests:
 					//new Tests::BCFN(2, 13, false), //	3.4 seconds/GB
 					//new Tests::BCFN(1, 13, false), //	5.8 seconds/GB
@@ -166,6 +167,15 @@ namespace PractRand::Tests::Batteries {
 					//new Tests::BCFN_FF(1, 13),  //	6.9 seconds/GB
 					//new Tests::BCFN_FF(0, 13),  //	12.0 seconds/GB
 					//new Tests::BCFN_MT(1, 11),  //	19.6 seconds/GB
+
+					new Tests::LPerm16(64),//			?? s/GB
+					new Tests::LPerm16(32),//			?? s/GB
+					//new Tests::LPerm16(16),//			?? s/GB			note: 16 bit version produces false positives, but only on tests longer than 1 terabyte
+					//new Tests::LPerm16(8),//			?? s/GB			note: 8 bit version produces false positives
+					new Tests::LPerm16A(64),//			?? s/GB
+					new Tests::LPerm16A(32),//			?? s/GB
+					//new Tests::LPerm16A(16),//			?? s/GB		note: 16 bit version produces false positives, but only on tests longer than 1 terabyte
+					//new Tests::LPerm16A(8),//			?? s/GB			note: 8 bit version produces false positives
 
 					//new Tests::Birthday64(), //uses a 64 mebibyte buffer, ~13 seconds/GB
 					//new Tests::BirthdayLambda1(), //I keep adjusting the buffer size, but a 1 GB buffer is common
@@ -205,8 +215,9 @@ namespace PractRand::Tests::Batteries {
 					//new Tests::NearSeq2(),  //			???
 					//new Tests::Coup16(),  //			???
 					//new Tests::CoupGap(), //			???
-					nullptr
-				);
+					nullptr,
+				};
+				return Tests::ListOfTests(list);
 			}
 			ListOfTests get_expanded_standard_tests(const RNGs::vRNG* rng) {
 				return apply_standard_foldings(rng, get_expanded_core_tests);
