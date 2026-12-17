@@ -1,5 +1,7 @@
 #pragma once
 
+#include "PractRand/tests.h"
+
 namespace PractRand {
 	namespace Tests {
 		class FPMulti : public TestBaseclass {

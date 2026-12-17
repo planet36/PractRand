@@ -1,6 +1,10 @@
 #pragma once
 
+#include "PractRand/RNGs/arbee.h"
+#include "PractRand/tests.h"
+
 #include <bit>
+#include <map>
 
 namespace PractRand {
 	namespace Tests {
@@ -148,7 +152,7 @@ namespace PractRand {
 			uint8_t* lookup_table3;//hdist -> bin
 
 			[[nodiscard]] int8_t lookup1(Word value) const {
-				using namespace PractRand::Internals;
+				//using namespace PractRand::Internals;
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wshift-count-overflow"
 				if (BITS_PER_BLOCK < WORD_BITS) value &= Word((1ull << BITS_PER_BLOCK) - 1);
@@ -159,14 +163,14 @@ namespace PractRand {
 				else return lookup_table1[std::popcount(value)];
 			}
 			[[nodiscard]] int32_t _lookup1(Word value) const {
-				using namespace PractRand::Internals;
+				//using namespace PractRand::Internals;
 				if (BITS_PER_BLOCK <= MAX_LOOKUP_L2) return lookup_table1[value];
 				else if (BITS_PER_BLOCK <= 16) return lookup_table1[std::popcount(uint16_t(value))];
 				else if (BITS_PER_BLOCK <= 32) return lookup_table1[std::popcount(uint32_t(value))];
 				else return lookup_table1[std::popcount(value)];
 			}
 			[[nodiscard]] uint32_t _lookup2(Word value) const {
-				using namespace PractRand::Internals;
+				//using namespace PractRand::Internals;
 				if (BITS_PER_BLOCK <= MAX_LOOKUP_L2) return lookup_table2[value];
 				else if (BITS_PER_BLOCK <= 16) return lookup_table2[std::popcount(uint16_t(value))];
 				else if (BITS_PER_BLOCK <= 32) return lookup_table2[std::popcount(uint32_t(value))];

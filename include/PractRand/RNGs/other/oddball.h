@@ -1,5 +1,7 @@
 #pragma once
 
+#include "PractRand/rng_helpers.h"
+
 /*
 RNGs in the other directory (and the NotRecommended namespace) are not intended for real world use,
 only for research; as such they may get pretty sloppy in some areas

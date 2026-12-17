@@ -1,5 +1,10 @@
 #pragma once
 
+#include "PractRand/rng_basics.h"
+
+#include <cstddef>
+#include <vector>
+
 namespace PractRand {
 	namespace Tests {
 		class TestBaseclass;

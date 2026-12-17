@@ -1,5 +1,7 @@
 #pragma once
 
+#include "PractRand/rng_helpers.h"
+
 #include <deque>
 #include <vector>
 //these RNGs are not actually RNGs, but instead transformations to be performed on RNGs

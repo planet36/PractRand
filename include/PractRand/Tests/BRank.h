@@ -1,5 +1,8 @@
 #pragma once
 
+#include "PractRand/test_helpers.h"
+#include "PractRand/tests.h"
+
 namespace PractRand {
 	namespace Internals { namespace XBG_helpers { class BitMatrix; } }
 	namespace Tests {

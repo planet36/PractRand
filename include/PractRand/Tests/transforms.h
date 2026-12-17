@@ -1,5 +1,9 @@
 #pragma once
 
+#include "PractRand/RNGs/arbee.h"
+#include "PractRand/test_batteries.h"
+#include "PractRand/tests.h"
+
 namespace PractRand {
 	namespace Tests {
 		class ListOfTests;

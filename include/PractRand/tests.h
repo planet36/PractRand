@@ -1,5 +1,9 @@
 #pragma once
 
+#include <cstdint>
+#include <string>
+#include <vector>
+
 
 namespace PractRand {
 	namespace RNGs { class vRNG; }
