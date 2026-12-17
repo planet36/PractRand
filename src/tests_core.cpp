@@ -1817,7 +1817,7 @@ void PractRand::Tests::BCFN::deinit() {
 }
 std::string PractRand::Tests::BCFN::get_name() const {
 	std::ostringstream f;
-	f << "BCFN(" << unitsL2 << "," << tbits << (unbalanced ? ",T" : ",F") << ")";
+	f << "BCFN(" << unitsL2 << "," << tbits << (unbalanced ? 'U' : 'B') << ")";
 	return f.str();
 	//return make_string("BCFN-%d", tbits);
 }
@@ -1919,7 +1919,7 @@ void PractRand::Tests::BCFN::get_results(std::vector<TestResult>& results) {
 		}
 
 		if (calib) {
-			name << unitsL2 << "+" << level << "," << tbits << "-" << (tbits - effective_bits) << (unbalanced?",T":",F") << ")";
+			name << unitsL2 << "+" << level << "," << tbits << "-" << (tbits - effective_bits) << (unbalanced ? 'U' : 'B') << ")";
 			truncate_table_bits(tempcount.data(), probs.data(), tbits, effective_bits);
 			double rv = g_test(1 << effective_bits, probs.data(), tempcount.data());
 			//for (int i = 0; i < 1<<effective_bits; i++) if (tempcount[i]) overall_raw += tempcount[i] * std::log(tempcount[i] / (probs[i] * samples));
@@ -2568,7 +2568,9 @@ void PractRand::Tests::FPF::deinit( ) {
 }
 std::string PractRand::Tests::FPF::get_name() const {
 	std::ostringstream str;
-	str << "FPF-" << sig_bits << "+" << exp_bits << "/" << (1 << stride_bits_L2);
+	//str << "FPF-" << sig_bits << "+" << exp_bits << "/" << (1 << stride_bits_L2);
+	// The name leaves out sig_bits and exp_bits, which are mostly or entirely redundant.
+	str << "FPF/" << (1 << stride_bits_L2);
 	return str.str();
 }
 void PractRand::Tests::FPF::get_results(std::vector<TestResult>& results) {
