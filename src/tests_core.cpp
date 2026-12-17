@@ -3044,7 +3044,7 @@ void PractRand::Tests::FPF::test_blocks(TestBlock* data, int numblocks) {
 
 
 
-PractRand::Tests::BRank::BRank( uint32_t rate_hl2_ ) : rate_hl2(rate_hl2_) {
+PractRand::Tests::BRank_old::BRank_old( uint32_t rate_hl2_ ) : rate_hl2(rate_hl2_) {
 	static int32_t sizes[] = {
 		128, 256, 384, 512, 768, 1024, 1536, 2048, 3072, 4096, 6<<10, 8<<10, 12<<10, 16<<10, 24<<10, 32<<10, 48<<10, 64<<10, 0,
 	};
@@ -3064,29 +3064,30 @@ PractRand::Tests::BRank::BRank( uint32_t rate_hl2_ ) : rate_hl2(rate_hl2_) {
 	rate = static_cast<int64_t>(std::pow(2.0, 0.5 * rate_hl2));
 	in_progress = nullptr;
 }
-void PractRand::Tests::BRank::PerSize::reset() {
+void PractRand::Tests::BRank_old::PerSize::reset() {
 	total = 0;
 	for (auto& count : counts) count = 0;
 	outliers.resize(0);
 	outliers_overflow = 0;
 }
-void PractRand::Tests::BRank::deinit( ) {
+void PractRand::Tests::BRank_old::deinit( ) {
 	delete in_progress;
 	in_progress = nullptr;
 }
-void PractRand::Tests::BRank::init([[maybe_unused]] RNGs::vRNG* known_good ) {
+void PractRand::Tests::BRank_old::init(RNGs::vRNG* known_good ) {
+	TestBaseclass::init(known_good);
 	for (auto& p : ps) p.reset();
 	saved_time = 0;
 	delete in_progress;
 	in_progress = nullptr;
 	pick_next_size();
 }
-std::string PractRand::Tests::BRank::get_name( ) const {
+std::string PractRand::Tests::BRank_old::get_name( ) const {
 	std::ostringstream name;
-	name << "BRank(" << rate_hl2 << ")";
+	name << "BRank_old(" << rate_hl2 << ")";
 	return name.str();
 }
-void PractRand::Tests::BRank::get_results(std::vector<TestResult>& results) {
+void PractRand::Tests::BRank_old::get_results(std::vector<TestResult>& results) {
 	long double _base_probs[PerSize::NUM_COUNTS + 1];
 	long double base_score[PerSize::NUM_COUNTS + 1];
 	if constexpr (true) {
@@ -3157,7 +3158,7 @@ void PractRand::Tests::BRank::get_results(std::vector<TestResult>& results) {
 		}
 	}
 }
-void PractRand::Tests::BRank::pick_next_size() {
+void PractRand::Tests::BRank_old::pick_next_size() {
 	double best_score = 0;
 	int best = -1;
 	for (unsigned int i = 0; i < ps.size(); i++) {
@@ -3193,7 +3194,7 @@ void PractRand::Tests::BRank::pick_next_size() {
 	}
 	blocks_in_progress = 0;
 }
-void PractRand::Tests::BRank::finish_matrix() {
+void PractRand::Tests::BRank_old::finish_matrix() {
 	PerSize& s = ps[size_index];
 	int result = static_cast<int>((s.size > 1000) ? in_progress->large_normalize_and_rank() : in_progress->normalize_and_rank());
 	result = s.size - result;
@@ -3209,7 +3210,8 @@ void PractRand::Tests::BRank::finish_matrix() {
 	in_progress = nullptr;
 	pick_next_size();
 }
-void PractRand::Tests::BRank::test_blocks(TestBlock* data, int numblocks) {
+void PractRand::Tests::BRank_old::test_blocks(TestBlock* data, int numblocks) {
+	blocks_tested += numblocks;
 	while (numblocks) {
 		PerSize& s = ps[size_index];
 		int64_t time_needed = s.time_per;
@@ -3242,6 +3244,210 @@ void PractRand::Tests::BRank::test_blocks(TestBlock* data, int numblocks) {
 				//data += numblocks; //we're now done here, so need to update the local variable
 				saved_time += rate * numblocks;
 				numblocks = 0;
+			}
+		}
+	}
+}
+
+PractRand::Tests::BRank::BRank(uint32_t rate_hl2_) : rate_hl2(rate_hl2_), rate(static_cast<int64_t>(std::pow(2.0, 0.5 * rate_hl2_))) {
+	base_probs[0] = 0.2887880950866024212789;
+	for (int i = 1; i < BASE_RANKS; i++) base_probs[i] = base_probs[i - 1] * 2.0 / std::pow((1 << i) - 1, 2);
+
+	long double sum = 0;
+	for (const auto base_prob : base_probs) sum += base_prob;
+	for (auto& base_prob : base_probs) base_prob /= sum;
+	for (int i = 0; i < BASE_RANKS; i++) base_scores[i] = -std::log(base_probs[i]) / std::numbers::ln2;
+	long double expected_score = 0;
+	for (int i = 0; i < BASE_RANKS; i++) expected_score += base_scores[i] * base_probs[i];
+	for (auto& base_score : base_scores) base_score -= expected_score;
+	long double score_deviation = 0;
+	for (int i = 0; i < BASE_RANKS; i++) score_deviation += base_scores[i] * base_scores[i] * base_probs[i];
+	score_deviation = std::sqrt(score_deviation);
+	for (auto& base_score : base_scores) base_score /= score_deviation;
+
+	rank_expected = 0;
+	for (int i = BASE_RANKS - 1; i >= 0; i--) rank_expected += i * base_probs[i];
+	rank_deviation = 0;
+	for (int i = BASE_RANKS - 1; i >= 0; i--) rank_deviation += std::pow(i - rank_expected, 2.0) * base_probs[i];
+	rank_deviation = std::sqrt(rank_deviation);
+}
+void PractRand::Tests::BRank::deinit() {
+	delete in_progress;
+	in_progress = nullptr;
+}
+void PractRand::Tests::BRank::init(RNGs::vRNG* known_good) {
+	TestBaseclass::init(known_good);
+	delete in_progress;
+	in_progress = nullptr;
+	blocks_in_progress = 0;
+
+	for (auto& rank_count : rank_counts) rank_count = 0;
+	total_count = 0;
+	total_score = 0;
+	total_rank = 0;
+	first_fail_size = 0;
+
+	current_size = 64;
+	size_step = 64;
+	last_size = 0;
+	time_till_next_matrix = time_for_size(current_size);
+	in_progress = new Internals::XBG_helpers::BitMatrix(current_size, current_size);
+}
+std::string PractRand::Tests::BRank::get_name() const {
+	std::ostringstream name;
+	name << "BRank(" << rate_hl2 << ")";
+	return name.str();
+}
+double PractRand::Tests::BRank::get_score(long relative_rank) {// relative_rank is expected to be a non-negative integer, the size of the (square) matrix minus its rank
+	if (relative_rank < BASE_RANKS) return base_scores[relative_rank];
+	// do linear interpolation when we get past the end of the table
+	double slope = base_scores[BASE_RANKS - 1] - base_scores[BASE_RANKS - 2];
+	double excess_ranks = relative_rank - (BASE_RANKS - 1);
+	return base_scores[BASE_RANKS - 1] + slope * excess_ranks;
+}
+int64_t PractRand::Tests::BRank::time_for_size(int64_t matrix_size) {
+	matrix_size >>= 6;
+	return matrix_size * matrix_size * matrix_size * 256 + matrix_size * matrix_size * 256;
+}
+int64_t PractRand::Tests::BRank::calculate_size_step(int64_t matrix_size) {
+	long l2s = 0;
+	for (l2s = 0; (1 << l2s) < matrix_size; l2s++) {}
+
+	if constexpr (true) {// I think this is sqrt(matrix_size * 64), rounded up to the next power of 2, to a minimum of 64
+		long l2ss = (l2s + 7) >> 1;
+		if (l2ss < 6) l2ss = 6;
+		return 1 << l2ss;
+	}
+	else { // whereas this is (matrix_size / 8), to a minimum of 64
+		long l2s = 0;
+		for (l2s = 0; (1 << l2s) < matrix_size; l2s++) {}
+		l2s -= 3;
+		if (l2s < 6) l2s = 6;
+		return 1 << l2s;
+	}
+
+}
+void PractRand::Tests::BRank::get_results(std::vector<TestResult>& results) {
+	if (total_count < 1) return;
+	//std::printf("\ncurrent size: %d\n", current_size);
+	if constexpr (false) {// chi-squared test
+		constexpr int REDUCED_SIZE = 6;
+		double probs2[REDUCED_SIZE];
+		uint64_t counts2[REDUCED_SIZE];
+		for (int i = 0; i < REDUCED_SIZE; i++) {
+			probs2[i] = base_probs[i];
+			counts2[i] = rank_counts[i];
+		}
+		for (int i = REDUCED_SIZE; i < BASE_RANKS; i++) {
+			probs2[REDUCED_SIZE - 1] += base_probs[i];
+			counts2[REDUCED_SIZE - 1] += rank_counts[i];
+		}
+		double chisquared = g_test(REDUCED_SIZE, base_probs, rank_counts);
+		double p = math_chisquared_to_pvalue(chisquared, REDUCED_SIZE - 1);
+		double n = math_chisquared_to_normal(chisquared, REDUCED_SIZE - 1);
+		std::ostringstream buf;	buf << get_name() << ":chi^2:" << (current_size - size_step);
+		results.emplace_back(buf.str(), n, p, total_count > 1000 ? TestResult::TYPE_GOOD_P : TestResult::TYPE_BAD_P, 0.125);
+	}
+	if constexpr (true) {// rarity test
+		double avg_score = total_score / total_count;
+		double normalized_score = avg_score * std::sqrt(double(total_count));
+		std::ostringstream buf;	buf << get_name() << ":score";
+		//if (first_fail_size) {
+		//	buf << ":f" << first_fail_size;
+		//}
+		//else {
+		//	buf << ":c" << last_size;
+		//}
+		buf << ":" << last_size;
+
+		//if (total_count >= 3) {
+		if (total_count >= 16) {
+			TestCalibrationData* calib = get_calibration_manager().get_calibration_data("BRank", total_count);
+			if (total_count >= 32 || normalized_score > 0) {
+				results.emplace_back(buf.str(), normalized_score, -calib->sample_to_suspicion(normalized_score), (total_count > 32) ? TestResult::TYPE_GOOD_S : TestResult::TYPE_BAD_S, 0.25);
+			}
+			else {
+				results.emplace_back(buf.str(), normalized_score, -calib->sample_to_suspicion_no_extrapolation(normalized_score), TestResult::TYPE_BAD_S, 0.125);
+			}
+		}
+		else {
+			//double p1 = math_normaldist_to_pvalue(normalized_score);
+			double p2 = 0;
+			if (normalized_score > 0) p2 = 0.5 * std::exp(-normalized_score);
+			else p2 = 1 - 0.5 * std::exp(normalized_score);
+			buf << "(" << total_count << ")";
+			//results.push_back(TestResult(buf.str(), normalized_score, 1 - p1, TestResult::TYPE_BAD_P, 0.01));
+			results.emplace_back(buf.str(), normalized_score, 1 - p2, TestResult::TYPE_BAD_P, 0.01);
+		}
+	}
+	if constexpr (false) {// sum of ranks
+		double expected = total_count * rank_expected;
+		double difference = total_rank - expected;
+		double normalized = difference / std::sqrt(double(total_count)) / rank_deviation;
+		double p = math_normaldist_to_pvalue(normalized);
+		std::ostringstream buf;	buf << get_name() << ":total:" << (current_size - size_step);
+		results.emplace_back(buf.str(), normalized, p, total_count > 1000 ? TestResult::TYPE_GOOD_P : TestResult::TYPE_BAD_P, 0.125);
+	}
+}
+void PractRand::Tests::BRank::finish_matrix() {
+	long result = (current_size > 1000) ? in_progress->large_normalize_and_rank() : in_progress->normalize_and_rank();
+	result = current_size - result;
+	//std::printf("\n                      finished: %lld (result %d)\n", current_size, result);
+	if (first_fail_size == 0 && result >= 10) {
+		first_fail_size = current_size;
+	}
+	total_count++;
+	total_score += get_score(result);
+	total_rank += result;
+	if (result >= BASE_RANKS) result = BASE_RANKS - 1;
+	rank_counts[result]++;
+
+	blocks_in_progress = 0;
+	delete in_progress;
+	in_progress = nullptr;
+	last_size = current_size;
+	if (current_size >= 128 || !(total_count & 7)) current_size += size_step;
+	if (sizeof(void*) <= 4 && current_size > 32768) current_size = 32768;// running out of address space is an issue on 32-bit platforms for larger matrices
+	if (!(current_size & (current_size - 1))) size_step = calculate_size_step(current_size);//consider adjusting size_step at each power of 2, otherwise don't bother with the calculations
+
+	time_till_next_matrix += time_for_size(current_size);
+	in_progress = new Internals::XBG_helpers::BitMatrix(current_size, current_size);
+	if (!in_progress) issue_error("BRank2::finish_matrix : new BitMatrix failed\n");
+}
+void PractRand::Tests::BRank::test_blocks(TestBlock* data, int numblocks) {
+	blocks_tested += numblocks;
+	while (numblocks) {
+		if (time_till_next_matrix > 0) {//throttle
+			int64_t blocks_to_skip = (time_till_next_matrix + rate - 1) / rate;
+			if (blocks_to_skip > numblocks) blocks_to_skip = numblocks;
+			//std::printf("\n                      skipping %lld KB\n", blocks_to_skip);
+			data += blocks_to_skip;
+			numblocks -= blocks_to_skip;
+			time_till_next_matrix -= rate * blocks_to_skip;
+		}
+		else {
+			int64_t bytes_needed = (current_size * current_size) >> 3;//we don't support sizes that aren't a multiple of 8
+			int64_t blocks_needed = (bytes_needed + TestBlock::SIZE - 1) >> TestBlock::SIZE_L2;//rounding up, so no more than one matrix per block
+			blocks_needed -= blocks_in_progress;
+			int64_t offset = (blocks_in_progress << TestBlock::SIZE_L2) >> (Internals::XBG_helpers::BitMatrix::WORD_BITS_L2 - 3);
+			if (numblocks < blocks_needed) {
+				//std::printf("\n                      using %lld KB\n", numblocks);
+				//in_progress->raw_import(offset, &data[0].as64[0], numblocks << (TestBlock::SIZE_L2 - (Internals::XBG_helpers::BitMatrix::WORD_BITS_L2 - 3)));
+				in_progress->_import_words(offset, &data[0].as64[0], numblocks << (TestBlock::SIZE_L2 - (Internals::XBG_helpers::BitMatrix::WORD_BITS_L2 - 3)));
+				blocks_in_progress += numblocks;
+				time_till_next_matrix -= rate * numblocks;
+				//data += numblocks;
+				numblocks = 0;
+			}
+			else {
+				//std::printf("\n                      using %lld KB\n", blocks_needed);
+				//std::printf("\n                      finishing...\n");
+				//in_progress->raw_import(offset, &data[0].as64[0], (bytes_needed - (blocks_in_progress << TestBlock::SIZE_L2)) >> (Internals::XBG_helpers::BitMatrix::WORD_BITS_L2 - 3));
+				in_progress->_import_words(offset, &data[0].as64[0], (bytes_needed - (blocks_in_progress << TestBlock::SIZE_L2)) >> (Internals::XBG_helpers::BitMatrix::WORD_BITS_L2 - 3));
+				finish_matrix();
+				time_till_next_matrix -= rate * blocks_needed;
+				numblocks -= blocks_needed;
+				data += blocks_needed;
 			}
 		}
 	}
