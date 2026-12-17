@@ -133,12 +133,13 @@ namespace PractRand {
 		//N should be the minimum number of expected elements per bucket, more or less
 		//if aggressive is true, it will treat N as a hard limit on how low probabilities can be
 		//otherwise, it will treat it as a soft limit
-		//linear combines only adjacent entries; non-linear is not yet implemented
-		int simplify_prob_table ( unsigned long categories, double N, double* prob_table, uint64_t* counts, bool linear, bool aggressive ) {
+		//ordered combines only adjacent entries; un-ordered is not yet implemented
+		int simplify_prob_table ( unsigned long categories, double N, double* prob_table, uint64_t* counts, bool ordered, bool aggressive ) {
+			if (categories <= 2) return static_cast<int>(categories);
 			if (N < 2.0) N = 2.0;
 			double E = 1.0 / N;
 			int reduced_size = categories;
-			if (!linear) {
+			if (!ordered) {
 				std::multimap<double,uint64_t> indexed;
 				for (unsigned long i = 0; i < categories; i++) indexed.insert(std::pair<double,uint64_t>(prob_table[i], counts[i]));
 				while (reduced_size > 2) {
@@ -160,33 +161,53 @@ namespace PractRand {
 				if (i != reduced_size) issue_error();
 				return reduced_size;
 			}
-			else {//linear
+			else {//ordered
 				// I forget, why I am not doing a single pass?
 				double E2 = aggressive ? 0.5 : E;
-				for (int i = 0; i < 100; i++) {
+				for (int pass = 0; pass < 1; pass++) {
 					int combined = 0;
+					if (reduced_size == 2) continue;
 					for (int j = 0; j < reduced_size; j++) {
+						if (reduced_size - combined <= 2) {
+							prob_table[j - combined] = prob_table[j];
+							counts[j - combined] = counts[j];
+							continue;
+						}
 						double below = 9;
 						double above = 9;
 						if (j > combined) below = prob_table[j-combined-1];
 						if (j < reduced_size-1) above = prob_table[j+1];
 						double other = (below < above) ? below : above;
-						if ((prob_table[j] < E) && (other < E2)) {
+						double current = prob_table[j];
+						//if ((current < E) && (other < E2)) {
+						if ((current < E) && (other >= current) && (other < E2)) {
 							if (below < above) {
-								prob_table[j-combined-1] += prob_table[j];
-								counts[j-combined-1] += counts[j];
+								//prob_table[j-combined-1] += prob_table[j];
+								//counts[j-combined-1] += counts[j];
+								//combined ++;
+								prob_table[j] += prob_table[j - combined - 1];
+								counts[j] += counts[j - combined - 1];
 								combined ++;
+								j--;
 							}
 							else {
-								prob_table[j-combined] = prob_table[j] + prob_table[j+1];
-								counts[j-combined] = counts[j] + counts[j+1];
-								combined ++;
-								j++;
+								//prob_table[j-combined] = prob_table[j] + prob_table[j+1];
+								//counts[j-combined] = counts[j] + counts[j+1];
+								//combined ++;
+								//j++;
+								prob_table[j + 1] += prob_table[j];
+								counts[j + 1] += counts[j];
+								combined++;
+							}
+							if (j+1 > combined && prob_table[j - combined] < E) {
+								prob_table[j] = prob_table[j - combined];
+								counts[j] = counts[j - combined];
+								j--;
 							}
 						}
-						else {
-							prob_table[j-combined] = prob_table[j];
-							counts[j-combined] = counts[j];
+						else if (combined) {
+							prob_table[j - combined] = prob_table[j];
+							counts[j - combined] = counts[j];
 						}
 					}
 					reduced_size -= combined;

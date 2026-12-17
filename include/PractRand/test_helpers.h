@@ -17,8 +17,8 @@ namespace PractRand::Tests {
 		//low N will combine many probs, high N fewer combinations
 		//if aggressive is true, it will treat N as a hard limit on how low probabilities can be
 		//otherwise, it will treat it as a soft limit
-		//linear combines only adjacent entries; non-linear is not yet implemented
-		int simplify_prob_table ( unsigned long categories, double N, double* prob_table, uint64_t* counts, bool linear, bool aggressive );
+		//ordered combines only adjacent entries; un-ordered is not yet implemented
+		int simplify_prob_table ( unsigned long categories, double N, double* prob_table, uint64_t* counts, bool ordered, bool aggressive );
 		double chi_squared_test ( unsigned long categories, const double* prob_table, const uint64_t* counts );
 		double rarity_test(unsigned long categories, const double* prob_table, const uint64_t* counts);
 		class G_TEST {
