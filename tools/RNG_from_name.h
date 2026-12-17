@@ -4,6 +4,7 @@
 #include "PractRand/RNGs/other/fibonacci.h"
 #include "PractRand/RNGs/other/indirection.h"
 #include "PractRand/RNGs/other/lcgish.h"
+#include "PractRand/RNGs/other/oddball.h"
 #include "PractRand/RNGs/other/simple.h"
 #include "PractRand/RNGs/other/transform.h"
 #include "PractRand/rng_basics.h"
@@ -596,6 +597,8 @@ namespace RNG_Factories {
 		REGISTER_RNG_0(pcg32_norot)
 		REGISTER_RNG_0(cmrg32of192)
 		REGISTER_RNG_0(xsh_lcg_bad)
+
+		// include/PractRand/RNGs/other/oddball.h
 		REGISTER_RNG_0(mmr16)
 		REGISTER_RNG_0(mmr32)
 		REGISTER_RNG_0(garthy16)
