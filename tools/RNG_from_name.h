@@ -2,14 +2,14 @@
 
 #include "PractRand.h"
 #include "PractRand/RNGs/all.h"
-#include "PractRand/RNGs/other/mt19937.h"
-#include "PractRand/RNGs/other/transform.h"
-#include "PractRand/RNGs/other/lcgish.h"
-#include "PractRand/RNGs/other/oddball.h"
-#include "PractRand/RNGs/other/simple.h"
 #include "PractRand/RNGs/other/cbuf.h"
 #include "PractRand/RNGs/other/indirection.h"
+#include "PractRand/RNGs/other/lcgish.h"
+#include "PractRand/RNGs/other/mt19937.h"
+#include "PractRand/RNGs/other/oddball.h"
+#include "PractRand/RNGs/other/simple.h"
 #include "PractRand/RNGs/other/special.h"
+#include "PractRand/RNGs/other/transform.h"
 
 #include <cstdio>
 #include <cstdlib>

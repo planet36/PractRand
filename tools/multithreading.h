@@ -36,9 +36,9 @@ namespace Threading {
 
 #include "PractRand/rng_basics.h"
 
-#include <unistd.h>
 #include <pthread.h>
 #include <time.h>
+#include <unistd.h>
 
 #include <cerrno>
 #include <cstdio>

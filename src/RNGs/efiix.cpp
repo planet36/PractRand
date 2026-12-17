@@ -1,16 +1,16 @@
-#include <bit>
-#include <cstring>
-#include <string>
-#include <cstdint>
 #include "PractRand/rng_basics.h"
 #include "PractRand/rng_helpers.h"
+#include <bit>
+#include <cstdint>
+#include <cstring>
+#include <string>
 #include <vector>
 
-#include "PractRand/RNGs/efiix8min.h"
-#include "PractRand/RNGs/efiix8x48.h"
 #include "PractRand/RNGs/efiix16x48.h"
 #include "PractRand/RNGs/efiix32x48.h"
 #include "PractRand/RNGs/efiix64x48.h"
+#include "PractRand/RNGs/efiix8min.h"
+#include "PractRand/RNGs/efiix8x48.h"
 
 #include "PractRand/RNGs/arbee.h"
 //#include "PractRand/RNGs/trivium.h"

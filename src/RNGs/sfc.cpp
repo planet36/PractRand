@@ -1,8 +1,8 @@
-#include <bit>
-#include <string>
-#include <cstdint>
 #include "PractRand/rng_basics.h"
 #include "PractRand/rng_helpers.h"
+#include <bit>
+#include <cstdint>
+#include <string>
 #include <vector>
 
 #include "PractRand/RNGs/sfc16.h"

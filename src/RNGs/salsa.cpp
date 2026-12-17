@@ -1,13 +1,13 @@
 
-#include <bit>
-#include <cstring>
-#include <string>
-#include <sstream>
-#include <cstdint>
+#include "PractRand/endian.h"
 #include "PractRand/rng_basics.h"
 #include "PractRand/rng_helpers.h"
+#include <bit>
+#include <cstdint>
+#include <cstring>
+#include <sstream>
+#include <string>
 #include <vector>
-#include "PractRand/endian.h"
 
 #include "PractRand/RNGs/salsa.h"
 

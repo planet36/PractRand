@@ -1,10 +1,10 @@
-#include <bit>
-#include <string>
-#include <cstdint>
 #include "PractRand/rng_basics.h"
-#include "PractRand/rng_helpers.h"
-#include <vector>
 #include "PractRand/endian.h"
+#include "PractRand/rng_helpers.h"
+#include <bit>
+#include <cstdint>
+#include <string>
+#include <vector>
 
 #include "PractRand/RNGs/arbee.h"
 

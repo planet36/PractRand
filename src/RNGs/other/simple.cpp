@@ -1,11 +1,10 @@
-#include <bit>
-#include <string>
-#include <sstream>
-#include <vector>
-#include <cstdint>
 #include "PractRand/rng_basics.h"
 #include "PractRand/rng_helpers.h"
 #include "PractRand/xbg_helpers.h"
+#include <bit>
+#include <cstdint>
+#include <sstream>
+#include <string>
 #include <vector>
 
 #include "PractRand/RNGs/other/simple.h"

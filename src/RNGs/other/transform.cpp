@@ -1,11 +1,10 @@
-#include <string>
-#include <sstream>
-#include <vector>
-#include <cstdint>
 #include "PractRand/rng_basics.h"
 #include "PractRand/rng_helpers.h"
-#include <vector>
 #include "PractRand/tests.h"
+#include <cstdint>
+#include <sstream>
+#include <string>
+#include <vector>
 
 #include "PractRand/RNGs/other/transform.h"
 

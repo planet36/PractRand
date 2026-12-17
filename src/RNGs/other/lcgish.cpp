@@ -1,8 +1,8 @@
-#include <string>
-#include <sstream>
-#include <cstdint>
 #include "PractRand/rng_basics.h"
 #include "PractRand/rng_helpers.h"
+#include <cstdint>
+#include <sstream>
+#include <string>
 #include <vector>
 
 #include "PractRand/RNGs/other/lcgish.h"

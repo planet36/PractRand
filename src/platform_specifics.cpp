@@ -2,16 +2,16 @@
 #ifdef __GNUC__
 #include <x86intrin.h>
 #endif
-#include <string>
-#include <ctime>
 #include <chrono>
-#include <cstring>
-#include <cstdlib>
 #include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <ctime>
+#include <string>
 
-#include <cstdint>
 #include "PractRand/rng_basics.h"
 #include "PractRand/rng_helpers.h"
+#include <cstdint>
 #include <vector>
 
 

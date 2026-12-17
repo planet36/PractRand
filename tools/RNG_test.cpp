@@ -1,17 +1,17 @@
 
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
-#include <cmath>
-#include <ctime>
 #include <cstring>
+#include <ctime>
 //#include <string>
-#include <map>
-#include <print>
-#include <vector>
-#include <set>
 #include <list>
-#include <sstream>
+#include <map>
 #include <memory>
+#include <print>
+#include <set>
+#include <sstream>
+#include <vector>
 
 #define MULTITHREADING_SUPPORTED
 #define CPP_2011_SUPPORTED
@@ -25,14 +25,14 @@
 #include "PractRand/RNGs/all.h"
 
 //specific algorithms: non-recommended RNGs
-#include "PractRand/RNGs/other/mt19937.h"
-#include "PractRand/RNGs/other/transform.h"
-#include "PractRand/RNGs/other/lcgish.h"
-#include "PractRand/RNGs/other/oddball.h"
-#include "PractRand/RNGs/other/simple.h"
 #include "PractRand/RNGs/other/cbuf.h"
 #include "PractRand/RNGs/other/indirection.h"
+#include "PractRand/RNGs/other/lcgish.h"
+#include "PractRand/RNGs/other/mt19937.h"
+#include "PractRand/RNGs/other/oddball.h"
+#include "PractRand/RNGs/other/simple.h"
 #include "PractRand/RNGs/other/special.h"
+#include "PractRand/RNGs/other/transform.h"
 
 
 using namespace PractRand;
@@ -44,8 +44,8 @@ PractRand::RNGs::Polymorphic::hc256 known_good(PractRand::SEED_AUTO);
 
 #include "TestManager.h"
 #ifdef MULTITHREADING_SUPPORTED
-#include "multithreading.h"
 #include "MultithreadedTestManager.h"
+#include "multithreading.h"
 #endif
 #include "Candidate_RNGs.h"
 
@@ -606,12 +606,12 @@ bool interpret_seed(const std::string& seedstr, uint64_t& seed_low, uint64_t& se
 	return used_characters >= 1;
 }
 
-#include "PractRand/Tests/Birthday.h"
-#include "PractRand/Tests/FPMulti.h"
-#include "PractRand/Tests/FPF.h"
-#include "PractRand/Tests/DistFreq4.h"
-#include "PractRand/Tests/Gap16.h"
 #include "PractRand/Tests/BRank.h"
+#include "PractRand/Tests/Birthday.h"
+#include "PractRand/Tests/DistFreq4.h"
+#include "PractRand/Tests/FPF.h"
+#include "PractRand/Tests/FPMulti.h"
+#include "PractRand/Tests/Gap16.h"
 #include "PractRand/Tests/NearSeq.h"
 PractRand::Tests::ListOfTests testset_BirthdaySystematic() {
 	//return PractRand::Tests::ListOfTests(new PractRand::Tests::BirthdayAlt(10), new PractRand::Tests::Birthday32());

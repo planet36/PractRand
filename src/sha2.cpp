@@ -1,8 +1,8 @@
-#include <bit>
-#include <cstring>
-#include <cstdint>
 #include "PractRand/endian.h"
 #include "PractRand/sha2.h"
+#include <bit>
+#include <cstdint>
+#include <cstring>
 
 namespace PractRand {
 	namespace Crypto {

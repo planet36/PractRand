@@ -1,8 +1,8 @@
-#include <cstring>
-#include <string>
-#include <cstdint>
 #include "PractRand/rng_basics.h"
 #include "PractRand/rng_helpers.h"
+#include <cstdint>
+#include <cstring>
+#include <string>
 #include <vector>
 
 #include "PractRand/sha2.h"
