@@ -12,7 +12,7 @@
 //specific algorithms: non-recommended RNGs
 #include "PractRand/RNGs/other/fibonacci.h"
 #include "PractRand/RNGs/other/indirection.h"
-#include "PractRand/RNGs/other/mult.h"
+#include "PractRand/RNGs/other/lcgish.h"
 #include "PractRand/RNGs/other/simple.h"
 #include "PractRand/RNGs/other/special.h"
 #include "PractRand/RNGs/other/transform.h"

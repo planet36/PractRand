@@ -1,4 +1,4 @@
-#include "PractRand/RNGs/other/mult.h"
+#include "PractRand/RNGs/other/lcgish.h"
 #include "PractRand/rng_basics.h"
 #include "PractRand/rng_helpers.h"
 //#include "PractRand/test_helpers.h"

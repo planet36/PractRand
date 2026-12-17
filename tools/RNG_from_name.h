@@ -3,7 +3,7 @@
 #include "PractRand/RNGs/all.h"
 #include "PractRand/RNGs/other/fibonacci.h"
 #include "PractRand/RNGs/other/indirection.h"
-#include "PractRand/RNGs/other/mult.h"
+#include "PractRand/RNGs/other/lcgish.h"
 #include "PractRand/RNGs/other/simple.h"
 #include "PractRand/RNGs/other/transform.h"
 #include "PractRand/rng_basics.h"
@@ -585,7 +585,7 @@ namespace RNG_Factories {
 		REGISTER_RNG_0(arac16)
 		REGISTER_RNG_0(arxc16)
 
-		// include/PractRand/RNGs/other/mult.h
+		// include/PractRand/RNGs/other/lcgish.h
 		RNG_Factories::RNG_factory_index["lcg"] = lcg_factory;
 		RNG_Factories::RNG_factory_index["xlcg"] = xlcg_factory;
 		RNG_Factories::RNG_factory_index["clcg"] = clcg_factory;
