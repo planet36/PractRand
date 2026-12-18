@@ -1,5 +1,6 @@
 #pragma once
 
+#include "PractRand/RNGs/arbee.h"
 #include "PractRand/test_batteries.h"
 #include "PractRand/tests.h"
 
@@ -83,6 +84,14 @@ namespace PractRand::Tests::Transforms {
 					unitsL(unitsL_)
 				{}
 				void init( RNGs::vRNG* known_good ) override;
+				[[nodiscard]] std::string get_name() const override;
+				void test_blocks(TestBlock* data, int numblocks) override;
+			};
+			class classify128to8 final : public Transform_Baseclass {
+			public:
+				PractRand::RNGs::Raw::arbee internal_rng;
+				classify128to8(const char* name_, const ListOfTests& testlist) : Transform_Baseclass(name_, testlist) {}
+				void init(RNGs::vRNG* known_good) override;
 				[[nodiscard]] std::string get_name() const override;
 				void test_blocks(TestBlock* data, int numblocks) override;
 			};

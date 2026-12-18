@@ -4348,6 +4348,92 @@ void PractRand::Tests::Transforms::FirstNofM::test_blocks(TestBlock* data, int n
 	}
 	flush(false);
 }
+std::string PractRand::Tests::Transforms::classify128to8::get_name() const {
+	return "[C8]";
+}
+void PractRand::Tests::Transforms::classify128to8::init(RNGs::vRNG* known_good) {
+	internal_rng.seed(known_good->raw64());
+	Transform_Baseclass::init(known_good);
+}
+void PractRand::Tests::Transforms::classify128to8::test_blocks(TestBlock* data, int numblocks) {
+	constexpr int MAX_BLOCKS_AT_ONCE = 16384;
+	while (numblocks > MAX_BLOCKS_AT_ONCE) {
+		test_blocks(data, MAX_BLOCKS_AT_ONCE);
+		data += MAX_BLOCKS_AT_ONCE;
+		numblocks -= MAX_BLOCKS_AT_ONCE;
+	}
+
+	constexpr int units_in = 2;
+	constexpr int units_out = 1;
+	using IN_TYPE = uint64_t;
+	using OUT_TYPE = uint8_t;
+	const int total_classifications = numblocks * (TestBlock::SIZE / sizeof(IN_TYPE) / units_in);
+
+	OUT_TYPE* dest_ptr = nullptr;
+	if constexpr (true) {//allocate space in vector:
+		int spare_words = (TestBlock::SIZE / sizeof(OUT_TYPE) - leftovers) & (TestBlock::SIZE / sizeof(OUT_TYPE) - 1);
+		int words_to_use = total_classifications * units_out;
+		int needed_words = words_to_use - spare_words;
+		if (needed_words < 0) needed_words = 0;
+		int needed_blocks = (needed_words + TestBlock::SIZE / sizeof(OUT_TYPE) - 1) / (TestBlock::SIZE / sizeof(OUT_TYPE));
+		int oldblocks = buffered.size();
+		buffered.resize(buffered.size() + needed_blocks);
+		dest_ptr = &buffered[oldblocks - (leftovers ? 1 : 0)].as8[leftovers];
+		leftovers = (leftovers + words_to_use) & (TestBlock::SIZE / sizeof(OUT_TYPE) - 1);
+	}
+
+
+	constexpr uint64_t xc0 = 0x5555555555555555ULL;
+	constexpr uint64_t xc1 = 0x3333333333333333ULL;
+	constexpr uint64_t xc2 = 0x0F0F0F0F0F0F0F0FULL;
+	constexpr uint64_t xc3 = 0x00FF00FF00FF00FFULL;
+	constexpr uint64_t xc4 = 0x0000FFFF0000FFFFULL;
+	constexpr uint64_t xc5 = 0x00000000FFFFFFFFULL;
+	//const uint64_t ones64 = 0xFFFFFFFFFFFFFFFFull;
+	static constexpr uint8_t lookup_even[128 + 1] = {
+		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+		0,
+		1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+	};
+	static constexpr uint8_t lookup_odd[128 + 1] = {
+		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+		1,
+		1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+	};
+	static constexpr const uint8_t* lookup_indirect[2] = { lookup_even, lookup_odd };
+	const int max = total_classifications * units_in;
+	int i = 0;
+	while (i < max) {
+		//each pass uses 8 of these bits to break ties, so one draw covers two classifications
+		uint64_t tie_bits = internal_rng.raw64();
+		for (int half = 0; half < 2; half++) {
+			IN_TYPE word0 = data->as64[i + 0];
+			IN_TYPE word1 = data->as64[i + 1];
+			int count0 = std::popcount(word0 ^ xc0) + std::popcount(word1 ^ xc0);
+			int count1 = std::popcount(word0 ^ xc1) + std::popcount(word1 ^ xc1);
+			int count2 = std::popcount(word0 ^ xc2) + std::popcount(word1 ^ xc2);
+			int count3 = std::popcount(word0 ^ xc3) + std::popcount(word1 ^ xc3);
+			int count4 = std::popcount(word0 ^ xc4) + std::popcount(word1 ^ xc4);
+			int count5 = std::popcount(word0 ^ xc5) + std::popcount(word1 ^ xc5);
+			int internal_count0 = std::popcount(word0);
+			int internal_count1 = std::popcount(word1);
+			int count6 = 64 - internal_count0 + internal_count1;
+			int count7 = internal_count0 + internal_count1;
+			OUT_TYPE out = lookup_indirect[tie_bits & 1][count0] << 7; tie_bits >>= 1;
+			out |= lookup_indirect[tie_bits & 1][count1] << 6; tie_bits >>= 1;
+			out |= lookup_indirect[tie_bits & 1][count2] << 5; tie_bits >>= 1;
+			out |= lookup_indirect[tie_bits & 1][count3] << 4; tie_bits >>= 1;
+			out |= lookup_indirect[tie_bits & 1][count4] << 3; tie_bits >>= 1;
+			out |= lookup_indirect[tie_bits & 1][count5] << 2; tie_bits >>= 1;
+			out |= lookup_indirect[tie_bits & 1][count6] << 1; tie_bits >>= 1;
+			out |= lookup_indirect[tie_bits & 1][count7]; tie_bits >>= 1;
+			*dest_ptr = out;
+			i += 2;
+			dest_ptr++;
+		}
+	}
+	flush(false);
+}
 std::string PractRand::Tests::Transforms::lowbits::get_name() const {
 	std::ostringstream str;
 	str << "[Low" << (1 << lowbitsL) << "/" << (1<<(3+unitsL)) << "]";// << Transform_Baseclass::get_name().c_str();

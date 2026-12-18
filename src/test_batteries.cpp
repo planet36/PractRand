@@ -154,6 +154,16 @@ namespace PractRand::Tests::Batteries {
 				return apply_extended_foldings(get_core_tests);
 			}
 			ListOfTests get_expanded_core_tests() {
+				ListOfTests tests_for_c128to8;
+				tests_for_c128to8.tests.push_back(new Tests::BCFN(2, 13, 1));
+				tests_for_c128to8.tests.push_back(new Tests::DistC6(9, 0, 1, 0, 0));
+				tests_for_c128to8.tests.push_back(new Tests::DistC6(6, 1, 1, 0, 0));
+				tests_for_c128to8.tests.push_back(new Tests::DistC6(5, 2, 1, 0, 0));
+				tests_for_c128to8.tests.push_back(new Tests::FPF(4, 14, 6));
+				tests_for_c128to8.tests.push_back(new Tests::Gap16());
+				tests_for_c128to8.tests.push_back(new Tests::mod3n(5));
+				tests_for_c128to8.tests.push_back(new Tests::TripleMirrorFreqN(2));
+
 				TestBaseclass* list[] = {
 					//long range linear tests:
 					//new Tests::BCFN(2, 13, false), //	3.4 seconds/GB
@@ -167,6 +177,8 @@ namespace PractRand::Tests::Batteries {
 					//new Tests::BCFN_FF(1, 13),  //	6.9 seconds/GB
 					//new Tests::BCFN_FF(0, 13),  //	12.0 seconds/GB
 					//new Tests::BCFN_MT(1, 11),  //	19.6 seconds/GB
+
+					new Tests::Transforms::classify128to8(nullptr, tests_for_c128to8),
 
 					new Tests::LPerm16(64),//			?? s/GB
 					new Tests::LPerm16(32),//			?? s/GB
