@@ -136,6 +136,7 @@ int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 	if (_n <= 0 || _n >= 18446744073709551616.0) {
 		if (!strcmp(argv[2], "name")) {
 			std::println("{}", rng->get_name());
+			delete rng;
 			exit(0);
 		}
 		else if (!strcmp(argv[2], "inf")) {
@@ -183,5 +184,6 @@ int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 	if (n && _n) {
 		std::cerr << "RNG_output ERROR: " << uint64_t(_n) << " bytes were requested, but only " << (uint64_t(_n) - n) << " bytes were written.\n";
 	}
+	delete rng;
 	return 0;
 }
