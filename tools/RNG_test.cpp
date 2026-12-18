@@ -63,27 +63,104 @@
 //TimeUnit get_time() { return std::chrono::system_clock::now().time_since_epoch().count(); }
 //double get_time_period() { return std::chrono::system_clock::period::num / static_cast<double>(std::chrono::system_clock::period::den); }
 
-double print_result(const PractRand::TestResult& result, bool print_header = false) {
-	if (print_header) std::println("  Test Name                         Raw       Processed     Evaluation");
-	//                                     10        20        30        40        50        60        70        80
-	std::print("  ");//2 characters
+double print_result(const PractRand::TestResult& result, bool print_header = false, int table_format = 0) {
+	double raw_suspicion = result.get_suspicion();
+	double weight = result.get_weight();//already normalized by caller
+	double dec = std::numbers::ln2 / std::numbers::ln10;
+	double as = (std::abs(raw_suspicion) + 1 - 1) * dec;// +1 for suspicion conversion, -1 to account for there being 2 failure regions (near-zero and near-1)
+	double wmod = std::log(weight) / std::log(0.5) * dec;
+	double score = as - wmod;
+	//double ap = std::abs(0.5 - result.get_pvalue());
+	score = std::max(score, 0.0);
+
+	if (print_header) {
+		if (table_format == 2) {//alternative format, format 2
+			//looking at alternative table format ideas:
+			std::println("  Test Name                         Raw   p-value     W%  Scor Evaluation");
+			//           00        10        20        30        40        50   %     60        70        80
+			/*
+				"  "                2 characters for initial indentation
+				"DC6-9x1bytes-1"    34 characters for test name
+				"+0.3  "            6 characters for "raw" result
+				"1-2.3e-456 "       11 characters for p-value or alternative
+				"135 "              5 characters for weight (normalized)
+				"9.7 "              5 characters for "score" (normalized decimal suspicion)
+				"mildly suspicious" 17 characters for evaluation
+				2+34+6+11+5+5+17 = 80 characters total
+				so if there's a line wrap at 80 characters, then it doesn't quite fit
+				I can replace Weight% with WMod to save 1 more character?
+			*/
+		}
+		else if (table_format == 3) {//scoring format, format 3
+			std::println("  Test Name                         Raw   Sus  WMod Scor Evaluation");
+			//           00        10        20        30        40        50        60        70        80
+			/*
+				"  "                2 characters for initial indentation
+				"DC6-9x1bytes-1"    34 characters for test name
+				"+0.3  "            6 characters for "raw" result
+				"+0.12 "            5 characters for (decimal) suspicion (same information as p-value)
+				"1.3  "             5 characters for weight modifier (decimal)
+				"9.7  "             5 characters for score (normalized decimal suspicion)
+				"mildly suspicious" 17 characters for evaluation
+				2+34+6+5+5+5+17 = 74 characters total
+				so if there's a line wrap at 80 characters, then it easily fits
+			*/
+		}
+		else if (table_format == 0) {//original format, format 0
+			std::println("  Test Name                         Raw       Processed     Evaluation");
+			//           00        10        20        30        40        50        60        70        80
+			/*
+				2 characters for initial indentation
+				34 characters for test name
+				10 characters for "raw" result
+				14 characters for p-value or alternative
+				17 characters for evaluation
+				2+34+10+14+17 = 77 characters total
+				so if there's a line wrap at 80 characters, there's still room for 2 more
+			*/
+		}
+		else if (table_format == 1) {//wide format, format 1
+			std::println("  Test Name                         Raw       Processed     Weight%  Score  Evaluation");
+			//           00        10        20        30        40        50        60    %    70        80        90        100
+			/*
+				"  "                2 characters for initial indentation
+				"DC6-9x1bytes-1"    34 characters for test name
+				"R = +0.3  "        10 characters for "raw" result
+				"p =1-2.3e-456 "    14 characters for p-value or alternative
+				"W=0.135  "         9 characters for weight (normalized)
+				"S=9.7  "           7 characters for "score" (normalized decimal suspicion)
+				"mildly suspicious" 17 characters for evaluation
+				2+34+10+14+9+7+17 = 93 characters total
+				so if there's a line wrap at 100 characters, there's still room for 4 more
+			*/
+		}
+		else {
+			PractRand::issue_error("unrecognized table format");
+		}
+	}
+	std::print("  ");//2 characters, used by all formats
 	//NAME
-	if constexpr (true) {// 34 characters
+	if constexpr (true) {// 34 characters, used by all formats
 		std::print("{}", result.name);
 		int len = result.name.length();
 		for (int i = len; i < 34; i++) std::print(" ");
 	}
 
 	//RAW TEST RESULT
-	if constexpr (true) {// 10 characters?
+	if (table_format == 0 || table_format == 1) {// 10 characters?
 		double raw = result.get_raw();
-		if (raw > 99999.0) std::print("R>+99999  ");
-		else if (raw < -99999.0) std::print("R<-99999  ");
-		else if (std::abs(raw) < 999.95) std::print("R={:+6.1f}  ", raw);
-		else std::print("R={:+6.0f}  ", raw);
+		if (std::abs(raw) < 999.95) std::print("R={:+6.1f}  ", raw);
+		else if (std::abs(raw) <= 99999) std::print("R={:+6.0f}  ", raw);
+		else std::print("R{}99999  ", raw < 0 ? "<-" : ">+");//NaN lands here too
 		//if (std::abs(raw) < 99999.5) std::printf(" ");
 		//if (std::abs(raw) < 999999.5) std::printf(" ");
 		//if (std::abs(raw) < 9999999.5) std::printf(" ");
+	}
+	else if (table_format == 2 || table_format == 3) {// 6 characters
+		double raw = result.get_raw();
+		if (std::abs(raw) < 99.95) std::print("{:+5.1f} ", raw);
+		else if (std::abs(raw) < 9999) std::print("{:+5.0f} ", raw);
+		else std::print("{}9999 ", raw < 0 ? "-" : "+");
 	}
 
 	//RESULT AS A NUMERICAL "SUSPICION LEVEL" (log of distance from pvalue to closest extrema)
@@ -110,12 +187,12 @@ double print_result(const PractRand::TestResult& result, bool print_header = fal
 		}
 	}
 
-	//RESULT AS A p-value
-	if constexpr (true) {// 14 characters?
+	//RESULT (as a p-value if reasonable, otherwise as "pass" or "fail")
+	if (table_format == 0 || table_format == 1) {// 14 characters
 		if (result.type == PractRand::TestResult::TYPE_PASSFAIL) {
 			std::print("  {}      ", result.get_pvalue() ? "\"pass\"" : "\"fail\"");
 		}
-		else if (result.type == PractRand::TestResult::TYPE_RAW) {
+		else if (result.type == PractRand::TestResult::TYPE_RAW || result.type == PractRand::TestResult::TYPE_UNKNOWN) {
 			std::print("              ");
 		}
 		else if (result.type == PractRand::TestResult::TYPE_BAD_P || result.type == PractRand::TestResult::TYPE_GOOD_P || result.type == PractRand::TestResult::TYPE_RAW_NORMAL) {
@@ -166,14 +243,133 @@ double print_result(const PractRand::TestResult& result, bool print_header = fal
 			}
 		}
 	}
+	else if (table_format == 2) {// 11 characters
+		if (result.type == PractRand::TestResult::TYPE_PASSFAIL) {
+			std::print("  {}   ", result.get_pvalue() ? "\"pass\"" : "\"fail\"");
+		}
+		else if (result.type == PractRand::TestResult::TYPE_RAW || result.type == PractRand::TestResult::TYPE_UNKNOWN) {
+			std::print("           ");
+		}
+		else {
+			//double s = result.get_suspicion();
+			//double p = result.get_pvalue();
+			//double a = std::abs(p - 0.5);
+			// TODO
+			std::print("           ");
+			//if (result.type == PractRand::TestResult::TYPE_RAW_NORMAL || result.type == PractRand::TestResult::TYPE_BAD_P) {
+			//}
+			//else if (result.type == PractRand::TestResult::TYPE_GOOD_P || result.type == PractRand::TestResult::TYPE_BAD_S || result.type == PractRand::TestResult::TYPE_GOOD_S) {
+			//}
+		}
+	}
 
-	double dec = std::numbers::ln2 / std::numbers::ln10;
-	double as = (std::abs(result.get_suspicion()) + 1 - 1) * dec;// +1 for suspicion conversion, -1 to account for there being 2 failure regions (near-zero and near-1)
-	double wmod = std::log(result.get_weight()) / std::log(0.5) * dec;
-	double rs = as - wmod;
-	//double ap = std::abs(0.5 - result.get_pvalue());
-	//MESSAGE DESCRIBING RESULT IN ENGLISH
-	if constexpr (true) {// 17 characters?
+	//Sus (suspicion, converted to decimal)
+	if (table_format == 3) {// 5 characters
+		double dsus = -raw_suspicion * dec;
+		if (std::abs(dsus) < 9.95) { std::print("{:+4.1f} ", dsus); }
+		//else if (std::abs(dsus) < 99.95) std::printf("%+5.1f ", dsus);
+		else if (std::abs(dsus) < 999.5) { std::print("{:+4.0f} ", dsus); }
+		else if (dsus < 0) { std::print("-999 "); }
+		else if (dsus > 0) { std::print("+999 "); }
+		else { std::print("nan? "); }
+	}
+
+	//WEIGHT (normalized)
+	if (table_format == 1) {// 9 characters
+		std::print("W={:6.3f} ", weight * 100);
+	}
+	else if (table_format == 2) {// 5 characters
+		//	"**   "
+		if (weight >= 0.995) { std::print("**   "); }
+		//	"12   "
+		else if (weight >= 0.1) { std::print("{:2.0f}   ", weight * 100); }
+		//	" 2.3 "
+		else if (weight >= 0.0095) { std::print(" {:3.1f} ", weight * 100); }
+		//	" .34 "
+		//	" .04 "
+		else if (weight >= 0.000095) { std::print(" .{:02} ", int(weight * 10000 + 0.5)); }
+		//	"5e-3 "
+		else if (weight >= 0.0000000001) {
+			// might mangle an edge case once in a rare while?
+			double dl = -std::log10(weight);
+			double idl = 0;
+			double dlf = std::modf(dl, &idl);
+			if (dlf < 0.022276394711152234) {// -log10(0.95)
+				idl -= 1;
+			}
+			double dig = weight * std::pow(10.0, idl + 1);
+			int idig = int(dig + 0.5);
+			if (idig > 9) idig = 9;
+			else if (idig < 1) idig = 1;
+			int e = int(idl) - 1;
+			std::print("{}e-{} ", idig, e);
+		}
+		//  " 0   "
+		else { std::print(" 0   "); }//shouldn't be necessary, right?
+	}
+
+	//WMod (Weight-based score modifier)
+	if (table_format == 3) {// 5 characters
+		if (weight > 0.0000000001) {
+			std::print("{:4.2f} ", -std::log10(weight));
+		}
+		else { std::print("???  "); } // ...weight should NOT be that low, right?
+	}
+
+	//SCORE (normalized decimal suspicion)
+	if (table_format == 1) {// 7 characters
+		//	"S=0    "
+		if (score == 0) {
+			std::print("S=0    ");
+		}
+		//	"S=0.0  "
+		else if (score < 0.95) {
+			std::print("S={:.1f}  ", score);
+		}
+		//	"S=1.0  "
+		else if (score < 9.995) {
+			std::print("S={:.2f} ", score);
+		}
+		//	"S=21.0 "
+		else if (score < 99.95) {
+			std::print("S={:.1f}  ", score);
+		}
+		//	"S=321  "
+		else if (score < 999.5) {
+			std::print("S={:.0f}  ", score);
+		}
+		//	"S=4321 "
+		else if (score < 9999) {
+			std::print("S={:.0f} ", score);
+		}
+		//	"S>9999 "
+		else {
+			std::print("S>9999 ");
+		}
+	}
+	else if (table_format == 2 || table_format == 3) {//5 characters
+		if (score == 0) {
+			std::print("0    ");
+		}
+		else if (score < 9.95) {
+			std::print("{:.1f}  ", score);
+		}
+		else if (score < 99.5) {
+			std::print("{:.0f}.  ", score);
+		}
+		else if (score < 999.5) {
+			std::print("{:.0f}  ", score);
+		}
+		else if (score < 9999.5) {
+			std::print("{:.0f} ", score);
+		}
+		else {
+			std::print("9999+");//doesn't even need a separator from the next column, considering that it's guaranteed to be indented under the circumstances
+		}
+	}
+
+	//EVALUATION - MESSAGE DESCRIBING RESULT IN ENGLISH
+	if constexpr (true) {// 17 characters
 		/*
 			Threshold Values:
 			The idea is to assign a suspicion level based not just upon the
@@ -189,25 +385,25 @@ double print_result(const PractRand::TestResult& result, bool print_header = fal
 			the most extreme failures get a sequence of exclamation marks to distinguish them
 		*/
 		if constexpr (false) ;
-		else if (rs >999) std::print("  FAIL !!!!!!!!  ");
-		else if (rs >325) std::print("  FAIL !!!!!!!   ");
-		else if (rs >165) std::print("  FAIL !!!!!!    ");
-		else if (rs > 85) std::print("  FAIL !!!!!     ");
-		else if (rs > 45) std::print("  FAIL !!!!      ");
-		else if (rs > 25) std::print("  FAIL !!!       ");
-		else if (rs > 17) std::print("  FAIL !!        ");
-		else if (rs > 12) std::print("  FAIL !         ");
-		else if (rs >8.5) std::print("  FAIL           ");
-		else if (rs >6.0) std::print(" VERY SUSPICIOUS ");
-		else if (rs >4.0) std::print("very suspicious  ");
-		else if (rs >3.0) std::print("suspicious       ");
-		else if (rs >2.0) std::print("mildly suspicious");
-		else if (rs >1.0) std::print("unusual          ");
-		else if (rs >0.0) std::print("normalish       ");
-		else              std::print("normal           ");
+		else if (score >999) std::print("  FAIL !!!!!!!!  ");
+		else if (score >325) std::print("  FAIL !!!!!!!   ");
+		else if (score >165) std::print("  FAIL !!!!!!    ");
+		else if (score > 85) std::print("  FAIL !!!!!     ");
+		else if (score > 45) std::print("  FAIL !!!!      ");
+		else if (score > 25) std::print("  FAIL !!!       ");
+		else if (score > 17) std::print("  FAIL !!        ");
+		else if (score > 12) std::print("  FAIL !         ");
+		else if (score >8.5) std::print("  FAIL           ");
+		else if (score >6.0) std::print(" VERY SUSPICIOUS ");
+		else if (score >4.0) std::print("very suspicious  ");
+		else if (score >3.0) std::print("suspicious       ");
+		else if (score >2.0) std::print("mildly suspicious");
+		else if (score >1.0) std::print("unusual          ");
+		else if (score >0.0) std::print("normalish        ");
+		else                 std::print("normal           ");
 	}
 	std::println("");
-	return rs;
+	return score;
 }
 
 const char* seed_str = nullptr;
@@ -216,7 +412,7 @@ void print_seed(uint64_t seed_low, uint64_t seed_high) {
 	if (seed_high) std::print("0x{:x}{:016x}", seed_high, seed_low);
 	else std::print("0x{:x}", seed_low);
 }
-void show_checkpoint(TestManager* tman, int mode, uint64_t seed_low, uint64_t seed_high, std::chrono::steady_clock::time_point start_time, bool smart_thresholds, double threshold, bool end_on_failure) {
+void show_checkpoint(TestManager* tman, int mode, uint64_t seed_low, uint64_t seed_high, std::chrono::steady_clock::time_point start_time, bool smart_thresholds, double threshold, bool end_on_failure, int table_format) {
 	tman->finish_testing();
 	const double time = std::chrono::duration<double>(std::chrono::steady_clock::now() - start_time).count();
 
@@ -249,16 +445,30 @@ void show_checkpoint(TestManager* tman, int mode, uint64_t seed_low, uint64_t se
 
 	std::vector<PractRand::TestResult> results;
 	tman->get_results(results);
-	double total_weight = 0, min_weight = 9999999;
-	for (const auto& result : results) {
+	for (const auto& result : results) {//sanity check results
 		double weight = result.get_weight();
-		total_weight += weight;
-		if (weight < min_weight) min_weight = weight;
+		if (std::isnan(weight) || std::isinf(weight) || weight <= 0) {
+			std::println("\nerror: garbage weight in test results");
+			//std::fprintf(stderr, "error: garbage weight in test results\n");
+			std::println("\ttest={}", result.name);
+			//std::fprintf(stderr, "\ttest=%s\n", results[i].name.c_str());
+			std::println("\tweight={:f}", weight);
+			//std::fprintf(stderr, "\tweight=%f\n", weight);
+			std::exit(1);
+		}
+		double p = result.get_pvalue();
+		if (std::isnan(p) || std::isinf(p) || p < 0 || p > 1) {
+			std::println("\nerror: garbage p-value in test results");
+			//std::fprintf(stderr, "error: garbage p-value in test results\n");
+			std::println("\ttest={}", result.name);
+			//std::fprintf(stderr, "\ttest=%s\n", results[i].name.c_str());
+			std::println("\tpvalue={:f}", p);
+			//std::fprintf(stderr, "\tpvalue=%f\n", p);
+			std::exit(1);
+		}
 	}
-	if (min_weight <= 0) {
-		std::println("error: result weight too small");
-		std::exit(1);
-	}
+	double total_weight = 0;
+	for (const auto& result : results) total_weight += result.get_weight();
 	std::vector<int> marked;
 	for (unsigned int i = 0; i < results.size(); i++) {
 		results[i].set_weight(results[i].get_weight() / total_weight);
@@ -273,7 +483,7 @@ void show_checkpoint(TestManager* tman, int mode, uint64_t seed_low, uint64_t se
 	}
 	double biggest_decimal_suspicion = 0;
 	for (unsigned int i = 0; i < marked.size(); i++) {
-		double decimal_suspicion = print_result(results[marked[i]], i == 0);
+		double decimal_suspicion = print_result(results[marked[i]], i == 0, table_format);
 		if (decimal_suspicion > biggest_decimal_suspicion) biggest_decimal_suspicion = decimal_suspicion;
 	}
 	if (marked.size() == results.size())
@@ -480,8 +690,8 @@ int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 		std::println("Alternatively, use stdin as an RNG name to read raw binary data piped in from an");
 		std::println("external RNG.");
 		std::println("options available include -a, -e, -p, -tf, -te, -ttnormal, -ttseed#, -ttep,");
-		std::println("-tlmin, -tlmax, -tlshow, -tlfail, -tlmaxonly, -multithreaded, -singlethreaded,");
-		std::println("and -seed.");
+		std::println("-tlmin, -tlmax, -tlshow, -tlfail, -tlmaxonly, -table_narrow, -table_wide,");
+		std::println("-table_scoring, -table_alternative, -multithreaded, -singlethreaded, and -seed.");
 		std::println("For more information run: {} --help\n", name);
 		std::exit(0);
 	}
@@ -586,6 +796,11 @@ int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 			std::println("  -tlfail        Halts testing after interim results are displayed if those");
 			std::println("                 results include any failures. (default)");
 			std::println("  -tlmaxonly     The opposite of -tlfail");
+			std::println("results table format options:");
+			std::println("  -table_wide        wide results tables with additional columns");
+			std::println("  -table_narrow      uses no more than 79 characters per line (default)");
+			std::println("  -table_scoring     uses <= 79 characters per line, emphasizes scoring");
+			std::println("  -table_alternative uses <= 79 characters per line, but experimental format");
 			std::println("other options:");
 			std::println("  -multithreaded  enables multithreaded testing.  Typically up to ~6 cores can");
 			std::println("                  be usefully used at once.");
@@ -611,7 +826,8 @@ int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 			std::println("  example: -tlmin 23 (sets the minimum test length to 8 mebibytes or 8");
 			std::println("    million seeds, depending upon test target mode)");
 			std::println("  Alternatively, an amount of data can be expressed as a number followed by");
-			std::println("  KB, MB, GB, TB, or PB for kibibytes, mebibytes, gibibytes, tebibytes, or pebibytes.");
+			std::println("  KB, MB, GB, TB, or PB for kibibytes, mebibytes, gibibytes, tebibytes, or");
+			std::println("  pebibytes.");
 			std::println("  example: -tlmin 14KB (sets the minimum test length to 14 kibibytes");
 			std::println("  If the B is omitted on KB, MB, GB, TB, or PB then it treats the metric");
 			std::println("  prefixes as referring to numbers of bytes in normal test target mode, or");
@@ -670,6 +886,7 @@ int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 	bool end_on_failure = true;
 	bool smart_thresholds = true;
 	double threshold = 0.1;
+	int table_format = 0;//0 = narrow, 1 = wide, 2 = alternative, 3 = scoring
 	int folding = 1;//0 = no folding, 1 = standard folding, 2 = extra folding
 	int test_set_index = lookup_te_value(0);
 	int seeding_bits = 128;//when in ttseed mode, this determines how many bits the seeds are restricted to - no impact on the values used in seed_low and seed_high
@@ -748,6 +965,14 @@ int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 		//-seed SEED
 		else if (!std::strcmp(argv[i], "-multithreaded")) { use_multithreading = true; }
 		else if (!std::strcmp(argv[i], "-singlethreaded")) { use_multithreading = false; }
+		//-table_narrow
+		//-table_wide
+		//-table_alternative
+		//-table_scoring
+		else if (!std::strcmp(argv[i], "-table_narrow")) { table_format = 0; }
+		else if (!std::strcmp(argv[i], "-table_wide")) { table_format = 1; }
+		else if (!std::strcmp(argv[i], "-table_alternative")) { table_format = 2; }
+		else if (!std::strcmp(argv[i], "-table_scoring")) { table_format = 3; }
 		else if (!std::strcmp(argv[i], "-skip_selftest")) { do_self_test = false; }
 		else if (!std::strcmp(argv[i], "-seed")) {
 			if (params_left < 1) {std::println("command line option {} must be followed by a value", argv[i]); std::exit(0);}
@@ -940,16 +1165,16 @@ int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 			}
 			int action = show_datas.begin()->second;
 			if (action == TL_SHOW) {
-				if (!already_shown) show_checkpoint(tman, mode, seed_low, seed_high, start_time, smart_thresholds, threshold, end_on_failure);
+				if (!already_shown) show_checkpoint(tman, mode, seed_low, seed_high, start_time, smart_thresholds, threshold, end_on_failure, table_format);
 				already_shown = true;
 			}
 			else if (action == TL_MIN) {
 				showing_powers_of_2 = true;
-				if (!already_shown) show_checkpoint(tman, mode, seed_low, seed_high, start_time, smart_thresholds, threshold, end_on_failure);
+				if (!already_shown) show_checkpoint(tman, mode, seed_low, seed_high, start_time, smart_thresholds, threshold, end_on_failure, table_format);
 				already_shown = true;
 			}
 			else if (action == TL_MAX) {
-				if (!already_shown) show_checkpoint(tman, mode, seed_low, seed_high, start_time, smart_thresholds, threshold, end_on_failure);
+				if (!already_shown) show_checkpoint(tman, mode, seed_low, seed_high, start_time, smart_thresholds, threshold, end_on_failure, table_format);
 				return 0;
 			}
 			else {std::println("internal error: unrecognized test length code, aborting");std::exit(1);}
@@ -961,12 +1186,12 @@ int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 			int action = show_times.begin()->second;
 			show_times.erase(show_times.begin());
 			if (action == TL_SHOW) {
-				if (!already_shown) show_checkpoint(tman, mode, seed_low, seed_high, start_time, smart_thresholds, threshold, end_on_failure);
+				if (!already_shown) show_checkpoint(tman, mode, seed_low, seed_high, start_time, smart_thresholds, threshold, end_on_failure, table_format);
 				already_shown = true;
 			}
 			else if (action == TL_MIN) { showing_powers_of_2 = true; }
 			else if (action == TL_MAX) {
-				if (!already_shown) show_checkpoint(tman, mode, seed_low, seed_high, start_time, smart_thresholds, threshold, end_on_failure);
+				if (!already_shown) show_checkpoint(tman, mode, seed_low, seed_high, start_time, smart_thresholds, threshold, end_on_failure, table_format);
 				return 0;
 			}
 			else {std::println("internal error: unrecognized test length code, aborting");std::exit(1);}
@@ -974,7 +1199,7 @@ int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 
 		if (blocks_tested == next_power_of_2) {
 			if (showing_powers_of_2) {
-				if (!already_shown) show_checkpoint(tman, mode, seed_low, seed_high, start_time, smart_thresholds, threshold, end_on_failure);
+				if (!already_shown) show_checkpoint(tman, mode, seed_low, seed_high, start_time, smart_thresholds, threshold, end_on_failure, table_format);
 				already_shown = true;
 			}
 			next_power_of_2 <<= 1;
