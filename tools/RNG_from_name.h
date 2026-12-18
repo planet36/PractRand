@@ -92,6 +92,8 @@ namespace PractRand::RNG_Sets {
 				//"xsm64", "xsm32",
 				"jsf64", "jsf32", "sfc64", "sfc32", "sfc16",
 				//"rarns16", "rarns32", "rarns64",
+				"mrsf64", "mrsf32",
+				"mrc64", "mrc32", "mrc16",
 				nullptr,
 			};
 			const int num_recommended_rngs = std::size(recommended_rngs) - 1;
@@ -495,6 +497,11 @@ namespace RNG_Factories {
 		REGISTER_RNG_0( sfc16 )
 		REGISTER_RNG_0( sfc32 )
 		REGISTER_RNG_0( sfc64 )
+		REGISTER_RNG_0( mrc16 )
+		REGISTER_RNG_0( mrc32 )
+		REGISTER_RNG_0( mrc64 )
+		REGISTER_RNG_0( mrsf32 )
+		REGISTER_RNG_0( mrsf64 )
 		//REGISTER_RNG_0( rarns16 )
 		//REGISTER_RNG_0( rarns32 )
 		//REGISTER_RNG_0( rarns64 )

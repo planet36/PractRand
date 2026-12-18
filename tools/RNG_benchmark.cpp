@@ -78,6 +78,10 @@ void benchmark_RNG_speeds() {
 	PERF(jsf64);
 	PERF(sfc32);
 	PERF(sfc64);
+	PERF(mrsf32);
+	PERF(mrc32);
+	PERF(mrsf64);
+	PERF(mrc64);
 	std::println("dummy RNG: (varies / experimental / whatever)");
 	std::println("  ----- GB/s  :  {:5.3f} GB/s  :{:7.0f} KHz  :  {}", measure_RNG_performance<dummy_rng>()/1024, benchmark_seeding<dummy_rng>()/1000, "dummy_rng");
 	//std::println("random access RNGs:");
@@ -108,6 +112,7 @@ void benchmark_RNG_speeds() {
 	PERF(NotRecommended::mt19937);
 	std::println("16 bit variants:");
 	PERF(sfc16);
+	PERF(mrc16);
 	PERF(efiix16x48);
 	std::println("8 bit variants:");
 	PERF(efiix8min);
