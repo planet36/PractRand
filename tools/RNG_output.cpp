@@ -59,6 +59,12 @@ void print_usage(const char* program_name) {
 	std::cerr << "    error message if fewer than 16 bytes were successfully outputted.\n";
 	std::cerr << "usage:\n\t" << program_name << " RNG_name inf [128bit_hexadecimal_seed]\n";
 	std::cerr << "  as above, but it prints indefinitely, with no error message when aborted\n";
+	std::cerr << "usage:\n\t" << program_name << " num_rngs_in_set RNG_set\n";
+	std::cerr << "  Will print the number of RNGs in a particular list of RNGs.\n";
+	std::cerr << "  Supported RNG sets: recommended_rngs, nonrecommended_rngs,\n";
+	std::cerr << "    nonrecommended_rngs_simple, nonrecommended_rngs_lcgish,\n";
+	std::cerr << "    nonrecommended_rngs_cbuf, nonrecommended_rngs_indirect, and\n";
+	std::cerr << "    nonrecommended_rngs_oddball.\n";
 	std::cerr << "usage:\n\t" << program_name << " RNG_name name\n";
 	std::cerr << "  It prints the result of (RNG)->get_name()\n";
 	std::cerr << "  Which is often the same as the RNG_name parameter, but not always.\n";
@@ -76,6 +82,23 @@ int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 	if (argc < 3 || argc > 4) print_usage(argv[0]);
 	PractRand::initialize_PractRand();
 	PractRand::hook_error_handler(PractRand::print_err);
+
+	if (!std::strcmp(argv[1], "num_rngs_in_set")) {
+		int n = -1;
+		if (!std::strcmp(argv[2], "recommended_rngs")) { n = PractRand::RNG_Sets::num_recommended_rngs; }
+		else if (!std::strcmp(argv[2], "nonrecommended_rngs_simple")) { n = PractRand::RNG_Sets::num_nonrecommended_simple; }
+		else if (!std::strcmp(argv[2], "nonrecommended_rngs_lcgish")) { n = PractRand::RNG_Sets::num_nonrecommended_lcgish; }
+		else if (!std::strcmp(argv[2], "nonrecommended_rngs_cbuf")) { n = PractRand::RNG_Sets::num_nonrecommended_cbuf; }
+		else if (!std::strcmp(argv[2], "nonrecommended_rngs_indirect")) { n = PractRand::RNG_Sets::num_nonrecommended_indirect; }
+		else if (!std::strcmp(argv[2], "nonrecommended_rngs_oddball")) { n = PractRand::RNG_Sets::num_nonrecommended_oddball; }
+		else if (!std::strcmp(argv[2], "nonrecommended_rngs")) { n = PractRand::RNG_Sets::num_nonrecommended; }
+		else {
+			std::println("unrecognized RNG set name ; options include recommended_rngs, nonrecommended_rngs_simple, nonrecommended_rngs_lcgish, nonrecommended_rngs_cbuf, nonrecommended_rngs_indirect, nonrecommended_rngs_oddball, and nonrecommended_rngs");
+			std::exit(1);
+		}
+		std::println("{}", n);
+		std::exit(0);
+	}
 
 	RNG_Factories::register_recommended_RNGs();
 	RNG_Factories::register_nonrecommended_RNGs();

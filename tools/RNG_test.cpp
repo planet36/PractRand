@@ -414,6 +414,49 @@ int lookup_te_value(int te) {
 		if (test_sets[i].number == -1) return -1;
 	}
 }
+void print_rng_list(const char** list, int list_length, const char* name) {
+	std::println("{} = {{", name);
+	constexpr int NAMES_PER_LINE = 4;
+	constexpr int NAME_SPACING = 18;
+	constexpr int LEADING_SPACES = 6;
+	constexpr bool USE_QUOTATION_MARKS = false;
+	// characters printed per line is (at most): LEADING_SPACES + NAMES_PER_LINE * NAME_SPACING
+	// unless one of the names doesn't fit in to the space provided...
+	int so_far_in_line = 0;
+	for (int index = 0; index < list_length; index++) {
+		const auto len = static_cast<int>(std::strlen(list[index]));
+		if (!so_far_in_line) std::print("{:>{}}", "", LEADING_SPACES);
+		if (USE_QUOTATION_MARKS) std::print("\"{}\"", list[index]);
+		else std::print("{}", list[index]);
+		if (index != list_length - 1) {
+			std::print(",");
+			if (++so_far_in_line < NAMES_PER_LINE) {
+				// printf's %*s took a negative width as left-justified, so a name longer than the spacing got abs(width) spaces
+				std::print("{:>{}}", "", std::abs(NAME_SPACING - len - (USE_QUOTATION_MARKS ? 3 : 1)));
+			}
+			else {
+				std::println("");
+				so_far_in_line = 0;
+			}
+		}
+		else {
+			std::println("");
+			so_far_in_line = 0;
+		}
+	}
+	std::println("}}");
+}
+void print_recommended_rng_list() {
+	print_rng_list(PractRand::RNG_Sets::recommended_rngs, PractRand::RNG_Sets::num_recommended_rngs, "recommended_rngs");
+}
+void print_reference_rng_list() {
+	print_rng_list(PractRand::RNG_Sets::nonrecommended_simple, PractRand::RNG_Sets::num_nonrecommended_simple, "nonrecommended_rngs_simple");
+	print_rng_list(PractRand::RNG_Sets::nonrecommended_oddball, PractRand::RNG_Sets::num_nonrecommended_oddball, "nonrecommended_rngs_oddball");
+	print_rng_list(PractRand::RNG_Sets::nonrecommended_lcgish, PractRand::RNG_Sets::num_nonrecommended_lcgish, "nonrecommended_rngs_lcgish");
+	print_rng_list(PractRand::RNG_Sets::nonrecommended_cbuf, PractRand::RNG_Sets::num_nonrecommended_cbuf, "nonrecommended_rngs_cbuf");
+	print_rng_list(PractRand::RNG_Sets::nonrecommended_indirect, PractRand::RNG_Sets::num_nonrecommended_indirect, "nonrecommended_rngs_indirect");
+	std::println("... and nonrecommended_rngs includes all of the above, in order");
+}
 
 int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 	PractRand::initialize_PractRand();
@@ -423,6 +466,9 @@ int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 		std::println("usage: {} RNG_name [options]  --  runs tests on RNG_name", argv[0]);
 		std::println("or: {} -help  --  displays more instructions", argv[0]);
 		std::println("or: {} -version  --  displays version information", argv[0]);
+		std::println("or: {} -list_recommended_rngs  --  lists the recommended RNGs", argv[0]);
+		std::println("or: {} -list_reference_rngs  --  lists the reference RNG sets", argv[0]);
+		std::println("    (bad RNGs used for comparison)");
 		std::println("RNG_name can be the name of any PractRand recommended RNG (example: sfc16) or");
 		std::println("non-recommended RNG (example: mm32) or transformed RNG (example: SShrink(sfc16).");
 		//           12345678901234567890123456789012345678901234567890123456789012345678901234567890
@@ -439,10 +485,21 @@ int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 		std::println("A command line tool for testing RNGs with the PractRand library.");
 		std::exit(0);
 	}
+	if (!strcmp(argv[1], "-list_recommended_rngs") || !strcmp(argv[1], "--list_recommended_rngs")) {
+		print_recommended_rng_list();
+		std::exit(0);
+	}
+	if (!strcmp(argv[1], "-list_reference_rngs") || !strcmp(argv[1], "--list_reference_rngs")) {
+		print_reference_rng_list();
+		std::exit(0);
+	}
 	if (!strcmp(argv[1], "-help") || !strcmp(argv[1], "--help") || !strcmp(argv[1], "-h")) {
 		std::println("syntax: {} RNG_name [options]", argv[0]);
 		std::println("or: {} -help (to see this message)", argv[0]);
 		std::println("or: {} -version (to see version number)", argv[0]);
+		std::println("or: {} -list_recommended_rngs (to list the recommended RNGs)", argv[0]);
+		std::println("or: {} -list_reference_rngs (to list the reference RNG sets, which", argv[0]);
+		std::println("    are bad RNGs used for comparison)");
 		std::println("A command line tool for testing RNGs with the PractRand library.");
 		std::println("RNG names:");
 		std::println("  To use an external RNG, use stdin as an RNG name and pipe in the random");
