@@ -4710,6 +4710,17 @@ void PractRand::Tests::NearSeq::test_blocks(TestBlock* data, int numblocks) {
 	blocks_tested += numblocks;
 }
 
+static std::vector<double> convolve_signals(const std::vector<double>& s1, const std::vector<double>& s2) {
+	std::vector<double> rv;
+	if (s1.empty() || s2.empty()) return rv;
+	rv.resize(s1.size() + s2.size() - 1);
+	for (std::size_t x = 0; x < s1.size(); x++) {
+		for (std::size_t y = 0; y < s2.size(); y++) {
+			rv[x + y] += s1[x] * s2[y];
+		}
+	}
+	return rv;
+}
 PractRand::Tests::NearSeq2::NearSeq2() {
 	//if (false);
 	//else if (BITS_PER_BLOCK == 8) verify_NearSeq_byte_code8(NearSeq_byte_code8);
@@ -4717,16 +4728,57 @@ PractRand::Tests::NearSeq2::NearSeq2() {
 	//else if (BITS_PER_BLOCK == 5) verify_NearSeq_byte_code5x2(NearSeq_byte_code5x2);
 	//else issue_error("NearSeq: what block size?");
 
-	if constexpr (EXTRA_FULL_WORDS & 1) issue_error("NearSeq2 - odd number of extra words");
-	if constexpr (EXTRA_PARTIAL_WORD_BITS < 0 || EXTRA_PARTIAL_WORD_BITS >= WORD_BITS) issue_error("NearSeq2 - EXTRA_PARTIAL_WORD_BITS value outside of range");
+	if constexpr (MAX_HDIST_PER_BLOCK * 2 >= BITS_PER_BLOCK) issue_error();
+	for (int i = 0; i <= MAX_HDIST_PER_BLOCK; i++) base_chances[i] = math_nChooseR(BITS_PER_BLOCK, i);
+	total_base_chances = 0;
+	for (int i = 0; i <= MAX_HDIST_PER_BLOCK; i++) total_base_chances += base_chances[i];
+	prob_of_valid_block = total_base_chances * std::pow(0.5, BITS_PER_BLOCK - 1);
+	prob_of_valid_core = std::pow(prob_of_valid_block, BLOCKS_PER_CORE);
+	for (int i = 0; i <= MAX_HDIST_PER_BLOCK; i++) base_probs[i] = base_chances[i] * std::pow(0.5, BITS_PER_BLOCK - 1);
+	for (int i = 0; i <= MAX_HDIST_PER_BLOCK; i++) normalized_base_probs[i] = base_chances[i] / static_cast<long double>(total_base_chances);
+
+	if (true) {
+		std::vector<double> base;
+		base.resize(MAX_HDIST_PER_BLOCK + 1);
+		for (int i = 0; i <= MAX_HDIST_PER_BLOCK; i++) base[i] = base_probs[i];
+		std::vector<double> current = base;
+		for (int i = 1; i < BLOCKS_PER_CORE; i++) {
+			current = convolve_signals(current, base);
+		}
+		if (current.size() != MAX_TOTAL_HDIST + 1) issue_error();
+		for (int i = 0; i <= MAX_TOTAL_HDIST; i++) full_probs[i] = current[i];
+	}
+	if (true) {
+		for (int i = 0; i <= MAX_TOTAL_HDIST; i++) hdist_scores[i] = -std::log(full_probs[i] / prob_of_valid_core);
+		double avg = 0;
+		for (int i = 0; i <= MAX_TOTAL_HDIST; i++) avg += hdist_scores[i] * full_probs[i] / prob_of_valid_core;
+		for (int i = 0; i <= MAX_TOTAL_HDIST; i++) hdist_scores[i] -= avg;
+		double avg_sqr = 0;
+		for (int i = 0; i <= MAX_TOTAL_HDIST; i++) avg_sqr += hdist_scores[i] * hdist_scores[i] * full_probs[i] / prob_of_valid_core;
+		double stddev = std::sqrt(avg_sqr);
+		for (int i = 0; i <= MAX_TOTAL_HDIST; i++) hdist_scores[i] /= stddev;
+	}
+
+	if constexpr (EXTRA1_FULL_WORDS & 1) issue_error("NearSeq2 - odd number of extra words");
+	if constexpr (EXTRA1_PARTIAL_WORD_BITS < 0 || EXTRA1_PARTIAL_WORD_BITS >= WORD_BITS) issue_error("NearSeq2 - EXTRA1_PARTIAL_WORD_BITS value outside of range");
 	if constexpr (BITS_PER_BLOCK > 64) issue_error("NearSeq2 - blocks too large");
 	if constexpr (MAX_HDIST_PER_BLOCK * 2 > BITS_PER_BLOCK) issue_error("NearSeq2 - noise tolerance exceeds maximum possible");
 }
 void PractRand::Tests::NearSeq2::init(PractRand::RNGs::vRNG* known_good) {
-	_total_cores = 0;
-	_total_invalid_cores = 0;
+	//_total_cores = 0;
+	//_total_valid_cores = 0;
+	//_total_invalid_cores = 0;
 	if (!lookup_table1) {
-		if (BITS_PER_BLOCK <= MAX_LOOKUP_L2) {//index directly with block value
+		lookup_table3 = new uint8_t[MAX_TOTAL_HDIST + 1];
+		for (int i = 0; i <= MAX_TOTAL_HDIST; i++) {
+			int bin = (MAX_TOTAL_HDIST - i) >> HDIST_BIN_SHIFT;
+			if (bin >= HDIST_BINS) bin = HDIST_BINS - 1;
+			lookup_table3[i] = HDIST_BINS - 1 - bin;
+		}
+		for (auto& hdist_bin_prob : hdist_bin_probs) hdist_bin_prob = 0;
+		for (int i = 0; i <= MAX_TOTAL_HDIST; i++) hdist_bin_probs[get_hdist_bin(i)] += full_probs[i];
+
+		if constexpr (BITS_PER_BLOCK <= MAX_LOOKUP_L2) {//index directly with block value
 			lookup_table1 = new int8_t[1UL << BITS_PER_BLOCK];
 			lookup_table2 = new uint8_t[1UL << BITS_PER_BLOCK];
 			for (unsigned int i = 0; i < (1UL << BITS_PER_BLOCK); i++) {
@@ -4780,12 +4832,28 @@ void PractRand::Tests::NearSeq2::Bucket::reset() {
 void PractRand::Tests::NearSeq2::deinit() {
 	delete[] lookup_table1;
 	delete[] lookup_table2;
+	delete[] lookup_table3;
 	lookup_table1 = nullptr;
 	lookup_table2 = nullptr;
+	lookup_table3 = nullptr;
 	TestBaseclass::deinit();
 }
 std::string PractRand::Tests::NearSeq2::get_name() const {
-	return "NearS2";
+	return {"NearS2"};
+}
+bool PractRand::Tests::NearSeq2::is_word_bad(Word word) const {
+	// this should only be used in cases where there is an integer number of blocks per word, and zero extra partial word bits
+	if constexpr (BITS_PER_BLOCK > WORD_BITS) issue_error();
+	if constexpr (WORD_BITS % BITS_PER_BLOCK) issue_error();
+	if constexpr (EXTRA1_PARTIAL_WORD_BITS) issue_error();
+	int8_t is_bad = 0;
+	for (int i = 0; i < WORD_BITS / BITS_PER_BLOCK; i++) {
+		Word block = word;
+		if constexpr (BITS_PER_BLOCK < WORD_BITS) block &= BLOCK_MASK;
+		if constexpr (BITS_PER_BLOCK * 2 <= WORD_BITS) word >>= BITS_PER_BLOCK;
+		is_bad |= lookup1(block);
+	}
+	return is_bad < 0;
 }
 bool PractRand::Tests::NearSeq2::is_core_bad(const Word* core) const {
 	int8_t is_bad = 0;
@@ -4857,7 +4925,7 @@ bool PractRand::Tests::NearSeq2::is_core_bad(const Word* core) const {
 		if (index != INDEX) issue_error("NearSeq2::is_core_good - internal error");
 		constexpr int USABLE_BITS = ((CORE_WORDS - 1) * WORD_BITS) % BITS_PER_BLOCK;
 		if (usable_bits != USABLE_BITS) issue_error("NearSeq2::is_core_good - internal error 2");
-		constexpr int FINAL_WORD_BITS = WORD_BITS - EXTRA_PARTIAL_WORD_BITS;
+		constexpr int FINAL_WORD_BITS = WORD_BITS - EXTRA1_PARTIAL_WORD_BITS;
 		Word w2 = core[INDEX];
 		w |= w2 << USABLE_BITS;
 		if constexpr (USABLE_BITS + FINAL_WORD_BITS <= WORD_BITS - WORD_LEFTOVERS) {
@@ -4943,7 +5011,7 @@ void PractRand::Tests::NearSeq2::core_analysis(const Word* core, int& index, int
 		if (index_ != INDEX) issue_error("NearSeq2::analyze_core - internal error");
 		constexpr int USABLE_BITS = ((CORE_WORDS - 1) * WORD_BITS) % BITS_PER_BLOCK;
 		if (usable_bits != USABLE_BITS) issue_error("NearSeq2::analyze_core - internal error 2");
-		constexpr int FINAL_WORD_BITS = WORD_BITS - EXTRA_PARTIAL_WORD_BITS;
+		constexpr int FINAL_WORD_BITS = WORD_BITS - EXTRA1_PARTIAL_WORD_BITS;
 		Word w2 = core[INDEX];
 		w |= w2 << USABLE_BITS;
 		if constexpr (USABLE_BITS + FINAL_WORD_BITS <= WORD_BITS - WORD_LEFTOVERS) {
@@ -4964,13 +5032,14 @@ void PractRand::Tests::NearSeq2::core_analysis(const Word* core, int& index, int
 	index = core_bucket;
 	ham = h;
 }
-int PractRand::Tests::NearSeq2::get_hdist_bin(int hdist) {
+int PractRand::Tests::NearSeq2::get_hdist_bin(int hdist) const {
 	// some parameterizations have a wide variety of possible total core hamming weights
 	// to keep the size of Bucket::extra_counts under control, I index them by a function of the hamming weight with more limited range
-	return hdist * HDIST_BINS / (MAX_TOTAL_HDIST + 1);
+	//return hdist * HDIST_BINS / (MAX_TOTAL_HDIST + 1);
 	//this could be done with a lookup table for more speed, but I think it's not called much so there's no point
+	return lookup_table3[hdist];
 }
-void PractRand::Tests::NearSeq2::count_bits_distribution(Word bits, uint64_t* counts, int num) {
+void PractRand::Tests::NearSeq2::count_ones_distribution(Word bits, uint64_t* counts, int num) {
 	uint64_t* end = counts + num;
 	while (counts < end) {
 		if (bits & 1) (*counts)++;
@@ -4981,247 +5050,320 @@ void PractRand::Tests::NearSeq2::count_bits_distribution(Word bits, uint64_t* co
 void PractRand::Tests::NearSeq2::get_results(std::vector<TestResult>& results) {
 	if (!blocks_tested) return;
 
-	double block_probs[MAX_HDIST_PER_BLOCK + 1];
-	double core_probs[MAX_TOTAL_HDIST + 1];
-	for (int i = 0; i <= MAX_HDIST_PER_BLOCK; i++) block_probs[i] = math_nChooseR(BITS_PER_BLOCK, i) * std::pow(0.5, BITS_PER_BLOCK);
-	double total_block_prob = 0;
-	for (int i = 0; i <= MAX_HDIST_PER_BLOCK; i++) total_block_prob += block_probs[i];
-	for (int i = 0; i <= MAX_HDIST_PER_BLOCK; i++) block_probs[i] /= total_block_prob;
-	if constexpr (true) {//populate core_probs
-		for (int i = 0; i <= MAX_TOTAL_HDIST; i++) core_probs[i] = 0;
-		int block_h[BLOCKS_PER_CORE];
-		for (auto& i : block_h) i = 0;
-		bool end = false;
-		while (!end) {
-			double chance = 1.0;
-			int core_h = 0;
-			for (const auto i : block_h) {
-				chance *= block_probs[i];
-				core_h += i;
-			}
-			core_probs[core_h] += chance;
-			for (int i = 0; true; ) {
-				block_h[i] += 1;
-				if (block_h[i] <= MAX_HDIST_PER_BLOCK) break;
-				block_h[i] = 0;
-				if (++i == BLOCKS_PER_CORE) {
-					end = true;
-					break;
-				}
-			}
-		}
-	}
-	double valid_core_chance = std::pow(total_block_prob * 2, BLOCKS_PER_CORE);
-	double invalid_core_chance = 1.0 - valid_core_chance;
-	uint64_t total_samples = blocks_tested * (TestBlock::SIZE / sizeof(Word)) - (CORE_WORDS + EXTRA_FULL_WORDS - 1);
-	uint64_t total_valid_samples = 0;
-	uint64_t per_bucket_total[NUM_BUCKETS];
-	for (int bucket_index = 0; bucket_index < NUM_BUCKETS; bucket_index++) {
-		Bucket& bucket = buckets[bucket_index];
-		uint64_t total = 0;
-		for (int i = 0; i <= MAX_TOTAL_HDIST; i++) total += bucket.core_hdist[i];
-		per_bucket_total[bucket_index] = total;
-		total_valid_samples += total;
-	}
-	int64_t total_invalid_samples = total_samples - total_valid_samples;
-	if (total_invalid_samples < 0) issue_error("NearS2::get_results - negative number of invalid samples?");
-
-
 	/*
 		things to check:
 		1. overall distribution of hamming weights within each bucket
-			report as separate p-values or unify into a single p-value? let's try unifying
+			report as seperate p-values or unify in to a single p-value? lets try unifying
 		2. overall distribution of extra-bits within each bucket, on a per-hamming-weight-bin basis
-			report as separate p-values or unify into a single p-value? both by bit position and by bucket?  let's try unifying buckets and bit positions, but not hamming weights
+			report as seperate p-values or unify in to a single p-value? both by bit position and by bucket?  lets try unifying buckets and bit positions, but not hamming weights
 		3. distribution between buckets, and invalid cores
 	*/
 
-	if (total_samples * valid_core_chance < 300) return;//too few to do anything reasonable
+	uint64_t total_cores = blocks_tested * (TestBlock::SIZE / sizeof(Word)) - (CORE_WORDS + EXTRA1_FULL_WORDS - 1);
+	//if (total_cores != _total_cores) issue_error();
+	uint64_t total_valid_cores = 0; for (const auto& bucket : buckets) for (int i = 0; i <= MAX_TOTAL_HDIST; i++) total_valid_cores += bucket.core_hdist[i];
+	//if (total_valid_cores != _total_valid_cores) issue_error();
+	uint64_t total_invalid_cores = total_cores - total_valid_cores;
+	//if (total_invalid_cores != _total_invalid_cores) issue_error();
 
-	//if (total_samples * valid_core_chance / NUM_BUCKETS < 10) {//too few to do anything much, but we can do *something*
-	if constexpr (true) {
+	double expected_valid_cores = total_cores * prob_of_valid_core;
+	double expected_invalid_cores = total_cores * (1 - prob_of_valid_core);
+
+	double valid_fraction = total_valid_cores / double(total_cores);
+
+#if 0
+	if (false && expected_invalid_cores > 30 && expected_valid_cores > 30) {
 		G_TEST cores_valid;
-		cores_valid.add_category(total_invalid_samples, invalid_core_chance);
-		cores_valid.add_category(total_valid_samples, valid_core_chance);
+		cores_valid.add_category(total_invalid_cores, 1 - prob_of_valid_core);
+		cores_valid.add_category(total_valid_cores, prob_of_valid_core);
 		cores_valid.finalize();
 
-		//uint64_t counts[2] = { uint64_t(total_invalid_samples), total_valid_samples };
-		//double probs[2] = { invalid_core_chance, valid_core_chance };
-		//double raw1 = cores_valid.get_result();
-		//double raw2 = g_test(2, probs, counts);
-		//raw2 = math_chisquared_to_normal(raw2, 1);
+		uint64_t counts[2] = { total_invalid_cores, total_valid_cores };
+		double probs[2] = { 1 - prob_of_valid_core, prob_of_valid_core };
+		double raw1 = cores_valid.get_result();
+		double raw2 = g_test(2, probs, counts);
+		double n1 = math_chisquared_to_normal(cores_valid.get_result(), cores_valid.get_DoF());
+		double n2 = math_chisquared_to_normal(raw2, 1);
+		double p1 = math_chisquared_to_pvalue(cores_valid.get_result(), cores_valid.get_DoF());
+		double p2 = math_chisquared_to_pvalue(raw2, 1);
+
 		std::ostringstream os;
-		os << get_name() << ":cv";
-		results.emplace_back(os.str(),
-			math_chisquared_to_normal(cores_valid.get_result(), cores_valid.get_DoF()),
-			1-math_chisquared_to_pvalue(cores_valid.get_result(), cores_valid.get_DoF()),
-			TestResult::TYPE_GOOD_P, 0.01
-		);
+		os << get_name() << ":valid1";
+		results.push_back(TestResult(os.str(), n1, 1 - p1, TestResult::TYPE_GOOD_P, 0.01));
+	}
+#endif
+	if (expected_invalid_cores > 30 && expected_valid_cores > 30) {//dumb, but it was catching some PRNGs ; after changes, they should now be caught by oa_hdist instead, remove this once we're sure
+		double n = valid_fraction - prob_of_valid_core;
+		n *= std::sqrt(total_cores / prob_of_valid_core / (1 - prob_of_valid_core));
+		double p = math_normaldist_to_pvalue(-n);
+
+		std::ostringstream os;
+		os << get_name() << ":valid2";
+		results.emplace_back(os.str(), n, p, TestResult::TYPE_BAD_P, 0.001);
 	}
 
-	if (total_samples * valid_core_chance > 40 * NUM_BUCKETS) {
-		G_TEST bucket_distribution;
-		for (const auto bucket_total : per_bucket_total) {
-			bucket_distribution.add_category(bucket_total, valid_core_chance / NUM_BUCKETS);
-		}
-		bucket_distribution.add_category(total_invalid_samples, invalid_core_chance);
-		bucket_distribution.finalize();
-		std::ostringstream os;
-		os << get_name() << ":bd";
-		results.emplace_back(os.str(),
-			math_chisquared_to_normal(bucket_distribution.get_result(), bucket_distribution.get_DoF()),
-			math_chisquared_to_pvalue(bucket_distribution.get_result(), bucket_distribution.get_DoF()),
-			TestResult::TYPE_GOOD_P, 0.03
-		);
-	}
-
-	if (total_valid_samples > 100 * NUM_BUCKETS) {
-		G_TEST core_nearness;
-		core_nearness.set_minimum_prob(10.0 / total_valid_samples);
-		double scale = 1.0 / NUM_BUCKETS;// we're only counting valid cores this time
+	if (expected_valid_cores > 60 && total_cores > 300) {// this merges all buckets together and looks at the hdist distribution for the merger
+		uint64_t hdist_counts[MAX_TOTAL_HDIST + 2];
+		for (int i = 0; i <= MAX_TOTAL_HDIST; i++) hdist_counts[i] = 0;
 		for (const auto& bucket : buckets) {
-			for (int h = 0; h <= MAX_TOTAL_HDIST; h++) {
-				core_nearness.add_category(bucket.core_hdist[h], core_probs[h] * scale);
-			}
+			for (int i = 0; i <= MAX_TOTAL_HDIST; i++) hdist_counts[i] += bucket.core_hdist[i];
 		}
-		core_nearness.finalize();
+		hdist_counts[MAX_TOTAL_HDIST + 1] = total_invalid_cores;
+		double hdist_probs[MAX_TOTAL_HDIST + 2];
+		for (int i = 0; i <= MAX_TOTAL_HDIST; i++) hdist_probs[i] = full_probs[i];
+		hdist_probs[MAX_TOTAL_HDIST + 1] = 1 - prob_of_valid_core;
+
+		int cat = simplify_prob_table(MAX_TOTAL_HDIST + 2, total_cores / 30.0, hdist_probs, hdist_counts, true, true);
+
+		double raw = g_test(cat, hdist_probs, hdist_counts);
+		double n = math_chisquared_to_normal(raw, cat - 1);
+		double p = 1 - math_chisquared_to_pvalue(raw, cat - 1);
+
 		std::ostringstream os;
-		os << get_name() << ":cn1";
-		results.emplace_back(os.str(),
-			math_chisquared_to_normal(core_nearness.get_result(), core_nearness.get_DoF()),
-			1 - math_chisquared_to_pvalue(core_nearness.get_result(), core_nearness.get_DoF()),
-			TestResult::TYPE_GOOD_P, 0.1
-			);
+		os << get_name() << ":oa_hdist";
+		results.emplace_back(os.str(), n, p, TestResult::TYPE_BAD_P, 0.1);
 	}
 
-	if (total_samples * valid_core_chance > 100 * NUM_BUCKETS) {
-		G_TEST core_nearness;
-		core_nearness.set_minimum_prob(10.0 / total_samples);
-		double scale = valid_core_chance / NUM_BUCKETS;
-		for (const auto& bucket : buckets) {
-			for (int h = 0; h <= MAX_TOTAL_HDIST; h++) {
-				core_nearness.add_category(bucket.core_hdist[h], core_probs[h] * scale);
+	if (total_valid_cores > NUM_BUCKETS * 5) {// here we look at distribution between buckets at each hdist (including all lower hdists), skipping some hdists to prevent excessive numbers of pvalues
+		uint64_t total_count = 0;
+		uint64_t counts[NUM_BUCKETS];
+		uint64_t threshold = NUM_BUCKETS * 5;
+		for (auto& count : counts) count = 0;
+		for (int h = 0; h <= MAX_TOTAL_HDIST; h++) {
+			for (int b = 0; b < NUM_BUCKETS; b++) {
+				total_count += buckets[b].core_hdist[h];
+				counts[b] += buckets[b].core_hdist[h];
 			}
+			if (total_count < threshold) continue;
+			threshold *= 5;
+
+			double raw = g_test_flat(NUM_BUCKETS, counts);
+			double n = math_chisquared_to_normal(raw, NUM_BUCKETS - 1);
+			double p = math_chisquared_to_pvalue(raw, NUM_BUCKETS - 1);
+			std::ostringstream os;
+			os << get_name() << ":bd@h" << h;
+			results.emplace_back(os.str(), n, 1 - p, TestResult::TYPE_BAD_P, 0.01);
 		}
-		core_nearness.add_category(total_invalid_samples, invalid_core_chance);
-		core_nearness.finalize();
-		std::ostringstream os;
-		os << get_name() << ":cn2";
-		results.emplace_back(os.str(),
-			math_chisquared_to_normal(core_nearness.get_result(), core_nearness.get_DoF()),
-			1 - math_chisquared_to_pvalue(core_nearness.get_result(), core_nearness.get_DoF()),
-			TestResult::TYPE_GOOD_P, 0.1
-			);
 	}
+	if (total_valid_cores > NUM_BUCKETS * 30) {// here we look at the hdist distribution within each bucket
+		double worst_n = 0;
+		int worst_b = 0;
+		double worst_p = 0;
+		double total_score = 0;
+		for (int b = 0; b < NUM_BUCKETS; b++) {
+			uint64_t total = 0;
+			uint64_t counts[MAX_TOTAL_HDIST + 1];
+			double bucket_score = 0;
+			for (int h = 0; h <= MAX_TOTAL_HDIST; h++) {
+				counts[h] = buckets[b].core_hdist[h];
+				total += buckets[b].core_hdist[h];
+				double score = buckets[b].core_hdist[h] * hdist_scores[h];
+				bucket_score += score;
+			}
+			total_score += bucket_score * bucket_score;
 
-	/*if (total_samples * valid_core_chance / NUM_BUCKETS > 100) {
-		uint64_t counts[2];
-		double probs[2] = { 0.5, 0.5 };
-		double overall_chisquared;
-		for (int bucket_index = 0; bucket_index < NUM_BUCKETS; bucket_index++) {
-			uint64_t total = per_bucket_total[bucket_index];
-			double bucket_chisquared = 0;
-			for (int i = 0; i < EXTRA_BITS; i++) {
-				counts[0] = buckets[]
+			if (total < 32) continue;
+			double probs[MAX_TOTAL_HDIST + 1];
+			for (int h = 0; h <= MAX_TOTAL_HDIST; h++) probs[h] = full_probs[h] / prob_of_valid_core;
+
+			int cat = simplify_prob_table(MAX_TOTAL_HDIST + 1, total / 16.0, probs, counts, true, true);
+			double raw = g_test(cat, probs, counts);
+			double n = math_chisquared_to_normal(raw, cat - 1);
+			double p = math_chisquared_to_pvalue(raw, cat - 1);
+
+			if (std::abs(n) > std::abs(worst_n)) {
+				worst_n = n;
+				worst_b = b;
+				worst_p = p;
 			}
 		}
-	}*/
-
+		if (total_valid_cores > NUM_BUCKETS * 30 && true) {
+			double seminormalized = total_score / total_valid_cores - 0.5;
+			double normalized = (seminormalized - (NUM_BUCKETS - 1)) / std::sqrt(double(NUM_BUCKETS) - 1);
+			double p = math_chisquared_to_pvalue(seminormalized, NUM_BUCKETS - 1);
+			std::ostringstream os;
+			os << get_name() << ":WB&";
+			results.emplace_back(os.str(), normalized, p, TestResult::TYPE_BAD_P, 0.01);
+		}
+		if (total_valid_cores > NUM_BUCKETS * 50 && worst_n && true) {
+			if (worst_p < 0.5) worst_p *= NUM_BUCKETS;
+			else worst_p = 1 - ((1 - worst_p) * NUM_BUCKETS);
+			if (worst_p < 0 || worst_p > 1) worst_p = 0.5;
+			std::ostringstream os;
+			os << get_name() << ":WB" << worst_b;
+			results.emplace_back(os.str(), worst_n, worst_p, TestResult::TYPE_RAW_NORMAL, 0.01);
+		}
+	}
+	if (total_valid_cores > 10000 * NUM_BUCKETS) {// now we look at the "extra bits"
+		struct Entry {
+			double n;
+			int bucket;
+			int hbin;
+			int ebit;
+		};
+		Entry low{.n = 999999999, .bucket = 0, .hbin = 0, .ebit = 0};
+		Entry high{.n = -999999999, .bucket = 0, .hbin = 0, .ebit = 0};
+		uint64_t num_entries = 0;
+		double chi_squared = 0;
+		double chi_squared_DoF = 0;
+		for (int bi = 0; bi < NUM_BUCKETS; bi++) {
+			for (int hb = 0; hb < HDIST_BINS; hb++) {
+				uint64_t sum_counts = 0;
+				//long h = 0;
+				//for (; get_hdist_bin(h) < hb; h++) ;
+				//for (; h <= MAX_TOTAL_HDIST && get_hdist_bin(h) == hb; h++) sum_counts += buckets[bi].core_hdist[h];
+				for (int h = 0; h <= MAX_TOTAL_HDIST; h++) if (get_hdist_bin(h) == hb) sum_counts += buckets[bi].core_hdist[h];
+				if (sum_counts < 9000) continue;
+				num_entries += EXTRA1_BITS;
+				for (int eb = 0; eb < EXTRA1_BITS; eb++) {
+					uint64_t counts[2] = { buckets[bi].extra_counts[hb][eb], sum_counts - buckets[bi].extra_counts[hb][eb] };
+					chi_squared += g_test_flat(2, counts);
+					chi_squared_DoF += 1;
+					double raw = buckets[bi].extra_counts[hb][eb] - 0.5 * sum_counts;
+					double n = raw / std::sqrt(0.25 * sum_counts);
+					//double p = math_normaldist_to_pvalue(n);
+					if (n < low.n) {
+						low.n = n;
+						low.bucket = bi;
+						low.hbin = hb;
+						low.ebit = eb;
+					}
+					if (n > high.n) {
+						high.n = n;
+						high.bucket = bi;
+						high.hbin = hb;
+						high.ebit = eb;
+					}
+				}
+			}
+		}
+		if (chi_squared_DoF && true) {
+			std::ostringstream os2;
+			os2 << get_name() << ":EB";
+			double n = math_chisquared_to_normal(chi_squared, chi_squared_DoF);
+			double p = math_chisquared_to_pvalue(chi_squared, chi_squared_DoF);
+			results.emplace_back(os2.str(), n, p, TestResult::TYPE_BAD_P, 0.1);
+		}
+		if (num_entries && true) {
+			std::ostringstream os1;
+			os1 << get_name() << ":EB:L:" << low.bucket << "_" << low.hbin << "_" << low.ebit;
+			double lp = math_normaldist_to_pvalue(low.n) * num_entries;
+			if (lp > 0.5) lp = 0.5;
+			results.emplace_back(os1.str(), low.n, lp, TestResult::TYPE_BAD_P, 0.01);
+			std::ostringstream os2;
+			os2 << get_name() << ":EB:H:" << high.bucket << "_" << high.hbin << "_" << high.ebit;
+			double hp = math_normaldist_to_pvalue(-high.n) * num_entries;
+			if (hp > 0.5) hp = 0.5;
+			results.emplace_back(os2.str(), high.n, hp, TestResult::TYPE_BAD_P, 0.01);
+		}
+	}
 }
+
 void PractRand::Tests::NearSeq2::test_blocks(TestBlock* data, int numblocks) {
-	int start = blocks_tested ? -(CORE_WORDS + SEQUENCE_WORD_OFFSET - 1) : SEQUENCE_WORD_OFFSET;
-	int end = (numblocks * (TestBlock::SIZE * 8 / WORD_BITS)) - (CORE_WORDS + SEQUENCE_WORD_OFFSET - 1);
+	if constexpr (WORD_BITS % BITS_PER_BLOCK == 0 && EXTRA1_PARTIAL_WORD_BITS == 0) {
+		long start = blocks_tested ? -SEQUENCE_WORD_OFFSET : SEQUENCE_WORD_OFFSET + CORE_WORDS - 1;
+		long end = numblocks * (TestBlock::SIZE / sizeof(Word)) - SEQUENCE_WORD_OFFSET;
 
-	for (int pos = start; pos < end; pos++) {
-		/* chances at various settings
-		setting:			64/8		64/8		64/4		32/4		32/8		32/8		16/8		16/8		16/4		desired
-		codable/ideal		3/2			2/1			1/0			1/0			2/1			1/0			2/1			1/0			1/0			--
-		bucketing bits		8			8			16			8			4			4			2			2			4			6 - 16
-		is_word_codable		12.9		20.5 K		1845		43			143			41 K		12			202			6.5			1, or 20 - 50 K
-		is_near_ideal		20.5 K		1.67 B		281 T		16.7 M		40.9 K		268 M		202			16 K		4.0 K		10 K - 1 B
-		looks nice?						.						*			.			.
-
-		not perfectly aligned, no tails:
-
-		setting:            60/6		30/6		60/5		63/3		30/3		30/5		63/7		63/9		63/9
-		codable/ideal		2/1			2/1			2/1			1/0			1/0			2/1			2/1			3/2			3/1
-		bucketing bits		10			5			12			21			10			6			9			7			7
-		is_word_codable     42.4		6.5			1			1			1			1			1.2 K		115			115
-		is_near_ideal       4.0 M		2.0 K		129 K		4.4 T		2 M			719			268 M		165 K		7.2 B
-		looks nice?			*			.			*			.									**			*
-
-		maybe some larger area, or at least not as round numbers? no tails.
-
-		setting:            120/10	120/10	120/12	120/12	96/12	99/9	156/12	156/12	112/8	40/4	256/32	128/16	256/64	256/16
-		codable/ideal		3/2		4/3		4/3		4/2		4/2		3/2		5/4		4/3		3/2		1/0		13/12	6/5		27/18	7/6
-		bucketing bits		12		12		10		10		8		11		13		13		14		10		8		8		4		16
-		is_word_codable     367 K	16.8	13 K	13 K	~2 K	1.7 K	27.8	224 K	87.5	110		44		78.6 K	217		33
-		is_near_ideal       341 B	367 K	227 M	137 T	204 B	159 M	224 K	73 B	35 M	1 B		216 K	10 M	5 B		300 K
-		looks nice?					.		*						*						*		*
-
-		64 bit
-		0	1
-		1	64
-		2	2016
-		3	41664
-		4	635376
-		5	7624512						8303633
-		6	74974368
-		7	621216192
-		8	4426165368
-		9	27540584512
-		10	151473214816				184144458889
-		11	743595781824
-		12	3284214703056
-		13	13136858812224
-		14	47855699958816
-		15	159518999862720				224723513577529
-		16	488526937079580		28 Q	713250450657109
-		17	1379370175283520
-		18	3601688791018080	7 T		5694309416958709
-		19	8719878125622720
-		20	19619725782651120	5 B		34033913325232549
-		21	41107996877935680
-		22	80347448443237920	12 M	155489358646406149
-		23	146721427591999680	867 K	302210786238405829
-		24	250649105469666120	77 K	552859891708071949
-		25	401038568751465792	8.7 K	953898460459537741
-		26	601557853127198688	1.2 K	1555456313586736429
-		27	846636978475316672	217		2402093292062053101
-		28	1118770292985239888	47		3520863585047292989
-		*/
-		Word* core = nullptr;
-		if constexpr (false);
-		else if constexpr (WORD_BITS == 8) core = reinterpret_cast<Word*>(&data[0].as8[pos]);
-		else if constexpr (WORD_BITS == 16) core = reinterpret_cast<Word*>(&data[0].as16[pos]);
-		else if constexpr (WORD_BITS == 32) core = &data[0].as32[pos];
-		else if constexpr (WORD_BITS == 64) core = reinterpret_cast<Word*>(&data[0].as64[pos]);
-		else issue_error("NearS2 - what word size???");
-
-		_total_cores++;
-		if (is_core_bad(core)) {
-			_total_invalid_cores++;
-			continue;
+		unsigned long invalid_words_window = 0;
+		if (blocks_tested) {
+			for (long pos = start - (CORE_WORDS - 1); pos < start; pos++) {
+				Word w = 0;
+				if constexpr (WORD_BITS == 8) w = data[0].as8[pos];
+				else if constexpr (WORD_BITS == 16) w = data[0].as16[pos];
+				else if constexpr (WORD_BITS == 32) w = data[0].as32[pos];
+				else if constexpr (WORD_BITS == 64) w = data[0].as64[pos];
+				else issue_error("NearS2 - what word size???");
+				invalid_words_window <<= 1;
+				invalid_words_window |= is_word_bad(w) ? 1 : 0;
+			}
+		}
+		else {
+			invalid_words_window = CORE_WORDS > 1 ? 1 : 0;
 		}
 
-		int bucket_index = 0, hdist = 0;
-		core_analysis(core, bucket_index, hdist);
-		if (bucket_index < 0 || bucket_index > NUM_BUCKETS) issue_error("NearS2::text_blocks bucket_index out of range, bad analysis");
+		for (long pos = start; pos < end; pos++) {
+			//_total_cores++;
+			Word w = 0;
+			if constexpr (WORD_BITS == 8) w = data[0].as8[pos];
+			else if constexpr (WORD_BITS == 16) w = data[0].as16[pos];
+			else if constexpr (WORD_BITS == 32) w = data[0].as32[pos];
+			else if constexpr (WORD_BITS == 64) w = data[0].as64[pos];
+			else issue_error("NearS2 - what word size???");
+			invalid_words_window <<= 1;
+			invalid_words_window |= is_word_bad(w) ? 1 : 0;
+			invalid_words_window &= (1ULL << NUM_BUCKETS_L2) - 1;
+			if (invalid_words_window) {
+				//_total_invalid_cores++;
+				continue;
+			}
+			//_total_valid_cores++;
+			// optimized for valid cores being relatively rare, like 1 in 40 or less - instead of keeping a running window of the match and validity, we just keep a running window of validity and reconstruct the rest when we need it
 
-		Bucket& bucket = buckets[bucket_index];
-		bucket.core_hdist[hdist]++;
-		int hdist_bin = get_hdist_bin(hdist);
-		uint64_t* extra_pos = &bucket.extra_counts[hdist_bin][0];
-		for (int i = 1; i <= EXTRA_FULL_WORDS / 2; i++) {
-			count_bits_distribution(core[-i], extra_pos);
-			extra_pos += WORD_BITS;
+			Word* core = nullptr;
+			if constexpr (WORD_BITS == 8) core = reinterpret_cast<Word*>(&data[0].as8[pos]);
+			else if constexpr (WORD_BITS == 16) core = reinterpret_cast<Word*>(&data[0].as16[pos]);
+			else if constexpr (WORD_BITS == 32) core = reinterpret_cast<Word*>(&data[0].as32[pos]);
+			else if constexpr (WORD_BITS == 64) core = &data[0].as64[pos];
+			else issue_error("NearS2 - what word size???");
+			core -= CORE_WORDS - 1;
+
+			if (is_core_bad(core)) issue_error();
+			int bucket_index = 0, hdist = 0;
+			core_analysis(core, bucket_index, hdist);
+			if (bucket_index < 0 || bucket_index > NUM_BUCKETS) issue_error("NearS2::text_blocks bucket_index out of range, bad analysis");
+
+			Bucket& bucket = buckets[bucket_index];
+			bucket.core_hdist[hdist]++;
+			int hdist_bin = get_hdist_bin(hdist);
+			uint64_t* extra_pos = &bucket.extra_counts[hdist_bin][0];
+			for (int i = 1; i <= EXTRA1_FULL_WORDS / 2; i++) {
+				count_ones_distribution(core[-i], extra_pos);
+				extra_pos += WORD_BITS;
+			}
+			for (int i = 0; i < EXTRA1_FULL_WORDS / 2; i++) {
+				count_ones_distribution(core[CORE_WORDS + i], extra_pos);
+				extra_pos += WORD_BITS;
+			}
+			if constexpr (EXTRA1_PARTIAL_WORD_BITS) issue_error("NearS2 - can't have extra word bits when word is a multiple of block size");
 		}
-		for (int i = 0; i < EXTRA_FULL_WORDS / 2; i++) {
-			count_bits_distribution(core[CORE_WORDS + i], extra_pos);
-			extra_pos += WORD_BITS;
-		}
-		if constexpr (EXTRA_PARTIAL_WORD_BITS) {
-			count_bits_distribution(core[CORE_WORDS - 1] >> (WORD_BITS - EXTRA_PARTIAL_WORD_BITS), extra_pos, EXTRA_PARTIAL_WORD_BITS);
+	}
+	else {
+		long start = blocks_tested ? -(CORE_WORDS + SEQUENCE_WORD_OFFSET - 1) : SEQUENCE_WORD_OFFSET + CORE_WORDS - 1;
+		long end = numblocks * (TestBlock::SIZE / sizeof(Word)) - (CORE_WORDS + SEQUENCE_WORD_OFFSET - 1);
+		for (long pos = start; pos < end; pos++) {
+			Word* core = nullptr;
+			if constexpr (WORD_BITS == 8) core = reinterpret_cast<Word*>(&data[0].as8[pos]);
+			else if constexpr (WORD_BITS == 16) core = reinterpret_cast<Word*>(&data[0].as16[pos]);
+			else if constexpr (WORD_BITS == 32) core = reinterpret_cast<Word*>(&data[0].as32[pos]);
+			else if constexpr (WORD_BITS == 64) core = &data[0].as64[pos];
+			else issue_error("NearS2 - what word size???");
+
+			//_total_cores++;
+			if (is_core_bad(core)) {
+				//_total_invalid_cores++;
+				continue;
+			}
+			//_total_valid_cores++;
+
+			int bucket_index = 0, hdist = 0;
+			core_analysis(core, bucket_index, hdist);
+			if (bucket_index < 0 || bucket_index > NUM_BUCKETS) issue_error("NearS2::test_blocks bucket_index out of range, bad analysis");
+
+			Bucket& bucket = buckets[bucket_index];
+			bucket.core_hdist[hdist]++;
+			int hdist_bin = get_hdist_bin(hdist);
+			uint64_t* extra_pos = &bucket.extra_counts[hdist_bin][0];
+			for (int i = 1; i <= EXTRA1_FULL_WORDS / 2; i++) {
+				count_ones_distribution(core[-i], extra_pos);
+				extra_pos += WORD_BITS;
+			}
+			for (int i = 0; i < EXTRA1_FULL_WORDS / 2; i++) {
+				count_ones_distribution(core[CORE_WORDS + i], extra_pos);
+				extra_pos += WORD_BITS;
+			}
+			if constexpr (EXTRA1_PARTIAL_WORD_BITS) {
+				count_ones_distribution(core[CORE_WORDS - 1] >> (WORD_BITS - EXTRA1_PARTIAL_WORD_BITS), extra_pos, EXTRA1_PARTIAL_WORD_BITS);
+			}
 		}
 	}
 	blocks_tested += numblocks;
@@ -5817,7 +5959,7 @@ void PractRand::Tests::Coup16::get_results(std::vector<TestResult>& results) {
 	}
 	//results.push_back(TestResult(get_name() + ":A", weighted_error, weighted_error, TestResult::TYPE_RAW_NORMAL, 0.01));
 	if (total > 1) {
-		double norm = my_test(3000, probs.data(), &counts[40000]);
+		double norm = rarity_test(3000, probs.data(), &counts[40000], false, true);
 		results.emplace_back(get_name() + ":A", norm, norm, TestResult::TYPE_RAW_NORMAL, 0.01);
 	}
 	if (total > 100) {

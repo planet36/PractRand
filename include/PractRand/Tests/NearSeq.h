@@ -70,7 +70,7 @@ namespace PractRand::Tests {
 		};
 		class NearSeq2 final : public TestBaseclass {
 		protected:
-			using Word = uint32_t;
+			using Word = uint64_t;
 				/*
 				parameterizations of interest:
 				blocks*bits=core		thresholds				evaluation
@@ -83,72 +83,98 @@ namespace PractRand::Tests {
 				64	8x8=64		128			2/3		13, 20 K
 				32	8x8=64		64?			1/2		20 K, 13 B
 				32	8x4=32		64			0/1		43, 17 M
+
+				64	8x16=128	128?		5/6/7	65, 549, 263K
+				64	4x32=128	128?		10-13	49, 465, 6784, 159K
+				32	8x32=256	64?			12-14	62, 2446, 216K
+				64	4x64=256	128?		23-28	47, 217, 1236, 8740, 77K, 868K
+
 				*/
 
+			// stride is one Word
 			static constexpr int WORD_BITS = sizeof(Word)* 8;
 			static constexpr int WORD_BITS_L2 = std::countr_zero(sizeof(Word)* 8);
-			static constexpr int NUM_BUCKETS_L2 = 8;
+			static constexpr int NUM_BUCKETS_L2 = 4;
 			static constexpr int NUM_BUCKETS = 1 << NUM_BUCKETS_L2;
-			static constexpr int BITS_PER_BLOCK = 32;
+			static constexpr int BITS_PER_BLOCK = 64;
+			static constexpr Word BLOCK_MASK = ~Word{0} >> (WORD_BITS - BITS_PER_BLOCK);
 
 			static constexpr int BLOCKS_PER_CORE = NUM_BUCKETS_L2;
 			static constexpr int CORE_SEQUENCE_BITS = BLOCKS_PER_CORE * BITS_PER_BLOCK;
 
 			static constexpr int CORE_WORDS = (CORE_SEQUENCE_BITS + WORD_BITS - 1) / WORD_BITS;
-			static constexpr int EXTRA_FULL_WORDS = 2;//should be an even number, otherwise call it an invalid parameterization
-			static constexpr int EXTRA_PARTIAL_WORD_BITS = CORE_WORDS * WORD_BITS - CORE_SEQUENCE_BITS; //should be less than 1 word, otherwise call it an invalid parameterization
-			static constexpr int EXTRA_BITS = EXTRA_FULL_WORDS * WORD_BITS + EXTRA_PARTIAL_WORD_BITS;
-			static constexpr int SEQUENCE_WORDS = CORE_WORDS + EXTRA_FULL_WORDS;
+			static constexpr int EXTRA1_FULL_WORDS = 2;//should be an even number, otherwise call it an invalid parameterization
+			static constexpr int EXTRA2_FULL_WORDS = 2;//should be an even number, otherwise call it an invalid parameterization
+			static constexpr int EXTRA1_PARTIAL_WORD_BITS = CORE_WORDS * WORD_BITS - CORE_SEQUENCE_BITS; //should be less than 1 word, otherwise call it an invalid parameterization
+			static constexpr int EXTRA1_BITS = EXTRA1_FULL_WORDS * WORD_BITS + EXTRA1_PARTIAL_WORD_BITS;
+			//static constexpr int EXTRA2_BYTES = EXTRA_FULL_WORDS *;
+			static constexpr int SEQUENCE_WORDS = CORE_WORDS + EXTRA1_FULL_WORDS;
 			static constexpr int SEQUENCE_BITS = SEQUENCE_WORDS * WORD_BITS;
-			static constexpr int SEQUENCE_WORD_OFFSET = EXTRA_FULL_WORDS / 2;
-			static constexpr int MAX_HDIST_PER_BLOCK = 12;
+			static constexpr int SEQUENCE_WORD_OFFSET = EXTRA1_FULL_WORDS / 2;
+			static constexpr int MAX_HDIST_PER_BLOCK = 27;
 			static constexpr int MAX_TOTAL_HDIST = MAX_HDIST_PER_BLOCK * BLOCKS_PER_CORE;
 			//static constexpr int MAX_CONCEIVABLE_HDIST = BLOCKS_PER_CORE * (BITS_PER_BLOCK / 2);
 			static constexpr int HDIST_BINS = 16;
+			static constexpr int HDIST_BIN_SHIFT = 2;
 
 			static constexpr int MAX_LOOKUP_L2 = 12;//otherwise the tables get too big
 			static constexpr int CHECK_VALIDITY_EARLY = 0;//if true, checks for a bad core after each block for the first word, then once per word thereafter
 			struct Bucket {
 				//Word ideal_sequence[SEQUENCE_WORDS];
 				uint64_t core_hdist[MAX_TOTAL_HDIST + 1];
-				uint64_t extra_counts[HDIST_BINS][EXTRA_BITS];
+				uint64_t extra_counts[HDIST_BINS][EXTRA1_BITS];
+				//uint64_t extra_data[HDIST_BINS][EXTRA_BYTES]
 				void reset();
 			};
 			Bucket buckets[NUM_BUCKETS]{};
-			uint64_t _total_cores{};
-			uint64_t _total_invalid_cores{};
+
+			//uint64_t _total_cores;
+			//uint64_t _total_valid_cores;
+			//uint64_t _total_invalid_cores;
+
+			double prob_of_valid_block{};
+			double prob_of_valid_core{};
+			uint64_t base_chances[MAX_HDIST_PER_BLOCK + 1]{};
+			uint64_t total_base_chances{};
+			double base_probs[MAX_HDIST_PER_BLOCK + 1]{};
+			double normalized_base_probs[MAX_HDIST_PER_BLOCK + 1]{};
+			double full_probs[MAX_TOTAL_HDIST + 1]{};
+			double hdist_bin_probs[HDIST_BINS]{};
+			double hdist_scores[MAX_TOTAL_HDIST + 1]{};
 
 			int8_t* lookup_table1{nullptr};//bit 7: valid or invalid value for a core block, bit 0: high or low value for core block
 			uint8_t* lookup_table2{nullptr};//hamming distance from idealized value for core block
+			uint8_t* lookup_table3{nullptr};//hdist -> bin
 
 			[[nodiscard]] int8_t lookup1(Word value) const {
-				if constexpr (BITS_PER_BLOCK < WORD_BITS) value &= (1UL << BITS_PER_BLOCK) - 1;
+				if constexpr (BITS_PER_BLOCK < WORD_BITS) value &= BLOCK_MASK;
 				if constexpr (BITS_PER_BLOCK <= MAX_LOOKUP_L2) return lookup_table1[value];
-				else if constexpr (BITS_PER_BLOCK <= 16) return lookup_table1[std::popcount(value)];
-				else if constexpr (BITS_PER_BLOCK <= 32) return lookup_table1[std::popcount(value)];
+				else if constexpr (BITS_PER_BLOCK <= 16) return lookup_table1[std::popcount(static_cast<uint16_t>(value))];
+				else if constexpr (BITS_PER_BLOCK <= 32) return lookup_table1[std::popcount(static_cast<uint32_t>(value))];
 				else return lookup_table1[std::popcount(value)];
 			}
 			[[nodiscard]] int32_t _lookup1(Word value) const {
 				if constexpr (BITS_PER_BLOCK <= MAX_LOOKUP_L2) return lookup_table1[value];
-				else if constexpr (BITS_PER_BLOCK <= 16) return lookup_table1[std::popcount(value)];
-				else if constexpr (BITS_PER_BLOCK <= 32) return lookup_table1[std::popcount(value)];
+				else if constexpr (BITS_PER_BLOCK <= 16) return lookup_table1[std::popcount(static_cast<uint16_t>(value))];
+				else if constexpr (BITS_PER_BLOCK <= 32) return lookup_table1[std::popcount(static_cast<uint32_t>(value))];
 				else return lookup_table1[std::popcount(value)];
 			}
 			[[nodiscard]] uint32_t _lookup2(Word value) const {
 				if constexpr (BITS_PER_BLOCK <= MAX_LOOKUP_L2) return lookup_table2[value];
-				else if constexpr (BITS_PER_BLOCK <= 16) return lookup_table2[std::popcount(value)];
-				else if constexpr (BITS_PER_BLOCK <= 32) return lookup_table2[std::popcount(value)];
+				else if constexpr (BITS_PER_BLOCK <= 16) return lookup_table2[std::popcount(static_cast<uint16_t>(value))];
+				else if constexpr (BITS_PER_BLOCK <= 32) return lookup_table2[std::popcount(static_cast<uint32_t>(value))];
 				else return lookup_table2[std::popcount(value)];
 			}
 			void analyze_block(Word block_value, long& bucket, int bucket_bit, long& hdist) const {
-				block_value &= (1UL << BITS_PER_BLOCK) - 1;
+				if constexpr (BITS_PER_BLOCK < WORD_BITS) block_value &= BLOCK_MASK;
 				bucket |= (_lookup1(block_value) & 1) << bucket_bit;
 				hdist += _lookup2(block_value);
 			}
-			[[nodiscard]] static int get_hdist_bin(int hdist);
+			[[nodiscard]] int get_hdist_bin(int hdist) const;
+			[[nodiscard]] bool is_word_bad(Word word) const;
 			bool is_core_bad(const Word* core) const;
 			void core_analysis(const Word* core, int& index, int& ham) const;//only call on valid cores
-			static void count_bits_distribution(Word bits, uint64_t* counts, int num = WORD_BITS);
+			static void count_ones_distribution(Word bits, uint64_t* counts, int num = WORD_BITS);
 		public:
 			NearSeq2();
 			void init(PractRand::RNGs::vRNG* known_good) override;

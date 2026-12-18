@@ -380,6 +380,7 @@ namespace PractRand {
 				return score_normalized;
 			}
 		}
+#if 0
 		double my_test(unsigned long categories, const double* prob_table, const uint64_t* counts) {
 			double score_actual = 0;
 			double score_mean = 0;
@@ -408,6 +409,7 @@ namespace PractRand {
 			score_normalized /= score_deviation;
 			return score_normalized;
 		}
+#endif
 		void G_TEST::reset() {
 			total = 0;
 			sum = 0;
@@ -519,10 +521,18 @@ namespace PractRand {
 			if (num_choices > set_size - num_choices) {
 				num_choices = set_size - num_choices;
 			}
+			if (num_choices == 1) return set_size;
+
 			uint64_t rv = set_size;
 			for (int i = 2; i <= num_choices; i++) {
-				rv *= set_size + 1 - i;
-				rv /= i;//guaranteed to divide evenly, if we haven't overflowed yet
+				//rv *= set_size + 1 - i;
+				//rv /= i;//guaranteed to divide evenly, if we haven't overflowed yet
+
+				uint64_t remainder = rv % i;
+				uint64_t multiplier = set_size + 1 - i;
+				rv /= i;
+				rv *= multiplier;
+				rv += (remainder * multiplier) / i;
 			}
 			return rv;
 		}
