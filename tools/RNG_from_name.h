@@ -113,14 +113,17 @@ namespace PractRand::RNG_Sets {
 				nullptr,
 			};
 			const int num_nonrecommended_simple = std::size(nonrecommended_simple) - 1;
-			const char* nonrecommended_nonlcg[] = {
+			const char* nonrecommended_oddball[] = {
 				"garthy16", "garthy32", "binarymult16", "binarymult32", "rxmult16", "multish3x32", "multish4x16",
-				"mwrca16", "mwrca32", "mwrcc16", "mwrcc32", "mwrcca16", "mwrcca32",
-				"old_mwlac16", "mwlac_varA", "mwlac_varB", "mwlac_varC", "mwlac_varD", "mwlac_varE",
+				"mwrca16", "mwrca32", "mwrca64", "mwrcc16", "mwrcc32", "mwrcca16", "mwrcca32",
+				"old_mwlac16", "mwlac_varA", "mwlac_varB", "mwlac_varC", "mwlac_varD", "mwlac_varE", "mwlac_varF",
 				"mo_Cmfr32", "mo_Cmr32of64", "mulcr16", "mulcr32", "mmr16", "mmr32",
+				"mulcrax8", "mulcrax16", "mulcrax32", "mulcrx16", "mulcrx32", "mulcrx64",
+				"varrotA", "varrotB", "varrotC", "varrotD", "varrotE", "varrotF",
+				"lxwm16", "lxwm32", "mrsf16",
 				nullptr,
 			};
-			const int num_nonrecommended_nonlcg = std::size(nonrecommended_nonlcg) - 1;
+			const int num_nonrecommended_oddball = std::size(nonrecommended_oddball) - 1;
 			const char* nonrecommended_lcgish[] = {
 				"lcg(16,32)", "lcg(16,40)", "lcg(16,48)", "lcg(16,56)", "lcg(16,64)", "lcg(16,72)", "lcg(16,80)", "lcg(16,88)", "lcg(16,96)", "lcg(16,104)", "lcg(16,112)", "lcg(16,120)", "lcg(16,128)",
 				"xlcg(16,32)", "xlcg(16,48)", "xlcg(16,64)", "xlcg(16,80)",
@@ -154,6 +157,7 @@ namespace PractRand::RNG_Sets {
 				nullptr,
 			};
 			const int num_nonrecommended_indirect = std::size(nonrecommended_indirect) - 1;
+			const int num_nonrecommended = num_nonrecommended_simple + num_nonrecommended_lcgish + num_nonrecommended_cbuf + num_nonrecommended_indirect + num_nonrecommended_oddball;
 }
 
 
@@ -234,14 +238,14 @@ namespace RNG_Factories {
 		if (index < 1 || index > num_nonrecommended_simple) { params.emplace_back("rngset lookup index out of range"); return nullptr; }
 		return create_rng(nonrecommended_simple[index - 1]);
 	}
-	PractRand::RNGs::vRNG* rngset_lookup_nonrecommended_nonlcg(std::vector<std::string>& params) {
+	PractRand::RNGs::vRNG* rngset_lookup_nonrecommended_oddball(std::vector<std::string>& params) {
 		if (params.empty()) { params.emplace_back("rngset lookup requires index"); return nullptr; }
 		int index = 0;
 		if (!parse_number(params.front(), index)) { params.emplace_back("rngset lookup index must be an integer"); return nullptr; }
-		using PractRand::RNG_Sets::nonrecommended_nonlcg;
-		using PractRand::RNG_Sets::num_nonrecommended_nonlcg;
-		if (index < 1 || index > num_nonrecommended_nonlcg) { params.emplace_back("rngset lookup index out of range"); return nullptr; }
-		return create_rng(nonrecommended_nonlcg[index - 1]);
+		using PractRand::RNG_Sets::nonrecommended_oddball;
+		using PractRand::RNG_Sets::num_nonrecommended_oddball;
+		if (index < 1 || index > num_nonrecommended_oddball) { params.emplace_back("rngset lookup index out of range"); return nullptr; }
+		return create_rng(nonrecommended_oddball[index - 1]);
 	}
 	PractRand::RNGs::vRNG* rngset_lookup_nonrecommended_lcgish(std::vector<std::string>& params) {
 		if (params.empty()) { params.emplace_back("rngset lookup requires index"); return nullptr; }
@@ -277,12 +281,12 @@ namespace RNG_Factories {
 		using PractRand::RNG_Sets::nonrecommended_cbuf;
 		using PractRand::RNG_Sets::nonrecommended_indirect;
 		using PractRand::RNG_Sets::nonrecommended_lcgish;
-		using PractRand::RNG_Sets::nonrecommended_nonlcg;
+		using PractRand::RNG_Sets::nonrecommended_oddball;
 		using PractRand::RNG_Sets::nonrecommended_simple;
 		using PractRand::RNG_Sets::num_nonrecommended_cbuf;
 		using PractRand::RNG_Sets::num_nonrecommended_indirect;
 		using PractRand::RNG_Sets::num_nonrecommended_lcgish;
-		using PractRand::RNG_Sets::num_nonrecommended_nonlcg;
+		using PractRand::RNG_Sets::num_nonrecommended_oddball;
 		using PractRand::RNG_Sets::num_nonrecommended_simple;
 		if (index < 1) {// || index > num_nonrecommended_simple + num_nonrecommended_nonlcg + num_nonrecommended_lcgish + num_nonrecommended_cbuf + num_nonrecommended_indirect) {
 			params.emplace_back("rngset lookup index out of range");
@@ -290,8 +294,8 @@ namespace RNG_Factories {
 		}
 		if (index <= num_nonrecommended_simple) return create_rng(nonrecommended_simple[index - 1]);
 		index -= num_nonrecommended_simple;
-		if (index <= num_nonrecommended_nonlcg) return create_rng(nonrecommended_nonlcg[index - 1]);
-		index -= num_nonrecommended_nonlcg;
+		if (index <= num_nonrecommended_oddball) return create_rng(nonrecommended_oddball[index - 1]);
+		index -= num_nonrecommended_oddball;
 		if (index <= num_nonrecommended_lcgish) return create_rng(nonrecommended_lcgish[index - 1]);
 		index -= num_nonrecommended_lcgish;
 		if (index <= num_nonrecommended_cbuf) return create_rng(nonrecommended_cbuf[index - 1]);
@@ -513,7 +517,7 @@ namespace RNG_Factories {
 //		RNG_Description rngs[] = {
 //			{
 //		};
-		RNG_Factories::RNG_factory_index["recommended_rng"] = rngset_lookup_recommended;
+		RNG_Factories::RNG_factory_index["recommended_rngs"] = rngset_lookup_recommended;
 		//REGISTER_RNG_0(xsm32)
 		//REGISTER_RNG_0( xsm64 )
 		REGISTER_RNG_0( hc256 )
@@ -554,12 +558,12 @@ namespace RNG_Factories {
 #undef REGISTER_RNG_0
 	}
 	void register_nonrecommended_RNGs() {
-		RNG_Factories::RNG_factory_index["nonrecommended_rng_simple"] = rngset_lookup_nonrecommended_simple;
-		RNG_Factories::RNG_factory_index["nonrecommended_rng_nonlcg"] = rngset_lookup_nonrecommended_nonlcg;
-		RNG_Factories::RNG_factory_index["nonrecommended_rng_lcgish"] = rngset_lookup_nonrecommended_lcgish;
-		RNG_Factories::RNG_factory_index["nonrecommended_rng_cbuf"] = rngset_lookup_nonrecommended_cbuf;
-		RNG_Factories::RNG_factory_index["nonrecommended_rng_indirect"] = rngset_lookup_nonrecommended_indirect;
-		RNG_Factories::RNG_factory_index["nonrecommended_rng"] = rngset_lookup_nonrecommended;
+		RNG_Factories::RNG_factory_index["nonrecommended_rngs_simple"] = rngset_lookup_nonrecommended_simple;
+		RNG_Factories::RNG_factory_index["nonrecommended_rngs_lcgish"] = rngset_lookup_nonrecommended_lcgish;
+		RNG_Factories::RNG_factory_index["nonrecommended_rngs_cbuf"] = rngset_lookup_nonrecommended_cbuf;
+		RNG_Factories::RNG_factory_index["nonrecommended_rngs_indirect"] = rngset_lookup_nonrecommended_indirect;
+		RNG_Factories::RNG_factory_index["nonrecommended_rngs_oddball"] = rngset_lookup_nonrecommended_oddball;
+		RNG_Factories::RNG_factory_index["nonrecommended_rngs"] = rngset_lookup_nonrecommended;
 #define REGISTER_RNG_0(RNG) RNG_Factories::RNG_factory_index[ #RNG ] = _generic_notrecommended_RNG_factory<  PractRand::RNGs::Polymorphic::NotRecommended:: RNG>;
 #define REGISTER_RNG_1(RNG) RNG_Factories::RNG_factory_index[ #RNG ] = _generic_single_parameter_RNG_factory<PractRand::RNGs::Polymorphic::NotRecommended:: RNG>;
 #define REGISTER_RNG_2(RNG) RNG_Factories::RNG_factory_index[ #RNG ] = _generic_two_parameter_RNG_factory<PractRand::RNGs::Polymorphic::NotRecommended:: RNG>;
