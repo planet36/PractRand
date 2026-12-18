@@ -473,6 +473,40 @@ namespace RNG_Factories {
 		if (!rng) return nullptr;
 		return PractRand::RNGs::Polymorphic::NotRecommended::apply_BaysDurhamShuffle(rng, L2, shift);
 	}
+	PractRand::RNGs::vRNG* AddToSeed_factory(std::vector<std::string>& params) {
+		//AddToSeed(BaseRNG,uint64_t)
+		//AddToSeed(BaseRNG,uint64_t,uint64_t)
+		if (params.size() < 2 || params.size() > 3) return nullptr;
+		uint64_t sm_low = 0;
+		if (!parse_number(params[1], sm_low)) return nullptr;
+		uint64_t sm_high = 0;
+		if (params.size() == 3 && !parse_number(params[2], sm_high)) return nullptr;
+		PractRand::RNGs::vRNG* rng = create_rng(params[0]);
+		if (!rng) return nullptr;
+		return new PractRand::RNGs::Polymorphic::NotRecommended::AddToSeed(rng, sm_low, sm_high);
+	}
+	PractRand::RNGs::vRNG* GenericAdd_factory(std::vector<std::string>& params) {
+		if (params.empty()) return nullptr;
+		std::vector<PractRand::RNGs::vRNG*> source_rngs;
+		int word_size = 0;
+		for (const auto& param : params) {
+			PractRand::RNGs::vRNG* rng = create_rng(param);
+			if (!rng) {
+				for (auto* source_rng : source_rngs) delete source_rng;
+				return nullptr;
+			}
+			int w = rng->get_native_output_size();
+			if (source_rngs.empty()) word_size = w;
+			else if (word_size == -1 || w == -1) word_size = -1;
+			else if (w > word_size) word_size = w;
+			source_rngs.push_back(rng);
+		}
+		if (word_size == 64) return new PractRand::RNGs::Polymorphic::NotRecommended::Add64(source_rngs);
+		if (word_size == 32) return new PractRand::RNGs::Polymorphic::NotRecommended::Add32(source_rngs);
+		if (word_size == 16) return new PractRand::RNGs::Polymorphic::NotRecommended::Add16(source_rngs);
+		if (word_size == 8) return new PractRand::RNGs::Polymorphic::NotRecommended::Add8(source_rngs);
+		return new PractRand::RNGs::Polymorphic::NotRecommended::AddInfinitive(source_rngs);
+	}
 	template<class RNG>
 	PractRand::RNGs::vRNG* _generic_single_parameter_transform_RNG_factory(std::vector<std::string>& params) {
 		if (params.size() != 1) return nullptr;
@@ -791,8 +825,17 @@ namespace RNG_Factories {
 
 		// include/PractRand/RNGs/other/transform.h
 		RNG_Factories::RNG_factory_index["xor"] = _generic_variable_parameter_transform_RNG_factory<PractRand::RNGs::Polymorphic::NotRecommended::Xor>;
+		RNG_Factories::RNG_factory_index["add"] = GenericAdd_factory;//auto-detect addition type
+		RNG_Factories::RNG_factory_index["add8"] = _generic_variable_parameter_transform_RNG_factory<PractRand::RNGs::Polymorphic::NotRecommended::Add8>;
+		RNG_Factories::RNG_factory_index["add16"] = _generic_variable_parameter_transform_RNG_factory<PractRand::RNGs::Polymorphic::NotRecommended::Add16>;
+		RNG_Factories::RNG_factory_index["add32"] = _generic_variable_parameter_transform_RNG_factory<PractRand::RNGs::Polymorphic::NotRecommended::Add32>;
+		RNG_Factories::RNG_factory_index["add64"] = _generic_variable_parameter_transform_RNG_factory<PractRand::RNGs::Polymorphic::NotRecommended::Add64>;
+		RNG_Factories::RNG_factory_index["add_inf"] = _generic_variable_parameter_transform_RNG_factory<PractRand::RNGs::Polymorphic::NotRecommended::AddInfinitive>;
+		RNG_Factories::RNG_factory_index["add_infinitive"] = _generic_variable_parameter_transform_RNG_factory<PractRand::RNGs::Polymorphic::NotRecommended::AddInfinitive>;
+		RNG_Factories::RNG_factory_index["addInf"] = _generic_variable_parameter_transform_RNG_factory<PractRand::RNGs::Polymorphic::NotRecommended::AddInfinitive>;
 		RNG_Factories::RNG_factory_index["BDS"] = BDS_factory;
 		RNG_Factories::RNG_factory_index["SShrink"] = SelfShrink_factory;
+		RNG_Factories::RNG_factory_index["AddToSeed"] = AddToSeed_factory;
 		RNG_Factories::RNG_factory_index["AsUnknown"] = _generic_single_parameter_transform_RNG_factory<PractRand::RNGs::Polymorphic::NotRecommended::ReinterpretAsUnknown>;
 		RNG_Factories::RNG_factory_index["As8" ] = _generic_single_parameter_transform_RNG_factory<PractRand::RNGs::Polymorphic::NotRecommended::ReinterpretAs8>;
 		RNG_Factories::RNG_factory_index["As16"] = _generic_single_parameter_transform_RNG_factory<PractRand::RNGs::Polymorphic::NotRecommended::ReinterpretAs16>;

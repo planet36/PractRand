@@ -5,9 +5,8 @@
 #include <deque>
 #include <utility>
 #include <vector>
-//RNGs in the "other" directory are not intended for real world use
-//only for research; as such they may get pretty sloppy in some areas
-//and are usually not optimized
+//these RNGs are not actually RNGs, but instead transformations to be performed on RNGs
+//for instance, xoring the output of two PRNGs together
 namespace PractRand::RNGs::Polymorphic::NotRecommended {
 				class Transform64 : public vRNG64 {
 				public:
@@ -80,12 +79,24 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 					void seed(vRNG* seeder) override;
 					[[nodiscard]] uint64_t get_flags() const override;
 					void walk_state(StateWalkingObject* walker) override;
+					explicit MultiplexTransformRNG(vRNG* base_rng);
 					explicit MultiplexTransformRNG(const std::vector<vRNG*>& sources);
 					~MultiplexTransformRNG() override;
 					MultiplexTransformRNG(const MultiplexTransformRNG&) = delete;
 					MultiplexTransformRNG& operator=(const MultiplexTransformRNG&) = delete;
 					MultiplexTransformRNG(MultiplexTransformRNG&&) = delete;
 					MultiplexTransformRNG& operator=(MultiplexTransformRNG&&) = delete;
+					[[nodiscard]] int get_native_output_size() const override;
+				};
+
+				class AddToSeed : public MultiplexTransformRNG {
+				public:
+					uint64_t seed_modifier_low, seed_modifier_high;
+					AddToSeed(vRNG* base_rng, uint64_t seed_modifier_low_, uint64_t seed_modifier_high_) : MultiplexTransformRNG(base_rng), seed_modifier_low(seed_modifier_low_), seed_modifier_high(seed_modifier_high_) {}
+					void seed(uint64_t seed_low, uint64_t seed_high) override;
+					using MultiplexTransformRNG::seed;
+					void refill() override;
+					[[nodiscard]] std::string get_name() const override;
 					[[nodiscard]] int get_native_output_size() const override;
 				};
 
@@ -196,6 +207,42 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 					[[nodiscard]] std::string get_name() const override;
 				};
 
+				class AddInfinitive : public MultiplexTransformRNG {
+					void refill() override;
+					uint8_t carry{0};
+				public:
+					explicit AddInfinitive(const std::vector<vRNG*>& sources) : MultiplexTransformRNG(sources) {}
+					[[nodiscard]] std::string get_name() const override;
+					[[nodiscard]] int get_native_output_size() const override;
+				};
+				class Add8 : public MultiplexTransformRNG {
+					void refill() override;
+				public:
+					explicit Add8(const std::vector<vRNG*>& sources) : MultiplexTransformRNG(sources) {}
+					[[nodiscard]] std::string get_name() const override;
+					[[nodiscard]] int get_native_output_size() const override;
+				};
+				class Add16 : public MultiplexTransformRNG {
+					void refill() override;
+				public:
+					explicit Add16(const std::vector<vRNG*>& sources) : MultiplexTransformRNG(sources) {}
+					[[nodiscard]] std::string get_name() const override;
+					[[nodiscard]] int get_native_output_size() const override;
+				};
+				class Add32 : public MultiplexTransformRNG {
+					void refill() override;
+				public:
+					explicit Add32(const std::vector<vRNG*>& sources) : MultiplexTransformRNG(sources) {}
+					[[nodiscard]] std::string get_name() const override;
+					[[nodiscard]] int get_native_output_size() const override;
+				};
+				class Add64 : public MultiplexTransformRNG {
+					void refill() override;
+				public:
+					explicit Add64(const std::vector<vRNG*>& sources) : MultiplexTransformRNG(sources) {}
+					[[nodiscard]] std::string get_name() const override;
+					[[nodiscard]] int get_native_output_size() const override;
+				};
 				class Xor : public MultiplexTransformRNG {
 					void refill() override;
 				public:

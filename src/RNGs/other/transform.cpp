@@ -4,6 +4,7 @@
 #include "PractRand/tests.h"
 
 #include <cstdint>
+#include <iterator>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -113,7 +114,22 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 				}
 				MultiplexTransformRNG::MultiplexTransformRNG(const std::vector<vRNG*>& sources) : buffer(new Tests::TestBlock), source_rngs(sources) {
 				}
+				MultiplexTransformRNG::MultiplexTransformRNG(vRNG* base_rng) : buffer(new Tests::TestBlock), source_rngs(1, base_rng) {
+				}
 				MultiplexTransformRNG::~MultiplexTransformRNG() { delete buffer; buffer = nullptr; }
+
+
+				void AddToSeed::seed(uint64_t seed_low, uint64_t seed_high) {
+					seed_low += seed_modifier_low;
+					seed_high += seed_modifier_high + (seed_low < seed_modifier_low ? 1 : 0);
+					source_rngs[0]->seed(seed_low, seed_high);
+				}
+				void AddToSeed::refill() {
+					MultiplexTransformRNG::refill();
+					buffer->fill(source_rngs[0]);
+				}
+				std::string AddToSeed::get_name() const { return std::string("AddToSeed(") + source_rngs[0]->get_name() + ")"; }
+				int AddToSeed::get_native_output_size() const { return source_rngs[0]->get_native_output_size(); }
 
 
 				ReinterpretAsUnknown::ReinterpretAsUnknown( vRNG* rng ) : Transform8(rng) {
@@ -210,6 +226,121 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 					return buffer[index++];
 				}
 				std::string ReinterpretAs64::get_name() const {return std::string("As64(") + base_rng->get_name() + ")";}
+
+
+
+
+				void AddInfinitive::refill() {
+					MultiplexTransformRNG::refill();
+
+					buffer->fill(source_rngs[0]);
+					for (int i = 0; i < PractRand::Tests::TestBlock::SIZE / 8 && carry; i++) {
+						buffer->as64[i] += carry;
+						carry = buffer->as64[i] < carry ? 1 : 0;
+					}
+					// theoretically, carry can still be 1 after that... but it can't be higher than 1, and even 1 is functionally impossible unless the first PRNG is horribly broken
+
+					uint8_t final_carry = carry;
+					for (int sri = 1; sri < std::ssize(source_rngs); sri++) {
+						uint8_t old_carry = 0;
+						for (auto& word : buffer->as64) {
+							uint64_t tmp = source_rngs[sri]->raw64() + old_carry;
+							uint8_t new_carry = (!tmp && old_carry) ? 1 : 0;
+							word += tmp;
+							new_carry += (word < tmp) ? 1 : 0;
+							old_carry = new_carry;
+						}
+						final_carry += old_carry;
+					}
+					carry = final_carry;
+				}
+				std::string AddInfinitive::get_name() const {
+					std::string rv = "add_inf(";
+					for (int sri = 0; sri < std::ssize(source_rngs); sri++) {
+						if (sri) rv += ',';
+						rv += source_rngs[sri]->get_name();
+					}
+					rv += ')';
+					return rv;
+				}
+				int AddInfinitive::get_native_output_size() const { return -1; }
+				void Add8::refill() {
+					MultiplexTransformRNG::refill();
+					PractRand::Tests::TestBlock tmp{};
+					buffer->fill(source_rngs[0]);
+					for (int sri = 1; sri < std::ssize(source_rngs); sri++) {
+						tmp.fill(source_rngs[sri]);
+						for (int i = 0; i < PractRand::Tests::TestBlock::SIZE / 1; i++) buffer->as8[i] += tmp.as8[i];
+					}
+				}
+				std::string Add8::get_name() const {
+					std::string rv = "add8(";
+					for (int sri = 0; sri < std::ssize(source_rngs); sri++) {
+						if (sri) rv += ',';
+						rv += source_rngs[sri]->get_name();
+					}
+					rv += ')';
+					return rv;
+				}
+				int Add8::get_native_output_size() const { return 8; }
+				void Add16::refill() {
+					MultiplexTransformRNG::refill();
+					PractRand::Tests::TestBlock tmp{};
+					buffer->fill(source_rngs[0]);
+					for (int sri = 1; sri < std::ssize(source_rngs); sri++) {
+						tmp.fill(source_rngs[sri]);
+						for (int i = 0; i < PractRand::Tests::TestBlock::SIZE / 2; i++) buffer->as16[i] += tmp.as16[i];
+					}
+				}
+				std::string Add16::get_name() const {
+					std::string rv = "add16(";
+					for (int sri = 0; sri < std::ssize(source_rngs); sri++) {
+						if (sri) rv += ',';
+						rv += source_rngs[sri]->get_name();
+					}
+					rv += ')';
+					return rv;
+				}
+				int Add16::get_native_output_size() const { return 16; }
+				void Add32::refill() {
+					MultiplexTransformRNG::refill();
+					PractRand::Tests::TestBlock tmp{};
+					buffer->fill(source_rngs[0]);
+					for (int sri = 1; sri < std::ssize(source_rngs); sri++) {
+						tmp.fill(source_rngs[sri]);
+						for (int i = 0; i < PractRand::Tests::TestBlock::SIZE / 4; i++) buffer->as32[i] += tmp.as32[i];
+					}
+				}
+				std::string Add32::get_name() const {
+					std::string rv = "add32(";
+					for (int sri = 0; sri < std::ssize(source_rngs); sri++) {
+						if (sri) rv += ',';
+						rv += source_rngs[sri]->get_name();
+					}
+					rv += ')';
+					return rv;
+				}
+				int Add32::get_native_output_size() const { return 32; }
+				void Add64::refill() {
+					MultiplexTransformRNG::refill();
+					PractRand::Tests::TestBlock tmp{};
+					buffer->fill(source_rngs[0]);
+					for (int sri = 1; sri < std::ssize(source_rngs); sri++) {
+						tmp.fill(source_rngs[sri]);
+						for (int i = 0; i < PractRand::Tests::TestBlock::SIZE / 8; i++) buffer->as64[i] += tmp.as64[i];
+					}
+				}
+				std::string Add64::get_name() const {
+					std::string rv = "add64(";
+					for (int sri = 0; sri < std::ssize(source_rngs); sri++) {
+						if (sri) rv += ',';
+						rv += source_rngs[sri]->get_name();
+					}
+					rv += ')';
+					return rv;
+				}
+				int Add64::get_native_output_size() const { return 64; }
+
 
 				void Xor::refill() {
 					MultiplexTransformRNG::refill();
