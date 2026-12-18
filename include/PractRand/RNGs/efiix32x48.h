@@ -26,12 +26,8 @@ namespace PractRand::RNGs {
 				efiix32x48(efiix32x48&&) = delete;
 				efiix32x48& operator=(efiix32x48&&) = delete;
 				uint32_t raw32();
-				//seed_high goes in the second word, so a seed that fits in 64 bits gives the same state
-				//as before
-				void seed(uint64_t seed_low, uint64_t seed_high = 0) {
-					seed(seed_low, seed_low ^ seed_high, seed_low, seed_low);
-				}
-				void seed(uint64_t s1, uint64_t s2, uint64_t s3, uint64_t s4);
+				void seed(uint64_t seed_low, uint64_t seed_high = 0);
+				//void seed(uint64_t s1, uint64_t s2, uint64_t s3, uint64_t s4);
 				//void seed(vRNG* source_rng);
 				void walk_state(StateWalkingObject* walker);
 			};
@@ -42,7 +38,7 @@ namespace PractRand::RNGs {
 				PRACTRAND_POLYMORPHIC_RNG_BASICS_H(efiix32x48)
 				//void seed(const uint32_t *seeds, int num_seeds, int seeding_quality=4) {implementation.seed(seeds, num_seeds, seeding_quality);}
 				void seed(uint64_t seed_low, uint64_t seed_high) override;
-				void seed(uint64_t s1, uint64_t s2, uint64_t s3, uint64_t s4);
+				//void seed(uint64_t s1, uint64_t s2, uint64_t s3, uint64_t s4);
 				//void seed(vRNG* seeder_rng) override;
 			};
 		}

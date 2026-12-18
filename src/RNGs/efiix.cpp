@@ -15,23 +15,23 @@
 PRACTRAND_POLYMORPHIC_RNG_BASICS_C8(efiix8x48)
 void PractRand::RNGs::Polymorphic::efiix8x48::seed(uint64_t seed_low, uint64_t seed_high) { implementation.seed(seed_low, seed_high); }
 //void PractRand::RNGs::Polymorphic::efiix8x48::seed(vRNG* seeder_rng) { implementation.seed(seeder_rng); }
-void PractRand::RNGs::Polymorphic::efiix8x48::seed(uint64_t s1, uint64_t s2, uint64_t s3, uint64_t s4) { implementation.seed(s1, s2, s3, s4); }
+//void PractRand::RNGs::Polymorphic::efiix8x48::seed(uint64_t s1, uint64_t s2, uint64_t s3, uint64_t s4) { implementation.seed(s1, s2, s3, s4); }
 std::string PractRand::RNGs::Polymorphic::efiix8x48::get_name() const { return "efiix8x48"; }
 PRACTRAND_POLYMORPHIC_RNG_BASICS_C16(efiix16x48)
 void PractRand::RNGs::Polymorphic::efiix16x48::seed(uint64_t seed_low, uint64_t seed_high) { implementation.seed(seed_low, seed_high); }
 //void PractRand::RNGs::Polymorphic::efiix16x48::seed(vRNG* seeder_rng) { implementation.seed(seeder_rng); }
-void PractRand::RNGs::Polymorphic::efiix16x48::seed(uint64_t s1, uint64_t s2, uint64_t s3, uint64_t s4) { implementation.seed(s1, s2, s3, s4); }
+//void PractRand::RNGs::Polymorphic::efiix16x48::seed(uint64_t s1, uint64_t s2, uint64_t s3, uint64_t s4) { implementation.seed(s1, s2, s3, s4); }
 std::string PractRand::RNGs::Polymorphic::efiix16x48::get_name() const { return "efiix16x48"; }
 PRACTRAND_POLYMORPHIC_RNG_BASICS_C32(efiix32x48)
 void PractRand::RNGs::Polymorphic::efiix32x48::seed(uint64_t seed_low, uint64_t seed_high) { implementation.seed(seed_low, seed_high); }
 //void PractRand::RNGs::Polymorphic::efiix32x48::seed(vRNG* seeder_rng) { implementation.seed(seeder_rng); }
 //void PractRand::RNGs::Polymorphic::efiix32x48::seed(const uint32_t *seeds, int num_seeds, int quality) {implementation.seed(seeds, num_seeds, quality);}
-void PractRand::RNGs::Polymorphic::efiix32x48::seed(uint64_t s1, uint64_t s2, uint64_t s3, uint64_t s4) { implementation.seed(s1, s2, s3, s4); }
+//void PractRand::RNGs::Polymorphic::efiix32x48::seed(uint64_t s1, uint64_t s2, uint64_t s3, uint64_t s4) { implementation.seed(s1, s2, s3, s4); }
 std::string PractRand::RNGs::Polymorphic::efiix32x48::get_name() const { return "efiix32x48"; }
 PRACTRAND_POLYMORPHIC_RNG_BASICS_C64(efiix64x48)
 void PractRand::RNGs::Polymorphic::efiix64x48::seed(uint64_t seed_low, uint64_t seed_high) { implementation.seed(seed_low, seed_high); }
 //void PractRand::RNGs::Polymorphic::efiix64x48::seed(vRNG* seeder_rng) { implementation.seed(seeder_rng); }
-void PractRand::RNGs::Polymorphic::efiix64x48::seed(uint64_t s1, uint64_t s2, uint64_t s3, uint64_t s4) { implementation.seed(s1, s2, s3, s4); }
+//void PractRand::RNGs::Polymorphic::efiix64x48::seed(uint64_t s1, uint64_t s2, uint64_t s3, uint64_t s4) { implementation.seed(s1, s2, s3, s4); }
 std::string PractRand::RNGs::Polymorphic::efiix64x48::get_name() const { return "efiix64x48"; }
 
 template<int SHIFT_AMOUNT, typename Word, std::size_t ITERATION_SIZE, std::size_t INDIRECTION_SIZE>
@@ -202,6 +202,19 @@ public:
 	;
 };*/
 
+#define EFIIX_SEED_SIMPLE_128(BITS, seed_low, seed_high) \
+	for (unsigned long x = 0; x < INDIRECTION_SIZE; x++) indirection_table[x] = x; \
+	for (unsigned long x = 0; x < ITERATION_SIZE; x++) iteration_table[x] = x; \
+	a = uint ## BITS ## _t(seed_low); \
+	b = uint ## BITS ## _t(seed_high); \
+	c = 0; i = 1; \
+	for (unsigned long x = 1; x < 64 / (BITS); x++) { \
+		for (unsigned long y = 0; y < 16; y++) raw ## BITS(); \
+		a ^= uint ## BITS ## _t((seed_low) >> ((BITS) * x)); \
+		b ^= uint ## BITS ## _t((seed_high) >> ((BITS) * x)); \
+	} \
+	for (unsigned long x = 0; x < ITERATION_SIZE + INDIRECTION_SIZE + 16; x++) raw ## BITS();
+#if 0
 #define EFIIX_SEED(BITS) \
 	PractRand::RNGs::Raw::arbee seeder;\
 	seeder.seed(s1, s2, s3, s4);\
@@ -216,6 +229,7 @@ public:
 	seeder.seed(s1^a, s2^b, s3^c, ~s4);\
 	for (unsigned long w=0; w < INDIRECTION_SIZE; w++) indirection_table[w] ^= seeder.raw64();\
 	for (unsigned long w=0; w < ITERATION_SIZE+16; w++) raw ## BITS();
+#endif
 /*	on seeding:
 		two different seedings of seeder are needed because:
 			the first one gets things to a nice state, but might not be sufficiently secure
@@ -241,6 +255,10 @@ uint8_t PractRand::RNGs::Raw::efiix8x48::raw8() {
 	//typedef Word check_efiix_array_sizes[(ITERATION_SIZE & (ITERATION_SIZE-1)) || (INDIRECTION_SIZE & (INDIRECTION_SIZE-1)) ? -1 : 1];
 	return efiix_algorithm<3>(std::span(iteration_table), std::span(indirection_table), i, a, b, c);
 }
+void PractRand::RNGs::Raw::efiix8x48::seed(uint64_t seed_low, uint64_t seed_high) {
+	EFIIX_SEED_SIMPLE_128(8, seed_low, seed_high)
+}
+#if 0
 void PractRand::RNGs::Raw::efiix8x48::seed(uint64_t s1, uint64_t s2, uint64_t s3, uint64_t s4) {
 	//EFIIX_SEED(8)
 	a = b = c = i = 0;
@@ -289,6 +307,7 @@ void PractRand::RNGs::Raw::efiix8x48::seed(uint64_t s1, uint64_t s2, uint64_t s3
 		}
 	}
 }
+#endif
 #if 0
 void PractRand::RNGs::Raw::efiix8x48::seed(PractRand::RNGs::vRNG* source_rng) {
 	a = source_rng->raw8();
@@ -319,9 +338,14 @@ uint16_t PractRand::RNGs::Raw::efiix16x48::raw16() {
 	//typedef Word check_efiix_array_sizes[(ITERATION_SIZE & (ITERATION_SIZE-1)) || (INDIRECTION_SIZE & (INDIRECTION_SIZE-1)) ? -1 : 1];
 	return efiix_algorithm<7>(std::span(iteration_table), std::span(indirection_table), i, a, b, c);
 }
+void PractRand::RNGs::Raw::efiix16x48::seed(uint64_t seed_low, uint64_t seed_high) {
+	EFIIX_SEED_SIMPLE_128(16, seed_low, seed_high)
+}
+#if 0
 void PractRand::RNGs::Raw::efiix16x48::seed(uint64_t s1, uint64_t s2, uint64_t s3, uint64_t s4) {
 	EFIIX_SEED( 16 )
 }
+#endif
 #if 0
 void PractRand::RNGs::Raw::efiix16x48::seed(PractRand::RNGs::vRNG* source_rng) {
 	a = source_rng->raw16();
@@ -364,9 +388,14 @@ static void mix4x32(uint32_t &a, uint32_t &b, uint32_t &c, uint32_t &d) {
 	a += d ^ std::rotl(c, 8);
 }
 */
+void PractRand::RNGs::Raw::efiix32x48::seed(uint64_t seed_low, uint64_t seed_high) {
+	EFIIX_SEED_SIMPLE_128(32, seed_low, seed_high)
+}
+#if 0
 void PractRand::RNGs::Raw::efiix32x48::seed(uint64_t s1, uint64_t s2, uint64_t s3, uint64_t s4) {
 	EFIIX_SEED(32)
 }
+#endif
 #if 0
 void PractRand::RNGs::Raw::efiix32x48::seed(PractRand::RNGs::vRNG* source_rng) {
 	a = source_rng->raw32();
@@ -399,9 +428,14 @@ uint64_t PractRand::RNGs::Raw::efiix64x48::raw64() {
 	//typedef Word check_efiix_array_sizes[(ITERATION_SIZE & (ITERATION_SIZE-1)) || (INDIRECTION_SIZE & (INDIRECTION_SIZE-1)) ? -1 : 1];
 	return efiix_algorithm<25>(std::span(iteration_table), std::span(indirection_table), i, a, b, c);
 }
+void PractRand::RNGs::Raw::efiix64x48::seed(uint64_t seed_low, uint64_t seed_high) {
+	EFIIX_SEED_SIMPLE_128(64, seed_low, seed_high)
+}
+#if 0
 void PractRand::RNGs::Raw::efiix64x48::seed(uint64_t s1, uint64_t s2, uint64_t s3, uint64_t s4) {
 	EFIIX_SEED( 64 )
 }
+#endif
 #if 0
 void PractRand::RNGs::Raw::efiix64x48::seed(PractRand::RNGs::vRNG* source_rng) {
 	a = source_rng->raw32();
