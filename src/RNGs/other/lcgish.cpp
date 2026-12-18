@@ -129,6 +129,234 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 				}
 
 
+				// non-power-of-2 LCGs
+
+				//helpers are provided for sizes: 10, 11, 13, 17, 19, 22, 24, 26, 29, 31, 33, 36, 39, 44 (in bits)
+				// basic constants to make more include:
+				// 2^X-K is prime, and works well with multiplier M which is also small enough that overflowing 64 bit values isn't an issue, but reasonably large with the range of numbers meeting those criteria
+				// X=			45			46			47			48			49			50			51			52			53			54			55			56			57
+				// K=			55			21			115			59			81			27			129			47			111			33			55			5*			13
+				//in binary		110111		10101		1110011		111011		1010001		11011		10000001	101111		1101111		100001		110111		101			1101
+				// M=			?
+
+				uint16_t np2clcg2_32::raw16() {
+					lcg_A.advance(); lcg_B.advance();
+					return lcg_A.state + lcg_B.state;
+				}
+				std::string np2clcg2_32::get_name() const { return "np2clcg2_32"; }
+				void np2clcg2_32::walk_state(StateWalkingObject* walker) {
+					walker->handle(lcg_A.state); walker->handle(lcg_B.state);
+					lcg_A.sanitize(); lcg_B.sanitize();
+				}
+				uint16_t np2clcg2_36::raw16() {
+					lcg_A.advance(); lcg_B.advance();
+					return lcg_A.state + lcg_B.state;
+				}
+				std::string np2clcg2_36::get_name() const { return "np2clcg2_36"; }
+				void np2clcg2_36::walk_state(StateWalkingObject* walker) {
+					walker->handle(lcg_A.state); walker->handle(lcg_B.state);
+					lcg_A.sanitize(); lcg_B.sanitize();
+				}
+				uint16_t np2clcg2_39::raw16() {
+					lcg_A.advance(); lcg_B.advance();
+					return lcg_A.state + lcg_B.state;
+				}
+				std::string np2clcg2_39::get_name() const { return "np2clcg2_39"; }
+				void np2clcg2_39::walk_state(StateWalkingObject* walker) {
+					walker->handle(lcg_A.state); walker->handle(lcg_B.state);
+					lcg_A.sanitize(); lcg_B.sanitize();
+				}
+				uint16_t np2clcg2_45::raw16() {
+					lcg_A.advance(); lcg_B.advance();
+					return lcg_A.state + lcg_B.state;
+				}
+				std::string np2clcg2_45::get_name() const { return "np2clcg2_45"; }
+				void np2clcg2_45::walk_state(StateWalkingObject* walker) {
+					walker->handle(lcg_A.state); walker->handle(lcg_B.state);
+					lcg_A.sanitize(); lcg_B.sanitize();
+				}
+				uint16_t np2clcg2_53::raw16() {
+					lcg_A.advance(); lcg_B.advance();
+					return lcg_A.state + lcg_B.state;
+				}
+				std::string np2clcg2_53::get_name() const { return "np2clcg2_53"; }
+				void np2clcg2_53::walk_state(StateWalkingObject* walker) {
+					walker->handle(lcg_A.state); walker->handle(lcg_B.state);
+					lcg_A.sanitize(); lcg_B.sanitize();
+				}
+				uint16_t np2clcg2_57::raw16() {
+					lcg_A.advance(); lcg_B.advance();
+					return lcg_A.state + lcg_B.state;
+				}
+				std::string np2clcg2_57::get_name() const { return "np2clcg2_57"; }
+				void np2clcg2_57::walk_state(StateWalkingObject* walker) {
+					walker->handle(lcg_A.state); walker->handle(lcg_B.state);
+					lcg_A.sanitize(); lcg_B.sanitize();
+				}
+				uint16_t np2clcg2_60::raw16() {
+					lcg_A.advance(); lcg_B.advance();
+					return lcg_A.state + lcg_B.state;
+				}
+				std::string np2clcg2_60::get_name() const { return "np2clcg2_60"; }
+				void np2clcg2_60::walk_state(StateWalkingObject* walker) {
+					walker->handle(lcg_A.state); walker->handle(lcg_B.state);
+					lcg_A.sanitize(); lcg_B.sanitize();
+				}
+				uint16_t np2clcg2_64::raw16() {
+					lcg_A.advance(); lcg_B.advance();
+					return lcg_A.state + lcg_B.state;
+				}
+				std::string np2clcg2_64::get_name() const { return "np2clcg2_64"; }
+				void np2clcg2_64::walk_state(StateWalkingObject* walker) {
+					walker->handle(lcg_A.state); walker->handle(lcg_B.state);
+					lcg_A.sanitize(); lcg_B.sanitize();
+				}
+				uint16_t np2clcg2_67::raw16() {
+					lcg_A.advance(); lcg_B.advance();
+					return lcg_A.state + lcg_B.state;
+				}
+				std::string np2clcg2_67::get_name() const { return "np2clcg2_67"; }
+				void np2clcg2_67::walk_state(StateWalkingObject* walker) {
+					walker->handle(lcg_A.state); walker->handle(lcg_B.state);
+					lcg_A.sanitize(); lcg_B.sanitize();
+				}
+				uint16_t np2clcg2_70::raw16() {
+					lcg_A.advance(); lcg_B.advance();
+					return lcg_A.state + lcg_B.state;
+				}
+				std::string np2clcg2_70::get_name() const { return "np2clcg2_70"; }
+				void np2clcg2_70::walk_state(StateWalkingObject* walker) {
+					walker->handle(lcg_A.state); walker->handle(lcg_B.state);
+					lcg_A.sanitize(); lcg_B.sanitize();
+				}
+
+				uint16_t np2clcg3_40::raw16() {
+					lcg_A.advance(); lcg_B.advance(); lcg_C.advance();
+					return lcg_A.state + lcg_B.state + lcg_C.state;
+				}
+				std::string np2clcg3_40::get_name() const { return "np2clcg3_40"; }
+				void np2clcg3_40::walk_state(StateWalkingObject* walker) {
+					walker->handle(lcg_A.state); walker->handle(lcg_B.state); walker->handle(lcg_C.state);
+					lcg_A.sanitize(); lcg_B.sanitize(); lcg_C.sanitize();
+				}
+				uint16_t np2clcg3_49::raw16() {
+					lcg_A.advance(); lcg_B.advance(); lcg_C.advance();
+					return lcg_A.state + lcg_B.state + lcg_C.state;
+				}
+				std::string np2clcg3_49::get_name() const { return "np2clcg3_49"; }
+				void np2clcg3_49::walk_state(StateWalkingObject* walker) {
+					walker->handle(lcg_A.state); walker->handle(lcg_B.state); walker->handle(lcg_C.state);
+					lcg_A.sanitize(); lcg_B.sanitize(); lcg_C.sanitize();
+				}
+				uint16_t np2clcg3_58::raw16() {
+					lcg_A.advance(); lcg_B.advance(); lcg_C.advance();
+					return lcg_A.state + lcg_B.state + lcg_C.state;
+				}
+				std::string np2clcg3_58::get_name() const { return "np2clcg3_58"; }
+				void np2clcg3_58::walk_state(StateWalkingObject* walker) {
+					walker->handle(lcg_A.state); walker->handle(lcg_B.state); walker->handle(lcg_C.state);
+					lcg_A.sanitize(); lcg_B.sanitize(); lcg_C.sanitize();
+				}
+				uint16_t np2clcg3_67::raw16() {
+					lcg_A.advance(); lcg_B.advance(); lcg_C.advance();
+					return lcg_A.state + lcg_B.state + lcg_C.state;
+				}
+				std::string np2clcg3_67::get_name() const { return "np2clcg3_67"; }
+				void np2clcg3_67::walk_state(StateWalkingObject* walker) {
+					walker->handle(lcg_A.state); walker->handle(lcg_B.state); walker->handle(lcg_C.state);
+					lcg_A.sanitize(); lcg_B.sanitize(); lcg_C.sanitize();
+				}
+
+				np2lcg32_varqual::np2lcg32_varqual(uint32_t _m, uint32_t _a, uint32_t _c) : m(_m) {
+					//m = _m;
+					if (!m) { issue_error("np2lcg32_varqual: LCG modulus is zero"); return; }
+					if (_a >= m) issue_error("np2lcg32_varqual: multiplier out of range");
+					if (_c >= m) issue_error("np2lcg32_varqual: additive out of range");
+					a = _a % m;
+					c = _c % m;
+				}
+				uint32_t np2lcg32_varqual::raw32() {
+					uint64_t x2 = x;
+					while (true) {
+						x2 *= a;
+						x2 += c;
+						x2 %= m;
+						x = x2;
+						return x;
+					}
+				}
+				std::string np2lcg32_varqual::get_name() const {
+					std::ostringstream str;
+					str << "np2lcg(32," << m << "," << a << "," << c << ")";
+					return str.str();
+				}
+				void np2lcg32_varqual::walk_state(StateWalkingObject* s) {
+					s->handle(x);
+					if (x >= m) x %= m;
+				}
+
+				np2lcg16_varqual::np2lcg16_varqual(uint32_t _m, uint32_t _a, uint32_t _c) : m(_m) {
+					//m = _m;
+					if (!m) { issue_error("np2lcg16_varqual: LCG modulus is zero"); return; }
+					//if (m < 65536) issue_error("np2lcg16_varqual: LCG modulus is less than 65536");
+					if (_a >= m) issue_error("np2lcg16_varqual: multiplier out of range");
+					if (_c >= m) issue_error("np2lcg16_varqual: additive out of range");
+					//mm = m & 0xFFFF0000;
+					a = _a % m;
+					c = _c % m;
+				}
+				uint16_t np2lcg16_varqual::raw16() {
+					uint64_t x2 = x;
+					while (true) {
+						x2 *= a;
+						x2 += c;
+						x2 %= m;
+						x = x2;
+						//if (x < mm) return x;
+						return x;
+					}
+				}
+				std::string np2lcg16_varqual::get_name() const {
+					std::ostringstream str;
+					str << "np2lcg(16," << m << "," << a << "," << c << ")";
+					return str.str();
+				}
+				void np2lcg16_varqual::walk_state(StateWalkingObject* s) {
+					s->handle(x);
+					if (x >= m) x %= m;
+				}
+				np2lcg8_varqual::np2lcg8_varqual(uint32_t _m, uint32_t _a, uint32_t _c) : m(_m) {
+					//m = _m;
+					if (!m) { issue_error("np2lcg8_varqual: LCG modulus is zero"); return; }
+					//if (m < 256) issue_error("np2lcg8_varqual: LCG modulus is less than 256");
+					if (_a >= m) issue_error("np2lcg8_varqual: multiplier out of range");
+					if (_c >= m) issue_error("np2lcg8_varqual: additive out of range");
+					//mm = m & 0xFFFFFF00;
+					a = _a % m;
+					c = _c % m;
+				}
+				uint8_t np2lcg8_varqual::raw8() {
+					uint64_t x2 = x;
+					while (true) {
+						x2 *= a;
+						x2 += c;
+						x2 %= m;
+						x = x2;
+						//if (x < mm) return x;
+						return x;
+					}
+				}
+				std::string np2lcg8_varqual::get_name() const {
+					std::ostringstream str;
+					str << "np2lcg(8," << m << "," << a << "," << c << ")";
+					return str.str();
+				}
+				void np2lcg8_varqual::walk_state(StateWalkingObject* s) {
+					s->handle(x);
+					if (x >= m) x %= m;
+				}
+
+
 				//similar to lcg16of32, but with a longer period
 				uint16_t lcg16of32_extended::raw16() {
 					state = state * 1103515245 + add;

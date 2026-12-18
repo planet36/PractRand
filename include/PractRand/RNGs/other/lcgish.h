@@ -82,6 +82,216 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 					[[nodiscard]] std::string get_name() const override;
 					void walk_state(StateWalkingObject*) override;
 				};
+				//some helpers:
+				namespace NP2LCG_Helpers {
+					template<int shift, int post_shift_multiplier, int multiplier, typename StateType, typename IntermediateType> class NearP2LCG {
+					public:
+						StateType state;
+						NearP2LCG() : state(1) {}
+						void advance() {
+							if (sizeof(StateType) == sizeof(IntermediateType)) {
+								state *= multiplier;
+								state = (state >> shift) * post_shift_multiplier + (state & ((StateType(1) << shift) - 1));
+								state = (state >> shift) * post_shift_multiplier + (state & ((StateType(1) << shift) - 1));
+							}
+							else {
+								IntermediateType tmp = state;
+								tmp *= multiplier;
+								tmp = (tmp >> shift) * post_shift_multiplier + (tmp & ((IntermediateType(1) << shift) - 1));
+								tmp = (tmp >> shift) * post_shift_multiplier + (tmp & ((IntermediateType(1) << shift) - 1));
+								state = tmp;
+							}
+						}
+						void sanitize() {
+							while (state >= (IntermediateType(1) << shift)) {
+								IntermediateType tmp = state;
+								tmp = (tmp >> shift) * post_shift_multiplier + (tmp & ((IntermediateType(1) << shift) - 1));
+								state = tmp;
+							}
+							if (state < post_shift_multiplier) state += (IntermediateType(1) << shift) - post_shift_multiplier;
+						}
+						uint64_t seed(uint64_t value) {
+							const IntermediateType one_less_than_modulus = (IntermediateType(1) << shift) - post_shift_multiplier - 1;
+							state = 1 + (value % one_less_than_modulus);
+							sanitize();
+							return value / one_less_than_modulus;
+						}
+					};
+					using np2lcg_10 = NearP2LCG<10, 3, 177, uint32_t, uint32_t>;
+					using np2lcg_11 = NearP2LCG<11, 9, 913, uint32_t, uint32_t>;
+					using np2lcg_13 = NearP2LCG<13, 1, 2185, uint32_t, uint32_t>;
+					using np2lcg_17 = NearP2LCG<17, 1, 8485, uint32_t, uint32_t>;
+					using np2lcg_19 = NearP2LCG<19, 1, 5601, uint32_t, uint32_t>;
+					using np2lcg_22 = NearP2LCG<22, 3, 916, uint32_t, uint32_t>;
+					using np2lcg_24 = NearP2LCG<24, 3, 17880, uint32_t, uint64_t>;
+					using np2lcg_26 = NearP2LCG<26, 5, 14791, uint32_t, uint64_t>;
+					using np2lcg_29 = NearP2LCG<29, 3, 78944, uint32_t, uint64_t>;
+					using np2lcg_31 = NearP2LCG<31, 1, 16807, uint32_t, uint64_t>;
+					using np2lcg_33 = NearP2LCG<33, 9, 10349, uint64_t, uint64_t>;
+					using np2lcg_36 = NearP2LCG<36, 5, 2027339, uint64_t, uint64_t>;
+					using np2lcg_39 = NearP2LCG<39, 7, 42017, uint64_t, uint64_t>;
+					using np2lcg_44 = NearP2LCG<44, 17, 89164, uint64_t, uint64_t>;
+				}// 10, 11, 13, 17, 19, 22, 24, 26, 29, 31, 33, 36, 39, 44,
+				/*
+					45: 55
+					46: 21
+					47: 115
+					48: 59
+					49: 81
+					50: 27
+					51: 129
+					52: 47
+					53: 111
+					54: 33
+					55: 55 (cute)
+					56: 5
+					57: 13
+				*/
+				class np2clcg2_32 : public vRNG16 {
+					NP2LCG_Helpers::np2lcg_13 lcg_A;
+					NP2LCG_Helpers::np2lcg_19 lcg_B;
+				public:
+					uint16_t raw16() override;
+					[[nodiscard]] std::string get_name() const override;
+					void walk_state(StateWalkingObject*) override;
+				};
+				class np2clcg2_36 : public vRNG16 {
+					NP2LCG_Helpers::np2lcg_17 lcg_A;
+					NP2LCG_Helpers::np2lcg_19 lcg_B;
+				public:
+					uint16_t raw16() override;
+					[[nodiscard]] std::string get_name() const override;
+					void walk_state(StateWalkingObject*) override;
+				};
+				class np2clcg2_39 : public vRNG16 {
+					NP2LCG_Helpers::np2lcg_17 lcg_A;
+					NP2LCG_Helpers::np2lcg_22 lcg_B;
+				public:
+					uint16_t raw16() override;
+					[[nodiscard]] std::string get_name() const override;
+					void walk_state(StateWalkingObject*) override;
+				};
+				class np2clcg2_45 : public vRNG16 {
+					NP2LCG_Helpers::np2lcg_19 lcg_A;
+					NP2LCG_Helpers::np2lcg_26 lcg_B;
+				public:
+					uint16_t raw16() override;
+					[[nodiscard]] std::string get_name() const override;
+					void walk_state(StateWalkingObject*) override;
+				};
+				class np2clcg2_53 : public vRNG16 {
+					NP2LCG_Helpers::np2lcg_22 lcg_A;
+					NP2LCG_Helpers::np2lcg_31 lcg_B;
+				public:
+					uint16_t raw16() override;
+					[[nodiscard]] std::string get_name() const override;
+					void walk_state(StateWalkingObject*) override;
+				};
+				class np2clcg2_57 : public vRNG16 {
+					NP2LCG_Helpers::np2lcg_26 lcg_A;
+					NP2LCG_Helpers::np2lcg_31 lcg_B;
+				public:
+					uint16_t raw16() override;
+					[[nodiscard]] std::string get_name() const override;
+					void walk_state(StateWalkingObject*) override;
+				};
+				class np2clcg2_60 : public vRNG16 {
+					NP2LCG_Helpers::np2lcg_29 lcg_A;
+					NP2LCG_Helpers::np2lcg_31 lcg_B;
+				public:
+					uint16_t raw16() override;
+					[[nodiscard]] std::string get_name() const override;
+					void walk_state(StateWalkingObject*) override;
+				};
+				class np2clcg2_64 : public vRNG16 {
+					NP2LCG_Helpers::np2lcg_31 lcg_A;
+					NP2LCG_Helpers::np2lcg_33 lcg_B;
+				public:
+					uint16_t raw16() override;
+					[[nodiscard]] std::string get_name() const override;
+					void walk_state(StateWalkingObject*) override;
+				};
+				class np2clcg2_67 : public vRNG16 {
+					NP2LCG_Helpers::np2lcg_31 lcg_A;
+					NP2LCG_Helpers::np2lcg_36 lcg_B;
+				public:
+					uint16_t raw16() override;
+					[[nodiscard]] std::string get_name() const override;
+					void walk_state(StateWalkingObject*) override;
+				};
+				class np2clcg2_70 : public vRNG16 {
+					NP2LCG_Helpers::np2lcg_31 lcg_A;
+					NP2LCG_Helpers::np2lcg_39 lcg_B;
+				public:
+					uint16_t raw16() override;
+					[[nodiscard]] std::string get_name() const override;
+					void walk_state(StateWalkingObject*) override;
+				};
+
+				class np2clcg3_40 : public vRNG16 {
+					NP2LCG_Helpers::np2lcg_10 lcg_A;
+					NP2LCG_Helpers::np2lcg_13 lcg_B;
+					NP2LCG_Helpers::np2lcg_17 lcg_C;
+				public:
+					uint16_t raw16() override;
+					[[nodiscard]] std::string get_name() const override;
+					void walk_state(StateWalkingObject*) override;
+				};
+				class np2clcg3_49 : public vRNG16 {
+					NP2LCG_Helpers::np2lcg_13 lcg_A;
+					NP2LCG_Helpers::np2lcg_17 lcg_B;
+					NP2LCG_Helpers::np2lcg_19 lcg_C;
+				public:
+					uint16_t raw16() override;
+					[[nodiscard]] std::string get_name() const override;
+					void walk_state(StateWalkingObject*) override;
+				};
+				class np2clcg3_58 : public vRNG16 {
+					NP2LCG_Helpers::np2lcg_17 lcg_A;
+					NP2LCG_Helpers::np2lcg_19 lcg_B;
+					NP2LCG_Helpers::np2lcg_22 lcg_C;
+				public:
+					uint16_t raw16() override;
+					[[nodiscard]] std::string get_name() const override;
+					void walk_state(StateWalkingObject*) override;
+				};
+				class np2clcg3_67 : public vRNG16 {
+					NP2LCG_Helpers::np2lcg_19 lcg_A;
+					NP2LCG_Helpers::np2lcg_22 lcg_B;
+					NP2LCG_Helpers::np2lcg_26 lcg_C;
+				public:
+					uint16_t raw16() override;
+					[[nodiscard]] std::string get_name() const override;
+					void walk_state(StateWalkingObject*) override;
+				};
+
+				class np2lcg32_varqual : public vRNG32 {//LCG is limited to 32-bit constants
+					uint32_t x{};
+					uint32_t m{}, a{}, c{};
+				public:
+					np2lcg32_varqual(uint32_t _m, uint32_t _a, uint32_t _c);
+					uint32_t raw32() override;
+					[[nodiscard]] std::string get_name() const override;
+					void walk_state(StateWalkingObject*) override;
+				};
+				class np2lcg16_varqual : public vRNG16 {//LCG is limited to 32-bit constants ; output is lowest 16 bits of LCG state
+					uint32_t x{};
+					uint32_t m{}, a{}, c{};// mm;
+				public:
+					np2lcg16_varqual(uint32_t _m, uint32_t _a, uint32_t _c);
+					uint16_t raw16() override;
+					[[nodiscard]] std::string get_name() const override;
+					void walk_state(StateWalkingObject*) override;
+				};
+				class np2lcg8_varqual : public vRNG8 {//as above, but output is lowest 8 bits
+					uint32_t x{};
+					uint32_t m{}, a{}, c{};// mm;
+				public:
+					np2lcg8_varqual(uint32_t _m, uint32_t _a, uint32_t _c);
+					uint8_t raw8() override;
+					[[nodiscard]] std::string get_name() const override;
+					void walk_state(StateWalkingObject*) override;
+				};
 				//two LCGs combined
 				class clcg8of96_varqual : public vRNG8 {
 					uint64_t lcg1{};

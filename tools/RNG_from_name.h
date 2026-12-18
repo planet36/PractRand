@@ -305,6 +305,24 @@ namespace RNG_Factories {
 		if (!params.empty()) return nullptr;
 		return new RNG();
 	}
+	PractRand::RNGs::vRNG* np2lcg_factory(std::vector<std::string>& params) {
+		if (params.size() != 4) { params.emplace_back("wrong number of parameters to np2lcg - should be np2lcg(out_bits,modulus,multiplier,additive)"); return nullptr; }
+		int out_bits = 0;
+		uint32_t m = 0, a = 0, c = 0;
+		if (!parse_number(params[0], out_bits) || !parse_number(params[1], m) || !parse_number(params[2], a) || !parse_number(params[3], c)) { params.emplace_back("np2lcg parameters must be integers"); return nullptr; }
+		if (m == 0 || a >= m || c >= m) { params.emplace_back("np2lcg parameters out of range - modulus must be nonzero, and multiplier and additive less than modulus"); return nullptr; }
+		if (out_bits == 8) {
+			return new PractRand::RNGs::Polymorphic::NotRecommended::np2lcg8_varqual(m, a, c);
+		}
+		else if (out_bits == 16) {
+			return new PractRand::RNGs::Polymorphic::NotRecommended::np2lcg16_varqual(m, a, c);
+		}
+		else if (out_bits == 32) {
+			return new PractRand::RNGs::Polymorphic::NotRecommended::np2lcg32_varqual(m, a, c);
+		}
+		params.emplace_back("np2lcg out_bits must be 8 or 16 or 32 bits");
+		return nullptr;
+	}
 	PractRand::RNGs::vRNG* lcg_factory(std::vector<std::string>& params) {
 		if (params.size() != 2) {params.emplace_back("wrong number of parameters to lcg - should be lcg(out_bits,total_bits)");return nullptr;}
 		int out_bits = 0;
@@ -616,6 +634,7 @@ namespace RNG_Factories {
 
 		// include/PractRand/RNGs/other/lcgish.h
 		RNG_Factories::RNG_factory_index["lcg"] = lcg_factory;
+		RNG_Factories::RNG_factory_index["np2lcg"] = np2lcg_factory;
 		RNG_Factories::RNG_factory_index["xlcg"] = xlcg_factory;
 		RNG_Factories::RNG_factory_index["clcg"] = clcg_factory;
 		RNG_Factories::RNG_factory_index["cxlcg"] = cxlcg_factory;
@@ -623,6 +642,20 @@ namespace RNG_Factories {
 		RNG_Factories::RNG_factory_index["bblcg"] = bigbadlcg_factory;
 		REGISTER_RNG_0(lcg16of32_extended)
 		REGISTER_RNG_0(lcg32_extended)
+		REGISTER_RNG_0(np2clcg2_32)
+		REGISTER_RNG_0(np2clcg2_36)
+		REGISTER_RNG_0(np2clcg2_39)
+		REGISTER_RNG_0(np2clcg2_45)
+		REGISTER_RNG_0(np2clcg2_53)
+		REGISTER_RNG_0(np2clcg2_57)
+		REGISTER_RNG_0(np2clcg2_60)
+		REGISTER_RNG_0(np2clcg2_64)
+		REGISTER_RNG_0(np2clcg2_67)
+		REGISTER_RNG_0(np2clcg2_70)
+		REGISTER_RNG_0(np2clcg3_40)
+		REGISTER_RNG_0(np2clcg3_49)
+		REGISTER_RNG_0(np2clcg3_58)
+		REGISTER_RNG_0(np2clcg3_67)
 		REGISTER_RNG_0(pcg32)
 		REGISTER_RNG_0(pcg32_norot)
 		REGISTER_RNG_0(cmrg32of192)
