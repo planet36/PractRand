@@ -43,6 +43,7 @@
 #include <vector>
 
 
+#if 0
 bool interpret_seed(const std::string& seedstr, uint64_t& seed) {
 	const char* first = seedstr.data();
 	const char* last = first + seedstr.size();
@@ -50,12 +51,13 @@ bool interpret_seed(const std::string& seedstr, uint64_t& seed) {
 	auto [ptr, ec] = std::from_chars(first, last, seed, 16);
 	return ec == std::errc() && ptr == last;
 }
+#endif
 void print_usage(const char* program_name) {
-	std::cerr << "usage:\n\t" << program_name << " RNG_name bytes_to_output [64bit_hexadecimal_seed]\n";
+	std::cerr << "usage:\n\t" << program_name << " RNG_name bytes_to_output [128bit_hexadecimal_seed]\n";
 	std::cerr << "  example:\n\t" << program_name << " jsf32 16\n";
 	std::cerr << "  prints 16 bytes using the jsf32 RNG with a randomly chosen seed, with an \n";
 	std::cerr << "    error message if fewer than 16 bytes were successfully outputted.\n";
-	std::cerr << "usage:\n\t" << program_name << " RNG_name inf [64bit_hexadecimal_seed]\n";
+	std::cerr << "usage:\n\t" << program_name << " RNG_name inf [128bit_hexadecimal_seed]\n";
 	std::cerr << "  as above, but it prints indefinitely, with no error message when aborted\n";
 	std::cerr << "usage:\n\t" << program_name << " RNG_name name\n";
 	std::cerr << "  It prints the result of (RNG)->get_name()\n";
@@ -109,9 +111,9 @@ int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 
 	if (argc == 3) { rng->autoseed(); }
 	else {
-		uint64_t seed = 0;
-		if (!interpret_seed(argv[3],seed)) {std::println(stderr, "RNG_output ERROR: \"{}\" is not a valid 64 bit hexadecimal seed", argv[3]); std::exit(0);}
-		rng->seed(seed);
+		uint64_t seed_low = 0, seed_high = 0;
+		if (!parse_seed(argv[3], seed_low, seed_high)) {std::println(stderr, "RNG_output ERROR: \"{}\" is not a valid 128 bit hexadecimal seed", argv[3]); std::exit(0);}
+		rng->seed(seed_low, seed_high);
 	}
 
 	void(*prev_handler)(int) = nullptr;

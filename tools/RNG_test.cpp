@@ -210,7 +210,11 @@ double print_result(const PractRand::TestResult& result, bool print_header = fal
 
 const char* seed_str = nullptr;
 
-void show_checkpoint(TestManager* tman, int mode, uint64_t seed, std::chrono::steady_clock::time_point start_time, bool smart_thresholds, double threshold, bool end_on_failure) {
+void print_seed(uint64_t seed_low, uint64_t seed_high) {
+	if (seed_high) std::print("0x{:x}{:016x}", seed_high, seed_low);
+	else std::print("0x{:x}", seed_low);
+}
+void show_checkpoint(TestManager* tman, int mode, uint64_t seed_low, uint64_t seed_high, std::chrono::steady_clock::time_point start_time, bool smart_thresholds, double threshold, bool end_on_failure) {
 	tman->finish_testing();
 	const double time = std::chrono::duration<double>(std::chrono::steady_clock::now() - start_time).count();
 
@@ -222,8 +226,7 @@ void show_checkpoint(TestManager* tman, int mode, uint64_t seed, std::chrono::st
 		else std::print("unknown");
 	}
 	else {
-		if (seed >> 32) std::print("0x{:x}{:08x}", long(seed >> 32), long(seed & 0xFFffFFff));
-		else std::print("0x{:x}", long(seed));
+		print_seed(seed_low, seed_high);
 	}
 	std::println("");
 
@@ -358,6 +361,7 @@ double interpret_length(const std::string& lengthstr, bool normal_mode) {
 	if (pos != lengthstr.size()) return 0;
 	return value * scale;
 }
+#if 0
 bool interpret_seed(const std::string& seedstr, uint64_t& seed) {
 	const char* first = seedstr.data();
 	const char* last = first + seedstr.size();
@@ -365,6 +369,7 @@ bool interpret_seed(const std::string& seedstr, uint64_t& seed) {
 	auto [ptr, ec] = std::from_chars(first, last, seed, 16);
 	return ec == std::errc() && ptr == last;
 }
+#endif
 
 PractRand::Tests::ListOfTests testset_BirthdaySystematic() {
 	//return PractRand::Tests::ListOfTests(new PractRand::Tests::BirthdayAlt(10), new PractRand::Tests::Birthday32());
@@ -522,7 +527,7 @@ int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 		std::println("  -multithreaded  enables multithreaded testing.  Typically up to 5 cores can");
 		std::println("                  be used at once.");
 		std::println("  -singlethreaded disables multithreaded testing.  (default)");
-		std::println("  -seed SEED      specifies a 64 bit integer to seed the tested RNG with.  If");
+		std::println("  -seed SEED      specifies a 128 bit integer to seed the tested RNG with.  If");
 		std::println("                  no seed is specified then a seed will be chosen randomly.");
 		std::println("                  The value should be expressed in hexadecimal.  An '0x' prefix");
 		std::println("                  on the seed is acceptable but not necessary.");
@@ -705,25 +710,26 @@ int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 	PractRand::RNGs::Polymorphic::hc256 known_good(PractRand::SEED_AUTO);
 	const auto start_time = std::chrono::steady_clock::now();
 
-	uint64_t seed = known_good.raw32();//64 bit space, as that's what the interface accepts, but 32 bit random value so that by default it's not too onerous to record/compare/whatever the value by hand
+	uint64_t seed_low = known_good.raw32();//128 bit space, as that's what the interface accepts, but 32 bit random value so that by default it's not too onerous to record/compare/whatever the value by hand
+	uint64_t seed_high = 0;
 	if (seed_str && !(rng->get_flags() & PractRand::RNGs::FLAG::SEEDING_UNSUPPORTED)) {
-		if (!interpret_seed(seed_str, seed)) {
-			std::println("\"{}\" is not a valid 64 bit hexadecimal seed", seed_str);
+		if (!parse_seed(seed_str, seed_low, seed_high)) {
+			std::println("\"{}\" is not a valid 128 bit hexadecimal seed", seed_str);
 			std::exit(0);
 		}
 	}
-	known_good.seed(seed + 1);//the +1 is there just in case the RNG uses the same algorithm as the known good RNG
+	known_good.seed(seed_low, seed_high);//it's possible the RNG uses the same algorithm as the known good RNG, but if so it's a very good algorithm anyway, and this doesn't matter much
 
 	PractRand::RNGs::vRNG* testing_rng = nullptr;
 	if (mode == 0) {
-		rng->seed(seed);
+		rng->seed(seed_low, seed_high);
 		testing_rng = rng;
 	}
 	else if (mode == 1) {
 		//it would be nice to print a warning here for RNGs that use generic integer seeding
 		//but that's a little difficult atm as there's no way to query whether an RNG does so
 		testing_rng = new Seeder_MetaRNG(rng);
-		testing_rng->seed(seed);
+		testing_rng->seed(seed_low, seed_high);
 	}
 	else if (mode == 2) {
 		if (!(rng->get_flags() & PractRand::RNGs::FLAG::SUPPORTS_ENTROPY_ACCUMULATION)) {
@@ -759,10 +765,10 @@ int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 			std::println("entropy pooling RNG \"{}\" probably failed basic check 3.\naborting", rng->get_name());
 			std::exit(0);
 		}
-		rng->seed(seed);
+		rng->seed(seed_low, seed_high);
 		//I'd like to test varying length entropy strings, but known good EPs are failing eventually when varying length is allowed for some reason
 		testing_rng = new EntropyPool_MetaRNG(rng,48,64);
-		testing_rng->seed(seed);
+		testing_rng->seed(seed_low, seed_high);
 	}
 	else {
 		std::println("invalid mode, aborting");
@@ -775,8 +781,7 @@ int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 		else std::print("unknown");
 	}
 	else {
-		if (seed >> 32) std::print("0x{:x}{:08x}", long(seed >> 32), long((seed << 32) >> 32));
-		else std::print("0x{:x}", long(seed));
+		print_seed(seed_low, seed_high);
 	}
 	const char* folding_names[3] = {"none", "standard", "extra"};
 	std::print("\ntest set = {}, folding = {}", test_sets[test_set_index].name, folding_names[folding]);
@@ -823,16 +828,16 @@ int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 			}
 			int action = show_datas.begin()->second;
 			if (action == TL_SHOW) {
-				if (!already_shown) show_checkpoint(tman, mode, seed, start_time, smart_thresholds, threshold, end_on_failure);
+				if (!already_shown) show_checkpoint(tman, mode, seed_low, seed_high, start_time, smart_thresholds, threshold, end_on_failure);
 				already_shown = true;
 			}
 			else if (action == TL_MIN) {
 				showing_powers_of_2 = true;
-				if (!already_shown) show_checkpoint(tman, mode, seed, start_time, smart_thresholds, threshold, end_on_failure);
+				if (!already_shown) show_checkpoint(tman, mode, seed_low, seed_high, start_time, smart_thresholds, threshold, end_on_failure);
 				already_shown = true;
 			}
 			else if (action == TL_MAX) {
-				if (!already_shown) show_checkpoint(tman, mode, seed, start_time, smart_thresholds, threshold, end_on_failure);
+				if (!already_shown) show_checkpoint(tman, mode, seed_low, seed_high, start_time, smart_thresholds, threshold, end_on_failure);
 				return 0;
 			}
 			else {std::println("internal error: unrecognized test length code, aborting");std::exit(1);}
@@ -844,12 +849,12 @@ int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 			int action = show_times.begin()->second;
 			show_times.erase(show_times.begin());
 			if (action == TL_SHOW) {
-				if (!already_shown) show_checkpoint(tman, mode, seed, start_time, smart_thresholds, threshold, end_on_failure);
+				if (!already_shown) show_checkpoint(tman, mode, seed_low, seed_high, start_time, smart_thresholds, threshold, end_on_failure);
 				already_shown = true;
 			}
 			else if (action == TL_MIN) { showing_powers_of_2 = true; }
 			else if (action == TL_MAX) {
-				if (!already_shown) show_checkpoint(tman, mode, seed, start_time, smart_thresholds, threshold, end_on_failure);
+				if (!already_shown) show_checkpoint(tman, mode, seed_low, seed_high, start_time, smart_thresholds, threshold, end_on_failure);
 				return 0;
 			}
 			else {std::println("internal error: unrecognized test length code, aborting");std::exit(1);}
@@ -857,7 +862,7 @@ int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 
 		if (blocks_tested == next_power_of_2) {
 			if (showing_powers_of_2) {
-				if (!already_shown) show_checkpoint(tman, mode, seed, start_time, smart_thresholds, threshold, end_on_failure);
+				if (!already_shown) show_checkpoint(tman, mode, seed_low, seed_high, start_time, smart_thresholds, threshold, end_on_failure);
 				already_shown = true;
 			}
 			next_power_of_2 <<= 1;
