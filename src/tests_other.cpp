@@ -5150,6 +5150,7 @@ void PractRand::Tests::NearSeq2::get_results(std::vector<TestResult>& results) {
 		int worst_b = 0;
 		double worst_p = 0;
 		double total_score = 0;
+		int nonempty_buckets = 0;
 		for (int b = 0; b < NUM_BUCKETS; b++) {
 			uint64_t total = 0;
 			uint64_t counts[MAX_TOTAL_HDIST + 1];
@@ -5160,7 +5161,13 @@ void PractRand::Tests::NearSeq2::get_results(std::vector<TestResult>& results) {
 				double score = buckets[b].core_hdist[h] * hdist_scores[h];
 				bucket_score += score;
 			}
-			total_score += bucket_score * bucket_score;
+			// Under the null hypothesis, bucket_score is roughly normal with variance total, so
+			// summing each bucket's squared score over its own count gives a chi-squared value.
+			//total_score += bucket_score * bucket_score;
+			if (total) {
+				total_score += bucket_score * bucket_score / total;
+				nonempty_buckets++;
+			}
 
 			if (total < 32) continue;
 			double probs[MAX_TOTAL_HDIST + 1];
@@ -5178,9 +5185,13 @@ void PractRand::Tests::NearSeq2::get_results(std::vector<TestResult>& results) {
 			}
 		}
 		if (total_valid_cores > NUM_BUCKETS * 30 && true) {
-			double seminormalized = total_score / total_valid_cores - 0.5;
-			double normalized = (seminormalized - (NUM_BUCKETS - 1)) / std::sqrt(double(NUM_BUCKETS) - 1);
-			double p = math_chisquared_to_pvalue(seminormalized, NUM_BUCKETS - 1);
+			// Each bucket is scored against the expected distribution rather than a sample mean, so
+			// no degree of freedom is lost.
+			//double seminormalized = total_score / total_valid_cores - 0.5;
+			//double normalized = (seminormalized - (NUM_BUCKETS - 1)) / std::sqrt(double(NUM_BUCKETS) - 1);
+			//double p = math_chisquared_to_pvalue(seminormalized, NUM_BUCKETS - 1);
+			double normalized = math_chisquared_to_normal(total_score, nonempty_buckets);
+			double p = 1 - math_chisquared_to_pvalue(total_score, nonempty_buckets);
 			std::ostringstream os;
 			os << get_name() << ":WB&";
 			results.emplace_back(os.str(), normalized, p, TestResult::TYPE_BAD_P, 0.01);
