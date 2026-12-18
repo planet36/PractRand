@@ -51,7 +51,7 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 
 				//based upon the IBAA algorithm by Robert Jenkins
 				//but reduced strength via smaller integers and smaller table sizes
-				class ibaa8 : public vRNG8 {
+				class ibaa8x : public vRNG8 {
 					int table_size_L2;
 					uint8_t* table;
 					uint8_t a{}, b{}, left{};
@@ -59,14 +59,14 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 					uint8_t raw8() override;
 					[[nodiscard]] std::string get_name() const override;
 					void walk_state(StateWalkingObject*) override;
-					explicit ibaa8(int table_size_L2_);
-					~ibaa8() override;
-					ibaa8(const ibaa8&) = delete;
-					ibaa8& operator=(const ibaa8&) = delete;
-					ibaa8(ibaa8&&) = delete;
-					ibaa8& operator=(ibaa8&&) = delete;
+					explicit ibaa8x(int table_size_L2_);
+					~ibaa8x() override;
+					ibaa8x(const ibaa8x&) = delete;
+					ibaa8x& operator=(const ibaa8x&) = delete;
+					ibaa8x(ibaa8x&&) = delete;
+					ibaa8x& operator=(ibaa8x&&) = delete;
 				};
-				class ibaa16 : public vRNG16 {
+				class ibaa16x : public vRNG16 {
 					int table_size_L2;
 					uint16_t* table;
 					uint16_t a{}, b{}, left{};
@@ -74,14 +74,14 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 					uint16_t raw16() override;
 					[[nodiscard]] std::string get_name() const override;
 					void walk_state(StateWalkingObject*) override;
-					explicit ibaa16(int table_size_L2_);
-					~ibaa16() override;
-					ibaa16(const ibaa16&) = delete;
-					ibaa16& operator=(const ibaa16&) = delete;
-					ibaa16(ibaa16&&) = delete;
-					ibaa16& operator=(ibaa16&&) = delete;
+					explicit ibaa16x(int table_size_L2_);
+					~ibaa16x() override;
+					ibaa16x(const ibaa16x&) = delete;
+					ibaa16x& operator=(const ibaa16x&) = delete;
+					ibaa16x(ibaa16x&&) = delete;
+					ibaa16x& operator=(ibaa16x&&) = delete;
 				};
-				class ibaa32 : public vRNG32 {
+				class ibaa32x : public vRNG32 {
 					int table_size_L2;
 					uint32_t* table;
 					uint32_t a{}, b{}, left{};
@@ -89,16 +89,16 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 					uint32_t raw32() override;
 					[[nodiscard]] std::string get_name() const override;
 					void walk_state(StateWalkingObject*) override;
-					explicit ibaa32(int table_size_L2_);
-					~ibaa32() override;
-					ibaa32(const ibaa32&) = delete;
-					ibaa32& operator=(const ibaa32&) = delete;
-					ibaa32(ibaa32&&) = delete;
-					ibaa32& operator=(ibaa32&&) = delete;
+					explicit ibaa32x(int table_size_L2_);
+					~ibaa32x() override;
+					ibaa32x(const ibaa32x&) = delete;
+					ibaa32x& operator=(const ibaa32x&) = delete;
+					ibaa32x(ibaa32x&&) = delete;
+					ibaa32x& operator=(ibaa32x&&) = delete;
 				};
 				//based upon the ISAAC algorithm by Robert Jenkins
 				//but adapted slightly to permit smaller minimum table sizes
-				class isaac32_varqual : public vRNG32 {
+				class isaac32x : public vRNG32 {
 					int table_size_L2;
 					uint32_t* table;
 					uint32_t a{}, b{}, c{}, left{};
@@ -106,15 +106,15 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 					uint32_t raw32() override;
 					[[nodiscard]] std::string get_name() const override;
 					void walk_state(StateWalkingObject*) override;
-					explicit isaac32_varqual(int table_size_L2_);
-					~isaac32_varqual() override;
-					isaac32_varqual(const isaac32_varqual&) = delete;
-					isaac32_varqual& operator=(const isaac32_varqual&) = delete;
-					isaac32_varqual(isaac32_varqual&&) = delete;
-					isaac32_varqual& operator=(isaac32_varqual&&) = delete;
+					explicit isaac32x(int table_size_L2_);
+					~isaac32x() override;
+					isaac32x(const isaac32x&) = delete;
+					isaac32x& operator=(const isaac32x&) = delete;
+					isaac32x(isaac32x&&) = delete;
+					isaac32x& operator=(isaac32x&&) = delete;
 				};
-				//as isaac32_small, but adapted to use 16 bit integers instead of 32
-				class isaac16_varqual : public vRNG16 {
+				//as isaac32x, but adapted to use 16 bit integers instead of 32
+				class isaac16x : public vRNG16 {
 					int table_size_L2;
 					uint16_t* table;
 					uint16_t a{}, b{}, c{}, left{};
@@ -122,15 +122,14 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 					uint16_t raw16() override;
 					[[nodiscard]] std::string get_name() const override;
 					void walk_state(StateWalkingObject*) override;
-					explicit isaac16_varqual(int table_size_L2_);
-					~isaac16_varqual() override;
-					isaac16_varqual(const isaac16_varqual&) = delete;
-					isaac16_varqual& operator=(const isaac16_varqual&) = delete;
-					isaac16_varqual(isaac16_varqual&&) = delete;
-					isaac16_varqual& operator=(isaac16_varqual&&) = delete;
+					explicit isaac16x(int table_size_L2_);
+					~isaac16x() override;
+					isaac16x(const isaac16x&) = delete;
+					isaac16x& operator=(const isaac16x&) = delete;
+					isaac16x(isaac16x&&) = delete;
+					isaac16x& operator=(isaac16x&&) = delete;
 				};
-				class efiix8_varqual : public vRNG8 {
-					static constexpr int SHIFT_AMOUNT = 2;
+				class efiix8x : public vRNG8 {
 					//average cycle length, in bytes: 2**(4 * W - 2), where W=(4 + iteration_table_size + indirection_table_size)
 					int iteration_table_size_m1;
 					int indirection_table_size_m1;
@@ -141,33 +140,35 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 					uint8_t raw8() override;
 					void walk_state(StateWalkingObject*) override;
 					[[nodiscard]] std::string get_name() const override;
-					efiix8_varqual(int iteration_table_size_L2, int indirection_table_size_L2);
-					~efiix8_varqual() override;
-					efiix8_varqual(const efiix8_varqual&) = delete;
-					efiix8_varqual& operator=(const efiix8_varqual&) = delete;
-					efiix8_varqual(efiix8_varqual&&) = delete;
-					efiix8_varqual& operator=(efiix8_varqual&&) = delete;
+					efiix8x(int iteration_table_size_L2, int indirection_table_size_L2);
+					~efiix8x() override;
+					efiix8x(const efiix8x&) = delete;
+					efiix8x& operator=(const efiix8x&) = delete;
+					efiix8x(efiix8x&&) = delete;
+					efiix8x& operator=(efiix8x&&) = delete;
 				};
 				//efiix algorithm, shrunk down to operate on 4 bit integers (reports itself as an 8 bit PRNG)
-				class efiix4_varqual : public vRNG8 {
+				class efiix4x : public vRNG8 {
 					//average cycle length, in bytes: 2**(4 * W - 2), where W=(4 + iteration_table_size + indirection_table_size)
 					int iteration_table_size_m1;
 					int indirection_table_size_m1;
 					uint8_t* iteration_table;
 					uint8_t* indirection_table;
-					uint8_t a{}, b{}, c{}, i{};
+					uint8_t a{}, b{}, c{};
+					uint32_t i{};
 					uint8_t raw4();
 					static uint8_t rotate4(uint8_t value, int bits);
 				public:
 					uint8_t raw8() override;
 					void walk_state(StateWalkingObject*) override;
 					[[nodiscard]] std::string get_name() const override;
-					efiix4_varqual(int iteration_table_size_L2, int indirection_table_size_L2);
-					~efiix4_varqual() override;
-					efiix4_varqual(const efiix4_varqual&) = delete;
-					efiix4_varqual& operator=(const efiix4_varqual&) = delete;
-					efiix4_varqual(efiix4_varqual&&) = delete;
-					efiix4_varqual& operator=(efiix4_varqual&&) = delete;
+					[[nodiscard]] int get_native_output_size() const override;
+					efiix4x(int iteration_table_size_L2, int indirection_table_size_L2);
+					~efiix4x() override;
+					efiix4x(const efiix4x&) = delete;
+					efiix4x& operator=(const efiix4x&) = delete;
+					efiix4x(efiix4x&&) = delete;
+					efiix4x& operator=(efiix4x&&) = delete;
 				};
 
 				//generic indirection-based PRNGs, just for testing test suites

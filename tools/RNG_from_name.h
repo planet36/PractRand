@@ -145,12 +145,12 @@ namespace PractRand::RNG_Sets {
 			};
 			const int num_nonrecommended_cbuf = std::size(nonrecommended_cbuf) - 1;
 			const char* nonrecommended_indirect[] = {
-				"ibaa8(1)", "ibaa8(2)", "ibaa8(3)", "ibaa16(1)", "ibaa16(2)", "ibaa16(3)", "ibaa32(1)", "ibaa32(2)", "ibaa32(3)",
+				"ibaa8x(1)", "ibaa8x(2)", "ibaa8x(3)", "ibaa16x(1)", "ibaa16x(2)", "ibaa16x(3)", "ibaa32x(1)", "ibaa32x(2)", "ibaa32x(3)",
 				"rc4_weakenedA", "rc4_weakenedB", "rc4_weakenedC", "rc4_weakenedD", "rc4",
-				"isaac16_varqual(2)", "isaac16_varqual(3)", "isaac16_varqual(4)", "isaac32_varqual(2)", "isaac32_varqual(3)", "isaac32_varqual(4)",
+				"isaac16x(2)", "isaac16x(3)", "isaac16x(4)", "isaac32x(2)", "isaac32x(3)", "isaac32x(4)", "isaac32x(5)",
 				"genindA(5)", "genindA(7)", "genindA(9)", "genindB(1)", "genindB(2)", "genindB(3)", "genindB(4)",
-				"genindC(2)", "genindC(3)", "genindC(4)", "genindC(5)", "genindD(6)", "genindD(9)",
-				"genindE(1)", "genindE(2)", "genindE(3)", "genindF(2)", "genindF(3)", "genindF(4)", "genindF(5)",
+				"genindC(2)", "genindC(3)", "genindC(4)", "genindC(5)", "genindD(3)", "genindD(6)", "genindD(9)",
+				"genindE(1)", "genindE(2)", "genindE(3)", "genindF(1)", "genindF(2)", "genindF(3)", "genindF(4)", "genindF(5)",
 				nullptr,
 			};
 			const int num_nonrecommended_indirect = std::size(nonrecommended_indirect) - 1;
@@ -771,13 +771,13 @@ namespace RNG_Factories {
 		REGISTER_RNG_0(rc4_weakenedB)
 		REGISTER_RNG_0(rc4_weakenedC)
 		REGISTER_RNG_0(rc4_weakenedD)
-		REGISTER_RNG_1(ibaa8)
-		REGISTER_RNG_1(ibaa16)
-		REGISTER_RNG_1(ibaa32)
-		REGISTER_RNG_1(isaac32_varqual)
-		REGISTER_RNG_1(isaac16_varqual)
-		REGISTER_RNG_2(efiix4_varqual)
-		REGISTER_RNG_2(efiix8_varqual)
+		REGISTER_RNG_1(ibaa8x)
+		REGISTER_RNG_1(ibaa16x)
+		REGISTER_RNG_1(ibaa32x)
+		REGISTER_RNG_1(isaac32x)
+		REGISTER_RNG_1(isaac16x)
+		REGISTER_RNG_2(efiix4x)
+		REGISTER_RNG_2(efiix8x)
 		REGISTER_RNG_1(genindA)
 		REGISTER_RNG_1(genindB)
 		REGISTER_RNG_1(genindC)
