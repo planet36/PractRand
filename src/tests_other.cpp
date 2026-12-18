@@ -5890,6 +5890,100 @@ void PractRand::Tests::NearSeq3::deinit() {
 	TestBaseclass::deinit();
 }
 
+#if 0
+void PractRand::Tests::LHWSCN::sample_to_counts(unsigned long level, Word* sample, long* counts) {
+	const unsigned long N = 1 << level;
+	uint8_t __assert_wordsize__[sizeof(Word) == 8*sizeof(uint8_t) ? 1 : -1]; //this code assumes that Word is 64 bits atm
+	const uint64_t xc[6] = { 0x5555555555555555ull, 0x3333333333333333ull, 0x0F0F0F0F0F0F0F0Full, 0x00FF00FF00FF00FFull, 0x0000FFFF0000FFFFull, 0x00000000FFFFFFFFull };
+	uint8_t hw[1 << MAX_LEVELS];
+	long thw = 0;
+	for (unsigned long i = 0; i < N; i++) thw += hw[i] = std::popcount(sample[i]);
+	for (unsigned long i = 0; i < 6 + level; i++) counts[i] = 0;
+	for (unsigned long i = 0; i < 6; i++) for (unsigned long n = 0; n < N; n++) counts[i] += std::popcount(sample[n] ^ xc[i]);
+	for (unsigned long i = 0; i < level; i++) {
+		long dir[2] = { 0, 0 };
+		for (unsigned long n = 0; n < N; n++) dir[(n >> i) & 1] += hw[n];
+		counts[i + 6] += dir[0] - dir[1];
+	}
+	counts[level + 6] = thw;
+	return;
+}
+PractRand::Tests::LHWSCN::Classification PractRand::Tests::LHWSCN::counts_to_classification(unsigned long level, long counts[]){
+	Classification c = 0;
+	level += 6;
+	for (int i = 0; i < level; i++) c |= ((counts[i] >> (sizeof(*counts) * 8 - 1)) & 1) << i;
+	return c;
+}
+void PractRand::Tests::LHWSCN::handle_sample(unsigned long level, Word* sample) {
+	LevelData* ld = &level_data[level];
+	long counts[7 + MAX_LEVELS];
+	sample_to_counts(level, sample, counts);
+	if (counts[6 + level] < ld->threshold_low) {
+		;
+	}
+	long N = level + 7;
+	if (!ld->parity) {
+		ld->parity = true;
+		for (int i = 0; i < N; i++) ld->carry_data[i] = counts[i];
+	}
+	else {
+		ld->parity = false;
+	}
+}
+PractRand::Tests::LHWSCN::LHWSCN(unsigned long _minimum_level) : minimum_level(_minimum_level) {
+	if (sizeof(Word) != 8) issue_error("LHWSCN constructor - must operate on 64 bit words");
+	if (minimum_level > MAX_MINIMUM_LEVEL) issue_error("LHWSCN constructor - minimum_level too high");
+	const long word_L2 = 6;//fixed
+	if (minimum_level > (TestBlock::SIZE_L2 + 3 - word_L2)) issue_error("LHWSCN constructor - minimum level too large");
+	for (int i = minimum_level; i < MAX_LEVELS; i++) {
+		level_data[i].storage = new Word[SAMPLES_KEPT << i];
+		long bits_L2 = word_L2 + i;
+		if (bits_L2 < 6) issue_error("LHWSCN constructor - level too low");
+	}
+}
+PractRand::Tests::LHWSCN::~LHWSCN() {
+	for (int i = minimum_level; i < MAX_LEVELS; i++) {
+		delete[] level_data[i].storage;
+	}
+}
+void PractRand::Tests::LHWSCN::init(PractRand::RNGs::vRNG* known_good) {
+	autofail = false;
+	long word_L2 = 6;//fixed
+	for (int i = 0; i < MAX_LEVELS; i++) {
+		level_data[i].num_samples = 0;
+		level_data[i].parity = false;
+
+		long bits_L2 = word_L2 + i;
+		long bits = 1 << bits_L2;
+		long bits_var;
+		if (bits_L2 < 6) issue_error("LHWSCN::init - level too low");
+		else bits_var = ((bits_L2 & 1) ? 17 : 12) << ((i - 6) >> 1);
+		//		6		7		8		9		10		11		12		13		14		15		16		17		18		19		20
+		//		12		17		24		34		48		68		96		136		192		272		384		544		768		1088	1536
+		//
+		//			1x: e-3			2x: e-9			3x: e-19		4x: e-34
+		// for 1 kilobyte samples that should be 136
+		long low = bits / 2 - 3 * bits_var - 1; if (low < 0) low = 0;
+		long high = bits / 2 - 1;
+		level_data[i].threshold_high = high;
+		level_data[i].threshold_low = low;
+		level_data[i].count_at_weight.resize(high + 1 - low, 0);
+		level_data[i].outliers.clear();
+	}
+}
+void PractRand::Tests::LHWSCN::test_blocks(TestBlock* data, int numblocks) {
+	if (!numblocks) return;
+	Word* cur = &data->as64[0];
+	Word* end = cur + numblocks * static_cast<long long>(TestBlock::SIZE / sizeof(Word));
+	long step = 1 << minimum_level;
+	for (; cur < end; cur += step) {
+		handle_sample(minimum_level, cur);
+
+	}
+	blocks_tested += numblocks;
+}
+#endif
+
 
 void PractRand::Tests::Coup16::init(PractRand::RNGs::vRNG* known_good) {
 	counts.reset_counts();
@@ -6001,6 +6095,54 @@ void PractRand::Tests::Coup16::get_results(std::vector<TestResult>& results) {
 	std::printf("blocks tested = %.0f GB, print_at = %.0f GB\n", double(blocks_tested >> 20), double(print_at >> 20));
 	std::printf("\n");*/
 }
+void PractRand::Tests::Coup32::init(PractRand::RNGs::vRNG* known_good) {
+	blocks_tested = 0;
+	set_start_position = 0;
+	filled_words = 0;
+	std::memset(bitmap, 0, sizeof(bitmap));
+	num_complete_sets = 0;
+	sum_log2_set_size = 0;
+	sum_sqr_log2_set_size = 0;
+	TestBaseclass::init(known_good);
+}
+std::string PractRand::Tests::Coup32::get_name() const {
+	return {"Coup32"};
+}
+void PractRand::Tests::Coup32::handle_set_completion(uint64_t position) {
+	//uint64_t distance = position - set_start_position;
+	set_start_position = position;
+	num_complete_sets += 1;
+	filled_words = 0;
+	//double N = std::pow(2.0, COUPON_BITS);
+	//double expected_distance = N * std::log(N);
+	// todo: needs more scoring here
+}
+void PractRand::Tests::Coup32::test_blocks(TestBlock* data, int numblocks) {
+	while (numblocks) {
+		for (long i = 0; i < TestBlock::SIZE / static_cast<int>(sizeof(uint32_t)); i++) {
+			uint32_t c = data->as32[i];
+			std::size_t index = c >> BITMAP_WORD_BITS_L2;
+			BitmapWord raised_bit = BitmapWord{1} << (c & ((BitmapWord{1} << BITMAP_WORD_BITS_L2) - 1));
+			BitmapWord old_word = bitmap[index];
+			BitmapWord new_word = old_word | raised_bit;
+			bitmap[index] = new_word;
+			if (new_word == ~BitmapWord{0} && new_word != old_word) {
+				filled_words += 1;
+				if (filled_words == 1ULL << (32 - BITMAP_WORD_BITS_L2)) {
+					uint64_t pos = blocks_tested * (TestBlock::SIZE / sizeof(uint32_t)) + i;
+					handle_set_completion(pos);
+				}
+			}
+		}
+		numblocks--;
+		data++;
+		blocks_tested++;
+	}
+}
+void PractRand::Tests::Coup32::get_results(std::vector<TestResult>& results) {
+	results.emplace_back("Coup32:mean", static_cast<double>(set_start_position) / num_complete_sets, 0, TestResult::TYPE_UNKNOWN, 1.0);
+}
+
 void PractRand::Tests::DistFreq4::init(PractRand::RNGs::vRNG* known_good) {
 	counts.reset_counts();
 	blocks_tested = 0;
@@ -6609,6 +6751,136 @@ void PractRand::Tests::TripleMirrorCoup::test_blocks(TestBlock* data, int numblo
 		blocks_till_next_pass = blocks_per_pass - 1;
 	}
 	blocks_till_next_pass -= numblocks;
+}
+
+PractRand::Tests::SimpleClassifyWord::SimpleClassifyWord() {
+	if constexpr (TOTAL_BITS > 30) issue_error("SimpleClassifyWord - TOTAL_BITS way too high");
+}
+void PractRand::Tests::SimpleClassifyWord::init(PractRand::RNGs::vRNG* known_good) {
+	TestBaseclass::init(known_good);
+	for (auto& root_prob : root_probs) root_prob = 0;
+	double temp_probs[4] = { 0, 0, 0, 0 };
+	for (int i = 0; i < 256; i++) {
+		int nib0 = std::popcount(static_cast<uint8_t>(i & 15));
+		int nib1 = std::popcount(static_cast<uint8_t>(i >> 4));
+		if (nib0 > 3) nib0 = 3;
+		if (nib1 > 3) nib1 = 3;
+		lookup_half[i] = nib0 + (nib1 << 2);
+		temp_probs[nib0] += 1.0 / 256;
+	}
+	for (int i = 0; i < 256; i++) {
+		int nib0 = (i >> 0) & 3;
+		int nib1 = (i >> 2) & 3;
+		int nib2 = (i >> 4) & 3;
+		int nib3 = (i >> 6) & 3;
+		if (!nib0 || !nib1 || !nib2 || !nib3) {//is there at least one nibble competing?
+			if (!nib0 && (!nib1 || (nib0 + nib1) <= (nib2 + nib3))) second_lookup[i] = 0;
+			else if (!nib1 && (nib0 + nib1) <= (nib2 + nib3)) second_lookup[i] = 1;
+			else if (!nib2) second_lookup[i] = 2;
+			else second_lookup[i] = 3;
+		}
+		else {//no nibbles competing
+			if (nib0 + nib1 <= 2 && (nib0 + nib1 <= nib2 + nib3)) second_lookup[i] = 4;
+			else if (nib2 + nib3 <= 2 && (nib0 + nib1 > nib2 + nib3)) second_lookup[i] = 5;
+			else if (nib0 + nib1 + nib2 + nib3 < 8) second_lookup[i] = 6;
+			else second_lookup[i] = 7;
+		}
+		root_probs[second_lookup[i]] += temp_probs[nib0] * temp_probs[nib1] * temp_probs[nib2] * temp_probs[nib3];
+	}
+	counts.reset_counts();
+	current = 0;
+	warmup = OVERLAP_WINDOW - 1;
+	for (int i = 0; i < 1 << CODE_BITS; i++) {
+		uint32_t r = i & 1;
+		for (int x = 1; x < CODE_BITS; x++) r |= ((i >> x) & 1) << (x * OVERLAP_WINDOW);
+		reorder_code[i] = r;
+	}
+	reorder_mask = (1ULL << TOTAL_BITS) - 1 - reorder_code[(1 << CODE_BITS) - 1];
+	for (int i = 0; i < 256; i++) {
+		reordered_second_lookup[i] = reorder_code[second_lookup[i]];
+	}
+}
+std::string PractRand::Tests::SimpleClassifyWord::get_name() const { return {"SCW"}; }
+void PractRand::Tests::SimpleClassifyWord::get_results(std::vector<TestResult>& results) {
+	//double expected_total = blocks_tested * (TestBlock::SIZE / 2) - (OVERLAP_WINDOW - 1);
+	std::vector<double> probs;
+	probs.resize(1 << TOTAL_BITS);
+	std::vector<uint64_t> tmp_counts;
+	tmp_counts.resize(1 << TOTAL_BITS);
+	counts.flush();
+	uint64_t tsize = 1ULL << TOTAL_BITS;
+	//uint64_t observed_total = 0;
+	for (int i = 0; std::cmp_less(i, tsize); i++) {
+		double p = 1.0;
+		constexpr int SINGLE_CODE_MASK = (1 << CODE_BITS) - 1;
+		int reordered_index = 0;
+		for (int r = 0; r < OVERLAP_WINDOW; r++) {
+			p *= root_probs[(i >> (r * CODE_BITS)) & SINGLE_CODE_MASK];
+			reordered_index |= reorder_code[(i >> (r * CODE_BITS)) & SINGLE_CODE_MASK] << r;
+		}
+		probs[i] = p;
+		if (std::cmp_greater_equal(reordered_index, tsize)) issue_error("SimpleClassifyWord::get_results - reordered index too large");
+		tmp_counts[i] = counts[reordered_index];
+		//observed_total += tmp_counts[i];
+	}
+	uint64_t reduced_size1 = tsize;
+	//to do: shrink the overlap window here if the test was too short
+
+	uint64_t reduced_size2 = simplify_prob_table(reduced_size1, blocks_tested * (TestBlock::SIZE / 2) / 25000.0,
+		probs.data(), tmp_counts.data(), true, true);
+	double r = g_test(reduced_size2, probs.data(), tmp_counts.data());
+	double n = math_chisquared_to_normal(r, reduced_size2 - 1);
+	results.emplace_back(get_name(), n, 0, TestResult::TYPE_RAW_NORMAL, 0.1);
+}
+uint8_t PractRand::Tests::SimpleClassifyWord::word_to_code(uint16_t word) {
+	uint8_t byte0 = word & 255;
+	uint8_t byte1 = word >> 8;
+	uint8_t intermediate0 = lookup_half[byte0];
+	uint8_t intermediate1 = lookup_half[byte1];
+	uint8_t merged = intermediate0 + (intermediate1 << 4);
+	uint8_t code = second_lookup[merged];
+	return code;
+	//return second_lookup[lookup_half[word & 255] | (lookup_half[word >> 8] << 4)];
+}
+uint32_t PractRand::Tests::SimpleClassifyWord::word_to_reordered_code(uint16_t word) {
+	uint8_t byte0 = word & 255;
+	uint8_t byte1 = word >> 8;
+	uint8_t intermediate0 = lookup_half[byte0];
+	uint8_t intermediate1 = lookup_half[byte1];
+	uint8_t merged = intermediate0 + (intermediate1 << 4);
+	if (true) {
+		uint8_t code = second_lookup[merged];
+		uint32_t reordered = reorder_code[code];
+		return reordered;
+	}
+	else {
+		uint32_t reordered = reordered_second_lookup[merged];
+		return reordered;
+	}
+}
+void PractRand::Tests::SimpleClassifyWord::test_blocks(TestBlock* data, int numblocks) {
+	uint16_t* pos = data->as16;
+	uint16_t* end = pos + numblocks * (TestBlock::SIZE / 2);
+	if (pos == end) return;
+
+	blocks_tested += numblocks;
+
+	while (warmup) {
+		uint16_t word = *(pos++);
+		uint32_t reordered_code = word_to_reordered_code(word);
+		current <<= 1;
+		current &= reorder_mask;
+		current |= reordered_code;
+		warmup--;
+	}
+	while (pos < end) {
+		uint16_t word = *(pos++);
+		uint32_t reordered_code = word_to_reordered_code(word);
+		current <<= 1;
+		current &= reorder_mask;
+		current |= reordered_code;
+		counts.increment(current);
+	}
 }
 
 

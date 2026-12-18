@@ -267,4 +267,54 @@ namespace PractRand::Tests {
 
 			void test_blocks(TestBlock* data, int numblocks) override;
 		};
+
+		/*class NLHWE : public TestBaseclass {
+			typedef uint64_t Word;
+			typedef uint8_t Category;
+			typedef uint16_t Position;
+			static constexpr int WINDOW_SIZE = 32768;
+			static constexpr int WORDS_PER_BLOCK_L2 = 1;
+			static constexpr int NUM_CATS = 3 + sizeof(Word)+WORDS_PER_BLOCK_L2 + 0;
+			long warmup;
+			//Word history_window[WINDOW_SIZE];
+			Category history_cats[WINDOW_SIZE * ];
+			Position prior_occurance[WINDOW_SIZE];
+			uint64_t count_cats[NUM_CATS];
+			Position last_occurance[NUM_CATS];
+
+			uint64_t total_in_window;
+			Category block_to_category(Word *block);
+		public:
+			NLHWE();
+			//~NLHWE();
+			virtual void init(PractRand::RNGs::vRNG *known_good);
+			//virtual void deinit();
+			virtual std::string get_name() const;
+			virtual void get_results(std::vector<TestResult> &results);
+
+			virtual void test_blocks(TestBlock *data, int numblocks);
+		};*/
+
+#if 0
+		class LHWSCN : public TestBaseclass {//low-hamming-weight sequence correlation, N-level
+			using Word = uint64_t;//do not change, it's kinda hardwired to 64 bits words
+			using Classification = uint16_t;
+			using Index = uint16_t;
+			//static constexpr int WINDOW_SIZE = 32768;
+			//static constexpr int WORDS_PER_BLOCK_L2 = 1;
+			//static constexpr int NUM_CATS = 3 + sizeof(Word)+WORDS_PER_BLOCK_L2 + 0;
+			static constexpr int WORD_BITS_L2 = 6;//do not change
+			static constexpr int BLOCK_BITS_L2 = TestBlock::SIZE_L2 + 3;
+			static constexpr int SAMPLES_KEPT = 1024;
+			static constexpr int MAX_MINIMUM_LEVEL = BLOCK_BITS_L2 - WORD_BITS_L2;// 1 KB
+			static constexpr int MAX_LEVELS = 8 + MAX_MINIMUM_LEVEL;
+			PractRand::RNGs::LightWeight::arbee internal_rng; // round corner-cases randomly to preserve distribution
+			//int lowest_level;
+			struct LevelData {
+				struct SampleData {
+					uint64_t weight;
+					Classification cat;
+					Index index;
+				};
+#endif
 }//PractRand
