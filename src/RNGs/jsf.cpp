@@ -63,7 +63,8 @@ void PractRand::RNGs::Raw::jsf32::seed_fast(uint64_t s) {
 }
 void PractRand::RNGs::Raw::jsf32::seed(vRNG* seeder_rng) {//custom seeding
 	a = b = seeder_rng->raw32();
-	c = d = seeder_rng->raw32();
+	c = seeder_rng->raw32();
+	d = ~c;
 	for (int i = 0; i < 4; i++) raw32();//4
 }
 void PractRand::RNGs::Raw::jsf32::seed(uint32_t seed1, uint32_t seed2, uint32_t seed3, uint32_t seed4) {//custom seeding

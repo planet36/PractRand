@@ -32,7 +32,7 @@ namespace PractRand::RNGs {
 					seed(seed_low, seed_low ^ seed_high, seed_low, seed_low);
 				}
 				void seed(uint64_t s1, uint64_t s2, uint64_t s3, uint64_t s4);
-				void seed(vRNG* source_rng);
+				//void seed(vRNG* source_rng);
 				void walk_state(StateWalkingObject* walker);
 			};
 		}
@@ -43,7 +43,7 @@ namespace PractRand::RNGs {
 				//void seed(const uint32_t *seeds, int num_seeds, int seeding_quality=4) {implementation.seed(seeds, num_seeds, seeding_quality);}
 				void seed(uint64_t seed_low, uint64_t seed_high) override;
 				void seed(uint64_t s1, uint64_t s2, uint64_t s3, uint64_t s4);
-				void seed(vRNG* seeder_rng) override;
+				//void seed(vRNG* seeder_rng) override;
 			};
 		}
 		PRACTRAND_LIGHT_WEIGHT_RNG(efiix32x48)

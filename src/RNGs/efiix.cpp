@@ -14,23 +14,23 @@
 
 PRACTRAND_POLYMORPHIC_RNG_BASICS_C8(efiix8x48)
 void PractRand::RNGs::Polymorphic::efiix8x48::seed(uint64_t seed_low, uint64_t seed_high) { implementation.seed(seed_low, seed_high); }
-void PractRand::RNGs::Polymorphic::efiix8x48::seed(vRNG* seeder_rng) { implementation.seed(seeder_rng); }
+//void PractRand::RNGs::Polymorphic::efiix8x48::seed(vRNG* seeder_rng) { implementation.seed(seeder_rng); }
 void PractRand::RNGs::Polymorphic::efiix8x48::seed(uint64_t s1, uint64_t s2, uint64_t s3, uint64_t s4) { implementation.seed(s1, s2, s3, s4); }
 std::string PractRand::RNGs::Polymorphic::efiix8x48::get_name() const { return "efiix8x48"; }
 PRACTRAND_POLYMORPHIC_RNG_BASICS_C16(efiix16x48)
 void PractRand::RNGs::Polymorphic::efiix16x48::seed(uint64_t seed_low, uint64_t seed_high) { implementation.seed(seed_low, seed_high); }
-void PractRand::RNGs::Polymorphic::efiix16x48::seed(vRNG* seeder_rng) { implementation.seed(seeder_rng); }
+//void PractRand::RNGs::Polymorphic::efiix16x48::seed(vRNG* seeder_rng) { implementation.seed(seeder_rng); }
 void PractRand::RNGs::Polymorphic::efiix16x48::seed(uint64_t s1, uint64_t s2, uint64_t s3, uint64_t s4) { implementation.seed(s1, s2, s3, s4); }
 std::string PractRand::RNGs::Polymorphic::efiix16x48::get_name() const { return "efiix16x48"; }
 PRACTRAND_POLYMORPHIC_RNG_BASICS_C32(efiix32x48)
 void PractRand::RNGs::Polymorphic::efiix32x48::seed(uint64_t seed_low, uint64_t seed_high) { implementation.seed(seed_low, seed_high); }
-void PractRand::RNGs::Polymorphic::efiix32x48::seed(vRNG* seeder_rng) { implementation.seed(seeder_rng); }
+//void PractRand::RNGs::Polymorphic::efiix32x48::seed(vRNG* seeder_rng) { implementation.seed(seeder_rng); }
 //void PractRand::RNGs::Polymorphic::efiix32x48::seed(const uint32_t *seeds, int num_seeds, int quality) {implementation.seed(seeds, num_seeds, quality);}
 void PractRand::RNGs::Polymorphic::efiix32x48::seed(uint64_t s1, uint64_t s2, uint64_t s3, uint64_t s4) { implementation.seed(s1, s2, s3, s4); }
 std::string PractRand::RNGs::Polymorphic::efiix32x48::get_name() const { return "efiix32x48"; }
 PRACTRAND_POLYMORPHIC_RNG_BASICS_C64(efiix64x48)
 void PractRand::RNGs::Polymorphic::efiix64x48::seed(uint64_t seed_low, uint64_t seed_high) { implementation.seed(seed_low, seed_high); }
-void PractRand::RNGs::Polymorphic::efiix64x48::seed(vRNG* seeder_rng) { implementation.seed(seeder_rng); }
+//void PractRand::RNGs::Polymorphic::efiix64x48::seed(vRNG* seeder_rng) { implementation.seed(seeder_rng); }
 void PractRand::RNGs::Polymorphic::efiix64x48::seed(uint64_t s1, uint64_t s2, uint64_t s3, uint64_t s4) { implementation.seed(s1, s2, s3, s4); }
 std::string PractRand::RNGs::Polymorphic::efiix64x48::get_name() const { return "efiix64x48"; }
 
@@ -289,6 +289,7 @@ void PractRand::RNGs::Raw::efiix8x48::seed(uint64_t s1, uint64_t s2, uint64_t s3
 		}
 	}
 }
+#if 0
 void PractRand::RNGs::Raw::efiix8x48::seed(PractRand::RNGs::vRNG* source_rng) {
 	a = source_rng->raw8();
 	b = source_rng->raw8();
@@ -303,6 +304,7 @@ void PractRand::RNGs::Raw::efiix8x48::seed(PractRand::RNGs::vRNG* source_rng) {
 	//ought to be a secure seeding if source_rng->get_flags() includes FLAG::CRYPTOGRAPHIC_SECURITY, so...
 	for (int x = 0; x < ITERATION_SIZE; x++) raw8();
 }
+#endif
 void PractRand::RNGs::Raw::efiix8x48::walk_state(StateWalkingObject* walker) {
 	for (auto& w : iteration_table) walker->handle(w);
 	for (auto& w : indirection_table) walker->handle(w);
@@ -320,6 +322,7 @@ uint16_t PractRand::RNGs::Raw::efiix16x48::raw16() {
 void PractRand::RNGs::Raw::efiix16x48::seed(uint64_t s1, uint64_t s2, uint64_t s3, uint64_t s4) {
 	EFIIX_SEED( 16 )
 }
+#if 0
 void PractRand::RNGs::Raw::efiix16x48::seed(PractRand::RNGs::vRNG* source_rng) {
 	a = source_rng->raw16();
 	b = source_rng->raw16();
@@ -334,6 +337,7 @@ void PractRand::RNGs::Raw::efiix16x48::seed(PractRand::RNGs::vRNG* source_rng) {
 	//ought to be a secure seeding if source_rng->get_flags() includes FLAG::CRYPTOGRAPHIC_SECURITY, so...
 	for (int x = 0; x < ITERATION_SIZE; x++) raw16();
 }
+#endif
 void PractRand::RNGs::Raw::efiix16x48::walk_state(StateWalkingObject* walker) {
 	for (auto& w : iteration_table) walker->handle(w);
 	for (auto& w : indirection_table) walker->handle(w);
@@ -363,6 +367,7 @@ static void mix4x32(uint32_t &a, uint32_t &b, uint32_t &c, uint32_t &d) {
 void PractRand::RNGs::Raw::efiix32x48::seed(uint64_t s1, uint64_t s2, uint64_t s3, uint64_t s4) {
 	EFIIX_SEED(32)
 }
+#if 0
 void PractRand::RNGs::Raw::efiix32x48::seed(PractRand::RNGs::vRNG* source_rng) {
 	a = source_rng->raw32();
 	b = source_rng->raw32();
@@ -377,6 +382,7 @@ void PractRand::RNGs::Raw::efiix32x48::seed(PractRand::RNGs::vRNG* source_rng) {
 	//ought to be a secure seeding if source_rng->get_flags() includes FLAG::CRYPTOGRAPHIC_SECURITY, so...
 	for (int x = 0; x < ITERATION_SIZE; x++) raw32();
 }
+#endif
 //void PractRand::RNGs::Raw::efiix32x48::seed(const Word *seeds, int num_seeds, int seeding_quality) {
 //}
 void PractRand::RNGs::Raw::efiix32x48::walk_state(StateWalkingObject* walker) {
@@ -396,6 +402,7 @@ uint64_t PractRand::RNGs::Raw::efiix64x48::raw64() {
 void PractRand::RNGs::Raw::efiix64x48::seed(uint64_t s1, uint64_t s2, uint64_t s3, uint64_t s4) {
 	EFIIX_SEED( 64 )
 }
+#if 0
 void PractRand::RNGs::Raw::efiix64x48::seed(PractRand::RNGs::vRNG* source_rng) {
 	a = source_rng->raw32();
 	b = source_rng->raw32();
@@ -410,6 +417,7 @@ void PractRand::RNGs::Raw::efiix64x48::seed(PractRand::RNGs::vRNG* source_rng) {
 	//ought to be a secure seeding if source_rng->get_flags() includes FLAG::CRYPTOGRAPHIC_SECURITY, so...
 	for (int x = 0; x < ITERATION_SIZE; x++) raw64();
 }
+#endif
 void PractRand::RNGs::Raw::efiix64x48::walk_state(StateWalkingObject* walker) {
 	for (auto& w : iteration_table) walker->handle(w);
 	for (auto& w : indirection_table) walker->handle(w);

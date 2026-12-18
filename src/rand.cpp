@@ -148,6 +148,7 @@ namespace PractRand {
 		void handle(double&) override {issue_error("RNGs with default integer seeding should not contain floating point values");}
 		[[nodiscard]] uint32_t get_properties() const override { return FLAG_CLUMSY | FLAG_SEEDER; }
 	};
+#if 0
 	class GenericSeedingStateWalker : public StateWalkingObject {
 	public:
 		PractRand::RNGs::vRNG* seeder;
@@ -161,6 +162,7 @@ namespace PractRand {
 		void handle(double&) override {issue_error("RNGs with default seeding should not contain floating point values");}
 		[[nodiscard]] uint32_t get_properties() const override {return FLAG_CLUMSY | FLAG_SEEDER;}
 	};
+#endif
 	namespace AutoSeeder {
 		constexpr int POOL_SIZE = 5;
 		static bool initialized = false;
@@ -275,7 +277,10 @@ namespace PractRand {
 		return new GenericIntegerSeedingStateWalker(seed_low, seed_high);
 	}
 	StateWalkingObject* vrng_to_rng_seeder(RNGs::vRNG* rng) {
-		return new GenericSeedingStateWalker(rng);
+		//separate statements, so the two words are drawn in order
+		uint64_t seed_low = rng->raw64();
+		uint64_t seed_high = rng->raw64();
+		return new GenericIntegerSeedingStateWalker(seed_low, seed_high);
 	}
 	StateWalkingObject* get_autoseeder(const void* target) {
 		return new AutoSeeder::AutoSeedingStateWalker(target);
@@ -386,14 +391,12 @@ namespace PractRand {
 			flush_buffers();
 		}
 		void vRNG::seed_fast(uint64_t seed) {
-			GenericIntegerSeedingStateWalker walker(seed);
-			walk_state(&walker);
-			flush_buffers();
+			this->seed(seed, 0);
 		}
 		void vRNG::seed(vRNG* rng) {
-			GenericSeedingStateWalker walker(rng);
-			walk_state(&walker);
-			flush_buffers();
+			uint64_t seed_low = rng->raw64();
+			uint64_t seed_high = rng->raw64();
+			seed(seed_low, seed_high);
 		}
 		void vRNG::autoseed() {
 			AutoSeeder::AutoSeedingStateWalker walker(this);

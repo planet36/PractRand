@@ -53,11 +53,9 @@ void PractRand::RNGs::Raw::arbee::seed(uint64_t seed_low, uint64_t seed_high) {
 	mix();
 }
 void PractRand::RNGs::Raw::arbee::seed(vRNG* rng) {
-	a = rng->raw64();
-	b = rng->raw64();
-	c = rng->raw64();
-	d = rng->raw64();
-	i = 13;
+	uint64_t seed1 = rng->raw64();
+	uint64_t seed2 = rng->raw64();
+	seed(seed1, seed2);
 }
 void PractRand::RNGs::Raw::arbee::walk_state(StateWalkingObject* walker) {
 	walker->handle(a);
