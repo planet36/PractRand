@@ -39,6 +39,7 @@
 #endif
 
 #include <bit>
+#include <cerrno>
 #include <charconv>
 #include <chrono>
 #include <cmath>
@@ -461,162 +462,186 @@ void print_reference_rng_list() {
 int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 	PractRand::initialize_PractRand();
 	PractRand::hook_error_handler(PractRand::print_err);
-	std::println("RNG_test using PractRand version {}", PractRand::version_str);
+	const char* name = program_invocation_short_name;
+	std::println("{} using PractRand version {}", name, PractRand::version_str);
 	if (argc <= 1) {
-		std::println("usage: {} RNG_name [options]  --  runs tests on RNG_name", argv[0]);
-		std::println("or: {} -help  --  displays more instructions", argv[0]);
-		std::println("or: {} -version  --  displays version information", argv[0]);
-		std::println("or: {} -list_recommended_rngs  --  lists the recommended RNGs", argv[0]);
-		std::println("or: {} -list_reference_rngs  --  lists the reference RNG sets", argv[0]);
-		std::println("    (bad RNGs used for comparison)");
+		std::println("usage: {} RNG_name [options]   (runs tests on RNG_name)", name);
+		std::println("or: {}   (use no command line options to see this message)", name);
+		std::println("or: {} --help   (displays more instructions)", name);
+		std::println("or: {} --version   (displays version information)", name);
+		std::println("or: {} --self_test   (to verify PractRand was built correctly)", name);
+		std::println("or: {} --list_recommended_rngs   (lists recommended RNGs)", name);
+		std::println("or: {} --list_reference_rngs   (lists the reference RNG sets,", name);
+		std::println("    which are bad RNGs used for comparison purposes)");
 		std::println("RNG_name can be the name of any PractRand recommended RNG (example: sfc16) or");
 		std::println("non-recommended RNG (example: mm32) or transformed RNG (example: SShrink(sfc16).");
 		//           12345678901234567890123456789012345678901234567890123456789012345678901234567890
 		std::println("Alternatively, use stdin as an RNG name to read raw binary data piped in from an");
 		std::println("external RNG.");
 		std::println("options available include -a, -e, -p, -tf, -te, -ttnormal, -ttseed64, -ttep,");
-		std::println("-tlmin, -tlmax, -tlshow, -multithreaded, -singlethreaded, and -seed.");
-		std::println("For more information run: {} -help\n", argv[0]);
+		std::println("-tlmin, -tlmax, -tlshow, -tlfail, -tlmaxonly, -multithreaded, -singlethreaded,");
+		std::println("and -seed.");
+		std::println("For more information run: {} --help\n", name);
 		std::exit(0);
 	}
-	if (!strcmp(argv[1], "-version") || !strcmp(argv[1], "--version") || !strcmp(argv[1], "-v")) {
-		std::println("RNG_test version {}", PractRand::version_str);
-		// arbitrarily declaring the version number of RNG_test to match the version number of PractRand
-		std::println("A command line tool for testing RNGs with the PractRand library.");
-		std::exit(0);
-	}
-	if (!strcmp(argv[1], "-list_recommended_rngs") || !strcmp(argv[1], "--list_recommended_rngs")) {
-		print_recommended_rng_list();
-		std::exit(0);
-	}
-	if (!strcmp(argv[1], "-list_reference_rngs") || !strcmp(argv[1], "--list_reference_rngs")) {
-		print_reference_rng_list();
-		std::exit(0);
-	}
-	if (!strcmp(argv[1], "-help") || !strcmp(argv[1], "--help") || !strcmp(argv[1], "-h")) {
-		std::println("syntax: {} RNG_name [options]", argv[0]);
-		std::println("or: {} -help (to see this message)", argv[0]);
-		std::println("or: {} -version (to see version number)", argv[0]);
-		std::println("or: {} -list_recommended_rngs (to list the recommended RNGs)", argv[0]);
-		std::println("or: {} -list_reference_rngs (to list the reference RNG sets, which", argv[0]);
-		std::println("    are bad RNGs used for comparison)");
-		std::println("A command line tool for testing RNGs with the PractRand library.");
-		std::println("RNG names:");
-		std::println("  To use an external RNG, use stdin as an RNG name and pipe in the random");
-		std::println("  numbers.  stdin8, stdin16, stdin32, and stdin64 also work, each interpreting");
-		std::println("  the input in slightly different ways.  Use stdin if you're uncertain how many");
-		//           12345678901234567890123456789012345678901234567890123456789012345678901234567890
-		std::println("  bits the RNG produces at a time, or if it's not one of those options.");
-		std::println("  The lowest quality recommended RNG is sfc16.");
-		std::println("  The entropy pooling RNGs available are arbee and sha2_basd_pool.");
-		std::println("  Small recommended RNGs include sfc16, sfc32, sfc64, jsf32, jsf64, .");
-		std::println("threshold options:");
-		std::println(" At most one threshold option should be specified.");
-		//std::printf(" The default threshold setting is '-e 0.1', an alternative is '-p 0.001'\n");
-		std::println(" The default threshold setting is '-e 0.1', alternatives are '-p 0.001' or '-a'");
-		std::println("  -a             no threshold - display all test results.");
-		std::println("  -e EXPECTED    sets intelligent p-value thresholds to display an expected");
-		std::println("                 number of test results equal to EXPECTED.  If EXPECTED is zero");
-		std::println("                 or less then intelligent p-value thresholds will be disabled");
-		std::println("                 EXPECTED is a float with default value 0.1");
-		std::println("  -p THRESHOLD   sets simple p-value thresholds to display any test results");
-		std::println("                 within THRESHOLD of an extrema.  If THRESHOLD is zero or less");
-		std::println("                 then simple p-value thresholds will be disabled");
-		std::println("                 THRESHOLD is a float with recommended value 0.001");
-		std::println("test set options:");
-		std::println(" The default test set options are '-tf 1' and '-te 0'");
-		std::println("  -tf FOLDING    FOLDING may be 0, 1, or 2.  0 means that the base tests are");
-		std::println("                 run on only the raw test data.  1 means that the base tests");
-		std::println("                 are run on the raw test data and also on a simple transform");
-		std::println("                 that emphasizes the lowest bits.  2 means that the base tests");
-		std::println("                 are run on a wider variety of transforms of the test data.");
-		std::println("  -te EXPANDED   EXPANDED may be 0 or 1.  0 means that the base tests used are");
-		std::println("                 the normal ones for PractRand, optimized for sensitivity per");
-		std::println("                 time.  1 means that the expanded test set is used, optimized");
-		std::println("                 for sensitivity per bit.");
-		std::println("                 ... and now additional value(s) are supported.  Setting this");
-		std::println("                 to 10 will use an systematically expanding Birthday Spacings");
-		std::println("                 Test in place of a normal test set.  This test is separate");
-		std::println("                 because it uses too much memory to run concurrently with other");
-		std::println("                 tests");
-		std::println("test target options:");
-		std::println(" At most one test target option should be specified.");
-		std::println(" The default test target option is '-ttnormal'");
-		std::println("  -ttnormal      Test target: normal - the testing is done on the RNGs output.");
-		std::println("  -ttseed64      Test target: RNG seeding from 64 bit integers.  First, the RNG");
-		std::println("                 is seeded with a randomly chosen 64 bit integer.  Then 8 bytes");
-		std::println("                 of output are taken from the RNG and given to the tests.  Then");
-		std::println("                 another seed is chosen at a low Hamming distance from the");
-		std::println("                 prior seed and another 8 bytes of RNG output are given to the");
-		std::println("                 tests.");
-		std::println("                 This is repeated indefinitely, with care taken to minimize");
-		std::println("                 the amount of duplicate seeds used.");
-		//           12345678901234567890123456789012345678901234567890123456789012345678901234567890
-		std::println("  -ttep          Test target: Entropy pooling.  This should only be done on");
-		std::println("                 RNGs that support entropy pooling.  It is similar to");
-		std::println("                 -ttseed64, but the entropy accumulation methods are used");
-		std::println("                 instead of simple seeding, and the amount of entropy used is");
-		std::println("                 much larger.");
-		std::println("test length options:");
-		std::println("  -tlmin LENGTH  sets the minimum test length to LENGTH.  The tests will run on");
-		std::println("                 that much data before it starts printing regular results.  A");
-		std::println("                 large minimum will prevent it from displaying results on any");
-		std::println("                 test lengths other than the maximum length (set by tlmax) and");
-		std::println("                 lengths that were explicitly requested (by tlshow).");
-		std::println("                 See notes on lengths for details on how to express the length");
-		std::println("                 you want.");
-		std::println("                 The default minimum is 1.5 seconds (-tlmin 1.5s).");
-		std::println("  -tlmax LENGTH  sets the maximum test length to LENGTH.  The tests will stop");
-		std::println("                 after that much data.  See notes on lengths for details on how");
-		std::println("                 to express the length you want.");
-		std::println("                 The default maximum is 32 tebibytes (-tlmax 32TB).");
-		std::println("  -tlshow LENGTH sets an additional point at which to display interim results.");
-		std::println("                 You can set multiple such points if desired.");
-		std::println("                 These are in addition to the normal interim results points,");
-		std::println("                 which are at every amount of data that is a power of 2 after");
-		std::println("                 the minimum and before the maximum.");
-		std::println("                 See the notes on lengths for details on how to express the");
-		std::println("                 lengths you want.");
-		std::println("  -tlfail        Halts testing after interim results are displayed if those");
-		std::println("                 results include any failures. (default)");
-		std::println("  -tlmaxonly     The opposite of -tlfail");
-		std::println("other options:");
-		std::println("  -multithreaded  enables multithreaded testing.  Typically up to 5 cores can");
-		std::println("                  be used at once.");
-		std::println("  -singlethreaded disables multithreaded testing.  (default)");
-		std::println("  -seed SEED      specifies a 128 bit integer to seed the tested RNG with.  If");
-		std::println("                  no seed is specified then a seed will be chosen randomly.");
-		std::println("                  The value should be expressed in hexadecimal.  An '0x' prefix");
-		std::println("                  on the seed is acceptable but not necessary.");
-		std::println("notes on lengths:");
-		//           12345678901234567890123456789012345678901234567890123456789012345678901234567890
-		std::println("  Each of the test length options requires a field named LENGTH.  These fields");
-		std::println("  can accept either an amount of time or an amount of data.  In either case,");
-		std::println("  several types of units are supported.");
-		std::println("  A time should be expressed as a number postfixed with either s, m, h, or d,");
-		std::println("  to express a number of seconds, minutes, hours, or days.");
-		std::println("  example: -tlmin 1.4s (sets the minimum test length to 1.4 seconds)");
-		std::println("  An amount of data can be expressed as a number with no postfix, in which case");
-		std::println("  the number will be treated as the log-based-2 of the amount of bytes to test");
-		std::println("  (in normal target mode) or the log-based-2 of the number of seeds or strings");
-		std::println("  to test in alternate test target modes.");
-		std::println("  example: -tlmin 23 (sets the minimum test length to 8 mebibytes or 8");
-		std::println("    million seeds, depending upon test target mode)");
-		std::println("  Alternatively, an amount of data can be expressed as a number followed by");
-		std::println("  KB, MB, GB, TB, or PB for kibibytes, mebibytes, gibibytes, tebibytes, or pebibytes.");
-		std::println("  example: -tlmin 14KB (sets the minimum test length to 14 kibibytes");
-		std::println("  If the B is omitted on KB, MB, GB, TB, or PB then it treats the metric");
-		std::println("  prefixes as referring to numbers of bytes in normal test target mode, or");
-		std::println("  numbers of seeds in seeding test target mode, or numbers of strings in");
-		std::println("  entropy pooling test target mode.");
-		std::println("  example: -tlmin 40M (sets the minimum test length to ~40 mebibytes or ~40");
-		std::println("    million seeds, depending upon test target mode)");
-		std::println("  A minor detail: I use binary prefixes (in which K means 1024 when");
-		std::println("  dealing with quantities of binary information) not metric prefixes (in");
-		std::println("  which K means 1000 no matter what is being dealt with, unless an 'i' follows");
-		std::println("  the 'K').");
-		//           12345678901234567890123456789012345678901234567890123456789012345678901234567890
-		std::exit(0);
+	if (argv[1][0] == '-') {
+		const char* cmd = argv[1] + 1;
+		if (*cmd == '-') cmd++;
+		if (!std::strcmp(cmd, "version") || !std::strcmp(cmd, "v")) {
+			std::println("{} version {}", name, PractRand::version_str);
+			// arbitrarily declaring the version number of RNG_test to match the version number of PractRand
+			std::println("A command line tool for testing RNGs with the PractRand library.");
+			std::exit(0);
+		}
+		else if (!std::strcmp(cmd, "help") || !std::strcmp(cmd, "h")) {
+			std::println("syntax: {} RNG_name [options]", name);
+			std::println("or: {}   (use no command line options to see brief overview)", name);
+			std::println("or: {} --help   (to see this message)", name);
+			std::println("or: {} --version   (to see version number)", name);
+			std::println("or: {} --self_test   (to verify PractRand was built correctly)", name);
+			std::println("or: {} --list_recommended_rngs   (to see a list of all recommended RNGs)", name);
+			std::println("or: {} --list_reference_rngs   (to see a list of all RNGs in the", name);
+			std::println("    reference sets, which are bad RNGs used for comparison)");
+			std::println("A command line tool for testing RNGs with the PractRand library.");
+			std::println("RNG names:");
+			std::println("  To use an external RNG, use stdin as an RNG name and pipe in the random");
+			std::println("  numbers.  stdin8, stdin16, stdin32, and stdin64 also work, each interpreting");
+			std::println("  the input in slightly different ways.  Use stdin if you're uncertain how many");
+			//           12345678901234567890123456789012345678901234567890123456789012345678901234567890
+			std::println("  bits the RNG produces at a time, or if it's not one of those options.");
+			std::println("  The lowest quality recommended RNG is sfc16.");
+			std::println("  The entropy pooling RNGs available are arbee and sha2_basd_pool.");
+			std::println("  Small recommended RNGs include sfc16, sfc32, sfc64, jsf32, jsf64, .");
+			std::println("threshold options:");
+			std::println(" At most one threshold option should be specified.");
+			//std::printf(" The default threshold setting is '-e 0.1', an alternative is '-p 0.001'\n");
+			std::println(" The default threshold setting is '-e 0.1', alternatives are '-p 0.001' or '-a'");
+			std::println("  -a             no threshold - display all test results.");
+			std::println("  -e EXPECTED    sets intelligent p-value thresholds to display an expected");
+			std::println("                 number of test results equal to EXPECTED.  If EXPECTED is zero");
+			std::println("                 or less then intelligent p-value thresholds will be disabled");
+			std::println("                 EXPECTED is a float with default value 0.1");
+			std::println("  -p THRESHOLD   sets simple p-value thresholds to display any test results");
+			std::println("                 within THRESHOLD of an extrema.  If THRESHOLD is zero or less");
+			std::println("                 then simple p-value thresholds will be disabled");
+			std::println("                 THRESHOLD is a float with recommended value 0.001");
+			std::println("test set options:");
+			std::println(" The default test set options are '-tf 1' and '-te 0'");
+			std::println("  -tf FOLDING    FOLDING may be 0, 1, or 2.  0 means that the base tests are");
+			std::println("                 run on only the raw test data.  1 means that the base tests");
+			std::println("                 are run on the raw test data and also on a simple transform");
+			std::println("                 that emphasizes the lowest bits.  2 means that the base tests");
+			std::println("                 are run on a wider variety of transforms of the test data.");
+			std::println("  -te EXPANDED   EXPANDED may be 0 or 1.  0 means that the base tests used are");
+			std::println("                 the normal ones for PractRand, optimized for sensitivity per");
+			std::println("                 time.  1 means that the expanded test set is used, optimized");
+			std::println("                 for sensitivity per bit.");
+			std::println("                 ... and now additional value(s) are supported.  Setting this");
+			std::println("                 to 10 will use an systematically expanding Birthday Spacings");
+			std::println("                 Test in place of a normal test set.  This test is separate");
+			std::println("                 because it uses too much memory to run concurrently with other");
+			std::println("                 tests");
+			std::println("test target options:");
+			std::println(" At most one test target option should be specified.");
+			std::println(" The default test target option is '-ttnormal'");
+			std::println("  -ttnormal      Test target: normal - the testing is done on the RNGs output.");
+			std::println("  -ttseed64      Test target: RNG seeding from 64 bit integers.  First, the RNG");
+			std::println("                 is seeded with a randomly chosen 64 bit integer.  Then 8 bytes");
+			std::println("                 of output are taken from the RNG and given to the tests.  Then");
+			std::println("                 another seed is chosen at a low Hamming distance from the");
+			std::println("                 prior seed and another 8 bytes of RNG output are given to the");
+			std::println("                 tests.");
+			std::println("                 This is repeated indefinitely, with care taken to minimize");
+			std::println("                 the amount of duplicate seeds used.");
+			//           12345678901234567890123456789012345678901234567890123456789012345678901234567890
+			std::println("  -ttep          Test target: Entropy pooling.  This should only be done on");
+			std::println("                 RNGs that support entropy pooling.  It is similar to");
+			std::println("                 -ttseed64, but the entropy accumulation methods are used");
+			std::println("                 instead of simple seeding, and the amount of entropy used is");
+			std::println("                 much larger.");
+			std::println("test length options:");
+			std::println("  -tlmin LENGTH  sets the minimum test length to LENGTH.  The tests will run on");
+			std::println("                 that much data before it starts printing regular results.  A");
+			std::println("                 large minimum will prevent it from displaying results on any");
+			std::println("                 test lengths other than the maximum length (set by tlmax) and");
+			std::println("                 lengths that were explicitly requested (by tlshow).");
+			std::println("                 See notes on lengths for details on how to express the length");
+			std::println("                 you want.");
+			std::println("                 The default minimum is 1.5 seconds (-tlmin 1.5s).");
+			std::println("  -tlmax LENGTH  sets the maximum test length to LENGTH.  The tests will stop");
+			std::println("                 after that much data.  See notes on lengths for details on how");
+			std::println("                 to express the length you want.");
+			std::println("                 The default maximum is 32 tebibytes (-tlmax 32TB).");
+			std::println("  -tlshow LENGTH sets an additional point at which to display interim results.");
+			std::println("                 You can set multiple such points if desired.");
+			std::println("                 These are in addition to the normal interim results points,");
+			std::println("                 which are at every amount of data that is a power of 2 after");
+			std::println("                 the minimum and before the maximum.");
+			std::println("                 See the notes on lengths for details on how to express the");
+			std::println("                 lengths you want.");
+			std::println("  -tlfail        Halts testing after interim results are displayed if those");
+			std::println("                 results include any failures. (default)");
+			std::println("  -tlmaxonly     The opposite of -tlfail");
+			std::println("other options:");
+			std::println("  -multithreaded  enables multithreaded testing.  Typically up to ~6 cores can");
+			std::println("                  be usefully used at once.");
+			std::println("  -singlethreaded disables multithreaded testing.  (default)");
+			std::println("  -seed SEED      specifies a 128 bit integer to seed the tested RNG with.  If");
+			std::println("                  no seed is specified then a seed will be chosen randomly.");
+			std::println("                  The value must be expressed in hexadecimal.  An '0x' prefix");
+			std::println("                  on the seed is acceptable but not necessary.  If the RNG in");
+			std::println("                  use is incapable of using a seed (such as stdin), then any");
+			std::println("                  arbitrary string is acceptable.");
+			std::println("notes on lengths:");
+			//           12345678901234567890123456789012345678901234567890123456789012345678901234567890
+			std::println("  Each of the test length options requires a field named LENGTH.  These fields");
+			std::println("  can accept either an amount of time or an amount of data.  In either case,");
+			std::println("  several types of units are supported.");
+			std::println("  A time should be expressed as a number postfixed with either s, m, h, or d,");
+			std::println("  to express a number of seconds, minutes, hours, or days.");
+			std::println("  example: -tlmin 1.4s (sets the minimum test length to 1.4 seconds)");
+			std::println("  An amount of data can be expressed as a number with no postfix, in which case");
+			std::println("  the number will be treated as the log-based-2 of the amount of bytes to test");
+			std::println("  (in normal target mode) or the log-based-2 of the number of seeds or strings");
+			std::println("  to test in alternate test target modes.");
+			std::println("  example: -tlmin 23 (sets the minimum test length to 8 mebibytes or 8");
+			std::println("    million seeds, depending upon test target mode)");
+			std::println("  Alternatively, an amount of data can be expressed as a number followed by");
+			std::println("  KB, MB, GB, TB, or PB for kibibytes, mebibytes, gibibytes, tebibytes, or pebibytes.");
+			std::println("  example: -tlmin 14KB (sets the minimum test length to 14 kibibytes");
+			std::println("  If the B is omitted on KB, MB, GB, TB, or PB then it treats the metric");
+			std::println("  prefixes as referring to numbers of bytes in normal test target mode, or");
+			std::println("  numbers of seeds in seeding test target mode, or numbers of strings in");
+			std::println("  entropy pooling test target mode.");
+			std::println("  example: -tlmin 40M (sets the minimum test length to ~40 mebibytes or ~40");
+			std::println("    million seeds, depending upon test target mode)");
+			std::println("  A minor detail: I use binary prefixes (in which K means 1024 when");
+			std::println("  dealing with quantities of binary information) not metric prefixes (in");
+			std::println("  which K means 1000 no matter what is being dealt with, unless an 'i' follows");
+			std::println("  the 'K').");
+			//           12345678901234567890123456789012345678901234567890123456789012345678901234567890
+			std::exit(0);
+		}
+		else if (!std::strcmp(cmd, "self_test") || !std::strcmp(cmd, "selftest")) {
+			PractRand::self_test_PractRand();
+			std::println("PractRand self-test passed.");
+			std::exit(0);
+		}
+		else if (!std::strcmp(cmd, "list_recommended_rngs")) {
+			print_recommended_rng_list();
+			std::exit(0);
+		}
+		else if (!std::strcmp(cmd, "list_reference_rngs")) {
+			print_reference_rng_list();
+			std::exit(0);
+		}
+		else {
+			std::println(stderr, "\"{}\" is not valid as the first command line parameter to {}", argv[1], name);
+			std::println(stderr, "Valid parameters include various RNG names, --version, --help, --self_test,");
+			std::println(stderr, "--list_recommended_rngs, and --list_reference_rngs.");
+			std::println(stderr, "aborting");
+			std::exit(1);
+		}
 	}
 	//PractRand::RNGs::vRNG *rng = get_rng(argv[1]);
 	RNG_Factories::register_recommended_RNGs();
@@ -629,7 +654,7 @@ int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 	std::string errmsg;
 	PractRand::RNGs::vRNG* rng = RNG_Factories::create_rng(argv[1], &errmsg);
 	if (!rng) {
-		if (errmsg.empty()) std::println(stderr, "unrecognized RNG name.  aborting.");
+		if (errmsg.empty()) std::println(stderr, "unrecognized RNG name \"{}\".  aborting.", argv[1]);
 		else std::println(stderr, "{}", errmsg);
 		std::exit(1);
 	}

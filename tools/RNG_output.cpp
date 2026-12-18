@@ -25,6 +25,7 @@
 #include "SeedingTester.h"
 #include "dummy_rng.h"
 
+#include <cerrno>
 #include <charconv>
 #include <cmath>
 #include <csignal>     /* signal, sig_atomic_t */
@@ -52,7 +53,8 @@ bool interpret_seed(const std::string& seedstr, uint64_t& seed) {
 	return ec == std::errc() && ptr == last;
 }
 #endif
-void print_usage(const char* program_name) {
+[[noreturn]] void print_usage() {
+	const char* program_name = program_invocation_short_name;
 	std::cerr << "usage:\n\t" << program_name << " RNG_name bytes_to_output [128bit_hexadecimal_seed]\n";
 	std::cerr << "  example:\n\t" << program_name << " jsf32 16\n";
 	std::cerr << "  prints 16 bytes using the jsf32 RNG with a randomly chosen seed, with an \n";
@@ -68,6 +70,10 @@ void print_usage(const char* program_name) {
 	std::cerr << "usage:\n\t" << program_name << " RNG_name name\n";
 	std::cerr << "  It prints the result of (RNG)->get_name()\n";
 	std::cerr << "  Which is often the same as the RNG_name parameter, but not always.\n";
+	std::cerr << "usage:\n\t" << program_name << " --version\n";
+	std::cerr << "  Will print the version number.\n";
+	std::cerr << "usage:\n\t" << program_name << " --help\n";
+	std::cerr << "  Will print this message.  So will any unrecognized command line.\n";
 	exit(0);
 }
 
@@ -79,7 +85,15 @@ void signal_handler(int param)
 }
 
 int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
-	if (argc < 3 || argc > 4) print_usage(argv[0]);
+	if (argc <= 1) print_usage();
+	if (!std::strcmp(argv[1], "-version") || !std::strcmp(argv[1], "--version") || !std::strcmp(argv[1], "-v")) {
+		std::println("{} version {}", program_invocation_short_name, PractRand::version_str);
+		// arbitrarily declaring the version number of RNG_output to match the version number of PractRand
+		std::println("A command line tool for generating a stream of random bytes.");
+		std::exit(0);
+	}
+	if (!std::strcmp(argv[1], "-help") || !std::strcmp(argv[1], "--help") || !std::strcmp(argv[1], "-h")) print_usage();
+	if (argc < 3 || argc > 4) print_usage();
 	PractRand::initialize_PractRand();
 	PractRand::hook_error_handler(PractRand::print_err);
 
@@ -110,7 +124,7 @@ int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 	PractRand::RNGs::vRNG* rng = RNG_Factories::create_rng(argv[1], &errmsg);
 
 	if (!rng) {
-		if (errmsg.empty()) { std::println(stderr, "RNG_output ERROR: unrecognized RNG name"); print_usage(argv[0]); }
+		if (errmsg.empty()) { std::println(stderr, "RNG_output ERROR: unrecognized RNG name"); print_usage(); }
 		else { std::println(stderr, "RNG_output ERROR: RNG_Factories returned error message:\n{}", errmsg); exit(1); }
 	}
 
@@ -127,7 +141,7 @@ int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 			n = 0xFFFFffffFFFFffffULL;
 		}
 		else {
-			std::println(stderr, "RNG_output ERROR: invalid number of output bytes"); print_usage(argv[0]);
+			std::println(stderr, "RNG_output ERROR: invalid number of output bytes"); print_usage();
 		}
 	}
 	else { n = uint64_t(_n); }
