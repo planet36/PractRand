@@ -152,6 +152,17 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 					walker->handle(a);
 					walker->handle(b);
 				}
+				uint64_t mwrca64::raw64() {
+					uint64_t old = a * 0x5925a395864b139dULL;
+					a ^= std::rotl(b, 32);
+					b = old;
+					return a + b;
+				}
+				std::string mwrca64::get_name() const { return "mwrca64"; }
+				void mwrca64::walk_state(StateWalkingObject* walker) {
+					walker->handle(a);
+					walker->handle(b);
+				}
 
 				uint16_t mwrcc16::raw16() {
 					uint16_t old = a * 0xa395;
@@ -202,6 +213,19 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 				}
 				std::string mwrcca32::get_name() const { return "mwrcca32"; }
 				void mwrcca32::walk_state(StateWalkingObject* walker) {
+					walker->handle(a);
+					walker->handle(b);
+					walker->handle(counter);
+				}
+				uint64_t mwrcca64::raw64() {
+					uint64_t old = a * 0x5925a395864b139dULL;
+					a += counter++;
+					a ^= std::rotl(b, 32);
+					b = old;
+					return a + b;
+				}
+				std::string mwrcca64::get_name() const { return "mwrcca64"; }
+				void mwrcca64::walk_state(StateWalkingObject* walker) {
 					walker->handle(a);
 					walker->handle(b);
 					walker->handle(counter);
@@ -284,6 +308,21 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 				}
 				std::string mwlac_varE::get_name() const { return "mwlac_varE"; }
 				void mwlac_varE::walk_state(StateWalkingObject* walker) {
+					walker->handle(a); walker->handle(b); walker->handle(c);
+				}
+				uint16_t mwlac_varF::raw16() {
+					a += b;
+					b ^= c;
+					c += a;
+					a = std::rotl(a, 7);
+					b = std::rotl(b, 5);
+					c *= 0x9785;//   1001011110000101
+					uint16_t tmp = a;
+					a = b; b = c; c = tmp;
+					return a;
+				}
+				std::string mwlac_varF::get_name() const { return "mwlac_varF"; }
+				void mwlac_varF::walk_state(StateWalkingObject* walker) {
 					walker->handle(a); walker->handle(b); walker->handle(c);
 				}
 
@@ -404,5 +443,298 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 					walker->handle(a);
 					walker->handle(b);
 					walker->handle(count);
+				}
+
+				uint8_t mulcrax8::raw8() {
+					uint8_t rv = a * count_low;
+					a = b ^ count_high;
+					b = std::rotl(b, 3) + rv;
+					count_low += 2;
+					if (count_low == 1) {
+						count_high++;
+						if (!count_high) count_high = 1;
+					}
+					return rv;
+				}
+				std::string mulcrax8::get_name() const { return "mulcrax8"; }
+				void mulcrax8::walk_state(StateWalkingObject* walker) {
+					walker->handle(a);
+					walker->handle(b);
+					walker->handle(count_low);
+					walker->handle(count_high);
+					count_low |= 1;
+					if (!count_high) count_high = 1;
+				}
+				uint16_t mulcrax16::raw16() {
+					uint16_t rv = a * count_low;
+					a = b ^ count_high;
+					b = std::rotl(b, 5) + rv;
+					count_low += 2;
+					if (count_low == 1) {
+						count_high++;
+						if (!count_high) count_high = 1;
+					}
+					return rv;
+				}
+				std::string mulcrax16::get_name() const { return "mulcrax16"; }
+				void mulcrax16::walk_state(StateWalkingObject* walker) {
+					walker->handle(a);
+					walker->handle(b);
+					walker->handle(count_low);
+					walker->handle(count_high);
+					count_low |= 1;
+					if (!count_high) count_high = 1;
+				}
+				uint32_t mulcrax32::raw32() {
+					uint32_t rv = a * count_low;
+					a = b ^ count_high;
+					b = std::rotl(b, 13) + rv;
+					count_low += 2;
+					if (count_low == 1) {
+						count_high++;
+						if (!count_high) count_high = 1;
+					}
+					return rv;
+				}
+				std::string mulcrax32::get_name() const { return "mulcrax32"; }
+				void mulcrax32::walk_state(StateWalkingObject* walker) {
+					walker->handle(a);
+					walker->handle(b);
+					walker->handle(count_low);
+					walker->handle(count_high);
+					count_low |= 1;
+					if (!count_high) count_high = 1;
+				}
+
+				uint16_t mulcrx16::raw16() {
+					uint16_t rv = a;
+					a = std::rotl(uint16_t(a * count_low), 6) + count_high;
+					count_low += 2;
+					if (count_low == 1) {
+						count_high++;
+						if (!count_high) count_high = 1;
+					}
+					return rv ^ a;
+				}
+				std::string mulcrx16::get_name() const { return "mulcrx16"; }
+				void mulcrx16::walk_state(StateWalkingObject* walker) {
+					walker->handle(a);
+					walker->handle(count_low);
+					walker->handle(count_high);
+					count_low |= 1;
+					if (!count_high) count_high = 1;
+				}
+				uint32_t mulcrx32::raw32() {
+					uint32_t rv = a;
+					a = std::rotl(a * count_low, 13) + count_high;
+					count_low += 2;
+					if (count_low == 1) {
+						count_high++;
+						if (!count_high) count_high = 1;
+					}
+					return rv ^ a;
+				}
+				std::string mulcrx32::get_name() const { return "mulcrx32"; }
+				void mulcrx32::walk_state(StateWalkingObject* walker) {
+					walker->handle(a);
+					walker->handle(count_low);
+					walker->handle(count_high);
+					count_low |= 1;
+					if (!count_high) count_high = 1;
+				}
+				uint64_t mulcrx64::raw64() {
+					uint64_t rv = a;
+					a = std::rotl(a * count_low, 25) + count_high;
+					count_low += 2;
+					if (count_low == 1) {
+						count_high++;
+						if (!count_high) count_high = 1;
+					}
+					return rv ^ a;
+				}
+				std::string mulcrx64::get_name() const { return "mulcrx64"; }
+				void mulcrx64::walk_state(StateWalkingObject* walker) {
+					walker->handle(a);
+					walker->handle(count_low);
+					walker->handle(count_high);
+					count_low |= 1;
+					if (!count_high) count_high = 1;
+				}
+				uint16_t varrotA::raw16() {
+					uint16_t tmp = std::rotl(uint16_t(a + b), counter & 15);
+					a = b + counter++;
+					b ^= c + (c << 3);
+					c = tmp;
+					b = std::rotl(b, 4);
+					return tmp;
+				}
+				std::string varrotA::get_name() const { return "varrotA"; }
+				void varrotA::walk_state(StateWalkingObject* walker) {
+					walker->handle(a);
+					walker->handle(b);
+					walker->handle(c);
+					walker->handle(counter);
+				}
+				uint16_t varrotB::raw16() {
+					uint16_t tmp = a + counter++;
+					a = b + std::rotl(c, 5);
+					b = c ^ tmp;
+					c = std::rotl(tmp, a & 15);
+					return b;
+				}
+				std::string varrotB::get_name() const { return "varrotB"; }
+				void varrotB::walk_state(StateWalkingObject* walker) {
+					walker->handle(a);
+					walker->handle(b);
+					walker->handle(c);
+					walker->handle(counter);
+				}
+				uint32_t varrotC::raw32() {
+					a = std::rotl(a, c & 31) + b;
+					b += c;
+					c ^= a;
+					b = std::rotl(b, 5);
+					return a;
+				}
+				std::string varrotC::get_name() const { return "varrotC"; }
+				void varrotC::walk_state(StateWalkingObject* walker) {
+					walker->handle(a);
+					walker->handle(b);
+					walker->handle(c);
+				}
+				uint16_t varrotD::raw16() {
+					a += b;
+					b += c;
+					c ^= a;
+					a = std::rotl(a, b >> 12);
+					b = std::rotl(b, c >> 12);
+					return a;
+				}
+				std::string varrotD::get_name() const { return "varrotD"; }
+				void varrotD::walk_state(StateWalkingObject* walker) {
+					walker->handle(a);
+					walker->handle(b);
+					walker->handle(c);
+				}
+				uint16_t varrotE::raw16() {
+					a += b;
+					b += c;
+					c = std::rotl(c, counter & 15) ^ (a + counter);
+					b = std::rotl(b, 5);
+					counter++;
+					return a;
+				}
+				std::string varrotE::get_name() const { return "varrotE"; }
+				void varrotE::walk_state(StateWalkingObject* walker) {
+					walker->handle(a);
+					walker->handle(b);
+					walker->handle(c);
+					walker->handle(counter);
+				}
+				uint16_t varrotF::raw16() {
+					uint16_t old = a + b;
+					a = b + c;
+					b = c + counter++;
+					c = old;
+					a = std::rotl(a, b >> 12);
+					b = std::rotl(b, c >> 12);
+					return a;
+				}
+				std::string varrotF::get_name() const { return "varrotF"; }
+				void varrotF::walk_state(StateWalkingObject* walker) {
+					walker->handle(a);
+					walker->handle(b);
+					walker->handle(c);
+					walker->handle(counter);
+				}
+				uint16_t lxwm16::raw16() {
+					uint32_t tmp = a;
+					tmp *= 0xB6C5UL;
+					a = (tmp >> 16) ^ b;
+					b = c;
+					c = uint16_t(tmp);
+					return b;
+				}
+				std::string lxwm16::get_name() const { return "lxwm16"; }
+				void lxwm16::walk_state(StateWalkingObject* walker) {
+					walker->handle(a);
+					walker->handle(b);
+					walker->handle(c);
+				}
+				uint32_t lxwm32::raw32() {
+					uint64_t tmp = a;
+					tmp *= 0x79b9B6C5ULL;
+					a = (tmp >> 32) ^ b;
+					b = uint32_t(tmp);
+					return a;
+				}
+				std::string lxwm32::get_name() const { return "lxwm32"; }
+				void lxwm32::walk_state(StateWalkingObject* walker) {
+					walker->handle(a);
+					walker->handle(b);
+				}
+				uint16_t mrsf16::raw16() {
+					uint16_t old = a;
+					a = b * 0xB635;
+					b = std::rotl(b, 10) ^ old;
+					return old+a;//*/
+				}
+				std::string mrsf16::get_name() const { return "mrsf16"; }
+				void mrsf16::walk_state(StateWalkingObject* walker) {
+					walker->handle(a);
+					walker->handle(b);
+				}
+				void mrsf16::seed(uint64_t s, [[maybe_unused]] uint64_t seed_high) {
+					// Only the low 32 bits reach the state, and an all-zero state never leaves zero.
+					if (!static_cast<uint32_t>(s)) s = (1ULL << 32) - 1;
+					a = uint16_t(s);
+					b = uint16_t(s >> 16);
+					for (int i = 0; i < 16; i++) raw16();
+				}
+				uint32_t hierarchyA::raw32() {
+					const uint64_t K = 0x9e3779b97f4a7c15ULL;
+					c = c * b + 137;
+					uint32_t tmp = c ^ std::rotl(c + a, 21);
+					if (!c) {
+						set_frame();
+					}
+
+					tmp *= K;
+					tmp ^= tmp >> 16;
+					tmp *= K;
+					return tmp;
+				}
+				void hierarchyA::set_frame() {
+					const uint64_t K = 0x9e3779b97f4a7c15ULL;
+					uint64_t old = top_a * K;
+					top_a = top_b + top_c++;
+					top_b = std::rotl(top_b, 21) ^ old;
+					a = top_a + old;
+					old = top_a * K;
+					top_a = top_b + top_c++;
+					top_b = std::rotl(top_b, 21) ^ old;
+					b = top_a + old;
+					old = top_a * K;
+					top_a = top_b + top_c++;
+					top_b = std::rotl(top_b, 21) ^ old;
+					c = top_a + old;
+
+					b |= 1;
+					c = Internals::fast_forward_lcg32(uint32_t(int32_t(-253)), 0, b, 137);
+				}
+				std::string hierarchyA::get_name() const { return "hierarchyA"; }
+				void hierarchyA::walk_state(StateWalkingObject* walker) {
+					walker->handle(top_a); walker->handle(top_b); walker->handle(top_c);
+					if (walker->get_properties() & StateWalkingObject::FLAG_SEEDER) {
+						set_frame();
+						uint16_t how_far = 0;
+						walker->handle(how_far);
+						how_far %= 253;
+						c = Internals::fast_forward_lcg32(how_far, c, b, 137);
+					}
+					else {
+						walker->handle(a); walker->handle(b); walker->handle(c);
+					}
+					b |= 1;
 				}
 }

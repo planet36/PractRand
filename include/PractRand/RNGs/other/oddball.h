@@ -91,6 +91,13 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 					[[nodiscard]] std::string get_name() const override;
 					void walk_state(StateWalkingObject*) override;
 				};
+				class mwrca64 : public vRNG64 {
+					uint64_t a{}, b{};
+					//uint64_t counter{};
+					uint64_t raw64() override;
+					[[nodiscard]] std::string get_name() const override;
+					void walk_state(StateWalkingObject*) override;
+				};
 				class mwrcc16 : public vRNG16 {
 					uint16_t a{}, b{}, counter{};
 					uint16_t raw16() override;
@@ -112,6 +119,12 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 				class mwrcca32 : public vRNG32 {
 					uint32_t a{}, b{}, counter{};
 					uint32_t raw32() override;
+					[[nodiscard]] std::string get_name() const override;
+					void walk_state(StateWalkingObject*) override;
+				};
+				class mwrcca64 : public vRNG64 {
+					uint64_t a{}, b{}, counter{};
+					uint64_t raw64() override;
 					[[nodiscard]] std::string get_name() const override;
 					void walk_state(StateWalkingObject*) override;
 				};
@@ -147,6 +160,12 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 					void walk_state(StateWalkingObject*) override;
 				};
 				class mwlac_varE : public vRNG16 {
+					uint16_t a{}, b{}, c{};
+					uint16_t raw16() override;
+					[[nodiscard]] std::string get_name() const override;
+					void walk_state(StateWalkingObject*) override;
+				};
+				class mwlac_varF : public vRNG16 {
 					uint16_t a{}, b{}, c{};
 					uint16_t raw16() override;
 					[[nodiscard]] std::string get_name() const override;
@@ -218,6 +237,117 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 				class mulcr16 : public vRNG16 {
 					uint32_t a{}, b{}, count{};
 					uint16_t raw16() override;
+					[[nodiscard]] std::string get_name() const override;
+					void walk_state(StateWalkingObject*) override;
+				};
+
+				class mulcrax8 : public vRNG8 {
+					uint8_t a{}, b{}, count_low{}, count_high{};
+					uint8_t raw8() override;
+					[[nodiscard]] std::string get_name() const override;
+					void walk_state(StateWalkingObject*) override;
+				};
+				class mulcrax16 : public vRNG16 {
+					uint16_t a{}, b{}, count_low{}, count_high{};
+					uint16_t raw16() override;
+					[[nodiscard]] std::string get_name() const override;
+					void walk_state(StateWalkingObject*) override;
+				};
+				class mulcrax32 : public vRNG32 {
+					uint32_t a{}, b{}, count_low{}, count_high{};
+					uint32_t raw32() override;
+					[[nodiscard]] std::string get_name() const override;
+					void walk_state(StateWalkingObject*) override;
+				};
+				class mulcrx16 : public vRNG16 {
+					uint16_t a{}, count_low{}, count_high{};
+					uint16_t raw16() override;
+					[[nodiscard]] std::string get_name() const override;
+					void walk_state(StateWalkingObject*) override;
+				};
+				class mulcrx32 : public vRNG32 {
+					uint32_t a{}, count_low{}, count_high{};
+					uint32_t raw32() override;
+					[[nodiscard]] std::string get_name() const override;
+					void walk_state(StateWalkingObject*) override;
+				};
+				class mulcrx64 : public vRNG64 {
+					uint64_t a{}, count_low{}, count_high{};
+					uint64_t raw64() override;
+					[[nodiscard]] std::string get_name() const override;
+					void walk_state(StateWalkingObject*) override;
+				};
+				class varrotA : public vRNG16 {
+					uint16_t a{}, b{}, c{}, counter{};
+				public:
+					uint16_t raw16() override;
+					[[nodiscard]] std::string get_name() const override;
+					void walk_state(StateWalkingObject*) override;
+				};
+				class varrotB : public vRNG16 {
+					uint16_t a{}, b{}, c{}, counter{};
+				public:
+					uint16_t raw16() override;
+					[[nodiscard]] std::string get_name() const override;
+					void walk_state(StateWalkingObject*) override;
+				};
+				class varrotC : public vRNG32 {
+					uint32_t a{}, b{}, c{};
+				public:
+					uint32_t raw32() override;
+					[[nodiscard]] std::string get_name() const override;
+					void walk_state(StateWalkingObject*) override;
+				};
+				class varrotD : public vRNG16 {
+					uint16_t a{}, b{}, c{};
+				public:
+					uint16_t raw16() override;
+					[[nodiscard]] std::string get_name() const override;
+					void walk_state(StateWalkingObject*) override;
+				};
+				class varrotE : public vRNG16 {
+					uint16_t a{}, b{}, c{}, counter{};
+				public:
+					uint16_t raw16() override;
+					[[nodiscard]] std::string get_name() const override;
+					void walk_state(StateWalkingObject*) override;
+				};
+				class varrotF : public vRNG16 {
+					uint16_t a{}, b{}, c{}, counter{};
+				public:
+					uint16_t raw16() override;
+					[[nodiscard]] std::string get_name() const override;
+					void walk_state(StateWalkingObject*) override;
+				};
+				class lxwm16 : public vRNG16 {
+					uint16_t a{}, b{}, c{};
+				public:
+					uint16_t raw16() override;
+					[[nodiscard]] std::string get_name() const override;
+					void walk_state(StateWalkingObject*) override;
+				};
+				class lxwm32 : public vRNG32 {
+					uint32_t a{}, b{};
+				public:
+					uint32_t raw32() override;
+					[[nodiscard]] std::string get_name() const override;
+					void walk_state(StateWalkingObject*) override;
+				};
+				class mrsf16 : public vRNG16 {
+					uint16_t a{}, b{};
+				public:
+					uint16_t raw16() override;
+					[[nodiscard]] std::string get_name() const override;
+					void walk_state(StateWalkingObject*) override;
+					void seed(uint64_t s, uint64_t seed_high) override;
+					using vRNG::seed;
+				};
+				class hierarchyA : public vRNG32 {
+					uint32_t a{}, b{}, c{};
+					uint64_t top_a{}, top_b{}, top_c{};
+					void set_frame();
+				public:
+					uint32_t raw32() override;
 					[[nodiscard]] std::string get_name() const override;
 					void walk_state(StateWalkingObject*) override;
 				};
