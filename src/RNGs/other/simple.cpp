@@ -8,6 +8,25 @@
 #include <string>
 
 namespace PractRand::RNGs::Polymorphic::NotRecommended {
+				uint32_t zeroes::raw32() { return 0; }
+				std::string zeroes::get_name() const { return "zeroes"; }
+				void zeroes::walk_state(StateWalkingObject*) {}
+
+				uint32_t weyl32::raw32() { return state += step; }
+				std::string weyl32::get_name() const { return "weyl32"; }
+				void weyl32::walk_state(StateWalkingObject* walker) {
+					walker->handle(step);
+					step |= 1;
+					walker->handle(state);
+				}
+
+				uint64_t weyl64::raw64() { return state += step; }
+				std::string weyl64::get_name() const { return "weyl64"; }
+				void weyl64::walk_state(StateWalkingObject* walker) {
+					walker->handle(step);
+					step |= 1;
+					walker->handle(state);
+				}
 				uint16_t xsalta16x3::raw16() {//slightly more complex output function
 					uint16_t tmp = 0, old = 0;
 					tmp = a + c + std::rotl(b, 5);
@@ -46,6 +65,20 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 				}
 				std::string xsaltc16x3::get_name() const { return "xsaltc16x3"; }
 				void xsaltc16x3::walk_state(StateWalkingObject* walker) {
+					walker->handle(a); walker->handle(b); walker->handle(c);
+					if (!a && !b && !c) a = 1;
+				}
+				uint16_t xsaltd16x3::raw16() {//slightly more complex output function...
+					uint16_t tmp = 0, old = 0;
+					tmp = a + std::rotl(uint16_t(a+b), 8);
+					old = a;
+					a = b ^ (b >> 3);//quality seemed a bit too high for a non-recommended PRNG, so I adjusted the shift constants to lower it slightly
+					b = c ^ (c << 13);//8,3,13,11: 4 TB
+					c = c ^ (c >> 11) ^ old;
+					return tmp;
+				}
+				std::string xsaltd16x3::get_name() const { return "xsaltd16x3"; }
+				void xsaltd16x3::walk_state(StateWalkingObject* walker) {
 					walker->handle(a); walker->handle(b); walker->handle(c);
 					if (!a && !b && !c) a = 1;
 				}
@@ -307,7 +340,7 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 					walker->handle(c);
 				}
 
-				uint32_t flea32x1::raw32() {
+				uint32_t flea0::raw32() {
 					constexpr int SHIFT1 = 15;
 					constexpr int SHIFT2 = 27;
 					uint32_t e = a[d % SIZE];
@@ -317,8 +350,8 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 					d = e + c;
 					return b;
 				}
-				std::string flea32x1::get_name() const { return "flea32x1"; }
-				void flea32x1::walk_state(StateWalkingObject* walker) {
+				std::string flea0::get_name() const { return "flea0"; }
+				void flea0::walk_state(StateWalkingObject* walker) {
 					for (auto& z : a) walker->handle(z);
 					walker->handle(b);
 					walker->handle(c);
@@ -658,6 +691,50 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 					walker->handle(c);
 					walker->handle(d);
 				}
+				uint32_t simpleH::raw32() {
+					uint32_t old = a + b;
+					a ^= b + c;
+					b = c + (c << 3);
+					c = std::rotl(c, 7) + old;
+					return a;
+				}
+				std::string simpleH::get_name() const { return "simpleH"; }
+				void simpleH::walk_state(StateWalkingObject* walker) {
+					walker->handle(a);
+					walker->handle(b);
+					walker->handle(c);
+				}
+				uint32_t simpleI::raw32() {
+					uint32_t tmp = b + c;
+					b = std::rotl(b, 19);
+					uint32_t old = a + (a << 3);
+					a ^= tmp;
+					b += c;
+					c ^= old;
+					return old;
+				}
+				std::string simpleI::get_name() const { return "simpleI"; }
+				void simpleI::walk_state(StateWalkingObject* walker) {
+					walker->handle(a);
+					walker->handle(b);
+					walker->handle(c);
+				}
+				uint32_t simpleJ::raw32() {
+					uint32_t tmp = b + c;
+					b ^= a;
+					c = std::rotl(c, 11);
+					uint32_t old = a + (a << 3);
+					a ^= tmp;
+					b += c;
+					c += old;
+					return old;
+				}
+				std::string simpleJ::get_name() const { return "simpleJ"; }
+				void simpleJ::walk_state(StateWalkingObject* walker) {
+					walker->handle(a);
+					walker->handle(b);
+					walker->handle(c);
+				}
 
 				/*
 				static uint64_t shift_array64(uint64_t vec[2], unsigned long bits) {
@@ -696,6 +773,58 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 				}
 				std::string trivium_weakenedB::get_name() const { return "trivium_weakenedB"; }
 				void trivium_weakenedB::walk_state(StateWalkingObject* walker) {
+					walker->handle(a);
+					walker->handle(b);
+					walker->handle(c);
+				}
+				uint16_t triviumishA::raw16() {
+					uint16_t rv = a ^ b ^ c;
+					a = std::rotl(a, 4) + (b | c);
+					b = std::rotl(b, 7) + (a | c);
+					c = std::rotl(c, 11) + (a | b);
+					return rv;
+				}
+				std::string triviumishA::get_name() const { return "triviumishA"; }
+				void triviumishA::walk_state(StateWalkingObject* walker) {
+					walker->handle(a);
+					walker->handle(b);
+					walker->handle(c);
+				}
+				uint32_t triviumishB::raw32() {
+					uint32_t rv = a ^ b;
+					a = std::rotl(a, 11) + (b | c);
+					b = std::rotl(b, 14) + (a | c);
+					c = std::rotl(c, 19) + (a | b);
+					return rv;
+				}
+				std::string triviumishB::get_name() const { return "triviumishB"; }
+				void triviumishB::walk_state(StateWalkingObject* walker) {
+					walker->handle(a);
+					walker->handle(b);
+					walker->handle(c);
+				}
+				uint64_t triviumishC::raw64() {
+					uint64_t rv = a ^ b;
+					a = std::rotl(a, 17) + (b | c);
+					b = std::rotl(b, 24) + (a | c);
+					c = std::rotl(c, 39) + (a | b);
+					return rv;
+				}
+				std::string triviumishC::get_name() const { return "triviumishC"; }
+				void triviumishC::walk_state(StateWalkingObject* walker) {
+					walker->handle(a);
+					walker->handle(b);
+					walker->handle(c);
+				}
+				uint64_t triviumishD::raw64() {
+					uint64_t rv = a;
+					a = std::rotl(a, 21) ^ b;
+					b = std::rotl(b, 29) + (a | c);
+					c = std::rotl(c, 37) + (a | b);
+					return rv;
+				}
+				std::string triviumishD::get_name() const { return "triviumishD"; }
+				void triviumishD::walk_state(StateWalkingObject* walker) {
 					walker->handle(a);
 					walker->handle(b);
 					walker->handle(c);
@@ -857,6 +986,18 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 					walker->handle(b);
 					walker->handle(c);
 				}
+				uint64_t ara64::raw64() {
+					a += std::rotl(b + c, 11);
+					b += std::rotl(c + a, 19);
+					c += std::rotl(a + b, 25);
+					return a;
+				}
+				std::string ara64::get_name() const { return "ara64"; }
+				void ara64::walk_state(StateWalkingObject* walker) {
+					walker->handle(a);
+					walker->handle(b);
+					walker->handle(c);
+				}
 				uint16_t arx16::raw16() {
 					a ^= std::rotl(static_cast<uint16_t>(b + c), 3);
 					b ^= std::rotl(static_cast<uint16_t>(c + a), 5);
@@ -957,6 +1098,19 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 					walker->handle(c);
 					walker->handle(counter);
 				}
+				uint32_t arac32::raw32() {
+					a += std::rotl(b + c, 7) + counter++;
+					b += std::rotl(c + a, 11);
+					c += std::rotl(a + b, 15);
+					return a;
+				}
+				std::string arac32::get_name() const { return "arac32"; }
+				void arac32::walk_state(StateWalkingObject* walker) {
+					walker->handle(a);
+					walker->handle(b);
+					walker->handle(c);
+					walker->handle(counter);
+				}
 				uint16_t arxc16::raw16() {
 					a ^= std::rotl(static_cast<uint16_t>(b + c), 3) + counter++;
 					b ^= std::rotl(static_cast<uint16_t>(c + a), 5);
@@ -969,5 +1123,119 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 					walker->handle(b);
 					walker->handle(c);
 					walker->handle(counter);
+				}
+				static void ADC8(uint8_t& destination, uint8_t source, uint8_t& carry) {
+					uint16_t tmp = destination;
+					tmp += carry & 1;
+					tmp += source;
+					destination = uint8_t(tmp);
+					carry = uint8_t(tmp >> 8);
+				}
+				uint32_t lcg32of48_accum8_ADC_hash::raw32() {
+					uint8_t carry = 0;
+					ADC8(lcg[0], 69, carry);
+					ADC8(lcg[1], lcg[0], carry);
+					ADC8(lcg[2], lcg[1], carry);
+					ADC8(lcg[3], lcg[2], carry);
+					ADC8(lcg[4], lcg[3], carry);
+					ADC8(lcg[5], lcg[4], carry);
+
+					uint8_t tmp[6]; for (int i = 0; i < 6; i++) tmp[i] = lcg[i];
+					ADC8(accum, tmp[5], carry);
+					ADC8(tmp[2], accum, carry);
+					ADC8(accum, tmp[2], carry);
+					ADC8(tmp[0], accum, carry);
+					ADC8(tmp[3], tmp[0], carry);
+					ADC8(tmp[1], tmp[3], carry);
+					ADC8(tmp[4], tmp[1], carry);
+					tmp[4] = std::rotl(tmp[4], 4);
+					ADC8(tmp[0], tmp[4], carry);
+					ADC8(tmp[5], tmp[0], carry);
+					ADC8(tmp[0], tmp[5], carry);
+					ADC8(tmp[3], tmp[0], carry);
+					ADC8(tmp[2], tmp[3], carry);
+					ADC8(tmp[5], tmp[2], carry);
+					ADC8(tmp[3], tmp[5], carry);
+					uint32_t r = (uint32_t(tmp[3]) << 0) | (uint32_t(tmp[4]) << 8) | (uint32_t(tmp[5]) << 16) | (uint32_t(tmp[2]) << 24);
+					return r;
+				}
+				std::string lcg32of48_accum8_ADC_hash::get_name() const { return "lcg32of48_accum8_ADC_hash"; }
+				void lcg32of48_accum8_ADC_hash::walk_state(PractRand::StateWalkingObject* walker) {
+					for (auto& w : lcg) walker->handle(w);
+					walker->handle(accum);
+				}
+				uint16_t dmixc16::raw16() {
+					uint16_t tmp = b + c++;
+					a = std::rotl(a, 11);
+					a += tmp;
+					b = std::rotl(b, 3);
+					b ^= a;
+					return tmp;//*/
+				}
+				std::string dmixc16::get_name() const { return "dmixc16"; }
+				void dmixc16::walk_state(StateWalkingObject* walker) {
+					walker->handle(a);
+					walker->handle(b);
+					walker->handle(c);
+				}
+				uint32_t dmixc32::raw32() {
+					uint32_t tmp = b + c++;
+					a = std::rotl(a, 14);
+					a += tmp;
+					b = std::rotl(b, 5);
+					b ^= a;
+					return tmp;//*/
+				}
+				std::string dmixc32::get_name() const { return "dmixc32"; }
+				void dmixc32::walk_state(StateWalkingObject* walker) {
+					walker->handle(a);
+					walker->handle(b);
+					walker->handle(c);
+				}
+				uint16_t tridriven16::raw16() {
+					a = a * 9 + 149;
+					b = std::rotl(b, 13) ^ a;
+					c = std::rotl(c, 5) + b;
+					return c;
+				}
+				std::string tridriven16::get_name() const { return "tridriven16"; }
+				void tridriven16::walk_state(StateWalkingObject* walker) {
+					walker->handle(a);
+					walker->handle(b);
+					walker->handle(c);
+				}
+				uint32_t tridriven32::raw32() {
+					a = a * 9 + 149;
+					b = std::rotl(b, 25) ^ a;
+					c = std::rotl(c, 10) + b;
+					return c;
+				}
+				std::string tridriven32::get_name() const { return "tridriven32"; }
+				void tridriven32::walk_state(StateWalkingObject* walker) {
+					walker->handle(a);
+					walker->handle(b);
+					walker->handle(c);
+				}
+				uint64_t tridriven64::raw64() {
+					a = a * 9 + 149;
+					b = std::rotl(b, 37) ^ a;
+					c = std::rotl(c, 14) + b;
+					return c;
+				}
+				std::string tridriven64::get_name() const { return "tridriven64"; }
+				void tridriven64::walk_state(StateWalkingObject* walker) {
+					walker->handle(a);
+					walker->handle(b);
+					walker->handle(c);
+				}
+				uint64_t didriven64::raw64() {
+					a = a * 9 + 149;
+					b += std::rotl(a^b, 37);
+					return b;
+				}
+				std::string didriven64::get_name() const { return "didriven64"; }
+				void didriven64::walk_state(StateWalkingObject* walker) {
+					walker->handle(a);
+					walker->handle(b);
 				}
 }

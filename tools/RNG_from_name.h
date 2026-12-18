@@ -99,16 +99,17 @@ namespace PractRand::RNG_Sets {
 			const int num_recommended_rngs = std::size(recommended_rngs) - 1;
 			const char* nonrecommended_simple[] = {
 				"xorshift32", "xorshift64", "xorshift32of128", "xoroshiro128plus",
-				"xorwow32of96", "xorwow32x6", "xsalta16x3", "xsaltb16x3", "xsaltc16x3",
+				"xorwow32of96", "xorwow32x6", "xsalta16x3", "xsaltb16x3", "xsaltc16x3", "xsaltd16x3",
 				"sapparot", "sap16of48", "sap32of96",
-				"flea32x1", "jsf16",
+				"flea0", "jsf16",
 				"sfc_v1_16", "sfc_v1_32", "sfc_v2_16", "sfc_v2_32", "sfc_v3_16", "sfc_v3_32",
-				"simpleA", "simpleB", "simpleC", "simpleD", "simpleE", "simpleF", "simpleG",
-				"trivium_weakenedA", "trivium_weakenedB",
+				"simpleA", "simpleB", "simpleC", "simpleD", "simpleE", "simpleF", "simpleG", "simpleH", "simpleI", "simpleJ",
+				"trivium_weakenedA", "trivium_weakenedB", "triviumishA", "triviumishB", "triviumishC", "triviumishD",
 				"mo_Lesr32", "mo_ResrRers32", "mo_Rers32of64", "mo_Resdra32of64",
 				"murmlacish",
 				"gjishA", "gjishB", "gjishC", "gjishD",
-				"ara16", "ara32", "arx16", "arx32", "hara16", "harx16", "learx16", "hlearx16", "alearx16", "arac16", "arxc16",
+				"ara16", "ara32", "ara64", "arx16", "arx32", "hara16", "harx16", "learx16", "hlearx16", "alearx16", "arac16", "arac32", "arxc16",
+				"dmixc16", "dmixc32", "tridriven16", "tridriven32", "tridriven64", "didriven64",
 				nullptr,
 			};
 			const int num_nonrecommended_simple = std::size(nonrecommended_simple) - 1;
@@ -532,9 +533,13 @@ namespace RNG_Factories {
 #define REGISTER_RNG_1(RNG) RNG_Factories::RNG_factory_index[ #RNG ] = _generic_single_parameter_RNG_factory<PractRand::RNGs::Polymorphic::NotRecommended:: RNG>;
 #define REGISTER_RNG_2(RNG) RNG_Factories::RNG_factory_index[ #RNG ] = _generic_two_parameter_RNG_factory<PractRand::RNGs::Polymorphic::NotRecommended:: RNG>;
 		// include/PractRand/RNGs/other/simple.h
+		REGISTER_RNG_0(zeroes)
+		REGISTER_RNG_0(weyl32)
+		REGISTER_RNG_0(weyl64)
 		REGISTER_RNG_0(xsalta16x3)
 		REGISTER_RNG_0(xsaltb16x3)
 		REGISTER_RNG_0(xsaltc16x3)
+		REGISTER_RNG_0(xsaltd16x3)
 		REGISTER_RNG_0(xorshift32)
 		REGISTER_RNG_0(xorshift64)
 		REGISTER_RNG_0(xorshift32of128)
@@ -552,7 +557,7 @@ namespace RNG_Factories {
 		REGISTER_RNG_0(sapparot)
 		REGISTER_RNG_0(sap16of48)
 		REGISTER_RNG_0(sap32of96)
-		REGISTER_RNG_0(flea32x1)
+		REGISTER_RNG_0(flea0)
 		REGISTER_RNG_0(jsf16)
 		REGISTER_RNG_0(tyche)
 		REGISTER_RNG_0(tyche16)
@@ -569,8 +574,15 @@ namespace RNG_Factories {
 		REGISTER_RNG_0(simpleE)
 		REGISTER_RNG_0(simpleF)
 		REGISTER_RNG_0(simpleG)
+		REGISTER_RNG_0(simpleH)
+		REGISTER_RNG_0(simpleI)
+		REGISTER_RNG_0(simpleJ)
 		REGISTER_RNG_0(trivium_weakenedA)
 		REGISTER_RNG_0(trivium_weakenedB)
+		REGISTER_RNG_0(triviumishA)
+		REGISTER_RNG_0(triviumishB)
+		REGISTER_RNG_0(triviumishC)
+		REGISTER_RNG_0(triviumishD)
 		REGISTER_RNG_0(mo_Lesr32)
 		REGISTER_RNG_0(mo_ResrRers32)
 		REGISTER_RNG_0(mo_Rers32of64)
@@ -583,6 +595,7 @@ namespace RNG_Factories {
 		REGISTER_RNG_0(gjishD)
 		REGISTER_RNG_0(ara16)
 		REGISTER_RNG_0(ara32)
+		REGISTER_RNG_0(ara64)
 		REGISTER_RNG_0(arx16)
 		REGISTER_RNG_0(arx32)
 		REGISTER_RNG_0(hara16)
@@ -591,7 +604,15 @@ namespace RNG_Factories {
 		REGISTER_RNG_0(hlearx16)
 		REGISTER_RNG_0(alearx16)
 		REGISTER_RNG_0(arac16)
+		REGISTER_RNG_0(arac32)
 		REGISTER_RNG_0(arxc16)
+		REGISTER_RNG_0(lcg32of48_accum8_ADC_hash)
+		REGISTER_RNG_0(dmixc16)
+		REGISTER_RNG_0(dmixc32)
+		REGISTER_RNG_0(tridriven16)
+		REGISTER_RNG_0(tridriven32)
+		REGISTER_RNG_0(tridriven64)
+		REGISTER_RNG_0(didriven64)
 
 		// include/PractRand/RNGs/other/lcgish.h
 		RNG_Factories::RNG_factory_index["lcg"] = lcg_factory;
