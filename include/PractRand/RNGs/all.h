@@ -5,6 +5,7 @@
 #include "efiix16x48.h"
 #include "efiix32x48.h"
 #include "efiix64x48.h"
+#include "efiix8min.h"
 #include "efiix8x48.h"
 #include "hc256.h"
 #include "isaac32x256.h"

@@ -110,6 +110,7 @@ void benchmark_RNG_speeds() {
 	PERF(sfc16);
 	PERF(efiix16x48);
 	std::println("8 bit variants:");
+	PERF(efiix8min);
 	PERF(efiix8x48);
 	std::println("candidate RNGs: (not recommended, but almost)");
 	PERF_CANIDATE(siphash);

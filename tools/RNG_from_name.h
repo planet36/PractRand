@@ -485,6 +485,7 @@ namespace RNG_Factories {
 		REGISTER_RNG_0( hc256 )
 		REGISTER_RNG_0( isaac32x256 )
 		REGISTER_RNG_0( isaac64x256 )
+		REGISTER_RNG_0( efiix8min )
 		REGISTER_RNG_0( efiix8x48 )
 		REGISTER_RNG_0( efiix16x48 )
 		REGISTER_RNG_0( efiix32x48 )

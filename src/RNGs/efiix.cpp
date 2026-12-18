@@ -2,6 +2,7 @@
 #include "PractRand/RNGs/efiix16x48.h"
 #include "PractRand/RNGs/efiix32x48.h"
 #include "PractRand/RNGs/efiix64x48.h"
+#include "PractRand/RNGs/efiix8min.h"
 #include "PractRand/RNGs/efiix8x48.h"
 #include "PractRand/rng_basics.h"
 #include "PractRand/rng_helpers.h"
@@ -12,6 +13,9 @@
 #include <span>
 #include <string>
 
+PRACTRAND_POLYMORPHIC_RNG_BASICS_C8(efiix8min)
+void PractRand::RNGs::Polymorphic::efiix8min::seed(uint64_t seed_low, uint64_t seed_high) { implementation.seed(seed_low, seed_high); }
+std::string PractRand::RNGs::Polymorphic::efiix8min::get_name() const { return "efiix8min"; }
 PRACTRAND_POLYMORPHIC_RNG_BASICS_C8(efiix8x48)
 void PractRand::RNGs::Polymorphic::efiix8x48::seed(uint64_t seed_low, uint64_t seed_high) { implementation.seed(seed_low, seed_high); }
 //void PractRand::RNGs::Polymorphic::efiix8x48::seed(vRNG* seeder_rng) { implementation.seed(seeder_rng); }
@@ -243,6 +247,32 @@ public:
 				because (a,b,c) may not be enough bits on smaller word sizes
 				not sure that really helps much though
 */
+
+
+uint8_t PractRand::RNGs::Raw::efiix8min::raw8() {
+	return efiix_algorithm<3>(std::span(iteration_table), std::span(indirection_table), i, a, b, c);
+}
+void PractRand::RNGs::Raw::efiix8min::seed(uint64_t seed_low, [[maybe_unused]] uint64_t seed_high) {
+	// only the lowest 48 bits of the 128 bit seed are used
+	a = uint8_t(seed_low >> 0);
+	b = uint8_t(seed_low >> 8);
+	c = uint8_t(seed_low >> 16);
+	i = uint8_t(seed_low >> 24);
+	iteration_table[0] = uint8_t(seed_low >> 32);
+	indirection_table[0] = uint8_t(seed_low >> 40);
+	for (int x = 0; x < 12; x++) raw8();
+	/*
+		redo tests
+	*/
+}
+void PractRand::RNGs::Raw::efiix8min::walk_state(StateWalkingObject* walker) {
+	walker->handle(a);
+	walker->handle(b);
+	walker->handle(c);
+	walker->handle(i);
+	walker->handle(iteration_table[0]);
+	walker->handle(indirection_table[0]);
+}
 
 
 PractRand::RNGs::Raw::efiix8x48::~efiix8x48() { explicit_bzero(this, sizeof(*this)); }
