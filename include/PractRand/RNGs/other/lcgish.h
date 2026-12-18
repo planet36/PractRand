@@ -293,6 +293,70 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 					void walk_state(StateWalkingObject*) override;
 				};
 				//two LCGs combined
+				class clcg8of95_varqual : public vRNG8 {
+					uint64_t lcg1{};
+					uint32_t lcg2{};
+					int outshift;
+				public:
+					explicit clcg8of95_varqual(int lcg1_discard_bits) : outshift(lcg1_discard_bits) {}
+					uint8_t raw8() override;
+					[[nodiscard]] std::string get_name() const override;
+					void walk_state(StateWalkingObject*) override;
+				};
+				class clcg16of95_varqual : public vRNG16 {
+					uint64_t lcg1{};
+					uint32_t lcg2{};
+					int outshift;
+				public:
+					explicit clcg16of95_varqual(int lcg1_discard_bits) : outshift(lcg1_discard_bits) {}
+					uint16_t raw16() override;
+					[[nodiscard]] std::string get_name() const override;
+					void walk_state(StateWalkingObject*) override;
+				};
+				class clcg32of95_varqual : public vRNG32 {
+					uint64_t lcg1{};
+					uint32_t lcg2{};
+					int outshift;
+				public:
+					explicit clcg32of95_varqual(int lcg1_discard_bits) : outshift(lcg1_discard_bits) {}
+					uint32_t raw32() override;
+					[[nodiscard]] std::string get_name() const override;
+					void walk_state(StateWalkingObject*) override;
+				};
+				class clcg8of108_varqual : public vRNG8 {
+					uint64_t p2mlcg{};
+					NP2LCG_Helpers::np2lcg_44 np2lcg;
+					int outshift;
+				public:
+					static constexpr int NP2LCG_BITS = 44;
+					explicit clcg8of108_varqual(int p2mlcg_discard_bits) : outshift(p2mlcg_discard_bits) {}
+					uint8_t raw8() override;
+					[[nodiscard]] std::string get_name() const override;
+					void walk_state(StateWalkingObject*) override;
+				};
+				class clcg16of108_varqual : public vRNG16 {
+					uint64_t p2mlcg{};
+					NP2LCG_Helpers::np2lcg_44 np2lcg;
+					int outshift;
+				public:
+					static constexpr int NP2LCG_BITS = 44;
+					explicit clcg16of108_varqual(int p2mlcg_discard_bits) : outshift(p2mlcg_discard_bits) {}
+					uint16_t raw16() override;
+					[[nodiscard]] std::string get_name() const override;
+					void walk_state(StateWalkingObject*) override;
+				};
+				class clcg32of108_varqual : public vRNG32 {
+					uint64_t p2mlcg{};
+					NP2LCG_Helpers::np2lcg_44 np2lcg;
+					int outshift;
+				public:
+					static constexpr int NP2LCG_BITS = 44;
+					explicit clcg32of108_varqual(int p2mlcg_discard_bits) : outshift(p2mlcg_discard_bits) {}
+					uint32_t raw32() override;
+					[[nodiscard]] std::string get_name() const override;
+					void walk_state(StateWalkingObject*) override;
+				};
+#if 0
 				class clcg8of96_varqual : public vRNG8 {
 					uint64_t lcg1{};
 					uint32_t lcg2{};
@@ -323,6 +387,7 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 					[[nodiscard]] std::string get_name() const override;
 					void walk_state(StateWalkingObject*) override;
 				};
+#endif
 				//LCGs modified by suppressing the carries
 				class xlcg32of64_varqual : public vRNG32 {
 					uint64_t state{};

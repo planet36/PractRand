@@ -383,6 +383,113 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 					add |= 1;
 				}
 
+				uint32_t clcg32of95_varqual::raw32() {
+					lcg1 = lcg1 * 1103515245 + 12345;
+					uint64_t tmp = uint64_t(lcg2) * 1579544716;
+					lcg2 = uint32_t(tmp & 0x7FffFFff) + uint32_t(tmp >> 33) + 1;
+					return lcg2 + uint32_t(lcg1 >> outshift);
+				}
+				std::string clcg32of95_varqual::get_name() const {
+					std::ostringstream str;
+					str << "clcg(32," << (32 + outshift + 31) << ")";
+					return str.str();
+				}
+				void clcg32of95_varqual::walk_state(StateWalkingObject* walker) {
+					walker->handle(lcg1); walker->handle(lcg2);
+					lcg2 &= 0x7FffFFff;
+					if (!lcg2) lcg2 = 1;
+				}
+				uint16_t clcg16of95_varqual::raw16() {
+					lcg1 = lcg1 * 1103515245 + 12345;
+					uint64_t tmp = uint64_t(lcg2) * 1579544716;
+					lcg2 = uint32_t(tmp & 0x7FffFFff) + uint32_t(tmp >> 33) + 1;
+					//return uint16_t(lcg2 >> 12) + uint16_t(lcg1 >> outshift);
+					return uint16_t(lcg2) + uint16_t(lcg1 >> outshift);
+					//return uint16_t(((uint64_t(lcg2) << ) + lcg1) >> outshift);
+				}
+				std::string clcg16of95_varqual::get_name() const {
+					std::ostringstream str;
+					str << "clcg(16," << (16 + outshift + 31) << ")";
+					return str.str();
+				}
+				void clcg16of95_varqual::walk_state(StateWalkingObject* walker) {
+					walker->handle(lcg1); walker->handle(lcg2);
+					lcg2 &= 0x7FffFFff;
+					if (!lcg2) lcg2 = 1;
+				}
+				uint8_t clcg8of95_varqual::raw8() {
+					lcg1 = lcg1 * 1103515245 + 12345;
+					uint64_t tmp = lcg2 * uint64_t(1579544716);
+					lcg2 = uint32_t(tmp & 0x7FffFFff) + uint32_t(tmp >> 33) + 1;
+					return uint8_t(lcg2) + uint8_t(lcg1 >> outshift);
+				}
+				std::string clcg8of95_varqual::get_name() const {
+					std::ostringstream str;
+					str << "clcg(8," << (8 + outshift + 31) << ")";
+					return str.str();
+				}
+				void clcg8of95_varqual::walk_state(StateWalkingObject* walker) {
+					walker->handle(lcg1); walker->handle(lcg2);
+					lcg2 &= 0x7FffFFff;
+					if (!lcg2) lcg2 = 1;
+				}
+				uint32_t clcg32of108_varqual::raw32() {
+					p2mlcg *= 0x5ED963A741C64E6DULL;
+					p2mlcg += 12345;
+					np2lcg.advance();
+					return uint32_t(np2lcg.state) + uint32_t(p2mlcg >> outshift);
+				}
+				std::string clcg32of108_varqual::get_name() const {
+					std::ostringstream str;
+					str << "clcg(32," << (32 + outshift + NP2LCG_BITS) << ")";
+					return str.str();
+				}
+				void clcg32of108_varqual::walk_state(StateWalkingObject* walker) {
+					walker->handle(p2mlcg);
+					walker->handle(np2lcg.state);
+					np2lcg.sanitize();
+				}
+				uint16_t clcg16of108_varqual::raw16() {
+					p2mlcg *= 0x5ED963A741C64E6DULL;
+					p2mlcg += 12345;
+					np2lcg.advance();
+					return uint16_t(np2lcg.state) + uint16_t(p2mlcg >> outshift);
+				}
+				std::string clcg16of108_varqual::get_name() const {
+					std::ostringstream str;
+					str << "clcg(16," << (16 + outshift + NP2LCG_BITS) << ")";
+					return str.str();
+				}
+				void clcg16of108_varqual::walk_state(StateWalkingObject* walker) {
+					walker->handle(p2mlcg);
+					walker->handle(np2lcg.state);
+					np2lcg.sanitize();
+				}
+				uint8_t clcg8of108_varqual::raw8() {
+					/*
+					lcg1 = lcg1 * 1103515245 + 12345;
+					uint64_t tmp = uint64_t(lcg2) * 1579544716;
+					lcg2 = uint32_t(tmp & 0x7FffFFff) + uint32_t(tmp >> 33) + 1;
+					//return uint16_t(lcg2 >> 12) + uint16_t(lcg1 >> outshift);
+					return uint16_t(lcg2) + uint16_t(lcg1 >> outshift);
+					//return uint16_t(((uint64_t(lcg2) << ) + lcg1) >> outshift);
+					*/
+					p2mlcg *= 0x5ED963A741C64E6DULL;
+					p2mlcg += 12345;
+					np2lcg.advance();
+					return uint8_t(np2lcg.state) + uint8_t(p2mlcg >> outshift);
+				}
+				std::string clcg8of108_varqual::get_name() const {
+					std::ostringstream str;
+					str << "clcg(8," << (8 + outshift + NP2LCG_BITS) << ")";
+					return str.str();
+				}
+				void clcg8of108_varqual::walk_state(StateWalkingObject* walker) {
+					walker->handle(p2mlcg);
+					walker->handle(np2lcg.state);
+					np2lcg.sanitize();
+				}
+#if 0
 				uint32_t clcg32of96_varqual::raw32() {
 					lcg1 = lcg1 * 1103515245 + 12345;
 					uint64_t tmp = uint64_t(lcg2) * 1579544716;
@@ -429,6 +536,7 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 					walker->handle(lcg1); walker->handle(lcg2);
 					if (!lcg2) lcg2 = 1;
 				}
+#endif
 
 				void pcg32::seed(uint64_t s, [[maybe_unused]] uint64_t seed_high) { state = 0; raw32(); state += s; raw32(); }
 				uint32_t pcg32::raw32() {
@@ -632,7 +740,7 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 				}
 				std::string cxlcg32of96_varqual::get_name() const {
 					std::ostringstream str;
-					str << "cxlcg(32," << (32 + outshift + 32) << ")";
+					str << "cxlcg(32," << (32 + outshift + 31) << ")";
 					return str.str();
 				}
 				void cxlcg32of96_varqual::walk_state(StateWalkingObject* walker) {
@@ -649,7 +757,7 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 				}
 				std::string cxlcg16of96_varqual::get_name() const {
 					std::ostringstream str;
-					str << "cxlcg(16," << (16 + outshift + 32) << ")";
+					str << "cxlcg(16," << (16 + outshift + 31) << ")";
 					return str.str();
 				}
 				void cxlcg16of96_varqual::walk_state(StateWalkingObject* walker) {
@@ -666,7 +774,7 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 				}
 				std::string cxlcg8of96_varqual::get_name() const {
 					std::ostringstream str;
-					str << "cxlcg(8," << (8 + outshift + 32) << ")";
+					str << "cxlcg(8," << (8 + outshift + 31) << ")";
 					return str.str();
 				}
 				void cxlcg8of96_varqual::walk_state(StateWalkingObject* walker) {
@@ -684,14 +792,14 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 				}
 				//bigbadlcgX::~bigbadlcgX() { delete[] state; }
 				uint64_t bigbadlcg64X::raw64() {
-					static constexpr uint64_t K = 0xB5;//0xA3EC647659359ACDull;
-					uint64_t olda[MAX_N] = {0};
-					for (int i = 0; i < n; i++) olda[i] = state[i];
+					static constexpr uint64_t K = 0xA3EC647659359ACDULL;
 					uint64_t rv = state[n - 1];
 					if (discard_bits & 63) {
 						int b = discard_bits & 63;
 						rv = (rv << (64 - b)) | (state[n - 2] >> b);
 					}
+					uint64_t olda[MAX_N] = {0};
+					for (int i = 0; i < n; i++) olda[i] = state[i];
 					bool carry = false;
 					if (shift_b) {
 						if constexpr (true) {
@@ -732,7 +840,7 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 				}
 				std::string bigbadlcg64X::get_name() const {
 					std::ostringstream str;
-					str << "bigbadlcgX(64," << (discard_bits + OUTPUT_BITS) << "," << (shift_i * 64 + shift_b) << ")";
+					str << "bblcg(64," << (discard_bits + OUTPUT_BITS) << "," << (shift_i * 64 + shift_b) << ")";
 					return str.str();
 				}
 				void bigbadlcg64X::walk_state(StateWalkingObject* walker) {
@@ -742,7 +850,7 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 				uint32_t bigbadlcg32X::raw32() { return base_lcg.raw32(); }
 				std::string bigbadlcg32X::get_name() const {
 					std::ostringstream str;
-					str << "bigbadlcgX(32," << (base_lcg.discard_bits + OUTPUT_BITS) << "," << (base_lcg.shift_i * 64 + base_lcg.shift_b) << ")";
+					str << "bblcg(32," << (base_lcg.discard_bits + OUTPUT_BITS) << "," << (base_lcg.shift_i * 64 + base_lcg.shift_b) << ")";
 					return str.str();
 				}
 				void bigbadlcg32X::walk_state(StateWalkingObject* walker) { base_lcg.walk_state(walker); }
@@ -750,7 +858,7 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 				uint16_t bigbadlcg16X::raw16() { return uint16_t(base_lcg.raw64()); }
 				std::string bigbadlcg16X::get_name() const {
 					std::ostringstream str;
-					str << "bigbadlcgX(16," << (base_lcg.discard_bits + OUTPUT_BITS) << "," << (base_lcg.shift_i * 64 + base_lcg.shift_b) << ")";
+					str << "bblcg(16," << (base_lcg.discard_bits + OUTPUT_BITS) << "," << (base_lcg.shift_i * 64 + base_lcg.shift_b) << ")";
 					return str.str();
 				}
 				void bigbadlcg16X::walk_state(StateWalkingObject* walker) { base_lcg.walk_state(walker); }
@@ -758,7 +866,7 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 				uint8_t bigbadlcg8X::raw8() { return uint8_t(base_lcg.raw32()); }
 				std::string bigbadlcg8X::get_name() const {
 					std::ostringstream str;
-					str << "bigbadlcgX(8," << (base_lcg.discard_bits + OUTPUT_BITS) << "," << (base_lcg.shift_i * 64 + base_lcg.shift_b) << ")";
+					str << "bblcg(8," << (base_lcg.discard_bits + OUTPUT_BITS) << "," << (base_lcg.shift_i * 64 + base_lcg.shift_b) << ")";
 					return str.str();
 				}
 				void bigbadlcg8X::walk_state(StateWalkingObject* walker) { base_lcg.walk_state(walker); }

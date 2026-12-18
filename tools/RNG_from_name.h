@@ -122,11 +122,13 @@ namespace PractRand::RNG_Sets {
 			};
 			const int num_nonrecommended_nonlcg = std::size(nonrecommended_nonlcg) - 1;
 			const char* nonrecommended_lcgish[] = {
-				"lcg(16,32)", "lcg(16,40)", "lcg(16,48)", "lcg(16,56)", "lcg(16,64)", "lcg(16,72)", "lcg(16,80)", "lcg(16,96)", "lcg(16,112)",
-				"xlcg(16,32)", "xlcg(16,40)", "xlcg(16,48)", "xlcg(16,56)", "xlcg(16,64)", "xlcg(16,72)",
-				"clcg(16,64)", "clcg(16,68)", "clcg(16,72)", "clcg(16,76)", "clcg(16,80)", "clcg(16,84)",
-				"cxlcg(16,64)", "cxlcg(16,68)", "cxlcg(16,72)",
+				"lcg(16,32)", "lcg(16,40)", "lcg(16,48)", "lcg(16,56)", "lcg(16,64)", "lcg(16,72)", "lcg(16,80)", "lcg(16,88)", "lcg(16,96)", "lcg(16,104)", "lcg(16,112)", "lcg(16,120)", "lcg(16,128)",
+				"xlcg(16,32)", "xlcg(16,48)", "xlcg(16,64)", "xlcg(16,80)",
+				"clcg(16,48)", "clcg(16,56)", "clcg(16,64)", "clcg(16,72)", "clcg(16,80)", "clcg(16,88)", "clcg(16,95)", "clcg(16,96)",
+				"cxlcg(16,48)", "cxlcg(16,56)", "cxlcg(16,64)", "cxlcg(16,72)", "cxlcg(16,80)",
+				"np2clcg2_32", "np2clcg2_39", "np2clcg2_45", "np2clcg2_53", "np2clcg2_60", "np2clcg2_64", "np2clcg2_67",
 				"bblcg(32,160,32)", "bblcg(32,192,32)", "bblcg(32,224,32)", "bblcg(32,256,32)", "bblcg(32,288,32)",
+				"bblcg(16,64,16)", "bblcg(16,128,15)", "bblcg(16,128,16)", "bblcg(16,128,20)", "bblcg(16,256,16)", "bblcg(16,256,20)", "bblcg(16,256,24)",
 				"pcg32_norot", "pcg32", "cmrg32of192", "xsh_lcg_bad",
 				nullptr,
 			};
@@ -376,11 +378,19 @@ namespace RNG_Factories {
 		int total_bits = 0;
 		if (!parse_number(params[0], out_bits) || !parse_number(params[1], total_bits)) {params.emplace_back("clcg parameters must be integers");return nullptr;}
 		if (out_bits!=8 && out_bits != 16 && out_bits != 32) {params.emplace_back("clcg out_bits must be 8, 16, or 32 bits");return nullptr;}
-		if (total_bits < out_bits || total_bits > 96) {params.emplace_back("clcg total_bits invalid: must be out_bits+32 <= total_bits <= 96");return nullptr;}
-		if (out_bits == 8) return new PractRand::RNGs::Polymorphic::NotRecommended::clcg8of96_varqual(total_bits - out_bits - 32);
-		else if (out_bits == 16) return new PractRand::RNGs::Polymorphic::NotRecommended::clcg16of96_varqual(total_bits - out_bits - 32);
-		else if (out_bits == 32) return new PractRand::RNGs::Polymorphic::NotRecommended::clcg32of96_varqual(total_bits - out_bits - 32);
-		else return nullptr;
+		if (total_bits < (out_bits+31) || total_bits > 108) {params.emplace_back("clcg total_bits invalid: must satisfy out_bits+31 <= total_bits <= 108");return nullptr;}
+		if (total_bits <= 31 + 64) {
+			if (out_bits == 8) return new PractRand::RNGs::Polymorphic::NotRecommended::clcg8of95_varqual(total_bits - out_bits - 31);
+			else if (out_bits == 16) return new PractRand::RNGs::Polymorphic::NotRecommended::clcg16of95_varqual(total_bits - out_bits - 31);
+			else if (out_bits == 32) return new PractRand::RNGs::Polymorphic::NotRecommended::clcg32of95_varqual(total_bits - out_bits - 31);
+		}
+		else {
+			if (out_bits == 8) return new PractRand::RNGs::Polymorphic::NotRecommended::clcg8of108_varqual(total_bits - out_bits - PractRand::RNGs::Polymorphic::NotRecommended::clcg8of108_varqual::NP2LCG_BITS);
+			else if (out_bits == 16) return new PractRand::RNGs::Polymorphic::NotRecommended::clcg16of108_varqual(total_bits - out_bits - PractRand::RNGs::Polymorphic::NotRecommended::clcg16of108_varqual::NP2LCG_BITS);
+			else if (out_bits == 32) return new PractRand::RNGs::Polymorphic::NotRecommended::clcg32of108_varqual(total_bits - out_bits - PractRand::RNGs::Polymorphic::NotRecommended::clcg32of108_varqual::NP2LCG_BITS);
+		}
+		params.emplace_back("unreachable path");
+		return nullptr;
 	}
 	PractRand::RNGs::vRNG* cxlcg_factory(std::vector<std::string>& params) {
 		if (params.size() != 2) {params.emplace_back("wrong number of parameters to clcg - should be clcg(out_bits,total_bits)");return nullptr;}
@@ -388,10 +398,10 @@ namespace RNG_Factories {
 		int total_bits = 0;
 		if (!parse_number(params[0], out_bits) || !parse_number(params[1], total_bits)) {params.emplace_back("cxlcg parameters must be integers");return nullptr;}
 		if (out_bits!=8 && out_bits != 16 && out_bits != 32) {params.emplace_back("cxlcg out_bits must be 8, 16, or 32 bits");return nullptr;}
-		if (total_bits < out_bits || total_bits > 96) {params.emplace_back("cxlcg total_bits invalid: must be out_bits+32 <= total_bits <= 96");return nullptr;}
-		if (out_bits == 8) return new PractRand::RNGs::Polymorphic::NotRecommended::cxlcg8of96_varqual(total_bits - out_bits - 32);
-		else if (out_bits == 16) return new PractRand::RNGs::Polymorphic::NotRecommended::cxlcg16of96_varqual(total_bits - out_bits - 32);
-		else if (out_bits == 32) return new PractRand::RNGs::Polymorphic::NotRecommended::cxlcg32of96_varqual(total_bits - out_bits - 32);
+		if (total_bits < (out_bits+31) || total_bits > 95) {params.emplace_back("cxlcg total_bits invalid: must be out_bits+31 <= total_bits <= 95");return nullptr;}
+		if (out_bits == 8) return new PractRand::RNGs::Polymorphic::NotRecommended::cxlcg8of96_varqual(total_bits - out_bits - 31);
+		else if (out_bits == 16) return new PractRand::RNGs::Polymorphic::NotRecommended::cxlcg16of96_varqual(total_bits - out_bits - 31);
+		else if (out_bits == 32) return new PractRand::RNGs::Polymorphic::NotRecommended::cxlcg32of96_varqual(total_bits - out_bits - 31);
 		else return nullptr;
 	}
 	PractRand::RNGs::vRNG* bigbadlcg_factory(std::vector<std::string>& params) {
@@ -400,7 +410,7 @@ namespace RNG_Factories {
 		int total_bits = 0;
 		int shift = 0;
 		if (!parse_number(params[0], out_bits) || !parse_number(params[1], total_bits) || !parse_number(params[2], shift)) { params.emplace_back("bigbadlcg parameters must be integers"); return nullptr; }
-		if (out_bits != 8 && out_bits != 16 && out_bits != 32 && out_bits != 64) { params.emplace_back("cxlcg out_bits must be 8, 16, 32, or 64 bits"); return nullptr; }
+		if (out_bits != 8 && out_bits != 16 && out_bits != 32 && out_bits != 64) { params.emplace_back("bigbadlcg out_bits must be 8, 16, 32, or 64 bits"); return nullptr; }
 		if (total_bits < out_bits || total_bits > 1024) { params.emplace_back("bigbadlcg total_bits invalid: must be out_bits <= total_bits <= 1024"); return nullptr; }
 		if (out_bits == 8) return new PractRand::RNGs::Polymorphic::NotRecommended::bigbadlcg8X(total_bits - out_bits, shift);
 		else if (out_bits == 16) return new PractRand::RNGs::Polymorphic::NotRecommended::bigbadlcg16X(total_bits - out_bits, shift);
