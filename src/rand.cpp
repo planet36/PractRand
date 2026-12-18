@@ -224,7 +224,7 @@ namespace PractRand {
 				PractRand::RNGs::Polymorphic::salsa bootstrap(seed_and_iv, false);
 
 				std::memset(seed_and_iv, 0, sizeof(seed_and_iv));
-				seeder.seed(bootstrap.raw64(), bootstrap.raw64(), bootstrap.raw64(), bootstrap.raw64());
+				seeder.seed(&bootstrap);
 			}
 			void handle(bool& v) override {v = (seeder.raw8() & 1) != 0;}
 			void handle(uint8_t& v) override {v = seeder.raw8 ();}
