@@ -298,7 +298,7 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 				class fibmul32of64 : public vRNG32 {// 35 @ 3/2, 39 @ 7/5
 					static constexpr int LAG1 = 7;
 					static constexpr int LAG2 = 5;
-					uint16_t buffer[LAG1]{}; // LAG1 > LAG2 > 0
+					uint64_t buffer[LAG1]{}; // LAG1 > LAG2 > 0
 					uint8_t position{};
 				public:
 					uint32_t raw32() override;
@@ -308,7 +308,7 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 				class fibmulmix16 : public vRNG16 {
 					static constexpr int LAG1 = 7;
 					static constexpr int LAG2 = 3;
-					uint32_t buffer[LAG1]{}; // LAG1 > LAG2 > 0
+					uint16_t buffer[LAG1]{}; // LAG1 > LAG2 > 0
 					uint8_t position{};
 				public:
 					uint16_t raw16() override;

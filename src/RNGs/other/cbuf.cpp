@@ -306,7 +306,7 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 
 
 				uint32_t ranrot32small::raw32() {
-					if (position) return buffer[--position];
+					/*if (position < LAG1) return buffer[position++];
 					for (unsigned long i = 0; i < LAG2; i++) {
 						buffer[i] =
 							((buffer[i + LAG1 - LAG1] << ROT1) | (buffer[i + LAG1 - LAG1] >> (sizeof(buffer[0]) * 8 - ROT1))) +
@@ -316,6 +316,19 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 						buffer[i] =
 							((buffer[i - 0] << ROT1) | (buffer[i - 0] >> (sizeof(buffer[0]) * 8 - ROT1))) +
 							((buffer[i - LAG2] << ROT2) | (buffer[i - LAG2] >> (sizeof(buffer[0]) * 8 - ROT2)));
+					}
+					position = 0;
+					return buffer[position++];*/
+					if (position) return buffer[--position];
+					for (long i = LAG1 - 1; i >= LAG1 - LAG2; i--) {
+						buffer[i] =
+							((buffer[i + 0] << ROT1) | (buffer[i + 0] >> (sizeof(buffer[0]) * 8 - ROT1))) +
+							((buffer[i - (LAG1 - LAG2)] << ROT2) | (buffer[i - (LAG1 - LAG2)] >> (sizeof(buffer[0]) * 8 - ROT2)));
+					}
+					for (long i = LAG1 - LAG2 - 1; i >= 0; i--) {
+						buffer[i] =
+							((buffer[i + 0] << ROT1) | (buffer[i + 0] >> (sizeof(buffer[0]) * 8 - ROT1))) +
+							((buffer[i + LAG2] << ROT2) | (buffer[i + LAG2] >> (sizeof(buffer[0]) * 8 - ROT2)));
 					}
 					position = LAG1;
 					return buffer[--position];
@@ -328,15 +341,15 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 				}
 				uint32_t ranrot32::raw32() {
 					if (position) return buffer[--position];
-					for (unsigned long i = 0; i < LAG2; i++) {
+					for (long i = LAG1 - 1; i >= LAG1 - LAG2; i--) {
 						buffer[i] =
 							((buffer[i + LAG1 - LAG1] << ROT1) | (buffer[i + LAG1 - LAG1] >> (sizeof(buffer[0]) * 8 - ROT1))) +
-							((buffer[i + LAG1 - LAG2] << ROT2) | (buffer[i + LAG1 - LAG2] >> (sizeof(buffer[0]) * 8 - ROT2)));
+							((buffer[i + LAG2 - LAG1] << ROT2) | (buffer[i + LAG2 - LAG1] >> (sizeof(buffer[0]) * 8 - ROT2)));
 					}
-					for (unsigned long i = LAG2; i < LAG1; i++) {
+					for (long i = LAG1 - LAG2 - 1; i >= 0; i--) {
 						buffer[i] =
-							((buffer[i - 0] << ROT1) | (buffer[i - 0] >> (sizeof(buffer[0]) * 8 - ROT1))) +
-							((buffer[i - LAG2] << ROT2) | (buffer[i - LAG2] >> (sizeof(buffer[0]) * 8 - ROT2)));
+							((buffer[i + 0] << ROT1) | (buffer[i + 0] >> (sizeof(buffer[0]) * 8 - ROT1))) +
+							((buffer[i + LAG2] << ROT2) | (buffer[i + LAG2] >> (sizeof(buffer[0]) * 8 - ROT2)));
 					}
 					position = LAG1;
 					return buffer[--position];
@@ -349,15 +362,15 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 				}
 				uint32_t ranrot32big::raw32() {
 					if (position) return buffer[--position];
-					for (unsigned long i = 0; i < LAG2; i++) {
+					for (long i = LAG1 - 1; i >= LAG1 - LAG2; i--) {
 						buffer[i] =
 							((buffer[i + LAG1 - LAG1] << ROT1) | (buffer[i + LAG1 - LAG1] >> (sizeof(buffer[0]) * 8 - ROT1))) +
-							((buffer[i + LAG1 - LAG2] << ROT2) | (buffer[i + LAG1 - LAG2] >> (sizeof(buffer[0]) * 8 - ROT2)));
+							((buffer[i + LAG2 - LAG1] << ROT2) | (buffer[i + LAG2 - LAG1] >> (sizeof(buffer[0]) * 8 - ROT2)));
 					}
-					for (unsigned long i = LAG2; i < LAG1; i++) {
+					for (long i = LAG1 - LAG2 - 1; i >= 0; i--) {
 						buffer[i] =
-							((buffer[i - 0] << ROT1) | (buffer[i - 0] >> (sizeof(buffer[0]) * 8 - ROT1))) +
-							((buffer[i - LAG2] << ROT2) | (buffer[i - LAG2] >> (sizeof(buffer[0]) * 8 - ROT2)));
+							((buffer[i + 0] << ROT1) | (buffer[i + 0] >> (sizeof(buffer[0]) * 8 - ROT1))) +
+							((buffer[i + LAG2] << ROT2) | (buffer[i + LAG2] >> (sizeof(buffer[0]) * 8 - ROT2)));
 					}
 					position = LAG1;
 					return buffer[--position];
@@ -373,12 +386,19 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 				}
 				uint32_t ranrot3tap32small::raw32() {
 					if (position) return buffer[--position];
-					uint32_t old = buffer[LAG1 - 1];
+					/*uint32_t old = buffer[LAG1 - 1];
 					for (unsigned long i = 0; i < LAG2; i++) {
 						buffer[i] = old = func(buffer[i + LAG1 - LAG1], buffer[i + LAG1 - LAG2], old);
 					}
 					for (unsigned long i = LAG2; i < LAG1; i++) {
 						buffer[i] = old = func(buffer[i], buffer[i - LAG2], old);
+					}*/
+					uint32_t old = buffer[0];
+					for (long i = LAG1 - 1; i >= LAG1 - LAG2; i--) {
+						buffer[i] = old = func(buffer[i], buffer[i + LAG2 - LAG1], old);
+					}
+					for (long i = LAG1 - LAG2 - 1; i >= 0; i--) {
+						buffer[i] = old = func(buffer[i], buffer[i + LAG2], old);
 					}
 					position = LAG1;
 					return buffer[--position];
@@ -394,12 +414,12 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 				}
 				uint32_t ranrot3tap32::raw32() {
 					if (position) return buffer[--position];
-					uint32_t old = buffer[LAG1 - 1];
-					for (unsigned long i = 0; i < LAG2; i++) {
-						buffer[i] = old = func(buffer[i + LAG1 - LAG1], buffer[i + LAG1 - LAG2], old);
+					uint32_t old = buffer[0];
+					for (long i = LAG1 - 1; i >= LAG1 - LAG2; i--) {
+						buffer[i] = old = func(buffer[i], buffer[i + LAG2 - LAG1], old);
 					}
-					for (unsigned long i = LAG2; i < LAG1; i++) {
-						buffer[i] = old = func(buffer[i], buffer[i - LAG2], old);
+					for (long i = LAG1 - LAG2 - 1; i >= 0; i--) {
+						buffer[i] = old = func(buffer[i], buffer[i + LAG2], old);
 					}
 					position = LAG1;
 					return buffer[--position];
@@ -415,12 +435,12 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 				}
 				uint32_t ranrot3tap32big::raw32() {
 					if (position) return buffer[--position];
-					uint32_t old = buffer[LAG1 - 1];
-					for (unsigned long i = 0; i < LAG2; i++) {
-						buffer[i] = old = func(buffer[i + LAG1 - LAG1], buffer[i + LAG1 - LAG2], old);
+					uint32_t old = buffer[0];
+					for (long i = LAG1 - 1; i >= LAG1 - LAG2; i--) {
+						buffer[i] = old = func(buffer[i], buffer[i + LAG2 - LAG1], old);
 					}
-					for (unsigned long i = LAG2; i < LAG1; i++) {
-						buffer[i] = old = func(buffer[i], buffer[i - LAG2], old);
+					for (long i = LAG1 - LAG2 - 1; i >= 0; i--) {
+						buffer[i] = old = func(buffer[i], buffer[i + LAG2], old);
 					}
 					position = LAG1;
 					return buffer[--position];
@@ -437,12 +457,12 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 				}
 				uint32_t ranrot32hetsmall::raw32() {
 					if (position) return buffer[--position];
-					uint32_t old = buffer[LAG1 - 1];
-					for (unsigned long i = 0; i < LAG2; i++) {
-						buffer[i] = old = func(buffer[i + LAG1 - LAG1], buffer[i + LAG1 - LAG2], old);
+					uint32_t old = buffer[0];
+					for (long i = LAG1 - 1; i >= LAG1 - LAG2; i--) {
+						buffer[i] = old = func(buffer[i], buffer[i + LAG2 - LAG1], old);
 					}
-					for (unsigned long i = LAG2; i < LAG1; i++) {
-						buffer[i] = old = func(buffer[i], buffer[i - LAG2], old);
+					for (long i = LAG1 - LAG2 - 1; i >= 0; i--) {
+						buffer[i] = old = func(buffer[i], buffer[i + LAG2], old);
 					}
 					position = LAG1;
 					return buffer[--position];
@@ -459,12 +479,12 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 				}
 				uint32_t ranrot32het::raw32() {
 					if (position) return buffer[--position];
-					uint32_t old = buffer[LAG1 - 1];
-					for (unsigned long i = 0; i < LAG2; i++) {
-						buffer[i] = old = func(buffer[i + LAG1 - LAG1], buffer[i + LAG1 - LAG2], old);
+					uint32_t old = buffer[0];
+					for (long i = LAG1 - 1; i >= LAG1 - LAG2; i--) {
+						buffer[i] = old = func(buffer[i], buffer[i + LAG2 - LAG1], old);
 					}
-					for (unsigned long i = LAG2; i < LAG1; i++) {
-						buffer[i] = old = func(buffer[i], buffer[i - LAG2], old);
+					for (long i = LAG1 - LAG2 - 1; i >= 0; i--) {
+						buffer[i] = old = func(buffer[i], buffer[i + LAG2], old);
 					}
 					position = LAG1;
 					return buffer[--position];
@@ -481,12 +501,12 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 				}
 				uint32_t ranrot32hetbig::raw32() {
 					if (position) return buffer[--position];
-					uint32_t old = buffer[LAG1 - 1];
-					for (unsigned long i = 0; i < LAG2; i++) {
-						buffer[i] = old = func(buffer[i + LAG1 - LAG1], buffer[i + LAG1 - LAG2], old);
+					uint32_t old = buffer[0];
+					for (long i = LAG1 - 1; i >= LAG1 - LAG2; i--) {
+						buffer[i] = old = func(buffer[i], buffer[i + LAG2 - LAG1], old);
 					}
-					for (unsigned long i = LAG2; i < LAG1; i++) {
-						buffer[i] = old = func(buffer[i], buffer[i - LAG2], old);
+					for (long i = LAG1 - LAG2 - 1; i >= 0; i--) {
+						buffer[i] = old = func(buffer[i], buffer[i + LAG2], old);
 					}
 					position = LAG1;
 					return buffer[--position];
@@ -499,15 +519,15 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 				}
 
 				uint16_t fibmul16of32::raw16() {
-					if (position) return uint16_t(buffer[--position] >> 16);
+					if (position < LAG1) return uint16_t(buffer[position++] >> 16);
 					for (unsigned long i = 0; i < LAG2; i++) {
-						buffer[i] = buffer[i+LAG1-LAG1] * buffer[i+LAG1-LAG2];
+						buffer[i] = buffer[i] * buffer[i+LAG1-LAG2];
 					}
 					for (unsigned long i = LAG2; i < LAG1; i++) {
 						buffer[i] = buffer[i] * buffer[i-LAG2];
 					}
-					position = LAG1;
-					return uint16_t(buffer[--position] >> 16);
+					position = 0;
+					return uint16_t(buffer[position++] >> 16);
 				}
 				std::string fibmul16of32::get_name() const {return "fibmul16of32";}
 				void fibmul16of32::walk_state(StateWalkingObject* walker) {
@@ -517,15 +537,15 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 					for (auto& i : buffer) i |= 1;
 				}
 				uint32_t fibmul32of64::raw32() {
-					if (position) return uint32_t(buffer[--position]);
+					if (position < LAG1) return uint32_t(buffer[position++] >> 32);
 					for (unsigned long i = 0; i < LAG2; i++) {
 						buffer[i] = buffer[i+LAG1-LAG1] * buffer[i+LAG1-LAG2];
 					}
 					for (unsigned long i = LAG2; i < LAG1; i++) {
 						buffer[i] = buffer[i] * buffer[i-LAG2];
 					}
-					position = LAG1;
-					return uint32_t(buffer[--position]);
+					position = 0;
+					return uint32_t(buffer[position++] >> 32);
 				}
 				std::string fibmul32of64::get_name() const {return "fibmul32of64";}
 				void fibmul32of64::walk_state(StateWalkingObject* walker) {
@@ -535,25 +555,33 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 					for (auto& i : buffer) i |= 1;
 				}
 				uint16_t fibmulmix16::raw16() {
-					if (position) return buffer[--position];
+					if (position < LAG1) return buffer[position++];
 					uint16_t prev = buffer[LAG1 - 1];
-					constexpr int SH1  = 0;
+					constexpr int SH1 = 0;
 					constexpr int SH2 = 0;
 					constexpr int SH3 = 5;
 					for (unsigned long i = 0; i < LAG2; i++) {
 						uint16_t a = buffer[i + LAG1 - LAG1];
 						uint16_t b = buffer[i + LAG1 - LAG2];
 						a = std::rotl(a, SH1); b = std::rotl(b, SH2); prev += std::rotl(prev, SH3);
-						prev = buffer[i] = (a * (b | 1)) ^ prev;
+						uint16_t product = a * (b | 1);
+						//product ^= product >> 8; // fixes BRank failure
+						prev ^= product;
+						//prev ^= prev >> 8; // does NOT fix BRank failure
+						buffer[i] = prev;
 					}
 					for (unsigned long i = LAG2; i < LAG1; i++) {
 						uint16_t a = buffer[i];
 						uint16_t b = buffer[i - LAG2];
 						a = std::rotl(a, SH1); b = std::rotl(b, SH2); prev += std::rotl(prev, SH3);
-						prev = buffer[i] = (a * (b | 1)) ^ prev;
+						uint16_t product = a * (b | 1);
+						//product ^= product >> 8; // fixes BRank failure
+						prev ^= product;
+						//prev ^= prev >> 8; // does NOT fix BRank failure
+						buffer[i] = prev;
 					}
-					position = LAG1;
-					return buffer[--position];
+					position = 0;
+					return buffer[position++];
 				}
 				std::string fibmulmix16::get_name() const { return "fibmulmix16"; }
 				void fibmulmix16::walk_state(StateWalkingObject* walker) {
