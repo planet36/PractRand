@@ -8,7 +8,7 @@
 
 //polymorphic:
 PRACTRAND_POLYMORPHIC_RNG_BASICS_C32(NotRecommended::mt19937)
-void PractRand::RNGs::Polymorphic::NotRecommended::mt19937::seed(uint64_t s) {implementation.seed(s);}
+void PractRand::RNGs::Polymorphic::NotRecommended::mt19937::seed(uint64_t seed_low, uint64_t seed_high) {implementation.seed(seed_low, seed_high);}
 void PractRand::RNGs::Polymorphic::NotRecommended::mt19937::seed(uint32_t s[], int seed_length) {implementation.seed(s, seed_length);}
 void PractRand::RNGs::Polymorphic::NotRecommended::mt19937::flush_buffers() {implementation.flush_buffers();}
 std::string PractRand::RNGs::Polymorphic::NotRecommended::mt19937::get_name() const {return "mt19937";}
@@ -36,21 +36,32 @@ uint32_t PractRand::RNGs::Raw::NotRecommended::mt19937::raw32() {//LOCKED, do no
 	r ^= (r << 15) & 0xefc60000U;
 	return r ^ (r >> 18);
 }
-void PractRand::RNGs::Raw::NotRecommended::mt19937::seed(uint64_t s) {
+void PractRand::RNGs::Raw::NotRecommended::mt19937::seed(uint64_t seed_low, uint64_t seed_high) {
 	//LOCKED, do not change
 	//exception: revised behavior of seeds >= 2**32 in version 0.87
-	if (s < (uint64_t(1) << 32)) {
-		state[0] = uint32_t(s);
-		for (long i=1; i < ARRAY_SIZE; i++) {
-			state[i] = 1812433253UL * (state[i-1] ^ (state[i-1] >> 30)) + i;
+	//exception: revised to support 128 bit seeds in version 0.96 - seeds less than 2**64 will still produce the same results
+	if (!seed_high) {
+		if (seed_low < (uint64_t(1) << 32)) {
+			state[0] = uint32_t(seed_low);
+			for (long i=1; i < ARRAY_SIZE; i++) {
+				state[i] = 1812433253UL * (state[i-1] ^ (state[i-1] >> 30)) + i;
+			}
+			used = ARRAY_SIZE;
 		}
-		used = ARRAY_SIZE;
+		else {
+			uint32_t seed_array[2];
+			seed_array[0] = uint32_t(seed_low >> 0);
+			seed_array[1] = uint32_t(seed_low >> 32);
+			seed(seed_array, 2);
+		}
 	}
 	else {
-		uint32_t seed_array[2];
-		seed_array[0] = uint32_t(s >> 0);
-		seed_array[1] = uint32_t(s >> 32);
-		seed(seed_array, 2);
+		uint32_t seed_array[4];
+		seed_array[0] = uint32_t(seed_low >> 0);
+		seed_array[1] = uint32_t(seed_low >> 32);
+		seed_array[2] = uint32_t(seed_high >> 0);
+		seed_array[3] = uint32_t(seed_high >> 32);
+		seed(seed_array, 4);
 	}
 }
 void PractRand::RNGs::Raw::NotRecommended::mt19937::seed(const uint32_t s[], int seed_length) {//LOCKED, do not change

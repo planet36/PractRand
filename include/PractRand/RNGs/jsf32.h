@@ -15,7 +15,7 @@ namespace PractRand::RNGs {
 				uint32_t a, b, c, d;
 			public:
 				uint32_t raw32();
-				void seed(uint64_t s);
+				void seed(uint64_t seed_low, uint64_t seed_high = 0);
 				void seed_fast(uint64_t s);
 				void seed(vRNG* seeder_rng);
 				void seed(uint32_t seed1, uint32_t seed2, uint32_t seed3, uint32_t seed4);//custom seeding
@@ -27,7 +27,7 @@ namespace PractRand::RNGs {
 		namespace Polymorphic {
 			class jsf32 final : public vRNG32 {
 				PRACTRAND_POLYMORPHIC_RNG_BASICS_H(jsf32)
-				void seed(uint64_t s) override;
+				void seed(uint64_t seed_low, uint64_t seed_high) override;
 				void seed_fast(uint64_t s) override;
 			};
 		}

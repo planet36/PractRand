@@ -31,7 +31,7 @@ namespace PractRand::RNGs::Polymorphic {
 				[[nodiscard]] uint64_t get_flags() const override;
 
 				uint8_t  raw8 () override;
-				void seed(uint64_t s) override;
+				void seed(uint64_t seed_low, uint64_t seed_high) override;
 				void reset_state();
 				using vRNG::seed;
 				void walk_state(StateWalkingObject* walker) override;

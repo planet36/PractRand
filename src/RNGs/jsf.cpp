@@ -11,12 +11,12 @@
 
 //polymorphic:
 PRACTRAND_POLYMORPHIC_RNG_BASICS_C64(jsf64)
-void PractRand::RNGs::Polymorphic::jsf64::seed(uint64_t s) {implementation.seed(s);}
+void PractRand::RNGs::Polymorphic::jsf64::seed(uint64_t seed_low, uint64_t seed_high) {implementation.seed(seed_low, seed_high);}
 void PractRand::RNGs::Polymorphic::jsf64::seed_fast(uint64_t s) {implementation.seed_fast(s);}
 std::string PractRand::RNGs::Polymorphic::jsf64::get_name() const {return "jsf64";}
 
 PRACTRAND_POLYMORPHIC_RNG_BASICS_C32(jsf32)
-void PractRand::RNGs::Polymorphic::jsf32::seed(uint64_t s) {implementation.seed(s);}
+void PractRand::RNGs::Polymorphic::jsf32::seed(uint64_t seed_low, uint64_t seed_high) {implementation.seed(seed_low, seed_high);}
 void PractRand::RNGs::Polymorphic::jsf32::seed_fast(uint64_t s) {implementation.seed_fast(s);}
 std::string PractRand::RNGs::Polymorphic::jsf32::get_name() const {return "jsf32";}
 
@@ -29,14 +29,15 @@ uint32_t PractRand::RNGs::Raw::jsf32::raw32() {//LOCKED, do not change
 	d = e + a;
 	return d;
 }
-void PractRand::RNGs::Raw::jsf32::seed(uint64_t s) {//LOCKED, do not change
+void PractRand::RNGs::Raw::jsf32::seed(uint64_t seed_low, uint64_t seed_high) {//LOCKED, do not change
 	//LOCKED, do not change
 	//exception: changed in 0.81 to match Robert Jenkins code
 	//note: only actually matches Robert Jenkins code for seeds that fit in a 32 bit value, as he only took a 32 bit seed
-	a = 0xf1ea5eed ^ uint32_t(s >> 32);
-	b = uint32_t(s);
-	c = b ^ uint32_t(s >> 32);
-	d = b;
+	//exception: changed in 0.96 to support 128 bit seeds - seeds that fit in a 64 bit value should produce the same result as before
+	a = 0xf1ea5eed ^ uint32_t(seed_low >> 32);
+	b = uint32_t(seed_low >> 0);
+	c = b ^ uint32_t(seed_low >> 32) ^ uint32_t(seed_high >> 0);
+	d = b ^ uint32_t(seed_high >> 32);
 	for (int i = 0; i < 20; i++) raw32();//20
 	/*
 		number of outputs skipped vs number of seeds needed to detect bias via expanded battery w/ extra folding:
@@ -111,10 +112,13 @@ uint64_t PractRand::RNGs::Raw::jsf64::raw64() {
 	d = e + a;
 	return d;
 }
-void PractRand::RNGs::Raw::jsf64::seed(uint64_t s) {
+void PractRand::RNGs::Raw::jsf64::seed(uint64_t seed_low, uint64_t seed_high) {
 	//LOCKED, do not change
+	//changed in v0.96 to support 128 bit seeds ; seeds that fit in 64 bits should produce the same results as before
 	a = 0xf1ea5eed;
-	b = c = d = s;
+	b = c = d = seed_low;
+	c ^= seed_high;
+	d ^= std::rotl(seed_high, 32);
 	for (int i = 0; i < 20; i++) raw64();
 }
 void PractRand::RNGs::Raw::jsf64::seed_fast(uint64_t s) {

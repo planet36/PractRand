@@ -25,7 +25,7 @@ namespace PractRand::RNGs::Adaptors {
 					static constexpr int FLAGS = base_rng::FLAGS & ~ RNGs::FLAG::NEEDS_GENERIC_SEEDING;
 					//static constexpr int RNG_WRAPPER_LEVEL = base_rng::RNG_WRAPPER_LEVEL+1;
 					using base_rng_type = base_rng;
-					void seed     (uint64_t seed) {StateWalkingObject* walker = int_to_rng_seeder(seed); this->walk_state(walker); delete walker;}
+					void seed     (uint64_t seed_low, uint64_t seed_high = 0) {StateWalkingObject* walker = int_to_rng_seeder(seed_low, seed_high); this->walk_state(walker); delete walker;}
 					void seed     (vRNG* seeder){StateWalkingObject* walker = vrng_to_rng_seeder(seeder); this->walk_state(walker); delete walker;}
 					void autoseed ()            {StateWalkingObject* walker = get_autoseeder(this); this->walk_state(walker); delete walker;}
 				};
@@ -178,7 +178,7 @@ namespace PractRand::RNGs::Adaptors {
 			public:
 				explicit RAW_TO_LIGHT_WEIGHT_RNG(SEED_AUTO_TYPE) {this->autoseed();}
 				explicit RAW_TO_LIGHT_WEIGHT_RNG(SEED_NONE_TYPE) {}
-				explicit RAW_TO_LIGHT_WEIGHT_RNG(uint64_t s) {this->seed(s);}
+				explicit RAW_TO_LIGHT_WEIGHT_RNG(uint64_t seed_low, uint64_t seed_high = 0) {this->seed(seed_low, seed_high);}
 				explicit RAW_TO_LIGHT_WEIGHT_RNG(vRNG* seeder) {this->seed(seeder);}
 			};
 			//to do:

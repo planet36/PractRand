@@ -13,23 +13,23 @@
 #include <string>
 
 PRACTRAND_POLYMORPHIC_RNG_BASICS_C8(efiix8x48)
-void PractRand::RNGs::Polymorphic::efiix8x48::seed(uint64_t s) { implementation.seed(s); }
+void PractRand::RNGs::Polymorphic::efiix8x48::seed(uint64_t seed_low, uint64_t seed_high) { implementation.seed(seed_low, seed_high); }
 void PractRand::RNGs::Polymorphic::efiix8x48::seed(vRNG* seeder_rng) { implementation.seed(seeder_rng); }
 void PractRand::RNGs::Polymorphic::efiix8x48::seed(uint64_t s1, uint64_t s2, uint64_t s3, uint64_t s4) { implementation.seed(s1, s2, s3, s4); }
 std::string PractRand::RNGs::Polymorphic::efiix8x48::get_name() const { return "efiix8x48"; }
 PRACTRAND_POLYMORPHIC_RNG_BASICS_C16(efiix16x48)
-void PractRand::RNGs::Polymorphic::efiix16x48::seed(uint64_t s) { implementation.seed(s); }
+void PractRand::RNGs::Polymorphic::efiix16x48::seed(uint64_t seed_low, uint64_t seed_high) { implementation.seed(seed_low, seed_high); }
 void PractRand::RNGs::Polymorphic::efiix16x48::seed(vRNG* seeder_rng) { implementation.seed(seeder_rng); }
 void PractRand::RNGs::Polymorphic::efiix16x48::seed(uint64_t s1, uint64_t s2, uint64_t s3, uint64_t s4) { implementation.seed(s1, s2, s3, s4); }
 std::string PractRand::RNGs::Polymorphic::efiix16x48::get_name() const { return "efiix16x48"; }
 PRACTRAND_POLYMORPHIC_RNG_BASICS_C32(efiix32x48)
-void PractRand::RNGs::Polymorphic::efiix32x48::seed(uint64_t s) { implementation.seed(s); }
+void PractRand::RNGs::Polymorphic::efiix32x48::seed(uint64_t seed_low, uint64_t seed_high) { implementation.seed(seed_low, seed_high); }
 void PractRand::RNGs::Polymorphic::efiix32x48::seed(vRNG* seeder_rng) { implementation.seed(seeder_rng); }
 //void PractRand::RNGs::Polymorphic::efiix32x48::seed(const uint32_t *seeds, int num_seeds, int quality) {implementation.seed(seeds, num_seeds, quality);}
 void PractRand::RNGs::Polymorphic::efiix32x48::seed(uint64_t s1, uint64_t s2, uint64_t s3, uint64_t s4) { implementation.seed(s1, s2, s3, s4); }
 std::string PractRand::RNGs::Polymorphic::efiix32x48::get_name() const { return "efiix32x48"; }
 PRACTRAND_POLYMORPHIC_RNG_BASICS_C64(efiix64x48)
-void PractRand::RNGs::Polymorphic::efiix64x48::seed(uint64_t s) { implementation.seed(s); }
+void PractRand::RNGs::Polymorphic::efiix64x48::seed(uint64_t seed_low, uint64_t seed_high) { implementation.seed(seed_low, seed_high); }
 void PractRand::RNGs::Polymorphic::efiix64x48::seed(vRNG* seeder_rng) { implementation.seed(seeder_rng); }
 void PractRand::RNGs::Polymorphic::efiix64x48::seed(uint64_t s1, uint64_t s2, uint64_t s3, uint64_t s4) { implementation.seed(s1, s2, s3, s4); }
 std::string PractRand::RNGs::Polymorphic::efiix64x48::get_name() const { return "efiix64x48"; }

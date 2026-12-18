@@ -138,7 +138,7 @@ namespace PractRand {
 	class GenericIntegerSeedingStateWalker : public StateWalkingObject {
 	public:
 		PractRand::RNGs::Raw::arbee seeder;
-		explicit GenericIntegerSeedingStateWalker(uint64_t seed) : seeder(seed) {}
+		explicit GenericIntegerSeedingStateWalker(uint64_t seed_low, uint64_t seed_high = 0) : seeder(seed_low, seed_high) {}
 		void handle(bool& v) override {v = (seeder.raw8() & 1) != 0;}
 		void handle(uint8_t& v) override {v = seeder.raw8 ();}
 		void handle(uint16_t& v) override {v = seeder.raw16();}
@@ -271,8 +271,8 @@ namespace PractRand {
 	uint32_t randi_fast_implementation(uint32_t random_value, uint32_t max) {
 		return uint32_t((uint64_t(max) * random_value) >> 32);
 	}
-	StateWalkingObject* int_to_rng_seed(uint64_t i) {
-		return new GenericIntegerSeedingStateWalker(i);
+	StateWalkingObject* int_to_rng_seeder(uint64_t seed_low, uint64_t seed_high) {
+		return new GenericIntegerSeedingStateWalker(seed_low, seed_high);
 	}
 	StateWalkingObject* vrng_to_rng_seeder(RNGs::vRNG* rng) {
 		return new GenericSeedingStateWalker(rng);
@@ -335,11 +335,11 @@ namespace PractRand {
 				rng->seed(seed);
 				a1 = rng->raw8(); a2 = rng->raw8(); a3 = rng->raw8();
 				rng->seed(seed);
-				rng->seek_forward128(period_low64, period_high64);
+				rng->seek_forward(period_low64, period_high64);
 				b1 = rng->raw8(); b2 = rng->raw8(); b3 = rng->raw8();
 				if (a1 != b1 || a2 != b2 || a3 != b3) PractRand::issue_error("PractRand::test_random_access failed (4)");
 				rng->seed(seed);
-				rng->seek_backward128(period_low64, period_high64);
+				rng->seek_backward(period_low64, period_high64);
 				b1 = rng->raw8(); b2 = rng->raw8(); b3 = rng->raw8();
 				if (a1 != b1 || a2 != b2 || a3 != b3) PractRand::issue_error("PractRand::test_random_access failed (5)");
 			}
@@ -380,8 +380,8 @@ namespace PractRand {
 			walk_state(&deserializer);
 			return deserializer.size_used == length;
 		}
-		void vRNG::seed(uint64_t seed) {
-			GenericIntegerSeedingStateWalker walker(seed);
+		void vRNG::seed(uint64_t seed_low, uint64_t seed_high) {
+			GenericIntegerSeedingStateWalker walker(seed_low, seed_high);
 			walk_state(&walker);
 			flush_buffers();
 		}
@@ -429,8 +429,12 @@ namespace PractRand {
 		double vRNG::randlf() {return static_cast<double>(raw64() & ((1ULL << 53)-1)) * 0x1p-53;}
 		double vRNG::gaussian() { return Internals::generate_gaussian_fast(raw64()); }
 		uint64_t vRNG::get_flags() const {return 0;}
-		void vRNG::seek_forward128 (uint64_t, uint64_t) {}
-		void vRNG::seek_backward128(uint64_t, uint64_t) {}
+		void vRNG::get_maximum_seed(uint64_t& seed_low, uint64_t& seed_high) const {
+			seed_low = 0;
+			seed_high = 0;
+		}
+		void vRNG::seek_forward (uint64_t, uint64_t) {}
+		void vRNG::seek_backward(uint64_t, uint64_t) {}
 		void vRNG::flush_buffers() {}
 
 

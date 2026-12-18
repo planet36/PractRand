@@ -10,19 +10,19 @@
 
 //polymorphic:
 PRACTRAND_POLYMORPHIC_RNG_BASICS_C64(sfc64)
-void PractRand::RNGs::Polymorphic::sfc64::seed(uint64_t s) {implementation.seed(s);}
+void PractRand::RNGs::Polymorphic::sfc64::seed(uint64_t seed_low, uint64_t seed_high) {implementation.seed(seed_low, seed_high);}
 void PractRand::RNGs::Polymorphic::sfc64::seed_fast(uint64_t s) {implementation.seed_fast(s);}
 void PractRand::RNGs::Polymorphic::sfc64::seed(uint64_t s1, uint64_t s2, uint64_t s3) {implementation.seed(s1,s2,s3);}
 std::string PractRand::RNGs::Polymorphic::sfc64::get_name() const {return "sfc64";}
 
 PRACTRAND_POLYMORPHIC_RNG_BASICS_C32(sfc32)
-void PractRand::RNGs::Polymorphic::sfc32::seed(uint64_t s) {implementation.seed(s);}
+void PractRand::RNGs::Polymorphic::sfc32::seed(uint64_t seed_low, uint64_t seed_high) {implementation.seed(seed_low, seed_high);}
 void PractRand::RNGs::Polymorphic::sfc32::seed_fast(uint64_t s) {implementation.seed_fast(s);}
 void PractRand::RNGs::Polymorphic::sfc32::seed(uint32_t s1, uint32_t s2, uint32_t s3) {implementation.seed(s1,s2,s3);}
 std::string PractRand::RNGs::Polymorphic::sfc32::get_name() const {return "sfc32";}
 
 PRACTRAND_POLYMORPHIC_RNG_BASICS_C16(sfc16)
-void PractRand::RNGs::Polymorphic::sfc16::seed(uint64_t s) {implementation.seed(s);}
+void PractRand::RNGs::Polymorphic::sfc16::seed(uint64_t seed_low, uint64_t seed_high) {implementation.seed(seed_low, seed_high);}
 void PractRand::RNGs::Polymorphic::sfc16::seed_fast(uint64_t s) {implementation.seed_fast(s);}
 void PractRand::RNGs::Polymorphic::sfc16::seed(uint16_t s1, uint16_t s2, uint16_t s3) {implementation.seed(s1,s2,s3);}
 std::string PractRand::RNGs::Polymorphic::sfc16::get_name() const {return "sfc16";}
@@ -39,11 +39,12 @@ uint16_t PractRand::RNGs::Raw::sfc16::raw16() {
 	c = std::rotl(c, BARREL_SHIFT) + tmp;
 	return tmp;
 }
-void PractRand::RNGs::Raw::sfc16::seed(uint64_t s) {
-	a = uint16_t(s);
-	b = uint16_t(s >> 16);
-	c = uint16_t(s >> 32);
-	counter = uint16_t(s >> 48);
+void PractRand::RNGs::Raw::sfc16::seed(uint64_t seed_low, [[maybe_unused]] uint64_t seed_high) {
+	//only the low 64 bits of the seed are used
+	a = uint16_t(seed_low);
+	b = uint16_t(seed_low >> 16);
+	c = uint16_t(seed_low >> 32);
+	counter = uint16_t(seed_low >> 48);
 	for (int i = 0; i < 10; i++) raw16();//10
 /*
 _				e0f0	e0f1	e0f2		e1f0	e1f1	e1f2	732	632	532	432	332	832	932	A32	433	633	343	443	543	643	743	843	943	242	342	442	542	642	742	842	942	344	544	644	744	252	352	452	552	652	752	852	952	253	353	453	553	653	753	853	953
@@ -87,10 +88,11 @@ uint32_t PractRand::RNGs::Raw::sfc32::raw32() {
 	c = std::rotl(c, BARREL_SHIFT) + tmp;
 	return tmp;
 }
-void PractRand::RNGs::Raw::sfc32::seed(uint64_t s) {
+void PractRand::RNGs::Raw::sfc32::seed(uint64_t seed_low, [[maybe_unused]] uint64_t seed_high) {
+	//only the low 64 bits of the seed are used
 	a = 0;//a gets mixed in the slowest
-	b = uint32_t(s >> 0);
-	c = uint32_t(s >> 32);
+	b = uint32_t(seed_low >> 0);
+	c = uint32_t(seed_low >> 32);
 	counter = 1;
 	for (int i = 0; i < 12; i++) raw32();//12
 }
@@ -125,8 +127,9 @@ uint64_t PractRand::RNGs::Raw::sfc64::raw64() {
 	c = std::rotl(c, BARREL_SHIFT) + tmp;
 	return tmp;
 }
-void PractRand::RNGs::Raw::sfc64::seed(uint64_t s) {
-	a = b = c = s;
+void PractRand::RNGs::Raw::sfc64::seed(uint64_t seed_low, [[maybe_unused]] uint64_t seed_high) {
+	//only the low 64 bits of the seed are used
+	a = b = c = seed_low;
 	counter = 1;
 	for (int i = 0; i < 12; i++) raw64();//12
 	//16 outputs skipped - sfc64 is held to a higher standards for seeding than sfc32 because it is rated for more parallel scenarios

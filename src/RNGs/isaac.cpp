@@ -9,13 +9,13 @@
 
 //polymorphic:
 PRACTRAND_POLYMORPHIC_RNG_BASICS_C32(isaac32x256)
-void PractRand::RNGs::Polymorphic::isaac32x256::seed(uint64_t s) { implementation.seed(s); }
+void PractRand::RNGs::Polymorphic::isaac32x256::seed(uint64_t seed_low, uint64_t seed_high) { implementation.seed(seed_low, seed_high); }
 void PractRand::RNGs::Polymorphic::isaac32x256::seed(vRNG* seeder_rng) { implementation.seed(seeder_rng); }
 void PractRand::RNGs::Polymorphic::isaac32x256::flush_buffers() { implementation.flush_buffers(); }
 std::string PractRand::RNGs::Polymorphic::isaac32x256::get_name() const {return "isaac32x256";}
 
 PRACTRAND_POLYMORPHIC_RNG_BASICS_C64(isaac64x256)
-void PractRand::RNGs::Polymorphic::isaac64x256::seed(uint64_t s) {implementation.seed(s);}
+void PractRand::RNGs::Polymorphic::isaac64x256::seed(uint64_t seed_low, uint64_t seed_high) {implementation.seed(seed_low, seed_high);}
 void PractRand::RNGs::Polymorphic::isaac64x256::seed(vRNG* seeder_rng) { implementation.seed(seeder_rng); }
 void PractRand::RNGs::Polymorphic::isaac64x256::flush_buffers() { implementation.flush_buffers(); }
 std::string PractRand::RNGs::Polymorphic::isaac64x256::get_name() const {return "isaac64x256";}
@@ -113,13 +113,16 @@ void PractRand::RNGs::Raw::isaac32x256::seed(const uint32_t s[256]) {//LOCKED, d
 	for (int i = 0; i < 256; i++) state[i] = s[i];
 	_seed(true);
 }
-void PractRand::RNGs::Raw::isaac32x256::seed(uint64_t s) {//LOCKED, do not change
+void PractRand::RNGs::Raw::isaac32x256::seed(uint64_t seed_low, uint64_t seed_high) {//LOCKED, do not change
 	//changed in 0.85 to improve seeding quality
 	//and to make it more similar to the reference seeding algorithm
 	//(which can't be used directly since it takes a non-standard seed structure)
-	state[0] = uint32_t(s);
-	state[1] = uint32_t(s>>32);
-	for (int i = 2; i < SIZE; i++) state[i] = 0;
+	//changed in 0.96 to expand seed to 128 bits - seeds less than 2**64 should still produce the same results
+	state[0] = uint32_t(seed_low);
+	state[1] = uint32_t(seed_low >> 32);
+	state[2] = uint32_t(seed_high);
+	state[3] = uint32_t(seed_high >> 32);
+	for (int i = 4; i < SIZE; i++) state[i] = 0;
 	_seed(true);
 }
 void PractRand::RNGs::Raw::isaac32x256::seed(vRNG* seeder_rng) {//LOCKED, do not change
@@ -247,12 +250,14 @@ void PractRand::RNGs::Raw::isaac64x256::seed(const uint64_t s[256]) {//LOCKED, d
 	for (int i = 0; i < 256; i++) state[i] = s[i];
 	_seed(true);
 }
-void PractRand::RNGs::Raw::isaac64x256::seed(uint64_t s) {//LOCKED, do not change
+void PractRand::RNGs::Raw::isaac64x256::seed(uint64_t seed_low, uint64_t seed_high) {//LOCKED, do not change
 	//changed in 0.85 to improve seeding quality
+	//changed in 0.96 to support 128 bit seeds (seeds that fit in 64 bits should still produce the same results)
 	//and to make it more similar to the reference seeding algorithm
 	//(which can't be used directly since it takes a non-standard seed structure)
-	state[0] = s;
-	for (int i = 1; i < SIZE; i++) state[i] = 0;
+	state[0] = seed_low;
+	state[1] = seed_high;
+	for (int i = 2; i < SIZE; i++) state[i] = 0;
 	_seed(true);
 }
 void PractRand::RNGs::Raw::isaac64x256::seed(vRNG* seeder_rng) {//LOCKED, do not change

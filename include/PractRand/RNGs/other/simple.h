@@ -251,7 +251,7 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 					uint32_t a{}, b{}, c{}, d{};
 				public:
 					uint32_t raw32() override;
-					void seed(uint64_t s) override;
+					void seed(uint64_t s, uint64_t seed_high) override;
 					void seed(uint64_t s, uint32_t idx);
 					using vRNG::seed;
 					[[nodiscard]] std::string get_name() const override;

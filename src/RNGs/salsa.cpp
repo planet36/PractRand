@@ -40,11 +40,11 @@ std::string PractRand::RNGs::Polymorphic::salsa::get_name() const {
 	tmp << "salsa(" << implementation.get_rounds() << ")";
 	return tmp.str();
 }
-void PractRand::RNGs::Polymorphic::salsa::seed(uint64_t s) {implementation.seed(s);}
+void PractRand::RNGs::Polymorphic::salsa::seed(uint64_t seed_low, uint64_t seed_high) {implementation.seed(seed_low, seed_high);}
 void PractRand::RNGs::Polymorphic::salsa::seed(uint32_t seed_and_iv[10], bool extend_cycle_) {implementation.seed(seed_and_iv, extend_cycle_);}
 void PractRand::RNGs::Polymorphic::salsa::seed_short(uint32_t seed_and_iv[6], bool extend_cycle_) {implementation.seed(seed_and_iv, extend_cycle_);}
-void PractRand::RNGs::Polymorphic::salsa::seek_forward128 (uint64_t how_far_low64, uint64_t how_far_high64) {implementation.seek_forward (how_far_low64, how_far_high64);}
-void PractRand::RNGs::Polymorphic::salsa::seek_backward128(uint64_t how_far_low64, uint64_t how_far_high64) {implementation.seek_backward(how_far_low64, how_far_high64);}
+void PractRand::RNGs::Polymorphic::salsa::seek_forward (uint64_t how_far_low64, uint64_t how_far_high64) {implementation.seek_forward (how_far_low64, how_far_high64);}
+void PractRand::RNGs::Polymorphic::salsa::seek_backward(uint64_t how_far_low64, uint64_t how_far_high64) {implementation.seek_backward(how_far_low64, how_far_high64);}
 void PractRand::RNGs::Polymorphic::salsa::set_rounds(int rounds_) {implementation.set_rounds(rounds_);}
 int PractRand::RNGs::Polymorphic::salsa::get_rounds() const {return implementation.get_rounds();}
 
@@ -106,10 +106,12 @@ void PractRand::RNGs::Raw::salsa::_get_position(uint64_t& low, uint64_t& high) c
 	low = used + (uint64_t(state[POS_INDEX0]) << 4) + (uint64_t(state[POS_INDEX1]) << 36);
 	high = (state[POS_INDEX1] >> 28) + (uint64_t(position_overflow) << 4);
 }
-void PractRand::RNGs::Raw::salsa::seed(uint64_t s) {
+void PractRand::RNGs::Raw::salsa::seed(uint64_t seed_low, uint64_t seed_high) {
 	uint32_t seed_and_iv[10] = {0};
-	seed_and_iv[0] = uint32_t(s);
-	seed_and_iv[1] = uint32_t(s >> 32);
+	seed_and_iv[0] = uint32_t(seed_low);
+	seed_and_iv[1] = uint32_t(seed_low >> 32);
+	seed_and_iv[2] = uint32_t(seed_high);
+	seed_and_iv[3] = uint32_t(seed_high >> 32);
 	seed(seed_and_iv, true);
 }
 const uint32_t salsa_short_seed_constants[4] = {

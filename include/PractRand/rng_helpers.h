@@ -1,5 +1,7 @@
 #pragma once
 
+#include "rng_basics.h"
+
 #include <cstdint>
 
 namespace PractRand {
@@ -49,6 +51,14 @@ namespace PractRand {
 		void handle(int16_t&v) {handle(reinterpret_cast<uint16_t&>(v));}
 		void handle(int32_t&v) {handle(reinterpret_cast<uint32_t&>(v));}
 		void handle(int64_t&v) {handle(reinterpret_cast<uint64_t&>(v));}
+#if defined __SIZEOF_INT128__
+		void handle(uint128_t& v) {
+			auto* ptr = reinterpret_cast<uint64_t*>(&v);
+			handle(ptr[0]);
+			handle(ptr[1]);
+		}
+		void handle(int128_t& v) {handle(reinterpret_cast<uint128_t&>(v));}
+#endif
 
 		StateWalkingObject& operator<<(uint8_t& v) {handle(v);return *this;}
 		StateWalkingObject& operator<<(uint16_t&v) {handle(v);return *this;}
@@ -60,12 +70,16 @@ namespace PractRand {
 		StateWalkingObject& operator<<(int64_t&v) {handle(v);return *this;}
 		StateWalkingObject& operator<<(float& v){handle(v);return *this;}
 		StateWalkingObject& operator<<(double& v){handle(v);return *this;}
+#if defined __SIZEOF_INT128__
+		StateWalkingObject& operator<<(uint128_t& v) {handle(v);return *this;}
+		StateWalkingObject& operator<<(int128_t& v) {handle(v);return *this;}
+#endif
 	};
 	namespace RNGs {
 		class vRNG;
 	}
 	uint32_t randi_fast_implementation(uint32_t random_value, uint32_t max);
-	StateWalkingObject* int_to_rng_seeder(uint64_t);//must be deleted after use
+	StateWalkingObject* int_to_rng_seeder(uint64_t seed_low, uint64_t seed_high = 0);//must be deleted after use
 	StateWalkingObject* vrng_to_rng_seeder(RNGs::vRNG*);//must be deleted after use
 	//An autoseeding constructor passes its own unseeded object, which GCC's LTO then flags with
 	//-Wmaybe-uninitialized.  The pointer is never read, and access(none) tells GCC so.
@@ -97,7 +111,7 @@ namespace PractRand {
 		static constexpr int OUTPUT_BITS = Raw:: RNG ::OUTPUT_BITS;\
 		static constexpr int FLAGS = Raw:: RNG ::FLAGS;\
 		Raw:: RNG implementation{};\
-		explicit RNG (uint64_t s) {seed(s);}\
+		explicit RNG (uint64_t seed_low, uint64_t seed_high = 0) {seed(seed_low, seed_high);}\
 		explicit RNG (vRNG* seeder) {seed(seeder);}\
 		explicit RNG (SEED_AUTO_TYPE ) {autoseed();}\
 		explicit RNG (SEED_NONE_TYPE ) {}\

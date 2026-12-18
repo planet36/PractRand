@@ -206,7 +206,7 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 					pcg32() = default;
 					uint32_t raw32() override;
 					[[nodiscard]] std::string get_name() const override;
-					void seed(uint64_t s) override;
+					void seed(uint64_t s, uint64_t seed_high) override;
 					using vRNG::seed;
 					void walk_state(StateWalkingObject*) override;
 				};
@@ -216,7 +216,7 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 					pcg32_norot() = default;
 					uint32_t raw32() override;
 					[[nodiscard]] std::string get_name() const override;
-					void seed(uint64_t s) override;
+					void seed(uint64_t s, uint64_t seed_high) override;
 					using vRNG::seed;
 					void walk_state(StateWalkingObject*) override;
 				};
@@ -226,7 +226,7 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 					uint32_t n1m0{}, n1m1{}, n1m2{}, n2m0{}, n2m1{}, n2m2{};//why is one dimension zero-based and the other not?  no idea, it was that way in the code I based this off of
 					uint32_t raw32() override;
 					[[nodiscard]] std::string get_name() const override;
-					void seed(uint64_t s) override;
+					void seed(uint64_t s, uint64_t seed_high) override;
 					using vRNG::seed;
 					void walk_state(StateWalkingObject*) override;
 				};
@@ -234,7 +234,7 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 					uint64_t lcg{}, x0{}, x1{}, x2{}, x3{};
 					uint32_t raw32() override;
 					[[nodiscard]] std::string get_name() const override;
-					void seed(uint64_t s) override;// I also changed the seeding function, because the original permitted the bad all-zeroes state
+					void seed(uint64_t s, uint64_t seed_high) override;// I also changed the seeding function, because the original permitted the bad all-zeroes state
 					using vRNG::seed;
 					void walk_state(StateWalkingObject*) override;
 				};

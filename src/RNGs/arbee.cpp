@@ -42,9 +42,11 @@ void PractRand::RNGs::Raw::arbee::seed(uint64_t seed1, uint64_t seed2, uint64_t 
 	i = 1;
 	mix();
 }
-void PractRand::RNGs::Raw::arbee::seed(uint64_t s) {
-	a = s;
-	b = 1;
+void PractRand::RNGs::Raw::arbee::seed(uint64_t seed_low, uint64_t seed_high) {
+	//seed_high goes in the word where one-word seeding put a 1, so a seed that fits in 64 bits
+	//gives the same state as before
+	a = seed_low;
+	b = 1 ^ seed_high;
 	c = 2;
 	d = 3;
 	i = 1;
@@ -160,8 +162,8 @@ void PractRand::RNGs::Polymorphic::arbee::add_entropy32(uint32_t value) {
 void PractRand::RNGs::Polymorphic::arbee::add_entropy64(uint64_t value) {
 	implementation.add_entropy64(value);
 }
-void PractRand::RNGs::Polymorphic::arbee::seed(uint64_t s) {
-	implementation.seed(s);
+void PractRand::RNGs::Polymorphic::arbee::seed(uint64_t seed_low, uint64_t seed_high) {
+	implementation.seed(seed_low, seed_high);
 }
 void PractRand::RNGs::Polymorphic::arbee::seed(vRNG* rng) {
 	implementation.seed(rng);

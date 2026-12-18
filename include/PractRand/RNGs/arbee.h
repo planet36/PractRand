@@ -15,7 +15,7 @@ namespace PractRand::RNGs {
 				void mix();
 			public:
 				arbee() {reset_entropy();}
-				explicit arbee(uint64_t s) {seed(s);}
+				explicit arbee(uint64_t seed_low, uint64_t seed_high = 0) {seed(seed_low, seed_high);}
 				arbee(uint64_t s1, uint64_t s2, uint64_t s3, uint64_t s4) {seed(s1,s2,s3,s4);}
 				explicit arbee(SEED_NONE_TYPE ) {}
 				explicit arbee(SEED_AUTO_TYPE ) {StateWalkingObject* walker = get_autoseeder(this); this->walk_state(walker); delete walker;}
@@ -23,7 +23,7 @@ namespace PractRand::RNGs {
 				uint16_t raw16() {return uint16_t(raw64());}
 				uint32_t raw32() {return uint32_t(raw64());}
 				uint64_t raw64();
-				void seed(uint64_t s);
+				void seed(uint64_t seed_low, uint64_t seed_high = 0);
 				void seed(uint64_t seed1, uint64_t seed2, uint64_t seed3, uint64_t seed4);//custom seeding
 				void seed(vRNG* rng);
 				void walk_state(StateWalkingObject* walker);
@@ -45,7 +45,7 @@ namespace PractRand::RNGs {
 				Raw::arbee implementation;
 				[[nodiscard]] uint64_t get_flags() const override;
 				[[nodiscard]] std::string get_name() const override;
-				explicit arbee(uint64_t s) : implementation(s) {}
+				explicit arbee(uint64_t seed_low, uint64_t seed_high = 0) : implementation(seed_low, seed_high) {}
 				arbee(uint64_t s1, uint64_t s2, uint64_t s3, uint64_t s4) : implementation(s1,s2,s3,s4) {}
 				explicit arbee(vRNG* seeder) {seed(seeder);}
 				explicit arbee(SEED_AUTO_TYPE ) {autoseed();}
@@ -55,7 +55,7 @@ namespace PractRand::RNGs {
 				uint16_t raw16() override;
 				uint32_t raw32() override;
 				uint64_t raw64() override;
-				void seed(uint64_t s) override;
+				void seed(uint64_t seed_low, uint64_t seed_high) override;
 				void seed(uint64_t s1, uint64_t s2, uint64_t s3, uint64_t s4);
 				void seed(vRNG* rng) override;
 				void walk_state(StateWalkingObject* walker) override;

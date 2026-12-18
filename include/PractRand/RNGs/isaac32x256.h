@@ -33,7 +33,7 @@ namespace PractRand::RNGs {
 					if ( used >= SIZE ) _advance_state();
 					return results[used++];
 				}
-				void seed(uint64_t s);
+				void seed(uint64_t seed_low, uint64_t seed_high = 0);
 				void seed(const uint32_t s[256]);
 				void seed(vRNG* seeder_rng);
 				void walk_state(StateWalkingObject* walker);
@@ -44,7 +44,7 @@ namespace PractRand::RNGs {
 		namespace Polymorphic {
 			class isaac32x256 final : public vRNG32 {
 				PRACTRAND_POLYMORPHIC_RNG_BASICS_H(isaac32x256)
-				void seed(uint64_t s) override;
+				void seed(uint64_t seed_low, uint64_t seed_high) override;
 				void seed(vRNG* seeder_rng) override;
 				void flush_buffers() override;
 			};

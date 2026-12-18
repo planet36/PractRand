@@ -12,7 +12,7 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 				class Transform64 : public vRNG64 {
 				public:
 					vRNG* base_rng;
-					void seed(uint64_t seed) override;
+					void seed(uint64_t seed_low, uint64_t seed_high) override;
 					using vRNG::seed;
 					[[nodiscard]] uint64_t get_flags() const override;
 					void walk_state(StateWalkingObject* walker) override;
@@ -26,7 +26,7 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 				class Transform32 : public vRNG32 {
 				public:
 					vRNG* base_rng;
-					void seed(uint64_t seed) override;
+					void seed(uint64_t seed_low, uint64_t seed_high) override;
 					using vRNG::seed;
 					[[nodiscard]] uint64_t get_flags() const override;
 					void walk_state(StateWalkingObject* walker) override;
@@ -40,7 +40,7 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 				class Transform16 : public vRNG16 {
 				public:
 					vRNG* base_rng;
-					void seed(uint64_t seed) override;
+					void seed(uint64_t seed_low, uint64_t seed_high) override;
 					using vRNG::seed;
 					[[nodiscard]] uint64_t get_flags() const override;
 					void walk_state(StateWalkingObject* walker) override;
@@ -54,7 +54,7 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 				class Transform8 : public vRNG8 {
 				public:
 					vRNG* base_rng;
-					void seed(uint64_t seed) override;
+					void seed(uint64_t seed_low, uint64_t seed_high) override;
 					using vRNG::seed;
 					[[nodiscard]] uint64_t get_flags() const override;
 					void walk_state(StateWalkingObject* walker) override;
@@ -76,7 +76,7 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 					uint16_t raw16() override;
 					uint32_t raw32() override;
 					uint64_t raw64() override;
-					void seed(uint64_t seedval) override;
+					void seed(uint64_t seed_low, uint64_t seed_high) override;
 					void seed(vRNG* seeder) override;
 					[[nodiscard]] uint64_t get_flags() const override;
 					void walk_state(StateWalkingObject* walker) override;
@@ -107,7 +107,7 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 
 					std::string name;
 					vRNG* base_rng;
-					void seed(uint64_t seed) override;
+					void seed(uint64_t seed_low, uint64_t seed_high) override;
 					using vRNG::seed;
 					[[nodiscard]] uint64_t get_flags() const override;
 					[[nodiscard]] std::string get_name() const override;
@@ -307,7 +307,7 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 					uint8_t index_shift;
 				public:
 					uint64_t raw64() override;
-					void seed(uint64_t s) override;
+					void seed(uint64_t seed_low, uint64_t seed_high) override;
 					using vRNG::seed;
 					void walk_state(StateWalkingObject*) override;
 					[[nodiscard]] std::string get_name() const override;
@@ -321,7 +321,7 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 					uint8_t index_shift;
 				public:
 					uint32_t raw32() override;
-					void seed(uint64_t s) override;
+					void seed(uint64_t seed_low, uint64_t seed_high) override;
 					using vRNG::seed;
 					void walk_state(StateWalkingObject*) override;
 					[[nodiscard]] std::string get_name() const override;
@@ -335,7 +335,7 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 					uint8_t index_shift;
 				public:
 					uint16_t raw16() override;
-					void seed(uint64_t s) override;
+					void seed(uint64_t seed_low, uint64_t seed_high) override;
 					using vRNG::seed;
 					void walk_state(StateWalkingObject*) override;
 					[[nodiscard]] std::string get_name() const override;
@@ -349,7 +349,7 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 					uint8_t index_shift;
 				public:
 					uint8_t raw8() override;
-					void seed(uint64_t s) override;
+					void seed(uint64_t seed_low, uint64_t seed_high) override;
 					using vRNG::seed;
 					void walk_state(StateWalkingObject*) override;
 					[[nodiscard]] std::string get_name() const override;

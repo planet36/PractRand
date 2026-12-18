@@ -11,7 +11,7 @@
 
 //polymorphic:
 PRACTRAND_POLYMORPHIC_RNG_BASICS_C64(trivium)
-void PractRand::RNGs::Polymorphic::trivium::seed(uint64_t s) { implementation.seed(s); }
+void PractRand::RNGs::Polymorphic::trivium::seed(uint64_t seed_low, uint64_t seed_high) { implementation.seed(seed_low, seed_high); }
 void PractRand::RNGs::Polymorphic::trivium::seed_fast(uint64_t s) { implementation.seed_fast(s, s); }
 void PractRand::RNGs::Polymorphic::trivium::seed(vRNG* seeder_rng) { implementation.seed(seeder_rng); }
 void PractRand::RNGs::Polymorphic::trivium::seed(const uint8_t* seed_and_iv, int length) { implementation.seed(seed_and_iv, length); }
@@ -38,14 +38,19 @@ uint64_t PractRand::RNGs::Raw::trivium::raw64() {//LOCKED, do not change
 
 	return tmp_a ^ tmp_b ^ tmp_c;
 }
-void PractRand::RNGs::Raw::trivium::seed(uint64_t s) {//LOCKED, do not change
+void PractRand::RNGs::Raw::trivium::seed(uint64_t seed_low, uint64_t seed_high) {//LOCKED, do not change
 	//Triviums standard seeding algorithm adapted to PractRand interface
-	uint8_t vec[8];
-	for (auto& i : vec) {
-		i = uint8_t(s);
-		s >>= 8;
+	//changed in version 0.96 to reflect that PractRand seeding is now 128 bit
+	uint8_t vec[16];
+	for (int i = 0; i < 8; i++) {
+		vec[i] = uint8_t(seed_low);
+		seed_low >>= 8;
 	}
-	seed(vec, 8);
+	for (int i = 0; i < 8; i++) {
+		vec[8 + i] = uint8_t(seed_high);
+		seed_high >>= 8;
+	}
+	seed(vec, 16);
 }
 void PractRand::RNGs::Raw::trivium::seed_fast(uint64_t s1, uint64_t s2, int quality) {//LOCKED, do not change
 	//a non-standard simplified 128-bit seeding algorithm

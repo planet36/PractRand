@@ -517,7 +517,7 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 					b = std::rotl(b, 7);
 					return b;
 				}
-				void tyche::seed(uint64_t s) { seed(s, 0); }
+				void tyche::seed(uint64_t s, [[maybe_unused]] uint64_t seed_high) { seed(s, uint32_t{0}); }
 				void tyche::seed(uint64_t s, uint32_t idx) {
 					a = uint32_t(s >> 32);
 					b = uint32_t(s);

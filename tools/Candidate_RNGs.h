@@ -113,7 +113,7 @@ public:\
 	explicit polymorphic_ ## rng ## bits(PractRand::SEED_NONE_TYPE) {}\
 	explicit polymorphic_ ## rng ## bits (PractRand::SEED_AUTO_TYPE) {autoseed();}\
 	explicit polymorphic_ ## rng ## bits (uint64_t seed_value) {implementation.seed(seed_value);}\
-	void seed(uint64_t seed_value) override {implementation.seed(seed_value);}\
+	void seed(uint64_t seed_value, [[maybe_unused]] uint64_t seed_high) override {implementation.seed(seed_value);}\
 	using vRNG::seed; \
 	uint ## bits ## _t raw ## bits () override {return implementation.raw ## bits ();}\
 	void walk_state(PractRand::StateWalkingObject* walker) override {implementation.walk_state(walker);}\

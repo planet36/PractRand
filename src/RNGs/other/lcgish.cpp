@@ -202,7 +202,7 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 					if (!lcg2) lcg2 = 1;
 				}
 
-				void pcg32::seed(uint64_t s) { state = 0; raw32(); state += s; raw32(); }
+				void pcg32::seed(uint64_t s, [[maybe_unused]] uint64_t seed_high) { state = 0; raw32(); state += s; raw32(); }
 				uint32_t pcg32::raw32() {
 					uint64_t oldstate = state;
 					state = state * 0x5851f42d4c957f2dULL + inc;
@@ -219,7 +219,7 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 				void pcg32::walk_state(StateWalkingObject* walker) {
 					walker->handle(state);
 				}
-				void pcg32_norot::seed(uint64_t s) { state = 0; raw32(); state += s; raw32(); }
+				void pcg32_norot::seed(uint64_t s, [[maybe_unused]] uint64_t seed_high) { state = 0; raw32(); state += s; raw32(); }
 				uint32_t pcg32_norot::raw32() {
 					uint64_t oldstate = state;
 					state = state * 0x5851f42d4c957f2dULL + inc;
@@ -237,7 +237,7 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 				void pcg32_norot::walk_state(StateWalkingObject* walker) {
 					walker->handle(state);
 				}
-				void cmrg32of192::seed(uint64_t s) {
+				void cmrg32of192::seed(uint64_t s, [[maybe_unused]] uint64_t seed_high) {
 					n1m0 = uint32_t(s);
 					n1m1 = n1m2 = 1;
 					n2m0 = uint32_t(s >> 32);
@@ -274,7 +274,7 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 					return uint32_t(x0 ^ lcg);
 				}
 				std::string xsh_lcg_bad::get_name() const { return "xsh_lcg_bad"; }
-				void xsh_lcg_bad::seed(uint64_t s) {
+				void xsh_lcg_bad::seed(uint64_t s, [[maybe_unused]] uint64_t seed_high) {
 					x1 = s;
 					x0 = x2 = x3 = 0xFFffFFffFFffFFffULL;//changed to prevent the bad all-zeroes case
 					lcg = 2233445566;

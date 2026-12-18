@@ -4,6 +4,11 @@
 #include <string>
 
 namespace PractRand {
+#if defined __SIZEOF_INT128__
+	//__extension__ keeps -Wpedantic quiet about the GCC extension type
+	__extension__ using uint128_t = unsigned __int128;
+	__extension__ using int128_t = __int128;
+#endif
 	extern const char* version_str;//like "0.91", for PractRand 0.91
 
 	bool initialize_PractRand(); //returns true normally
@@ -38,9 +43,15 @@ namespace PractRand {
 			vRNG& operator=(const vRNG&) = delete;
 			vRNG(vRNG&&) = delete;
 			vRNG& operator=(vRNG&&) = delete;
-			virtual void seed(uint64_t seed);
+			virtual void seed(uint64_t seed_low, uint64_t seed_high);
+			void seed(uint64_t seed_low) {seed(seed_low, 0);}
 			virtual void seed_fast(uint64_t seed);
 			virtual void seed(vRNG* rng);
+#if defined __SIZEOF_INT128__
+			void seed128(uint128_t seedval) {
+				seed(static_cast<uint64_t>(seedval), static_cast<uint64_t>(seedval >> 64));
+			}
+#endif
 			virtual void autoseed();
 			long serialize( char* buffer, long buffer_size );//returns serialized size, or zero on failure
 			char* serialize( size_t* size );//returns malloced block, or NULL on error, sets *size to size of block
@@ -54,6 +65,13 @@ namespace PractRand {
 			virtual uint16_t raw16() = 0;
 			virtual uint32_t raw32() = 0;
 			virtual uint64_t raw64() = 0;
+#if defined __SIZEOF_INT128__
+			uint128_t raw128() {
+				uint64_t low = raw64();
+				uint64_t high = raw64();
+				return (static_cast<uint128_t>(high) << 64) | low;
+			}
+#endif
 			//virtual void raw_N(uint8_t *, size_t length) = 0;
 
 		//uniform distributions
@@ -78,13 +96,31 @@ namespace PractRand {
 			[[nodiscard]] virtual uint64_t get_flags() const;
 			[[nodiscard]] virtual std::string get_name() const = 0;
 			[[nodiscard]] virtual int get_native_output_size() const = 0;//generally 8, 16, 32, 64, or -1 (unknown)
+			//get_maximum_seed gives the highest seed whose seeded state differs from that of every
+			//lower seed, or 0 if that is unknown
+			virtual void get_maximum_seed(uint64_t& seed_low, uint64_t& seed_high) const;
+#if defined __SIZEOF_INT128__
+			[[nodiscard]] uint128_t get_maximum_seed128() const {
+				uint64_t seed_low = 0, seed_high = 0;
+				get_maximum_seed(seed_low, seed_high);
+				return (static_cast<uint128_t>(seed_high) << 64) | seed_low;
+			}
+#endif
 
 		//exotic methods (not supported by many implementations - check flags to see if they support it):
 		//exotic methods 1: random access
-			virtual void seek_forward128 (uint64_t how_far_low64, uint64_t how_far_high64);
-			virtual void seek_backward128(uint64_t how_far_low64, uint64_t how_far_high64);
-			void seek_forward (uint64_t how_far) {seek_forward128 (how_far, 0);}
-			void seek_backward(uint64_t how_far) {seek_backward128(how_far, 0);}
+			virtual void seek_forward (uint64_t how_far_low64, uint64_t how_far_high64);
+			virtual void seek_backward(uint64_t how_far_low64, uint64_t how_far_high64);
+			void seek_forward (uint64_t how_far) {seek_forward (how_far, 0);}
+			void seek_backward(uint64_t how_far) {seek_backward(how_far, 0);}
+#if defined __SIZEOF_INT128__
+			void seek_forward128 (uint128_t how_far) {
+				seek_forward (static_cast<uint64_t>(how_far), static_cast<uint64_t>(how_far >> 64));
+			}
+			void seek_backward128(uint128_t how_far) {
+				seek_backward(static_cast<uint64_t>(how_far), static_cast<uint64_t>(how_far >> 64));
+			}
+#endif
 
 		//exotic methods 2: entropy pooling
 			virtual void reset_entropy();//returns an entropy pool to its default state
@@ -95,6 +131,12 @@ namespace PractRand {
 			//note that "add_entropy_N(&byte_buffer[0], 13)" will typically NOT produce the same state transition
 			//  as "add_entropy_N(&byte_buffer[0], 7);add_entropy_N(&byte_buffer[0], 6);"
 			virtual void add_entropy_N(const void*, size_t length);
+#if defined __SIZEOF_INT128__
+			void add_entropy128(uint128_t data) {
+				add_entropy64(static_cast<uint64_t>(data));
+				add_entropy64(static_cast<uint64_t>(data >> 64));
+			}
+#endif
 
 			//add_entropy_automatically returns true if a good amount (>= 128 bits) of entropy was added
 			//the milliseconds parameter is the maximum amount of time it is allowed to block while waiting for entropy

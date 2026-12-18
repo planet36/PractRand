@@ -41,8 +41,8 @@ public:
 		current_seed = known_good.raw64();
 		record_seed(current_seed);
 	}
-	void seed(uint64_t s) override {
-		known_good.seed(s);
+	void seed(uint64_t seed_low, uint64_t seed_high) override {
+		known_good.seed(seed_low, seed_high);
 		current_seed = known_good.raw64();
 		record_seed(current_seed);
 	}
@@ -128,8 +128,8 @@ public:
 		current_seed.resize(len);
 		for (int i = 0; i < len; i++) current_seed[i] = known_good.raw8();
 	}
-	void seed(uint64_t s) override {
-		known_good.seed(s);
+	void seed(uint64_t seed_low, uint64_t seed_high) override {
+		known_good.seed(seed_low, seed_high);
 		int len = (min_length + max_length) / 2;
 		current_seed.resize(len);
 		for (int i = 0; i < len; i++) current_seed[i] = known_good.raw8();

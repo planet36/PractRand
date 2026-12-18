@@ -38,7 +38,7 @@ namespace PractRand::RNGs {
 					if (used < 16) return outbuf[used++];
 					return _refill_and_raw32();
 				}
-				void seed(uint64_t s);
+				void seed(uint64_t seed_low, uint64_t seed_high = 0);
 				void seed( const uint32_t seed_and_iv[10], bool extend_cycle_ = false );
 				void seed_short( const uint32_t seed_and_iv[6], bool extend_cycle_ = false );
 				void walk_state(StateWalkingObject* walker);
@@ -62,11 +62,13 @@ namespace PractRand::RNGs {
 			class salsa final : public vRNG32 {
 				PRACTRAND_POLYMORPHIC_RNG_BASICS_H(salsa)
 				explicit salsa(uint32_t seed_and_iv[10], bool extend_cycle_ = false) {seed(seed_and_iv, extend_cycle_);}
-				void seed(uint64_t s) override;
+				void seed(uint64_t seed_low, uint64_t seed_high) override;
 				void seed(uint32_t seed_and_iv[10], bool extend_cycle_ = false);
 				void seed_short(uint32_t seed_and_iv[6], bool extend_cycle_ = false);
-				void seek_forward128 (uint64_t how_far_low64, uint64_t how_far_high64) override;
-				void seek_backward128(uint64_t how_far_low64, uint64_t how_far_high64) override;
+				void seek_forward (uint64_t how_far_low64, uint64_t how_far_high64) override;
+				void seek_backward(uint64_t how_far_low64, uint64_t how_far_high64) override;
+				using vRNG::seek_forward;
+				using vRNG::seek_backward;
 
 				//normally rounds is 8, 12, or 20, but lower and higher values are also possible
 				//default is 20

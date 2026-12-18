@@ -34,11 +34,11 @@ std::string PractRand::RNGs::Polymorphic::chacha::get_name() const {
 	tmp << "chacha(" << implementation.get_rounds() << ")";
 	return tmp.str();
 }
-void PractRand::RNGs::Polymorphic::chacha::seed(uint64_t s) {implementation.seed(s);}
+void PractRand::RNGs::Polymorphic::chacha::seed(uint64_t seed_low, uint64_t seed_high) {implementation.seed(seed_low, seed_high);}
 void PractRand::RNGs::Polymorphic::chacha::seed(uint32_t seed_and_iv[10], bool extend_cycle_) {implementation.seed(seed_and_iv, extend_cycle_);}
 void PractRand::RNGs::Polymorphic::chacha::seed_short(uint32_t seed_and_iv[6], bool extend_cycle_) {implementation.seed_short(seed_and_iv, extend_cycle_);}
-void PractRand::RNGs::Polymorphic::chacha::seek_forward128 (uint64_t how_far_low64, uint64_t how_far_high64) {implementation.seek_forward (how_far_low64, how_far_high64);}
-void PractRand::RNGs::Polymorphic::chacha::seek_backward128(uint64_t how_far_low64, uint64_t how_far_high64) {implementation.seek_backward(how_far_low64, how_far_high64);}
+void PractRand::RNGs::Polymorphic::chacha::seek_forward (uint64_t how_far_low64, uint64_t how_far_high64) {implementation.seek_forward (how_far_low64, how_far_high64);}
+void PractRand::RNGs::Polymorphic::chacha::seek_backward(uint64_t how_far_low64, uint64_t how_far_high64) {implementation.seek_backward(how_far_low64, how_far_high64);}
 void PractRand::RNGs::Polymorphic::chacha::set_rounds(int rounds_) {implementation.set_rounds(rounds_);}
 int PractRand::RNGs::Polymorphic::chacha::get_rounds() const {return implementation.get_rounds();}
 
@@ -116,10 +116,12 @@ uint32_t PractRand::RNGs::Raw::chacha::_refill_and_raw32() {
 	used = 1;
 	return outbuf[0];
 }
-void PractRand::RNGs::Raw::chacha::seed(uint64_t s) {
+void PractRand::RNGs::Raw::chacha::seed(uint64_t seed_low, uint64_t seed_high) {
 	uint32_t seed_and_iv[10] = {0};
-	seed_and_iv[0] = uint32_t(s);
-	seed_and_iv[1] = uint32_t(s >> 32);
+	seed_and_iv[0] = uint32_t(seed_low);
+	seed_and_iv[1] = uint32_t(seed_low >> 32);
+	seed_and_iv[2] = uint32_t(seed_high);
+	seed_and_iv[3] = uint32_t(seed_high >> 32);
 	seed(seed_and_iv, true);
 }
 void PractRand::RNGs::Raw::chacha::seed(const uint32_t seed_and_iv[10], bool extend_cycle_) {

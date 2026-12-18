@@ -9,19 +9,19 @@
 #include <vector>
 
 namespace PractRand::RNGs::Polymorphic::NotRecommended {
-				void Transform64::seed(uint64_t s) {base_rng->seed(s);}
+				void Transform64::seed(uint64_t seed_low, uint64_t seed_high) {base_rng->seed(seed_low, seed_high);}
 				uint64_t Transform64::get_flags() const {return base_rng->get_flags() | FLAG::USES_INDIRECTION;}
 				void Transform64::walk_state(StateWalkingObject* walker) {base_rng->walk_state(walker);}
 				Transform64::~Transform64() {delete base_rng;}
-				void Transform32::seed(uint64_t s) {base_rng->seed(s);}
+				void Transform32::seed(uint64_t seed_low, uint64_t seed_high) {base_rng->seed(seed_low, seed_high);}
 				uint64_t Transform32::get_flags() const {return base_rng->get_flags() | FLAG::USES_INDIRECTION;}
 				void Transform32::walk_state(StateWalkingObject* walker) {base_rng->walk_state(walker);}
 				Transform32::~Transform32() {delete base_rng;}
-				void Transform16::seed(uint64_t s) {base_rng->seed(s);}
+				void Transform16::seed(uint64_t seed_low, uint64_t seed_high) {base_rng->seed(seed_low, seed_high);}
 				uint64_t Transform16::get_flags() const {return base_rng->get_flags() | FLAG::USES_INDIRECTION;}
 				void Transform16::walk_state(StateWalkingObject* walker) {base_rng->walk_state(walker);}
 				Transform16::~Transform16() {delete base_rng;}
-				void Transform8::seed(uint64_t s) {base_rng->seed(s);}
+				void Transform8::seed(uint64_t seed_low, uint64_t seed_high) {base_rng->seed(seed_low, seed_high);}
 				uint64_t Transform8::get_flags() const {return base_rng->get_flags() | FLAG::USES_INDIRECTION;}
 				void Transform8::walk_state(StateWalkingObject* walker) {base_rng->walk_state(walker);}
 				Transform8::~Transform8() {delete base_rng;}
@@ -64,10 +64,10 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 					uint64_t rv = *reinterpret_cast<uint64_t*>(&buffer->as8[index - 8]);
 					return rv;
 				}
-				void MultiplexTransformRNG::seed(uint64_t seedval) {
+				void MultiplexTransformRNG::seed(uint64_t seed_low, uint64_t seed_high) {
 					index = 999999;
 					for (auto* vrng : source_rngs) {
-							vrng->seed(seedval);
+							vrng->seed(seed_low, seed_high);
 					}
 				}
 				void MultiplexTransformRNG::seed(vRNG* seeder) {
@@ -299,7 +299,7 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 					return OutWord(buffer[index++]);
 				}
 
-				void GeneralizedTableTransform::seed(uint64_t s) {base_rng->seed(s);}
+				void GeneralizedTableTransform::seed(uint64_t seed_low, uint64_t seed_high) {base_rng->seed(seed_low, seed_high);}
 				uint64_t GeneralizedTableTransform::get_flags() const {
 					return base_rng->get_flags() | FLAG::USES_FLOW_CONTROL | FLAG::STATE_UNAVAILABLE;//not exactly, but close enough
 				}
@@ -382,8 +382,8 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 					prev = uint8_t(storage >> index_shift) & index_mask;
 					return rv;
 				}
-				void BaysDurhamShuffle64::seed(uint64_t s) {
-					base_rng->seed(s);
+				void BaysDurhamShuffle64::seed(uint64_t seed_low, uint64_t seed_high) {
+					base_rng->seed(seed_low, seed_high);
 					for (int i = 0; i <= int{index_mask}; i++)
 						table[i] = base_rng->raw64();
 					for (int i = 0; i <= int{index_mask}; i++) {raw64();raw64();}
@@ -411,8 +411,8 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 					prev = uint8_t(storage >> index_shift) & index_mask;
 					return rv;
 				}
-				void BaysDurhamShuffle32::seed(uint64_t s) {
-					base_rng->seed(s);
+				void BaysDurhamShuffle32::seed(uint64_t seed_low, uint64_t seed_high) {
+					base_rng->seed(seed_low, seed_high);
 					for (int i = 0; i <= int{index_mask}; i++)
 						table[i] = base_rng->raw32();
 					for (int i = 0; i <= int{index_mask}; i++)  {raw32();raw32();}
@@ -440,8 +440,8 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 					prev = uint8_t(storage >> index_shift) & index_mask;
 					return rv;
 				}
-				void BaysDurhamShuffle16::seed(uint64_t s) {
-					base_rng->seed(s);
+				void BaysDurhamShuffle16::seed(uint64_t seed_low, uint64_t seed_high) {
+					base_rng->seed(seed_low, seed_high);
 					for (int i = 0; i <= int{index_mask}; i++)
 						table[i] = base_rng->raw32();
 					for (int i = 0; i <= int{index_mask}; i++)  {raw16();raw16();}
@@ -469,8 +469,8 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 					prev = uint8_t(storage >> index_shift) & index_mask;
 					return rv;
 				}
-				void BaysDurhamShuffle8::seed(uint64_t s) {
-					base_rng->seed(s);
+				void BaysDurhamShuffle8::seed(uint64_t seed_low, uint64_t seed_high) {
+					base_rng->seed(seed_low, seed_high);
 					for (int i = 0; i <= int{index_mask}; i++)
 						table[i] = base_rng->raw32();
 					for (int i = 0; i <= int{index_mask}; i++)  {raw8();raw8();}

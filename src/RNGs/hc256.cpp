@@ -11,7 +11,7 @@
 PRACTRAND_POLYMORPHIC_RNG_BASICS_C32(hc256)
 std::string PractRand::RNGs::Polymorphic::hc256::get_name() const {return "hc256";}
 void PractRand::RNGs::Polymorphic::hc256::flush_buffers() {implementation.flush_buffers();}
-void PractRand::RNGs::Polymorphic::hc256::seed(uint64_t s) {implementation.seed(s);}
+void PractRand::RNGs::Polymorphic::hc256::seed(uint64_t seed_low, uint64_t seed_high) {implementation.seed(seed_low, seed_high);}
 void PractRand::RNGs::Polymorphic::hc256::seed(uint32_t key_and_iv[16]) { implementation.seed(key_and_iv); }
 void PractRand::RNGs::Polymorphic::hc256::seed(vRNG* seeder_rng) { implementation.seed(seeder_rng); }
 
@@ -101,11 +101,14 @@ void PractRand::RNGs::Raw::hc256::_do_batch() {//do not change
 //	_do_batch();
 //	return outbuf[used++];
 //}
-void PractRand::RNGs::Raw::hc256::seed(uint64_t s) {//LOCKED, do not change
+void PractRand::RNGs::Raw::hc256::seed(uint64_t seed_low, uint64_t seed_high) {//LOCKED, do not change
+	//changed in v0.96, to support 128 bit seeds - if the upper 64 bits are all zeros that should yield the same result as before
 	uint32_t seed_array[16];
-	seed_array[0] = uint32_t(s);
-	seed_array[1] = uint32_t(s >> 32);
-	for (int i = 2; i < 16; i++) seed_array[i] = 0;
+	seed_array[0] = uint32_t(seed_low >> 0);
+	seed_array[1] = uint32_t(seed_low >> 32);
+	seed_array[2] = uint32_t(seed_high >> 0);
+	seed_array[3] = uint32_t(seed_high >> 32);
+	for (int i = 4; i < 16; i++) seed_array[i] = 0;
 	seed(seed_array);
 }
 void PractRand::RNGs::Raw::hc256::seed(vRNG* seeder_rng) {//LOCKED, do not change
