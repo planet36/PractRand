@@ -370,6 +370,7 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 					auto* block = new PractRand::Tests::TestBlock;
 					buffer = &block->as16[0];
 				}
+				Discard16to8::~Discard16to8() { delete reinterpret_cast<PractRand::Tests::TestBlock*>(buffer); }
 				void Discard16to8::refill() { auto* block = reinterpret_cast<PractRand::Tests::TestBlock*>(buffer); block->fill(base_rng); index = 0; }
 				std::string Discard16to8::get_name() const { return std::string("Discard16to8(") + base_rng->get_name() + ")"; }
 				uint8_t Discard16to8::raw8() {
@@ -382,6 +383,7 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 					buffer = &block->as32[0];
 				}
 				std::string Discard32to8::get_name() const { return std::string("Discard32to8(") + base_rng->get_name() + ")"; }
+				Discard32to8::~Discard32to8() { delete reinterpret_cast<PractRand::Tests::TestBlock*>(buffer); }
 				void Discard32to8::refill() { auto* block = reinterpret_cast<PractRand::Tests::TestBlock*>(buffer); block->fill(base_rng); index = 0; }
 				uint8_t Discard32to8::raw8() {
 					if (index >= 8192 / INPUT_BITS) refill();
@@ -393,6 +395,7 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 					buffer = &block->as64[0];
 				}
 				std::string Discard64to8::get_name() const { return std::string("Discard64to8(") + base_rng->get_name() + ")"; }
+				Discard64to8::~Discard64to8() { delete reinterpret_cast<PractRand::Tests::TestBlock*>(buffer); }
 				void Discard64to8::refill() {
 					auto* block = reinterpret_cast<PractRand::Tests::TestBlock*>(buffer); block->fill(base_rng); index = 0;
 				}
@@ -406,6 +409,7 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 					buffer = &block->as32[0];
 				}
 				std::string Discard32to16::get_name() const { return std::string("Discard32to16(") + base_rng->get_name() + ")"; }
+				Discard32to16::~Discard32to16() { delete reinterpret_cast<PractRand::Tests::TestBlock*>(buffer); }
 				void Discard32to16::refill() { auto* block = reinterpret_cast<PractRand::Tests::TestBlock*>(buffer); block->fill(base_rng); index = 0; }
 				uint16_t Discard32to16::raw16() {
 					if (index >= 8192 / INPUT_BITS) refill();
@@ -417,6 +421,7 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 					buffer = &block->as64[0];
 				}
 				std::string Discard64to16::get_name() const { return std::string("Discard64to16(") + base_rng->get_name() + ")"; }
+				Discard64to16::~Discard64to16() { delete reinterpret_cast<PractRand::Tests::TestBlock*>(buffer); }
 				void Discard64to16::refill() { auto* block = reinterpret_cast<PractRand::Tests::TestBlock*>(buffer); block->fill(base_rng); index = 0; }
 				uint16_t Discard64to16::raw16() {
 					if (index >= 8192 / INPUT_BITS) refill();
@@ -428,6 +433,7 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 					buffer = &block->as64[0];
 				}
 				std::string Discard64to32::get_name() const { return std::string("Discard64to32(") + base_rng->get_name() + ")"; }
+				Discard64to32::~Discard64to32() { delete reinterpret_cast<PractRand::Tests::TestBlock*>(buffer); }
 				void Discard64to32::refill() { auto* block = reinterpret_cast<PractRand::Tests::TestBlock*>(buffer); block->fill(base_rng); index = 0; }
 				uint32_t Discard64to32::raw32() {
 					if (index >= 8192 / INPUT_BITS) refill();
