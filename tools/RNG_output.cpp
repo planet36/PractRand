@@ -118,7 +118,9 @@ int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 	RNG_Factories::register_nonrecommended_RNGs();
 	RNG_Factories::register_candidate_RNGs();
 	RNG_Factories::RNG_factory_index["dummy_rng"] = RNG_Factories::_generic_notrecommended_RNG_factory<dummy_rng>;
-	Seeder_MetaRNG::register_name();
+	//Seeder_MetaRNG::register_name();
+	FastSeeder128_MetaRNG::register_name();
+	RecursiveSeed64_MetaRNG::register_name();
 	EntropyPool_MetaRNG::register_name();
 	std::string errmsg;
 	PractRand::RNGs::vRNG* rng = RNG_Factories::create_rng(argv[1], &errmsg);

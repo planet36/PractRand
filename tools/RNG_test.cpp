@@ -38,6 +38,7 @@
 #include "MultithreadedTestManager.h"
 #endif
 
+#include <algorithm>
 #include <bit>
 #include <cerrno>
 #include <charconv>
@@ -478,7 +479,7 @@ int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 		//           12345678901234567890123456789012345678901234567890123456789012345678901234567890
 		std::println("Alternatively, use stdin as an RNG name to read raw binary data piped in from an");
 		std::println("external RNG.");
-		std::println("options available include -a, -e, -p, -tf, -te, -ttnormal, -ttseed64, -ttep,");
+		std::println("options available include -a, -e, -p, -tf, -te, -ttnormal, -ttseed#, -ttep,");
 		std::println("-tlmin, -tlmax, -tlshow, -tlfail, -tlmaxonly, -multithreaded, -singlethreaded,");
 		std::println("and -seed.");
 		std::println("For more information run: {} --help\n", name);
@@ -545,18 +546,21 @@ int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 			std::println(" At most one test target option should be specified.");
 			std::println(" The default test target option is '-ttnormal'");
 			std::println("  -ttnormal      Test target: normal - the testing is done on the RNGs output.");
-			std::println("  -ttseed64      Test target: RNG seeding from 64 bit integers.  First, the RNG");
-			std::println("                 is seeded with a randomly chosen 64 bit integer.  Then 8 bytes");
-			std::println("                 of output are taken from the RNG and given to the tests.  Then");
-			std::println("                 another seed is chosen at a low Hamming distance from the");
-			std::println("                 prior seed and another 8 bytes of RNG output are given to the");
-			std::println("                 tests.");
-			std::println("                 This is repeated indefinitely, with care taken to minimize");
-			std::println("                 the amount of duplicate seeds used.");
+			std::println("  -ttseed#       Test target: RNG seeding.  The \"#\" can be replaced with a");
+			std::println("                 number of bits from 16 to 128, or nothing (which causes it to");
+			std::println("                 pick a value based upon RNG metadata).  This repeatedly seeds");
+			std::println("                 the RNG over and over again, generating 8 bytes of output");
+			std::println("                 from each seed.  The output is concatenated and sent to the");
+			std::println("                 tests as normal.  Each seed has a Hamming distance of 1 from");
+			std::println("                 the previous seed used.  All seeds are restricted in size to");
+			std::println("                 the number of bits chosen (16 bits means seeds 0 to 65535).");
+			std::println("                 This effectively tests the quality of the seeding algorithm.");
+			std::println("                 Note that in this mode the length shown with each set of");
+			std::println("                 results also gives the log2 of the number of seeds tested.");
 			//           12345678901234567890123456789012345678901234567890123456789012345678901234567890
 			std::println("  -ttep          Test target: Entropy pooling.  This should only be done on");
 			std::println("                 RNGs that support entropy pooling.  It is similar to");
-			std::println("                 -ttseed64, but the entropy accumulation methods are used");
+			std::println("                 -ttseed, but the entropy accumulation methods are used");
 			std::println("                 instead of simple seeding, and the amount of entropy used is");
 			std::println("                 much larger.");
 			std::println("test length options:");
@@ -649,7 +653,9 @@ int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 	RNG_Factories::register_input_RNGs();
 	RNG_Factories::register_candidate_RNGs();
 	RNG_Factories::RNG_factory_index["dummy_rng"] = RNG_Factories::_generic_notrecommended_RNG_factory<dummy_rng>;
-	Seeder_MetaRNG::register_name();
+	//Seeder_MetaRNG::register_name();
+	FastSeeder128_MetaRNG::register_name();
+	RecursiveSeed64_MetaRNG::register_name();
 	EntropyPool_MetaRNG::register_name();
 	std::string errmsg;
 	PractRand::RNGs::vRNG* rng = RNG_Factories::create_rng(argv[1], &errmsg);
@@ -666,6 +672,7 @@ int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 	double threshold = 0.1;
 	int folding = 1;//0 = no folding, 1 = standard folding, 2 = extra folding
 	int test_set_index = lookup_te_value(0);
+	int seeding_bits = 128;//when in ttseed mode, this determines how many bits the seeds are restricted to - no impact on the values used in seed_low and seed_high
 	int mode = 0;//0 = normal, 1 = test seeding, 2 = test entropy pooling
 	for (int i = 2; i < argc; i++) {
 		int params_left = argc - i - 1;
@@ -713,10 +720,17 @@ int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 			}
 		}
 		//-ttnormal
-		//-ttseed64
+		//-ttseed#
 		//-ttep
 		else if (!std::strcmp(argv[i], "-ttnormal")) { mode = 0; }
-		else if (!std::strcmp(argv[i], "-ttseed64")) { mode = 1; }
+		else if (!std::strncmp(argv[i], "-ttseed", 7)) {
+			mode = 1;
+			seeding_bits = 0;//0 means autodetect
+			if (argv[i][7] && (!parse_number(argv[i] + 7, seeding_bits) || seeding_bits < 16 || seeding_bits > 128)) {
+				std::println("invalid seed size: {} (the number of bits must be from 16 to 128)", argv[i]);
+				std::exit(0);
+			}
+		}
 		else if (!std::strcmp(argv[i], "-ttep"))     { mode = 2; }
 		//-tlmin LENGTH
 		//-tlmax LENGTH
@@ -810,7 +824,22 @@ int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 	else if (mode == 1) {
 		//it would be nice to print a warning here for RNGs that use generic integer seeding
 		//but that's a little difficult atm as there's no way to query whether an RNG does so
-		testing_rng = new Seeder_MetaRNG(rng);
+		if (!seeding_bits) {
+			uint64_t low = 0, high = 0;
+			rng->get_maximum_seed(low, high);
+			if (!low && !high) {//no metadata available
+				seeding_bits = 128;
+				std::println("warning - -ttseed enabled, seed size autodetected, no seed size metadata available, defaulting to 128 bit seeds");
+			}
+			else if (high) { seeding_bits = 64 + static_cast<int>(std::floor(std::log2(1.0 + high) + 0.000001)); }
+			else { seeding_bits = static_cast<int>(std::floor(std::log2(1.0 + low) + 0.000001)); }//rounding up, but only when VERY close to the next bit
+			// there are many cases where there are for example 2**47.99999999999999 valid seeds
+			// and the cost of accidentally duplicating a seed once or twice isn't a big deal, so rounding up is desirable
+			// BUT, there are also wide swaths between integer numbers of bits where rounding up would result in large percentages of seeds being duplicates
+			// so the compromise is, round up in some cases, but only when absurdly close already
+			seeding_bits = std::max(seeding_bits, 16);//FastSeeder128_MetaRNG can run out of unused seeds below that
+		}
+		testing_rng = new FastSeeder128_MetaRNG(rng, seeding_bits);
 		testing_rng->seed(seed_low, seed_high);
 	}
 	else if (mode == 2) {

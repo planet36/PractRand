@@ -17,6 +17,7 @@
 #include <utility>
 #include <vector>
 
+#if 0
 class Seeder_MetaRNG : public PractRand::RNGs::vRNG64 {
 public:
 	PractRand::RNGs::Polymorphic::hc256 known_good;
@@ -93,6 +94,330 @@ public:
 		RNG_Factories::RNG_factory_index["SeedingTester"] = _factory;
 	}
 };
+class FastSeeder_MetaRNG : public PractRand::RNGs::vRNG64 {
+public:
+	//	Record keeping might have been a limiting factor, so I tried replacing it with a lighter-weight alternative here
+	//	Not sure that will actually help though - sometimes seeding the PRNG is the bigger performance issue
+	//	If this does well I might replace make this the default behavior of -ttseed64.
+	//	It is doing well.
+	//	despite the name, this calls the regular seed function, NOT seed_fast
+	PractRand::RNGs::Polymorphic::hc256 known_good;
+	PractRand::RNGs::vRNG *base_rng;
+	uint64_t current_seed;
+	uint64_t seed_mask;
+	int seed_bits;
+
+	typedef uint16_t HashType;
+	static constexpr int HISTORY_SIZE_L2 = 6;
+	static constexpr int HISTORY_SIZE = 1 << HISTORY_SIZE_L2;
+	static constexpr int HASHTABLE_BITS = 16; // must be at least 6, and must also be greater than HISTORY_SIZE_L2, but no more than the bits in HashType
+	static constexpr int HASHTABLE_SIZE = 1 << (HASHTABLE_BITS - 6);
+	static constexpr int MAX_HASHTABLE_BITS = 8 * sizeof(HashType);
+	static_assert(HASHTABLE_BITS <= MAX_HASHTABLE_BITS);//if this is an error, then HashType needs to be a bigger integer type (about 10 lines up from here)
+	uint32_t warmup;
+	uint32_t index;
+	HashType ordered_history[HISTORY_SIZE];//history is kept in hashed format - we don't really need full details
+	uint64_t unordered_history[HASHTABLE_SIZE];//and unordered history is the actual hashtable
+
+	void clear_history() {
+		index = 0;
+		warmup = HISTORY_SIZE;
+		//for (int i = 0; i < HISTORY_SIZE; i++) ordered_history[i] = 0;
+		for (int i = 0; i < HASHTABLE_SIZE; i++) unordered_history[i] = 0;
+	}
+	FastSeeder_MetaRNG(PractRand::RNGs::vRNG *base_rng_, int seed_bits_ = 64) : known_good(PractRand::SEED_NONE), base_rng(base_rng_), seed_bits(seed_bits_) {
+		if (seed_bits == 64) { seed_mask = ~0ull;  }
+		else seed_mask = (1ull << seed_bits) - 1;
+	}
+	~FastSeeder_MetaRNG() { delete base_rng; }
+	void autoseed() {
+		clear_history();
+		known_good.autoseed();
+		current_seed = known_good.raw64() & seed_mask;
+		record_seed(current_seed);
+	}
+	void seed(uint64_t seed_low, uint64_t seed_high) {
+		clear_history();
+		known_good.seed(seed_low, seed_high);
+		current_seed = known_good.raw64() & seed_mask;
+		record_seed(current_seed);
+	}
+	HashType calculate_hash(uint64_t seed) {
+		seed *= 0x9e3779b97f4a7c15ull; // hope the system has fast 64 bit multiplication, otherwise this isn't much of an optimization
+		seed = (seed >> 32) | (seed << 32);
+		seed *= 0x9e3779b97f4a7c15ull;
+		seed ^= seed >> 32;
+		seed *= 0x9e3779b97f4a7c15ull;
+		return HashType(seed >> (64 - HASHTABLE_BITS));
+	}
+	bool record_seed(uint64_t new_seed) {
+		HashType hash = calculate_hash(new_seed);
+		uint64_t &packed_word = unordered_history[hash >> 6];
+		uint64_t bit = 1ull << (hash & 63);
+		if (packed_word & bit) return false; // checked if the new hash is available
+		packed_word |= bit; // reserve the new hash
+		current_seed = new_seed;
+
+		uint32_t masked_index = index++ & (HISTORY_SIZE - 1);
+		HashType old_hash = ordered_history[masked_index];
+		ordered_history[masked_index] = hash;
+		if (warmup) { // check if there is an old hash that needs to be removed
+			warmup -= 1;
+		}
+		else {
+			uint64_t &old_packed_word = unordered_history[old_hash >> 6];
+			uint64_t old_bit = 1ull << (old_hash & 63);
+			old_packed_word &= ~old_bit; // the old hash is now removed
+		}
+		return true;
+	}
+	void evolve_seed() {
+		uint64_t bits_to_try = seed_mask;
+		while (true) {
+			uint64_t bit = 1ull << known_good.randi32(seed_bits);
+			uint64_t new_seed = current_seed ^ bit;
+			if (record_seed(new_seed)) return;
+			bits_to_try &= ~bit;
+			if (!bits_to_try) {// no possible seed exists at hamming distance 1, try higher hamming distances
+				while (true) {
+					bit = 1ull << known_good.randi32(seed_bits);
+					new_seed ^= bit;
+					if (record_seed(new_seed)) return;
+				}
+			}
+		}
+	}
+	uint64_t raw64() {
+		base_rng->seed(current_seed);
+		uint64_t rv = base_rng->raw64();
+		evolve_seed();
+		return rv;
+	}
+	std::string get_name() const {
+		std::ostringstream tmp;
+		tmp << "SeedingTester2(" << base_rng->get_name();
+		if (seed_bits != 64) tmp << "," << seed_bits;
+		tmp << ")";
+		return tmp.str();
+	}
+	void walk_state(StateWalkingObject *) {}
+	static PractRand::RNGs::vRNG *_factory(std::vector<std::string> &params) {
+		if (params.size() < 1 || params.size() > 2) { params.push_back("wrong number of parameters - should be SeedingTester2(rng) or SeedingTester2(rng,seed_bits)"); return NULL; }
+		PractRand::RNGs::vRNG *rng = RNG_Factories::create_rng(params[0]);
+		int seeding_bits = 64;
+		if (params.size() == 2) seeding_bits = atoi(params[1].c_str());
+		if (seeding_bits < 15 || seeding_bits > 64) { params.push_back("SeedingTester2(rng,seed_bits) - seed_bits should be at least 15 and no more than 64 (default is 64)"); return NULL; }
+		if (!rng) return NULL;
+		return new FastSeeder_MetaRNG(rng, seeding_bits);
+	}
+	static void register_name() {
+		RNG_Factories::RNG_factory_index["SeedingTester2"] = _factory;
+	}
+};
+#endif
+class FastSeeder128_MetaRNG : public PractRand::RNGs::vRNG64 {
+public:
+	//	Same thing, but 128 bit seed support this time
+	PractRand::RNGs::Polymorphic::hc256 known_good;
+	PractRand::RNGs::vRNG* base_rng;
+	//uint64_t current_seed_low, current_seed_high;
+	//uint64_t seed_mask_low, seed_mask_high;
+	int seed_bits;
+
+	using HashType = uint16_t;
+	static constexpr int HISTORY_SIZE_L2 = 6;
+	static constexpr int HISTORY_SIZE = 1 << HISTORY_SIZE_L2;
+	static constexpr int HASHTABLE_BITS = 16; // must be at least 6, and must also be greater than HISTORY_SIZE_L2, but no more than the bits in HashType
+	static constexpr int HASHTABLE_SIZE = 1 << (HASHTABLE_BITS - 6);
+	static constexpr int MAX_HASHTABLE_BITS = 8 * sizeof(HashType);
+	static_assert(HASHTABLE_BITS <= MAX_HASHTABLE_BITS);//if this is an error, then HashType needs to be a bigger integer type (about 10 lines up from here)
+	int32_t warmup{};
+	uint32_t index{};//counts every seed and is masked, so it has to wrap rather than overflow
+	struct SeedType {
+		uint64_t low{}, high{};
+		SeedType& operator^=(const SeedType& other) { low ^= other.low; high ^= other.high; return *this; }
+		SeedType& operator&=(const SeedType& other) { low &= other.low; high &= other.high; return *this; }
+		//SeedType operator~() { SeedType rv; rv.low = ~low; rv.high = ~high; return rv; }
+		explicit operator bool() const { return low || high; }
+		void set_zero() { low = high = 0; }
+	};
+	SeedType current_seed, seed_mask;
+	HashType ordered_history[HISTORY_SIZE]{};//history is kept in hashed format - we don't really need full details
+	uint64_t unordered_history[HASHTABLE_SIZE]{};//and unordered history is the actual hashtable
+
+	void clear_history() {
+		index = 0;
+		warmup = HISTORY_SIZE;
+		//for (int i = 0; i < HISTORY_SIZE; i++) ordered_history[i] = 0; // doesn't need to be initialized, because warmup says there's nothing there
+		for (auto& word : unordered_history) word = 0;
+	}
+	explicit FastSeeder128_MetaRNG(PractRand::RNGs::vRNG* base_rng_, int seed_bits_ = 128) : known_good(PractRand::SEED_NONE), base_rng(base_rng_), seed_bits(seed_bits_) {
+		if (seed_bits == 128) { seed_mask.low = seed_mask.high = ~0ULL; }
+		else if (seed_bits >= 64) {
+			seed_mask.high = (1ULL << (seed_bits - 64)) - 1;
+			seed_mask.low = ~0ULL;
+		}
+		else {
+			seed_mask.high = 0;
+			seed_mask.low = (1ULL << seed_bits) - 1;
+		}
+	}
+	~FastSeeder128_MetaRNG() override { delete base_rng; }
+	FastSeeder128_MetaRNG(const FastSeeder128_MetaRNG&) = delete;
+	FastSeeder128_MetaRNG& operator=(const FastSeeder128_MetaRNG&) = delete;
+	FastSeeder128_MetaRNG(FastSeeder128_MetaRNG&&) = delete;
+	FastSeeder128_MetaRNG& operator=(FastSeeder128_MetaRNG&&) = delete;
+	void autoseed() override {
+		clear_history();
+		known_good.autoseed();
+		current_seed.low = known_good.raw64();
+		current_seed.high = known_good.raw64();
+		current_seed &= seed_mask;
+		record_seed(current_seed);
+	}
+	void seed(uint64_t seed_low, uint64_t seed_high) override {
+		clear_history();
+		known_good.seed(seed_low, seed_high);
+		current_seed.low = known_good.raw64();
+		current_seed.high = known_good.raw64();
+		current_seed &= seed_mask;
+		record_seed(current_seed);
+	}
+	using vRNG::seed;
+	static HashType calculate_hash(SeedType seed) {
+		uint64_t hash2 = seed.high * 0x854DF6C09CF0E321ULL; // hope the system has fast 64 bit multiplication, otherwise this sucks
+		uint64_t hash1 = seed.low * 0x9e3779b97f4a7c15ULL;
+		hash1 ^= hash2;
+		hash1 ^= std::rotl(hash2, 32);
+		hash1 *= 0x9e3779b97f4a7c15ULL;
+		hash1 ^= hash1 >> 32;
+		hash1 *= 0x9e3779b97f4a7c15ULL;
+		return HashType(hash1 >> (64 - HASHTABLE_BITS));
+	}
+	bool record_seed(SeedType new_seed) {
+		HashType hash = calculate_hash(new_seed);
+		uint64_t& packed_word = unordered_history[hash >> 6];//hashtable
+		uint64_t bit = 1ULL << (hash & 63);
+		if (packed_word & bit) return false; // checked if the new hash is available
+		packed_word |= bit; // reserve the new hash
+		current_seed = new_seed;
+
+		uint32_t masked_index = index++ & (HISTORY_SIZE - 1);
+		HashType old_hash = ordered_history[masked_index];
+		ordered_history[masked_index] = hash;
+		if (warmup > 0) { // check if there is an old hash that needs to be removed
+			warmup -= 1;
+		}
+		else {
+			uint64_t& old_packed_word = unordered_history[old_hash >> 6];
+			uint64_t old_bit = 1ULL << (old_hash & 63);
+			old_packed_word &= ~old_bit; // the old hash is now removed
+		}
+		return true;
+	}
+	SeedType pick_random_bit(int seed_bits) {
+		int bit = known_good.rand_i32(seed_bits);
+		SeedType rv;
+		if (bit < 64) {
+			rv.high = 0;
+			rv.low = 1ULL << bit;
+		}
+		else {
+			rv.low = 0;
+			rv.high = 1ULL << (bit - 64);
+		}
+		return rv;
+	}
+	void evolve_seed() {
+		SeedType bits_untried = seed_mask;
+		int num_bits_left_to_try = seed_bits;
+		while (true) {
+			SeedType mutation = pick_random_bit(seed_bits);
+			SeedType new_seed = current_seed;
+			new_seed ^= mutation;
+			if (record_seed(new_seed)) return;
+			mutation &= bits_untried;
+			if (mutation) {
+				num_bits_left_to_try -= 1;
+				bits_untried ^= mutation;
+			}
+			if (!num_bits_left_to_try) {// no possible seed exists at hamming distance 1, try higher hamming distances
+				while (true) {
+					mutation = pick_random_bit(seed_bits);
+					new_seed ^= mutation;
+					if (record_seed(new_seed)) return;
+				}
+			}
+		}
+	}
+	uint64_t raw64() override {
+		base_rng->seed(current_seed.low, current_seed.high);
+		uint64_t rv = base_rng->raw64();
+		evolve_seed();
+		return rv;
+	}
+	[[nodiscard]] std::string get_name() const override {
+		std::ostringstream tmp;
+		tmp << "SeedingTester(" << base_rng->get_name();
+		if (seed_bits != 128) tmp << "," << seed_bits;
+		tmp << ")";
+		return tmp.str();
+	}
+	void walk_state(PractRand::StateWalkingObject*) override {}
+	static PractRand::RNGs::vRNG* _factory(std::vector<std::string>& params) {
+		if (params.empty() || params.size() > 2) { params.emplace_back("wrong number of parameters - should be SeedingTester(rng) or SeedingTester(rng,seed_bits)"); return nullptr; }
+		int seeding_bits = 128;
+		if (params.size() == 2 && !parse_number(params[1], seeding_bits)) seeding_bits = -1;
+		if (seeding_bits < 16 || seeding_bits > 128) { params.emplace_back("SeedingTester(rng,seed_bits) - seed_bits should be at least 16 and no more than 128 (default is 128)"); return nullptr; }
+		PractRand::RNGs::vRNG* rng = RNG_Factories::create_rng(params[0]);
+		if (!rng) return nullptr;
+		return new FastSeeder128_MetaRNG(rng, seeding_bits);
+	}
+	static void register_name() {
+		RNG_Factories::RNG_factory_index["SeedingTester"] = _factory;
+	}
+};
+class RecursiveSeed64_MetaRNG : public PractRand::RNGs::vRNG64 {
+public:
+	PractRand::RNGs::vRNG* base_rng;
+	//PractRand::RNGs::vRNG* alternate_instance;
+
+	explicit RecursiveSeed64_MetaRNG(PractRand::RNGs::vRNG* base_rng_) : base_rng(base_rng_) {}
+	~RecursiveSeed64_MetaRNG() override { delete base_rng; }
+	RecursiveSeed64_MetaRNG(const RecursiveSeed64_MetaRNG&) = delete;
+	RecursiveSeed64_MetaRNG& operator=(const RecursiveSeed64_MetaRNG&) = delete;
+	RecursiveSeed64_MetaRNG(RecursiveSeed64_MetaRNG&&) = delete;
+	RecursiveSeed64_MetaRNG& operator=(RecursiveSeed64_MetaRNG&&) = delete;
+	void autoseed() override {
+		base_rng->autoseed();
+	}
+	void seed(uint64_t seed_low, uint64_t /*seed_high*/) override {
+		base_rng->seed(seed_low, 0);
+	}
+	using vRNG::seed;
+	uint64_t raw64() override {
+		uint64_t rv = base_rng->raw64();
+		base_rng->seed(rv, 0);
+		return rv;
+	}
+	[[nodiscard]] std::string get_name() const override {
+		std::ostringstream tmp;
+		tmp << "RecursiveSeed64(" << base_rng->get_name() << ")";
+		return tmp.str();
+	}
+	void walk_state(PractRand::StateWalkingObject*) override {}
+	static PractRand::RNGs::vRNG* _factory(std::vector<std::string>& params) {
+		if (params.size() != 1) { params.emplace_back("wrong number of parameters - should be RecursiveSeed64(rng)"); return nullptr; }
+		PractRand::RNGs::vRNG* rng = RNG_Factories::create_rng(params[0]);
+		//int seeding_bits = 64;
+		if (!rng) return nullptr;
+		return new RecursiveSeed64_MetaRNG(rng);
+	}
+	static void register_name() {
+		RNG_Factories::RNG_factory_index["RecursiveSeed64"] = _factory;
+	}
+};
+
 class EntropyPool_MetaRNG : public PractRand::RNGs::vRNG64 {
 public:
 	using Transform = uint64_t;
