@@ -24,8 +24,8 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 				uint32_t mmr32::raw32() {
 					uint32_t old = a;
 					a = b * 0xAC4969AD;
-					b = std::rotl(b, 13) ^ c;
-					c = std::rotl(c, 9) + old;
+					b = std::rotl(static_cast<uint16_t>(b), 13) ^ c;
+					c = std::rotl(static_cast<uint16_t>(c), 9) + old;
 					return old;
 				}
 				std::string mmr32::get_name() const { return "mmr32"; }
@@ -396,7 +396,7 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 				uint16_t mulcr16::raw16() {
 					uint16_t rv = a * 2911329625U;
 					a = b ^ count++;
-					b = std::rotl(b, 6) + rv;
+					b = std::rotl(static_cast<uint16_t>(b), 6) + rv;
 					return rv;
 				}
 				std::string mulcr16::get_name() const { return "mulcr16"; }
