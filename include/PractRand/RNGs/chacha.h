@@ -16,7 +16,7 @@ namespace PractRand::RNGs {
 				uint32_t state[12]{};
 				uint32_t used{};
 				uint32_t position_overflow{};
-				uint8_t rounds{20};
+				uint8_t rounds{12};
 				bool extend_cycle{};//true allows carries from the position field to overflow into the upper word of the IV
 				bool short_seed{};
 				uint8_t padding[5]{};//just to make the size a round number
@@ -47,11 +47,12 @@ namespace PractRand::RNGs {
 				void seek_backward(uint64_t how_far_low, uint64_t how_far_high);
 
 				//normally rounds is 8, 12, or 20, but it can be anywhere from 1 to 255
-				//the default is 20
+				//though odd numbers may not be compatible between different implementations, so only even numbers are recommended
+				//the default is 12, it was 20 before PractRand 0.96
 				//the author recommends 8 for weak crypto or non-crypto, 12 for moderate crypto, and 20 for strong crypto
-				//I'd say that you can go as low as 4 or 5 rounds without adversely effecting the output for non-cryptographic purposes
+				//however, those recommendations are unchanged from the previous Salsa, which mixed significantly slower
+				//I'd say that you can go as low as 4 rounds without adversely affecting the output for non-cryptographic purposes, and 12 is plenty for cryptographic purposes
 				//when using an odd number of rounds the final transposition gets skipped - this may or may not match other implementations
-				//therefore it is recommended that only even numbers of rounds be used
 				void set_rounds(int rounds_);
 				[[nodiscard]] int get_rounds() const {return rounds;}
 
@@ -61,7 +62,11 @@ namespace PractRand::RNGs {
 		namespace Polymorphic {
 			class chacha final : public vRNG32 {
 				PRACTRAND_POLYMORPHIC_RNG_BASICS_H(chacha)
+				chacha(PractRand::SEED_AUTO_TYPE, int num_rounds) {set_rounds(num_rounds); autoseed();}
+				chacha(PractRand::SEED_NONE_TYPE, int num_rounds) {set_rounds(num_rounds);}
+				chacha(uint64_t seed_low, uint64_t seed_high, int num_rounds) {set_rounds(num_rounds); seed(seed_low, seed_high);}
 				explicit chacha(uint32_t seed_and_iv[10], bool extend_cycle_ = false) {seed(seed_and_iv, extend_cycle_);}
+				chacha(uint32_t seed_and_iv[10], int num_rounds, bool extend_cycle_ = false) {set_rounds(num_rounds); seed(seed_and_iv, extend_cycle_);}
 				void seed(uint64_t seed_low, uint64_t seed_high) override;
 				void seed(uint32_t seed_and_iv[10], bool extend_cycle_ = false);
 				void seed_short(uint32_t seed_and_iv[6], bool extend_cycle_ = false);
@@ -71,9 +76,9 @@ namespace PractRand::RNGs {
 				using vRNG::seek_backward;
 
 				//normally rounds is 8, 12, or 20, but lower and higher values are also possible
-				//default is 20
+				//default is 12 (it was 20 before PractRand 0.96)
 				//for non-crypto applications, 4 rounds is sufficient to qualify for a 3 star quality rating, 6 rounds for a 5 star quality rating
-				//for crypto applications, 8 rounds is sufficient to qualify for a 1 star crypto rating, 12 for a 3 star crypto rating, 20 for a 4 star crypto rating
+				//for crypto applications, 8 rounds is sufficient to qualify for a 2 star crypto rating, 12 for a 4 star crypto rating
 				void set_rounds(int rounds_);
 				[[nodiscard]] int get_rounds() const;
 			};
