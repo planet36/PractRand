@@ -116,7 +116,11 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 				}
 				MultiplexTransformRNG::MultiplexTransformRNG(vRNG* base_rng) : buffer(new Tests::TestBlock), source_rngs(1, base_rng) {
 				}
-				MultiplexTransformRNG::~MultiplexTransformRNG() { delete buffer; buffer = nullptr; }
+				MultiplexTransformRNG::~MultiplexTransformRNG() {
+					delete buffer;
+					buffer = nullptr;
+					for (auto* source_rng : source_rngs) delete source_rng;
+				}
 
 
 				void AddToSeed::seed(uint64_t seed_low, uint64_t seed_high) {
