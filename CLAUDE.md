@@ -31,7 +31,7 @@ make lint LIB_SRCS= BIN_SRCS=tools/RNG_test.cpp
 
 After an LLVM upgrade, run `clang-tidy --verify-config` from the repo root.  clang-tidy silently ignores a check name in `.clang-tidy` that no longer exists, so a renamed check comes back on without notice.
 
-Any new tool must be named `tools/RNG_*.cpp` to be picked up by the Makefile's wildcard.  `tools/Test_calibration.cpp` does not match that pattern and is not built.
+Any new tool must be named `tools/RNG_*.cpp` to be picked up by the Makefile's wildcard.  `tools/Test_calibration.cpp` does not match that pattern and is not built.  `tools/RNG_to_TestU01.cpp` matches it but needs TestU01, so the Makefile filters it out of `all`, `install`, and `lint`.  Build it with `make tools/RNG_to_TestU01`, and lint it with `make lint LIB_SRCS= BIN_SRCS=tools/RNG_to_TestU01.cpp`.
 
 Do not run `./configure`.  It is upstream's script, and it overwrites the hand-maintained `Makefile` with a generated POSIX one that targets `-std=c++14`.
 

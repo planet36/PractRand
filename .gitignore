@@ -2,3 +2,4 @@ libPractRand.a
 RNG_benchmark
 RNG_output
 RNG_test
+RNG_to_TestU01

@@ -15,9 +15,16 @@ LIB_DEPS = $(LIB_SRCS:.cpp=.d)
 LIB_OBJS = $(LIB_SRCS:.cpp=.o)
 LIB = libPractRand.a
 
-BIN_SRCS = $(wildcard tools/RNG_*.cpp)
+# RNG_to_TestU01 needs TestU01, so only its own target builds it.  It stays out
+# of all, install, and lint.  BINS filters it out again so that linting it with
+# BIN_SRCS=tools/RNG_to_TestU01.cpp does not give it a second recipe.
+TESTU01_SRC = tools/RNG_to_TestU01.cpp
+TESTU01_DEP = $(TESTU01_SRC:.cpp=.d)
+TESTU01_BIN = $(basename $(TESTU01_SRC))
+
+BIN_SRCS = $(filter-out $(TESTU01_SRC),$(wildcard tools/RNG_*.cpp))
 BIN_DEPS = $(BIN_SRCS:.cpp=.d)
-BINS = $(basename $(BIN_SRCS))
+BINS = $(basename $(filter-out $(TESTU01_SRC),$(BIN_SRCS)))
 
 CPPFLAGS = -MMD -MP
 CPPFLAGS += -I include
@@ -48,6 +55,9 @@ $(LIB): $(LIB_OBJS)
 $(BINS): tools/RNG_% : tools/RNG_%.cpp $(LIB)
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -o $@ $< $(LIB)
 
+$(TESTU01_BIN): $(TESTU01_SRC) $(LIB)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -o $@ $< $(LIB) -ltestu01
+
 install: $(BINS) | $(DESTDIR)$(BINDIR)
 	@cp -v -f --update -- $^ $(DESTDIR)$(BINDIR)
 
@@ -55,7 +65,7 @@ $(DESTDIR)$(BINDIR):
 	@mkdir -v -p -- $(DESTDIR)$(BINDIR)
 
 clean:
-	@$(RM) --verbose -- $(LIB_DEPS) $(LIB_OBJS) $(LIB) $(BIN_DEPS) $(BINS)
+	@$(RM) --verbose -- $(LIB_DEPS) $(LIB_OBJS) $(LIB) $(BIN_DEPS) $(BINS) $(TESTU01_DEP) $(TESTU01_BIN)
 
 lint:
 	-clang-tidy --quiet $(LIB_SRCS) $(BIN_SRCS) -- $(CPPFLAGS) $(CXXFLAGS)
@@ -66,4 +76,4 @@ lint:
 # https://www.gnu.org/software/make/manual/html_node/Special-Targets.html#index-removing-targets-on-failure
 .DELETE_ON_ERROR:
 
--include $(LIB_DEPS) $(BIN_DEPS)
+-include $(LIB_DEPS) $(BIN_DEPS) $(TESTU01_DEP)
