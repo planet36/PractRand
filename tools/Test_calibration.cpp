@@ -254,7 +254,7 @@ void blah_bcfn() {
 uint64_t generate_binomial_dist(PractRand::RNGs::vRNG* known_good, uint64_t sample_length) {
 	//returns number of 0s in (sample_length) random bits
 	if (sample_length > 1ull << 12) {
-		double p = known_good->randf();
+		double p = known_good->rand_float();
 		double n = Tests::math_pvalue_to_normaldist(p);
 		double mean = sample_length * 0.5;
 		double dev = sqrt(sample_length * 0.5 * 0.5);
@@ -330,7 +330,7 @@ void blah_fpf_all2() {
 		for (int trial = 0; trial < 1 << 26; trial++) {
 			double sum = 0;
 			for (int p = 0; p < num_platters; p++) {
-				double susp = TestResult::pvalue_to_suspicion(known_good.randlf());
+				double susp = TestResult::pvalue_to_suspicion(known_good.rand_double());
 				sum += susp * susp - 4.162737902123020;
 			}
 			sum /= std::sqrt(double(num_platters));
@@ -513,7 +513,7 @@ void find_test_distributions() {
 static void calibrate_set_uniformity(SampleSet* calib, int n, PractRand::RNGs::vRNG* known_good) {
 	for (int i = 0; i < 1ull<<20; i++) {
 		SampleSet tmp;
-		for (int j = 0; j < n; j++) tmp._add(known_good->randlf());
+		for (int j = 0; j < n; j++) tmp._add(known_good->rand_double());
 		tmp._normalize();
 		calib->_add(Tests::uniformity_test(tmp));
 	}
@@ -528,7 +528,7 @@ static void simple_chisquare_test( PractRand::RNGs::vRNG* known_good ) {
 	for (int x = 0; x < SIZE; x++) probs[x] = 1.0 / SIZE;
 	for (int i = 0; i < N; i++) {
 		for (int x = 0; x < SIZE; x++) counts[x] = 0;
-		for (int x = 0; x < SIZE*100; x++) counts[known_good->randi(SIZE)]++;
+		for (int x = 0; x < SIZE*100; x++) counts[known_good->rand_i32(SIZE)]++;
 		double r = PractRand::Tests::g_test(SIZE, &probs[0], &counts[0]);
 		double p = Tests::math_chisquared_to_pvalue(r, SIZE-1);
 		double r2 = Tests::math_chisquared_to_normal(r, SIZE-1);
@@ -603,7 +603,7 @@ void verify_test_distributions() {
 		}
 		uint64_t blocks_so_far = 0;
 		for (int length_L2 = 21; length_L2 <= 30; length_L2 += 1) {
-			//data["fred"][length_L2]._add(known_good.randf(0.95));continue;
+			//data["fred"][length_L2]._add(known_good.rand_float(0.95));continue;
 			uint64_t new_blocks = (1ull << length_L2) / Tests::TestBlock::SIZE;
 			tman.test(new_blocks - blocks_so_far);
 			blocks_so_far = new_blocks;
@@ -724,26 +724,26 @@ double generate_gaussian( RNG& rng ) {
 	while (true) {
 		unsigned long stripe = rng.raw16() & (TABLE_SIZE-1);
 		if (stripe < TABLE_SIZE-2) {//middle stripes
-			double x = rng.randf(-1,1) * table_x[stripe+1];
+			double x = (rng.rand_float() * 2 - 1) * table_x[stripe+1];
 			if (std::abs(x) < table_x[stripe]) return x;
-			double y = rng.randf(table_y[stripe], table_y[stripe+1]);
+			double y = (rng.rand_float() * (table_y[stripe+1] - table_y[stripe]) + table_y[stripe]);
 			if (y < gaussian_PDF(x)) return x;
 		}
 		else if (stripe == TABLE_SIZE-2) {//top stripe
-			double x = rng.randf(-1,1) * table_x[0];
+			double x = (rng.rand_float() * 2 - 1) * table_x[0];
 			double base_y = 0.39894228040143270;
-			double y = rng.randf(table_y[0], base_y);
+			double y = (rng.rand_float() * (base_y - table_y[0]) + table_y[0]);
 			if (y < gaussian_PDF(x)) return x;
 		}
 		else if (stripe == TABLE_SIZE-1) {//bottom stripe
-			double x = rng.randf(-1, 1) * tail_scale;
+			double x = (rng.rand_float() * 2 - 1) * tail_scale;
 			if (std::abs(x) < table_x[TABLE_SIZE-2]) return x;
-			double p = rng.randf() * tail_p;
+			double p = rng.rand_float() * tail_p;
 			double n = Tests::math_pvalue_to_normaldist(p);
 			if (x < 0) return n;
 			else return -n;
 		}
-		double p = rng.randlf();
+		double p = rng.rand_double();
 		return Tests::math_pvalue_to_normaldist(p);
 	}
 	return 0;
@@ -754,8 +754,8 @@ double generate_gaussian( RNG& rng ) {
 	//17+8: 33+
 	double a, b, r;
 	do {
-		a = int32_t(rng.raw32()) / 2147483648.0;//rng.randf()*2-1;
-		b = int32_t(rng.raw32()) / 2147483648.0;//rng.randf()*2-1;
+		a = int32_t(rng.raw32()) / 2147483648.0;//rng.rand_float()*2-1;
+		b = int32_t(rng.raw32()) / 2147483648.0;//rng.rand_float()*2-1;
 		r = a*a + b*b;
 	}
 	while (r > 1.0);

@@ -88,7 +88,7 @@ namespace PractRand::RNGs::Adaptors {
 				template<class base_rng> class ADD_DISTRIBUTIONS : public base_rng {
 				public:
 					//static constexpr int DISTRIBUTIONS_TYPE = DISTRIBUTIONS_TYPE__NORMAL;
-					uint32_t randi ( uint32_t max ) {
+					uint32_t rand_i32 ( uint32_t max ) {
 						uint32_t mask = 0, tmp = 0;
 						max -= 1;
 						mask = max;
@@ -99,9 +99,8 @@ namespace PractRand::RNGs::Adaptors {
 							if (tmp <= max) return tmp;
 						}
 					}
-					uint32_t randi ( uint32_t min, uint32_t max ) {return randi(max-min) + min;}
 
-					uint64_t randli ( uint64_t max ) {
+					uint64_t rand_i64 ( uint64_t max ) {
 						uint64_t mask = 0, tmp = 0;
 						max -= 1;
 						mask = max;
@@ -112,19 +111,13 @@ namespace PractRand::RNGs::Adaptors {
 							if (tmp <= max) return tmp;
 						}
 					}
-					uint64_t randli ( uint64_t min, uint64_t max ) {return randli(max-min) + min;}
-
-					uint32_t randi_fast ( uint32_t max ) {return randi_fast_implementation(this->raw32(), max);}
-					uint32_t randi_fast ( uint32_t min, uint32_t max ) {return randi_fast(max-min) + min;}
+					uint32_t rand_i32_fast ( uint32_t max ) {return Internals::rand_i32_fast_implementation(this->raw32(), max);}
 
 					//random floating point numbers:
-					float randf ( ) { return float(this->raw32() * (1.0 / 4294967296.0)); }
-					float randf ( float m ) { return randf() * m; }
-					float randf ( float min, float max ) { return randf() * (max-min) + min; }
-
-					double randlf ( ) { return static_cast<double>(this->raw64()) * (1.0 / 18446744073709551616.0); }
-					double randlf ( double m ) { return randlf() * m; }
-					double randlf ( double min, double max ) { return randlf() * (max-min) + min; }
+					float rand_float() { return Internals::rand_float_implementation(this->raw32()); }
+					float rand_float( float m ) { return rand_float() * m; }
+					double rand_double() { return Internals::rand_double_implementation(this->raw64()); }
+					double rand_double ( double m ) { return rand_double() * m; }
 
 					//Boost / C++0x TR1 compatibility:
 #if defined PRACTRAND_BOOST_COMPATIBILITY

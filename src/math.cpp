@@ -1169,7 +1169,7 @@ namespace PractRand {
 			return rv;
 		}
 		static double lowest_of_N(double n, PractRand::RNGs::Polymorphic::vRNG* known_good) {
-			double r = known_good->randlf();
+			double r = known_good->rand_double();
 			if (n == 1) return r;
 			if (!r) return 0;
 			return 1 - std::pow(r, 1.0 / n);

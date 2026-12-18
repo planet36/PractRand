@@ -270,9 +270,6 @@ namespace PractRand {
 			[[nodiscard]] uint32_t get_properties() const override {return FLAG_CLUMSY | FLAG_SEEDER;}
 		};
 	}
-	uint32_t randi_fast_implementation(uint32_t random_value, uint32_t max) {
-		return uint32_t((uint64_t(max) * random_value) >> 32);
-	}
 	StateWalkingObject* int_to_rng_seeder(uint64_t seed_low, uint64_t seed_high) {
 		return new GenericIntegerSeedingStateWalker(seed_low, seed_high);
 	}
@@ -286,6 +283,27 @@ namespace PractRand {
 		return new AutoSeeder::AutoSeedingStateWalker(target);
 	}
 	namespace Internals {
+		uint32_t rand_i32_fast_implementation(uint32_t random_value, uint32_t max) {
+			return uint32_t((uint64_t(max) * random_value) >> 32);
+		}
+		float rand_float_implementation(uint32_t random_bits) {
+			return static_cast<float>(random_bits & ((1U << 24)-1)) * 0x1p-24F;
+		}
+		double rand_double_implementation(uint64_t random_bits) {
+			return static_cast<double>(random_bits >> 11) * 0x1p-53;
+			/*
+				Pros:
+					Fast.  Simple.  Reasonable.
+				Cons:
+					the mean is NOT 0.5, but instead 0.49999999999999994448884876874217
+						pretty much all possible solutions make the output range [0.0-1.0] instead of [0.0-1.0)
+						which doesn't sound that bad really?
+						many solutions are also slower
+					not all values can be produced - all in [0.5,1.0) are produced, but between [0.0,0.5) many are omitted
+						solutions are significantly slower?
+					if multiplication is slow, then the multiplication can be slower than add-reinterpret-subtract alternative
+			*/
+		}
 		void test_random_access(PractRand::RNGs::vRNG* rng, PractRand::RNGs::vRNG* known_good, uint64_t period_low64, uint64_t period_high64) {
 			uint64_t seed = known_good->raw64();
 			uint8_t a1 = 0, a2 = 0, a3 = 0, b1 = 0, b2 = 0, b3 = 0;
@@ -301,7 +319,7 @@ namespace PractRand {
 			//check a longer range seek
 			seed = known_good->raw64();
 			rng->seed(seed);
-			int how_far = known_good->randi(13179);
+			int how_far = known_good->rand_i32(13179);
 			for (int i = 0; i < how_far; i++) rng->raw8();
 			a1 = rng->raw8(); a2 = rng->raw8(); a3 = rng->raw8();
 			rng->seed(seed);
@@ -321,12 +339,12 @@ namespace PractRand {
 				rng->seed(seed);
 				while (delta) {
 					if (delta > 0) {
-						uint64_t adjust = known_good->randli(delta + 1);
+						uint64_t adjust = known_good->rand_i64(delta + 1);
 						rng->seek_forward(adjust);
 						delta -= adjust;
 					}
 					else {
-						uint64_t adjust = known_good->randli(1 - delta);
+						uint64_t adjust = known_good->rand_i64(1 - delta);
 						rng->seek_backward(adjust);
 						delta += adjust;
 					}
@@ -403,7 +421,7 @@ namespace PractRand {
 			walk_state(&walker);
 			flush_buffers();
 		}
-		uint32_t vRNG::randi(uint32_t max) {
+		uint32_t vRNG::rand_i32(uint32_t max) {
 			max -= 1;
 			uint32_t mask = max;
 			mask |= mask >> 1; mask |= mask >>  2; mask |= mask >> 4;
@@ -414,7 +432,7 @@ namespace PractRand {
 			} while (tmp > max);
 			return tmp;
 		}
-		uint64_t vRNG::randli(uint64_t max) {
+		uint64_t vRNG::rand_i64(uint64_t max) {
 			max -= 1;
 			uint64_t mask = max;
 			mask |= mask >> 1; mask |= mask >>  2; mask |= mask >>  4;
@@ -425,11 +443,11 @@ namespace PractRand {
 			} while (tmp > max);
 			return tmp;
 		}
-		uint32_t vRNG::randi_fast(uint32_t max) {
-			return randi_fast_implementation(raw32(), max);
+		uint32_t vRNG::rand_i32_fast(uint32_t max) {
+			return Internals::rand_i32_fast_implementation(raw32(), max);
 		}
-		float vRNG::randf() {return static_cast<float>(raw32() & ((1U << 24)-1)) * 0x1p-24F;}
-		double vRNG::randlf() {return static_cast<double>(raw64() & ((1ULL << 53)-1)) * 0x1p-53;}
+		float vRNG::rand_float() { return Internals::rand_float_implementation(raw32()); }
+		double vRNG::rand_double() { return Internals::rand_double_implementation(raw64()); }
 		double vRNG::gaussian() { return Internals::generate_gaussian_fast(raw64()); }
 		uint64_t vRNG::get_flags() const {return 0;}
 		void vRNG::get_maximum_seed(uint64_t& seed_low, uint64_t& seed_high) const {

@@ -75,18 +75,14 @@ namespace PractRand {
 			//virtual void raw_N(uint8_t *, size_t length) = 0;
 
 		//uniform distributions
-			uint32_t randi(uint32_t max);
-			uint32_t randi(uint32_t min, uint32_t max) {return randi(max-min)+min;}
-			uint32_t randi_fast(uint32_t max);
-			uint32_t randi_fast(uint32_t min, uint32_t max) {return randi_fast(max-min)+min;}
-			uint64_t randli(uint64_t max);
-			uint64_t randli(uint64_t min, uint64_t max) {return randli(max-min)+min;}
-			float randf();
-			float randf(float max) {return randf() * max;}
-			float randf(float min, float max) {return randf() * (max-min) + min;}
-			double randlf();
-			double randlf(double max) {return randlf() * max;}
-			double randlf(double min, double max) {return randlf() * (max-min) + min;}
+			uint32_t rand_i32(uint32_t max); // [0,max)
+			uint32_t rand_i32_fast(uint32_t max); // [0,max) - faster but biased for large values of max ; do not use on platforms that lack fast 32x32->64 integer multiplication
+			uint64_t rand_i64(uint64_t max); // [0,max)
+
+			float rand_float(); // [0,1)
+			double rand_double(); // [0,1)
+			float rand_float(float max) { return rand_float() * max; } // [0,max)
+			double rand_double(double max) {return rand_double() * max;}// [0,max)
 
 		//non-uniform distributions
 			double gaussian();//mean 0.0, stddev 1.0

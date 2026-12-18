@@ -78,7 +78,6 @@ namespace PractRand {
 	namespace RNGs {
 		class vRNG;
 	}
-	uint32_t randi_fast_implementation(uint32_t random_value, uint32_t max);
 	StateWalkingObject* int_to_rng_seeder(uint64_t seed_low, uint64_t seed_high = 0);//must be deleted after use
 	StateWalkingObject* vrng_to_rng_seeder(RNGs::vRNG*);//must be deleted after use
 	//An autoseeding constructor passes its own unseeded object, which GCC's LTO then flags with
@@ -88,6 +87,10 @@ namespace PractRand {
 #endif
 	StateWalkingObject* get_autoseeder(const void*);//must be deleted after use
 	namespace Internals {
+		//rand.cpp
+		uint32_t rand_i32_fast_implementation(uint32_t random_value, uint32_t max);//attempts to map 32 random bits to (approximately) uniform integers in the range [0, max) -- note that this is impossible to do perfectly, especially for large values of max
+		float rand_float_implementation(uint32_t random_bits);//maps 32 random bits to a random ieee754 single-precision floating point number ; output is in the range [0,1)
+		double rand_double_implementation(uint64_t random_bits);//maps 64 random bits to a random ieee754 double-precision floating point number ; output is in the range [0,1)
 		//inline
 		//non_uniform.cpp
 		double generate_gaussian_fast(uint64_t raw64);//fast CDF-based hybrid method

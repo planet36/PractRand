@@ -2230,7 +2230,7 @@ void PractRand::Tests::FPMulti::Platter::reset([[maybe_unused]] PractRand::RNGs:
 	for (auto& i : gap_global_history) {
 		//i = 1ull << 63;
 		i = 0;
-		//i = 0 - known_good->randli(1ull << (e + GAP_SIG_BITS + 1));
+		//i = 0 - known_good->rand_i64(1ull << (e + GAP_SIG_BITS + 1));
 		//i = 0 - 1ull << (e + GAP_SIG_BITS);
 	}
 	gap_product = 0.5;

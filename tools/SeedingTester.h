@@ -60,7 +60,7 @@ public:
 	void evolve_seed() {
 		uint64_t bits_tried = 0;
 		while (true) {
-			uint64_t bit = 1ULL << known_good.randi(64);
+			uint64_t bit = 1ULL << known_good.rand_i32(64);
 			uint64_t new_seed = current_seed ^ bit;
 			bits_tried |= bit;
 			if (record_seed(new_seed)) return;
@@ -137,18 +137,18 @@ public:
 	using vRNG::seed;
 	Transform pick_random_transform(const std::vector<uint8_t>& message) {
 		while (true) {
-			if (known_good.randf() < 0.96) {//toggle bit
-				return known_good.randi(message.size() * 8) + (uint64_t(0) << 56);
+			if (known_good.rand_float() < 0.96) {//toggle bit
+				return known_good.rand_i32(message.size() * 8) + (uint64_t(0) << 56);
 			}
-			if (known_good.randf() < 0.50) {//insertion
+			if (known_good.rand_float() < 0.50) {//insertion
 				if (message.size() >= max_length) continue;
 				//low 8 bits = value to insert ; next 28 bits = position to insert at ; top 8 bits = action type
-				uint64_t position = known_good.randi(message.size() + 1);
+				uint64_t position = known_good.rand_i32(message.size() + 1);
 				return known_good.raw8() + (position << 8) + (uint64_t(1) << 56);
 			}
 			else {//deletion
 				if (message.size() <= min_length) continue;
-				uint64_t position = known_good.randi(message.size());
+				uint64_t position = known_good.rand_i32(message.size());
 				return message[position] + (position << 8) + (uint64_t(2) << 56);
 			}
 		}
