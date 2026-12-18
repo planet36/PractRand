@@ -448,7 +448,11 @@ namespace PractRand {
 		}
 		float vRNG::rand_float() { return Internals::rand_float_implementation(raw32()); }
 		double vRNG::rand_double() { return Internals::rand_double_implementation(raw64()); }
-		double vRNG::gaussian() { return Internals::generate_gaussian_fast(raw64()); }
+		double vRNG::gaussian() {
+			uint64_t a = raw64();
+			uint64_t b = raw64();
+			return Internals::generate_gaussian_popcount_lookup_quadratic(a, b);
+		}
 		uint64_t vRNG::get_flags() const {return 0;}
 		void vRNG::get_maximum_seed(uint64_t& seed_low, uint64_t& seed_high) const {
 			seed_low = 0;

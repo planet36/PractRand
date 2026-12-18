@@ -93,8 +93,22 @@ namespace PractRand {
 		double rand_double_implementation(uint64_t random_bits);//maps 64 random bits to a random ieee754 double-precision floating point number ; output is in the range [0,1)
 		//inline
 		//non_uniform.cpp
-		double generate_gaussian_fast(uint64_t raw64);//fast CDF-based hybrid method
-		//double generate_gaussian_high_quality(uint64_t raw192[3]);//slow PDF-based ziggurat method
+		// I'm going to get rid of some of these after I have more time to test them out
+		// each converts raw random bits to gaussian distribution
+		double generate_gaussian_lookup3_linear(uint64_t raw64); // 277 M/sec on test computer
+		double generate_gaussian_popcount_lookup_linear(uint64_t, uint64_t);// 248 M/sec on test computer
+		double generate_gaussian_popcount_lookup_quadratic(uint64_t, uint64_t);// 233 M/sec on test computer
+		double generate_gaussian_popcount_lookup_cubic(uint64_t, uint64_t);// 222 M/sec on test computer
+		double generate_gaussian_popcount_sum(uint64_t, uint64_t);// 228 M/sec on test computer
+		double generate_gaussian_popcount_sum2(uint64_t, uint64_t, uint64_t, uint64_t, uint64_t);// 114 M/sec on test computer
+		double generate_gaussian_high_quality(uint64_t a, uint64_t b, uint64_t c);//
+		bool _generate_gaussian_ziggurat(double& result, uint64_t, uint64_t);// ziggurat-based implementation needs slightly different interface
+		template<typename RNG> double generate_with_ziggurat(RNG& rng) { // 173 M/sec on test computer
+			while (true) {
+				double rv = 0;  uint64_t a = rng.raw64(); uint64_t b = rng.raw64();
+				if (PractRand::Internals::_generate_gaussian_ziggurat(rv, a, b)) return rv;
+			}
+		}
 		//rand.cpp
 		void test_random_access(PractRand::RNGs::vRNG* rng, PractRand::RNGs::vRNG* known_good, uint64_t period_low64, uint64_t period_high64);
 		//platform_specific.cpp
