@@ -256,6 +256,27 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 					if (index2 > L2) index2 %= L2;
 					if (!index2) index2 = L2;
 				}
+				uint32_t dual_cbuf_big::raw32() {
+					uint32_t tmp1 = 0, tmp2 = 0;
+					tmp1 = cbuf1[--index1];
+					tmp2 = cbuf2[--index2];
+					cbuf1[index1] = tmp1 + tmp2;
+					cbuf2[index2] = std::rotl(tmp1, 11) ^ tmp2;
+					if (!index1) index1 = L1;
+					if (!index2) index2 = L2;
+					return tmp1 + tmp2;
+				}
+				std::string dual_cbuf_big::get_name() const { return "dual_cbuf_big"; }
+				void dual_cbuf_big::walk_state(StateWalkingObject* walker) {
+					walker->handle(index1);
+					walker->handle(index2);
+					for (auto& i : cbuf1) walker->handle(i);
+					for (auto& i : cbuf2) walker->handle(i);
+					if (index1 > L1) index1 %= L1;
+					if (!index1) index1 = L1;
+					if (index2 > L2) index2 %= L2;
+					if (!index2) index2 = L2;
+				}
 				uint32_t dual_cbufa_small::raw32() {
 					uint32_t tmp1 = 0, tmp2 = 0;
 					tmp1 = cbuf1[--index1];
@@ -301,6 +322,100 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 					if (index2 > L2) index2 %= L2;
 					if (!index1) index1 = L1;
 					if (!index2) index2 = L2;
+				}
+
+				uint16_t cbuf3tap_small::raw16() {
+					index = (index + 1) & (LENGTH - 1);
+					uint16_t tmp1 = cbuf[index];
+					uint16_t tmp2 = cbuf[index ^ (LENGTH / 2)];
+					uint16_t tmp3 = cbuf[(index + 3) & (LENGTH - 1)];
+					cbuf[index] = std::rotl(uint16_t(tmp2 + tmp3), 12) ^ std::rotl(uint16_t(tmp1 + tmp2), 5);
+					return tmp1;
+				}
+				std::string cbuf3tap_small::get_name() const { return "cbuf3tap_small"; }
+				void cbuf3tap_small::walk_state(StateWalkingObject* walker) {
+					walker->handle(index);
+					index &= LENGTH - 1;
+					for (auto& i : cbuf) walker->handle(i);
+				}
+				uint16_t cbuf3tap::raw16() {
+					index = (index + 1) & (LENGTH - 1);
+					uint16_t tmp1 = cbuf[index];
+					uint16_t tmp2 = cbuf[index ^ (LENGTH / 2)];
+					uint16_t tmp3 = cbuf[(index + 3) & (LENGTH - 1)];
+					cbuf[index] = std::rotl(uint16_t(tmp2 + tmp3), 12) ^ std::rotl(uint16_t(tmp1 + tmp2), 5);
+					return tmp1;
+				}
+				std::string cbuf3tap::get_name() const { return "cbuf3tap"; }
+				void cbuf3tap::walk_state(StateWalkingObject* walker) {
+					walker->handle(index);
+					index &= LENGTH - 1;
+					for (auto& i : cbuf) walker->handle(i);
+				}
+				uint16_t cbuf3tap_big::raw16() {
+					index = (index + 1) & (LENGTH - 1);
+					uint16_t tmp1 = cbuf[index];
+					uint16_t tmp2 = cbuf[index ^ (LENGTH / 2)];
+					uint16_t tmp3 = cbuf[(index + 3) & (LENGTH - 1)];
+					cbuf[index] = std::rotl(uint16_t(tmp2 + tmp3), 12) ^ std::rotl(uint16_t(tmp1 + tmp2), 5);
+					return tmp1;
+				}
+				std::string cbuf3tap_big::get_name() const { return "cbuf3tap_big"; }
+				void cbuf3tap_big::walk_state(StateWalkingObject* walker) {
+					walker->handle(index);
+					index &= LENGTH - 1;
+					for (auto& i : cbuf) walker->handle(i);
+				}
+
+				uint16_t cbufa2tap_small::raw16() {
+					index &= LENGTH - 1;
+					accum += accum << 3;
+					uint16_t tmp1 = cbuf[index];
+					uint16_t tmp2 = cbuf[index ^ (LENGTH / 2)];
+					accum = std::rotl(accum, 8) ^ (tmp1 + tmp2);
+					cbuf[index] = accum;
+					index--;
+					return accum;
+				}
+				std::string cbufa2tap_small::get_name() const { return "cbufa2tap_small"; }
+				void cbufa2tap_small::walk_state(StateWalkingObject* walker) {
+					walker->handle(index);
+					walker->handle(accum);
+					for (auto& i : cbuf) walker->handle(i);
+				}
+				uint16_t cbufa2tap::raw16() {
+					// L	2	4	8	16	32	64
+					// Q	22	26	33	35	40	>41
+					index &= LENGTH - 1;
+					accum += accum << 3;
+					uint16_t tmp1 = cbuf[index];
+					uint16_t tmp2 = cbuf[index ^ (LENGTH / 2)];
+					accum = std::rotl(accum, 8) ^ (tmp1 + tmp2);
+					cbuf[index] = accum;
+					index--;
+					return accum;
+				}
+				std::string cbufa2tap::get_name() const { return "cbufa2tap"; }
+				void cbufa2tap::walk_state(StateWalkingObject* walker) {
+					walker->handle(index);
+					walker->handle(accum);
+					for (auto& i : cbuf) walker->handle(i);
+				}
+				uint16_t cbufa2tap_big::raw16() {
+					index &= LENGTH - 1;
+					accum += accum << 3;
+					uint16_t tmp1 = cbuf[index];
+					uint16_t tmp2 = cbuf[index ^ (LENGTH / 2)];
+					accum = std::rotl(accum, 8) ^ (tmp1 + tmp2);
+					cbuf[index] = accum;
+					index--;
+					return accum;
+				}
+				std::string cbufa2tap_big::get_name() const { return "cbufa2tap_big"; }
+				void cbufa2tap_big::walk_state(StateWalkingObject* walker) {
+					walker->handle(index);
+					walker->handle(accum);
+					for (auto& i : cbuf) walker->handle(i);
 				}
 
 
@@ -589,6 +704,41 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 					for (auto& i : buffer) walker->handle(i);
 					if (position >= LAG1) position %= LAG1;
 				}
+				uint32_t fibmulmix32::raw32() {
+					if (position < LAG1) return buffer[position++];
+					uint32_t prev = buffer[LAG1 - 1];
+					constexpr int SH1 = 3;
+					constexpr int SH2 = 5;
+					constexpr int SH3 = 19;
+					for (unsigned long i = 0; i < LAG2; i++) {
+						uint32_t a = buffer[i + LAG1 - LAG1];
+						uint32_t b = buffer[i + LAG1 - LAG2];
+						a = std::rotl(a, SH1); b = std::rotl(b, SH2); prev += std::rotl(prev, SH3);
+						uint32_t product = a * (b | 1);
+						//product ^= product >> 16; // fixes BRank failure
+						prev ^= product;
+						//prev ^= prev >> 16; // does NOT fix BRank failure
+						buffer[i] = prev;
+					}
+					for (unsigned long i = LAG2; i < LAG1; i++) {
+						uint32_t a = buffer[i];
+						uint32_t b = buffer[i - LAG2];
+						a = std::rotl(a, SH1); b = std::rotl(b, SH2); prev += std::rotl(prev, SH3);
+						uint32_t product = a * (b | 1);
+						//product ^= product >> 16; // fixes BRank failure
+						prev ^= product;
+						//prev ^= prev >> 16; // does NOT fix BRank failure
+						buffer[i] = prev;
+					}
+					position = 0;
+					return buffer[position++];
+				}
+				std::string fibmulmix32::get_name() const { return "fibmulmix32"; }
+				void fibmulmix32::walk_state(StateWalkingObject* walker) {
+					walker->handle(position);
+					for (auto& i : buffer) walker->handle(i);
+					if (position >= LAG1) position %= LAG1;
+				}
 
 
 				uint32_t mt19937_unhashed::raw32() {
@@ -597,5 +747,108 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 				std::string mt19937_unhashed::get_name() const {return "mt19937_unhashed";}
 				void mt19937_unhashed::walk_state(StateWalkingObject* walker) {
 					implementation.walk_state(walker);
+				}
+
+				void chacha_weakenedA::refill() {
+					for (int i = 0; i < 9; i++) buffer[i] = state[i];
+					for (int i = 0; i < int{quality}; i++) {
+						// chacha/salsa use 4x4 matrix of 32 bit values, here I'll use a 3x3 matrix of 8 bit values to reduce quality
+						uint8_t tmp = 0, offset = 0;
+						offset = 0;
+						tmp = buffer[0 + offset];
+						buffer[0 + offset] = buffer[1 + offset] + buffer[2 + offset];
+						buffer[1 + offset] = buffer[2 + offset] ^ tmp;
+						buffer[2 + offset] = std::rotl(tmp, 3);
+						offset = 3;
+						tmp = buffer[0 + offset];
+						buffer[0 + offset] = buffer[1 + offset] + buffer[2 + offset];
+						buffer[1 + offset] = buffer[2 + offset] ^ tmp;
+						buffer[2 + offset] = std::rotl(tmp, 4);
+						offset = 6;
+						tmp = buffer[0 + offset];
+						buffer[0 + offset] = buffer[1 + offset] + buffer[2 + offset];
+						buffer[1 + offset] = buffer[2 + offset] ^ tmp;
+						buffer[2 + offset] = std::rotl(tmp, 5);
+						//buffer[0] += buffer[3]; buffer[3] += buffer[6]; buffer[7] += buffer[4]; buffer[4] += buffer[1];
+						i++;
+						if (i >= int{quality}) break;
+						offset = 0;
+						tmp = buffer[3 + offset];
+						buffer[3 + offset] = buffer[6 + offset] + buffer[2 + offset];
+						buffer[6 + offset] = buffer[0 + offset] ^ tmp;
+						buffer[0 + offset] = std::rotl(tmp, 3);
+						offset = 1;
+						tmp = buffer[3 + offset];
+						buffer[3 + offset] = buffer[6 + offset] + buffer[2 + offset];
+						buffer[6 + offset] = buffer[0 + offset] ^ tmp;
+						buffer[0 + offset] = std::rotl(tmp, 4);
+						offset = 2;
+						tmp = buffer[3 + offset];
+						buffer[3 + offset] = buffer[6 + offset] + buffer[2 + offset];
+						buffer[6 + offset] = buffer[0 + offset] ^ tmp;
+						buffer[0 + offset] = std::rotl(tmp, 5);
+					}
+					/*
+						9 outputs per buffer, revised version
+							Quality			3	4	5	6	7	8	9	10	11	12	13	14	15	16
+							PRstd			10	11	12	12	15	18	18	22	25	28	30	36	39	43+
+							gj tiny/sm/st	DDD	CCD	CCC	BBC	BBC	AAB	AAB	47B	46A	135	-27	---	---	---
+							gj big/huge												8	2	-1	--
+							gj tera/TT															-?
+							diehard 0/1/2	2	2	2	2	2	2	2	2	22	-~2	112	---	---	---
+							diehard a										3	-	-	-	-	-
+							TestU01 SC/C/BC	F	F	F	D	A	5	6	3!	~!	-6	-9!	---	--
+
+						PRstd			10	10	15	16	25	26	38						9 outputs per buffer (canonical for this PRNG)
+						PRstd			10	13	15	16	18	27	35						8 outputs per buffer
+					*/
+				}
+				uint8_t chacha_weakenedA::advance_and_refill_helper() {
+					if (!++state[0]) if (!++state[4]) if (!++state[8]) if (!++state[3]) if (!++state[7]) if (!++state[2]) ++state[6];//cycle length is 2**56 times however many outputs are read from each buffer
+					refill();
+					bufpos = 1;
+					return buffer[0];
+				}
+				std::string chacha_weakenedA::get_name() const { return std::string("chacha_weakenedA(") + std::to_string(quality) + ")"; }
+				void chacha_weakenedA::walk_state(StateWalkingObject* walker) {
+					for (auto& i : state) walker->handle(i);
+					for (auto& i : buffer) walker->handle(i);
+					walker->handle(bufpos);
+					if (bufpos > 8) bufpos = 8;
+					//walker->handle(quality);
+				}
+
+				void chacha_weakenedB::refill() {
+					for (int i = 0; i < 8; i++) buffer[i] = state[i];
+					for (int i = 0; i < int{quality}; i++) {
+						// matrix is 2x2x2 this time ; sure that's an extra dimension, but it's still smaller
+						buffer[0] += buffer[1]; buffer[1] += buffer[2]; buffer[2] += buffer[3]; buffer[3] ^= buffer[0]; buffer[0] = std::rotl(buffer[0], 3);
+						buffer[4] += buffer[5]; buffer[5] += buffer[6]; buffer[6] += buffer[7]; buffer[7] ^= buffer[4]; buffer[5] = std::rotl(buffer[5], 3);
+						if (++i >= int{quality}) break;
+						buffer[0] += buffer[2]; buffer[2] += buffer[4]; buffer[4] ^= buffer[6]; buffer[6] += buffer[0]; buffer[0] = std::rotl(buffer[0], 5);
+						buffer[1] += buffer[3]; buffer[3] += buffer[5]; buffer[5] ^= buffer[7]; buffer[7] += buffer[1]; buffer[5] = std::rotl(buffer[5], 4);
+						if (++i >= int{quality}) break;
+						buffer[0] += buffer[4]; buffer[4] ^= buffer[1]; buffer[1] += buffer[5]; buffer[5] += buffer[0]; buffer[1] = std::rotl(buffer[1], 4);
+						buffer[2] += buffer[6]; buffer[6] ^= buffer[3]; buffer[3] += buffer[7]; buffer[7] += buffer[2]; buffer[3] = std::rotl(buffer[3], 3);
+					}
+					for (int i = 0; i < 8; i++) buffer[i] += state[i];
+					/*
+						Quality		2	3	4	5	6	7	8	9	10	11	12
+						PRstd		10	12	11	12	15	18	22	27	35	42
+					*/
+				}
+				uint8_t chacha_weakenedB::advance_and_refill_helper() {
+					if (!++state[0]) if (!++state[1]) if (!++state[2]) if (!++state[3]) if (!++state[4]) if (!++state[5]) ++state[6];//cycle length is 2**56 times however many outputs are read from each buffer
+					refill();
+					bufpos = 1;
+					return buffer[0];
+				}
+				std::string chacha_weakenedB::get_name() const { return std::string("chacha_weakenedB(") + std::to_string(quality) + ")"; }
+				void chacha_weakenedB::walk_state(StateWalkingObject* walker) {
+					for (auto& i : state) walker->handle(i);
+					for (auto& i : buffer) walker->handle(i);
+					walker->handle(bufpos);
+					if (bufpos > 8) bufpos = 8;
+					//walker->handle(quality);
 				}
 }

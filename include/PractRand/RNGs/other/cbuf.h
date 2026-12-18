@@ -133,6 +133,16 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 					[[nodiscard]] std::string get_name() const override;
 					void walk_state(StateWalkingObject*) override;
 				};
+				class dual_cbuf_big : public vRNG32 {
+					static constexpr int L1 = 43;
+					static constexpr int L2 = 97;
+					uint32_t cbuf1[L1]{}, cbuf2[L2]{};
+					uint8_t index1{}, index2{};
+				public:
+					uint32_t raw32() override;
+					[[nodiscard]] std::string get_name() const override;
+					void walk_state(StateWalkingObject*) override;
+				};
 				class dual_cbufa_small : public vRNG32 {
 					static constexpr int L1 = 4;
 					static constexpr int L2 = 5;
@@ -150,6 +160,66 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 					uint8_t index1{}, index2{};
 				public:
 					uint32_t raw32() override;
+					[[nodiscard]] std::string get_name() const override;
+					void walk_state(StateWalkingObject*) override;
+				};
+				class cbuf3tap_small : public vRNG16 {
+					static constexpr int LENGTH_L2 = 2;
+					static constexpr int LENGTH = 1 << LENGTH_L2;
+					uint16_t cbuf[LENGTH]{};
+					uint8_t index{};
+				public:
+					uint16_t raw16() override;
+					[[nodiscard]] std::string get_name() const override;
+					void walk_state(StateWalkingObject*) override;
+				};
+				class cbuf3tap : public vRNG16 {
+					static constexpr int LENGTH_L2 = 4;
+					static constexpr int LENGTH = 1 << LENGTH_L2;
+					uint16_t cbuf[LENGTH]{};
+					uint8_t index{};
+				public:
+					uint16_t raw16() override;
+					[[nodiscard]] std::string get_name() const override;
+					void walk_state(StateWalkingObject*) override;
+				};
+				class cbuf3tap_big : public vRNG16 {
+					static constexpr int LENGTH_L2 = 6;
+					static constexpr int LENGTH = 1 << LENGTH_L2;
+					uint16_t cbuf[LENGTH]{};
+					uint8_t index{};
+				public:
+					uint16_t raw16() override;
+					[[nodiscard]] std::string get_name() const override;
+					void walk_state(StateWalkingObject*) override;
+				};
+				class cbufa2tap_small : public vRNG16 {
+					static constexpr int LENGTH_L2 = 2;
+					static constexpr int LENGTH = 1 << LENGTH_L2;
+					uint16_t cbuf[LENGTH]{}, accum{};
+					uint8_t index{};
+				public:
+					uint16_t raw16() override;
+					[[nodiscard]] std::string get_name() const override;
+					void walk_state(StateWalkingObject*) override;
+				};
+				class cbufa2tap : public vRNG16 {
+					static constexpr int LENGTH_L2 = 4;
+					static constexpr int LENGTH = 1 << LENGTH_L2;
+					uint16_t cbuf[LENGTH]{}, accum{};
+					uint8_t index{};
+				public:
+					uint16_t raw16() override;
+					[[nodiscard]] std::string get_name() const override;
+					void walk_state(StateWalkingObject*) override;
+				};
+				class cbufa2tap_big : public vRNG16 {
+					static constexpr int LENGTH_L2 = 6;
+					static constexpr int LENGTH = 1 << LENGTH_L2;
+					uint16_t cbuf[LENGTH]{}, accum{};
+					uint8_t index{};
+				public:
+					uint16_t raw16() override;
 					[[nodiscard]] std::string get_name() const override;
 					void walk_state(StateWalkingObject*) override;
 				};
@@ -315,10 +385,50 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 					[[nodiscard]] std::string get_name() const override;
 					void walk_state(StateWalkingObject*) override;
 				};
+				class fibmulmix32 : public vRNG32 {
+					static constexpr int LAG1 = 7;
+					static constexpr int LAG2 = 3;
+					uint32_t buffer[LAG1]{}; // LAG1 > LAG2 > 0
+					uint8_t position{};
+				public:
+					uint32_t raw32() override;
+					[[nodiscard]] std::string get_name() const override;
+					void walk_state(StateWalkingObject*) override;
+				};
 				class mt19937_unhashed : public vRNG32 {//
 					PractRand::RNGs::Raw::NotRecommended::mt19937 implementation{};
 				public:
 					uint32_t raw32() override;
+					[[nodiscard]] std::string get_name() const override;
+					void walk_state(StateWalkingObject*) override;
+				};
+				class chacha_weakenedA : public vRNG8 {
+					uint8_t state[9]{};
+					uint8_t buffer[9]{};
+					uint8_t bufpos{}, quality{};
+					void refill();
+					uint8_t advance_and_refill_helper();
+				public:
+					explicit chacha_weakenedA(int _quality) : bufpos(9), quality(_quality) {}
+					uint8_t raw8() override {
+						if (bufpos < 9) return buffer[bufpos++];
+						return advance_and_refill_helper();
+					}
+					[[nodiscard]] std::string get_name() const override;
+					void walk_state(StateWalkingObject*) override;
+				};
+				class chacha_weakenedB : public vRNG8 {
+					uint8_t state[8]{};
+					uint8_t buffer[8]{};
+					uint8_t bufpos{}, quality{};
+					void refill();
+					uint8_t advance_and_refill_helper();
+				public:
+					explicit chacha_weakenedB(int _quality) : bufpos(8), quality(_quality) {}
+					uint8_t raw8() override {
+						if (bufpos < 8) return buffer[bufpos++];
+						return advance_and_refill_helper();
+					}
 					[[nodiscard]] std::string get_name() const override;
 					void walk_state(StateWalkingObject*) override;
 				};
