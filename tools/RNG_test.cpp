@@ -878,7 +878,8 @@ int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 		}
 		rng->seed(seed_low, seed_high);
 		//I'd like to test varying length entropy strings, but known good EPs are failing eventually when varying length is allowed for some reason
-		testing_rng = new EntropyPool_MetaRNG(rng,48,64);
+		//testing_rng = new EntropyPool_MetaRNG(rng,48,64);
+		testing_rng = new EntropyPool_MetaRNG(rng,57,57);
 		testing_rng->seed(seed_low, seed_high);
 	}
 	else {

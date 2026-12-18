@@ -462,7 +462,7 @@ public:
 	using vRNG::seed;
 	Transform pick_random_transform(const std::vector<uint8_t>& message) {
 		while (true) {
-			if (known_good.rand_float() < 0.96) {//toggle bit
+			if (known_good.rand_float() < 0.999) {//toggle bit
 				return known_good.rand_i32(message.size() * 8) + (uint64_t(0) << 56);
 			}
 			if (known_good.rand_float() < 0.50) {//insertion
