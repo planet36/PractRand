@@ -412,7 +412,7 @@ void print_seed(uint64_t seed_low, uint64_t seed_high) {
 	if (seed_high) std::print("0x{:x}{:016x}", seed_high, seed_low);
 	else std::print("0x{:x}", seed_low);
 }
-void show_checkpoint(TestManager* tman, int mode, uint64_t seed_low, uint64_t seed_high, std::chrono::steady_clock::time_point start_time, bool smart_thresholds, double threshold, bool end_on_failure, int table_format) {
+void show_checkpoint(TestManager* tman, int mode, uint64_t seed_low, uint64_t seed_high, std::chrono::steady_clock::time_point start_time, bool smart_thresholds, double threshold, bool end_on_failure, bool do_metatest, int table_format) {
 	tman->finish_testing();
 	const double time = std::chrono::duration<double>(std::chrono::steady_clock::now() - start_time).count();
 
@@ -482,9 +482,11 @@ void show_checkpoint(TestManager* tman, int mode, uint64_t seed_low, uint64_t se
 		marked.push_back(i);
 	}
 	double biggest_decimal_suspicion = 0;
+	double metatest_result = 0;
 	for (unsigned int i = 0; i < marked.size(); i++) {
 		double decimal_suspicion = print_result(results[marked[i]], i == 0, table_format);
 		if (decimal_suspicion > biggest_decimal_suspicion) biggest_decimal_suspicion = decimal_suspicion;
+		if (decimal_suspicion > 0) metatest_result += decimal_suspicion * decimal_suspicion;
 	}
 	if (marked.size() == results.size())
 		;
@@ -492,6 +494,17 @@ void show_checkpoint(TestManager* tman, int mode, uint64_t seed_low, uint64_t se
 		std::println("  no anomalies in {} test result(s)", int(results.size()));
 	else
 		std::println("  ...and {} test result(s) without anomalies", int(results.size() - marked.size()));
+	if (!results.empty() && do_metatest) {
+		metatest_result = std::sqrt(metatest_result);
+		const char* metatest_eval = nullptr;
+		if (metatest_result < 0.25) metatest_eval = "no problems";
+		else if (metatest_result < 2) metatest_eval = "minor blip";
+		else if (metatest_result < 4) metatest_eval = "major blip";
+		else if (metatest_result < 7) metatest_eval = "suspicious";
+		else if (metatest_result < 10) metatest_eval = "very suspicious";
+		else metatest_eval = "extreme ; probably a failure";
+		std::println("  metatest score: {:.1f}, evaluated as: {}", metatest_result, metatest_eval);
+	}
 	std::println("");
 	(void)std::fflush(stdout);
 	if (end_on_failure && biggest_decimal_suspicion > 8.5) {
@@ -691,7 +704,8 @@ int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 		std::println("external RNG.");
 		std::println("options available include -a, -e, -p, -tf, -te, -ttnormal, -ttseed#, -ttep,");
 		std::println("-tlmin, -tlmax, -tlshow, -tlfail, -tlmaxonly, -table_narrow, -table_wide,");
-		std::println("-table_scoring, -table_alternative, -multithreaded, -singlethreaded, and -seed.");
+		std::println("-table_scoring, -table_alternative, -multithreaded, -singlethreaded,");
+		std::println("-do_metatest, -no_metatest, and -seed.");
 		std::println("For more information run: {} --help\n", name);
 		std::exit(0);
 	}
@@ -805,6 +819,9 @@ int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 			std::println("  -multithreaded  enables multithreaded testing.  Typically up to ~6 cores can");
 			std::println("                  be usefully used at once.");
 			std::println("  -singlethreaded disables multithreaded testing.  (default)");
+			std::println("  -do_metatest    enables experimental meta-test option.  After each results");
+			std::println("                  summary a metatest will be performed on it.");
+			std::println("  -no_metatest    disables experimental meta-test option.  (default)");
 			std::println("  -seed SEED      specifies a 128 bit integer to seed the tested RNG with.  If");
 			std::println("                  no seed is specified then a seed will be chosen randomly.");
 			std::println("                  The value must be expressed in hexadecimal.  An '0x' prefix");
@@ -885,6 +902,7 @@ int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 	bool use_multithreading = false;
 	bool end_on_failure = true;
 	bool smart_thresholds = true;
+	bool do_metatest = false;
 	double threshold = 0.1;
 	int table_format = 0;//0 = narrow, 1 = wide, 2 = alternative, 3 = scoring
 	int folding = 1;//0 = no folding, 1 = standard folding, 2 = extra folding
@@ -965,6 +983,8 @@ int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 		//-seed SEED
 		else if (!std::strcmp(argv[i], "-multithreaded")) { use_multithreading = true; }
 		else if (!std::strcmp(argv[i], "-singlethreaded")) { use_multithreading = false; }
+		else if (!std::strcmp(argv[i], "-do_metatest")) { do_metatest = true; }
+		else if (!std::strcmp(argv[i], "-no_metatest")) { do_metatest = false; }
 		//-table_narrow
 		//-table_wide
 		//-table_alternative
@@ -1165,16 +1185,16 @@ int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 			}
 			int action = show_datas.begin()->second;
 			if (action == TL_SHOW) {
-				if (!already_shown) show_checkpoint(tman, mode, seed_low, seed_high, start_time, smart_thresholds, threshold, end_on_failure, table_format);
+				if (!already_shown) show_checkpoint(tman, mode, seed_low, seed_high, start_time, smart_thresholds, threshold, end_on_failure, do_metatest, table_format);
 				already_shown = true;
 			}
 			else if (action == TL_MIN) {
 				showing_powers_of_2 = true;
-				if (!already_shown) show_checkpoint(tman, mode, seed_low, seed_high, start_time, smart_thresholds, threshold, end_on_failure, table_format);
+				if (!already_shown) show_checkpoint(tman, mode, seed_low, seed_high, start_time, smart_thresholds, threshold, end_on_failure, do_metatest, table_format);
 				already_shown = true;
 			}
 			else if (action == TL_MAX) {
-				if (!already_shown) show_checkpoint(tman, mode, seed_low, seed_high, start_time, smart_thresholds, threshold, end_on_failure, table_format);
+				if (!already_shown) show_checkpoint(tman, mode, seed_low, seed_high, start_time, smart_thresholds, threshold, end_on_failure, do_metatest, table_format);
 				return 0;
 			}
 			else {std::println("internal error: unrecognized test length code, aborting");std::exit(1);}
@@ -1186,12 +1206,12 @@ int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 			int action = show_times.begin()->second;
 			show_times.erase(show_times.begin());
 			if (action == TL_SHOW) {
-				if (!already_shown) show_checkpoint(tman, mode, seed_low, seed_high, start_time, smart_thresholds, threshold, end_on_failure, table_format);
+				if (!already_shown) show_checkpoint(tman, mode, seed_low, seed_high, start_time, smart_thresholds, threshold, end_on_failure, do_metatest, table_format);
 				already_shown = true;
 			}
 			else if (action == TL_MIN) { showing_powers_of_2 = true; }
 			else if (action == TL_MAX) {
-				if (!already_shown) show_checkpoint(tman, mode, seed_low, seed_high, start_time, smart_thresholds, threshold, end_on_failure, table_format);
+				if (!already_shown) show_checkpoint(tman, mode, seed_low, seed_high, start_time, smart_thresholds, threshold, end_on_failure, do_metatest, table_format);
 				return 0;
 			}
 			else {std::println("internal error: unrecognized test length code, aborting");std::exit(1);}
@@ -1199,7 +1219,7 @@ int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 
 		if (blocks_tested == next_power_of_2) {
 			if (showing_powers_of_2) {
-				if (!already_shown) show_checkpoint(tman, mode, seed_low, seed_high, start_time, smart_thresholds, threshold, end_on_failure, table_format);
+				if (!already_shown) show_checkpoint(tman, mode, seed_low, seed_high, start_time, smart_thresholds, threshold, end_on_failure, do_metatest, table_format);
 				already_shown = true;
 			}
 			next_power_of_2 <<= 1;
