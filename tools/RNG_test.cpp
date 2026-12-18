@@ -49,6 +49,7 @@
 #include <cstring>
 #include <list>
 #include <map>
+#include <memory>
 #include <numbers>
 #include <print>
 #include <set>
@@ -1061,10 +1062,11 @@ int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 	}
 	known_good.seed(seed_low, seed_high);//it's possible the RNG uses the same algorithm as the known good RNG, but if so it's a very good algorithm anyway, and this doesn't matter much
 
-	PractRand::RNGs::vRNG* testing_rng = nullptr;
+	//a meta-RNG deletes the RNG it wraps, so testing_rng owns rng in every mode
+	std::unique_ptr<PractRand::RNGs::vRNG> testing_rng;
 	if (mode == 0) {
 		rng->seed(seed_low, seed_high);
-		testing_rng = rng;
+		testing_rng.reset(rng);
 	}
 	else if (mode == 1) {
 		//it would be nice to print a warning here for RNGs that use generic integer seeding
@@ -1084,7 +1086,7 @@ int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 			// so the compromise is, round up in some cases, but only when absurdly close already
 			seeding_bits = std::max(seeding_bits, 16);//FastSeeder128_MetaRNG can run out of unused seeds below that
 		}
-		testing_rng = new FastSeeder128_MetaRNG(rng, seeding_bits);
+		testing_rng = std::make_unique<FastSeeder128_MetaRNG>(rng, seeding_bits);
 		testing_rng->seed(seed_low, seed_high);
 	}
 	else if (mode == 2) {
@@ -1124,7 +1126,7 @@ int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 		rng->seed(seed_low, seed_high);
 		//I'd like to test varying length entropy strings, but known good EPs are failing eventually when varying length is allowed for some reason
 		//testing_rng = new EntropyPool_MetaRNG(rng,48,64);
-		testing_rng = new EntropyPool_MetaRNG(rng,57,57);
+		testing_rng = std::make_unique<EntropyPool_MetaRNG>(rng,57,57);
 		testing_rng->seed(seed_low, seed_high);
 	}
 	else {
@@ -1154,19 +1156,19 @@ int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 	if (test_set_index == -1) { std::println("internal error"); std::exit(1); }
 	if constexpr (false) { ; }
 	else if (folding == 0) { tests = test_sets[test_set_index].callback(); }
-	else if (folding == 1) { tests = PractRand::Tests::Batteries::apply_standard_foldings(testing_rng, test_sets[test_set_index].callback); }
+	else if (folding == 1) { tests = PractRand::Tests::Batteries::apply_standard_foldings(testing_rng.get(), test_sets[test_set_index].callback); }
 	else if (folding == 2) { tests = PractRand::Tests::Batteries::apply_extended_foldings(test_sets[test_set_index].callback); }
 	else { std::println("internal error"); std::exit(1); }
 
 //	Tests::ListOfTests tests = Tests::Batteries::get_expanded_standard_tests(rng);
 #if defined MULTITHREADING_SUPPORTED
-	TestManager* tman = nullptr;
-	if (use_multithreading) tman = new MultithreadedTestManager(&tests, &known_good);
-	else tman = new TestManager(&tests, &known_good);
+	std::unique_ptr<TestManager> tman;
+	if (use_multithreading) tman = std::make_unique<MultithreadedTestManager>(&tests, &known_good);
+	else tman = std::make_unique<TestManager>(&tests, &known_good);
 #else
-	TestManager* tman = new TestManager(&tests, &known_good);
+	auto tman = std::make_unique<TestManager>(&tests, &known_good);
 #endif
-	tman->reset(testing_rng);
+	tman->reset(testing_rng.get());
 
 	uint64_t blocks_tested = 0;
 	bool already_shown = false;
@@ -1185,16 +1187,16 @@ int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 			}
 			int action = show_datas.begin()->second;
 			if (action == TL_SHOW) {
-				if (!already_shown) show_checkpoint(tman, mode, seed_low, seed_high, start_time, smart_thresholds, threshold, end_on_failure, do_metatest, table_format);
+				if (!already_shown) show_checkpoint(tman.get(), mode, seed_low, seed_high, start_time, smart_thresholds, threshold, end_on_failure, do_metatest, table_format);
 				already_shown = true;
 			}
 			else if (action == TL_MIN) {
 				showing_powers_of_2 = true;
-				if (!already_shown) show_checkpoint(tman, mode, seed_low, seed_high, start_time, smart_thresholds, threshold, end_on_failure, do_metatest, table_format);
+				if (!already_shown) show_checkpoint(tman.get(), mode, seed_low, seed_high, start_time, smart_thresholds, threshold, end_on_failure, do_metatest, table_format);
 				already_shown = true;
 			}
 			else if (action == TL_MAX) {
-				if (!already_shown) show_checkpoint(tman, mode, seed_low, seed_high, start_time, smart_thresholds, threshold, end_on_failure, do_metatest, table_format);
+				if (!already_shown) show_checkpoint(tman.get(), mode, seed_low, seed_high, start_time, smart_thresholds, threshold, end_on_failure, do_metatest, table_format);
 				return 0;
 			}
 			else {std::println("internal error: unrecognized test length code, aborting");std::exit(1);}
@@ -1206,12 +1208,12 @@ int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 			int action = show_times.begin()->second;
 			show_times.erase(show_times.begin());
 			if (action == TL_SHOW) {
-				if (!already_shown) show_checkpoint(tman, mode, seed_low, seed_high, start_time, smart_thresholds, threshold, end_on_failure, do_metatest, table_format);
+				if (!already_shown) show_checkpoint(tman.get(), mode, seed_low, seed_high, start_time, smart_thresholds, threshold, end_on_failure, do_metatest, table_format);
 				already_shown = true;
 			}
 			else if (action == TL_MIN) { showing_powers_of_2 = true; }
 			else if (action == TL_MAX) {
-				if (!already_shown) show_checkpoint(tman, mode, seed_low, seed_high, start_time, smart_thresholds, threshold, end_on_failure, do_metatest, table_format);
+				if (!already_shown) show_checkpoint(tman.get(), mode, seed_low, seed_high, start_time, smart_thresholds, threshold, end_on_failure, do_metatest, table_format);
 				return 0;
 			}
 			else {std::println("internal error: unrecognized test length code, aborting");std::exit(1);}
@@ -1219,7 +1221,7 @@ int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 
 		if (blocks_tested == next_power_of_2) {
 			if (showing_powers_of_2) {
-				if (!already_shown) show_checkpoint(tman, mode, seed_low, seed_high, start_time, smart_thresholds, threshold, end_on_failure, do_metatest, table_format);
+				if (!already_shown) show_checkpoint(tman.get(), mode, seed_low, seed_high, start_time, smart_thresholds, threshold, end_on_failure, do_metatest, table_format);
 				already_shown = true;
 			}
 			next_power_of_2 <<= 1;
