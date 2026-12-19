@@ -1110,16 +1110,20 @@ int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 			std::println("entropy pooling RNG \"{}\" failed basic check 1.\naborting", rng->get_name());
 			std::exit(0);
 		}
+		// A pool may buffer its input until flush_buffers(), so each check flushes before reading.
 		uint64_t s64 = known_good.raw64();
 		rng->reset_entropy();
 		rng->add_entropy64(s64);
+		rng->flush_buffers();
 		uint64_t c1 = rng->raw64();
 		uint64_t c2 = rng->raw64();
 		rng->reset_entropy();
 		rng->add_entropy64(s64);
+		rng->flush_buffers();
 		uint64_t d = rng->raw64();
 		rng->reset_entropy();
 		rng->add_entropy64(s64+1);
+		rng->flush_buffers();
 		uint64_t e1 = rng->raw64();
 		uint64_t e2 = rng->raw64();
 		if (c1 != d) {
