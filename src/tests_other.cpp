@@ -5435,7 +5435,7 @@ void PractRand::Tests::NearSeq3::handle_excess_sizes(long si, long hw, Word* dat
 		else {
 			psd.even = true;
 			hw += psd.partial_hw;
-			if (hw < psd.threshold) psd.handle_sample(hw, data - (1 << si));
+			if (hw <= psd.threshold) psd.handle_sample(hw, data - (1 << si));
 		}
 		//data -= 1 << si;
 		si += 1;
