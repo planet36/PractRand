@@ -5730,7 +5730,11 @@ void PractRand::Tests::NearSeq3::PerSizeData::tighten_threshold() {
 }
 void PractRand::Tests::NearSeq3::PerSizeData::handle_sample(long weight, Word* position) {
 	if (weight > threshold) return; // this *should* only be called if weight already meets the threshold, but for optimization reasons that might not be fully up to date with recent adjustments to the threshold
-	while (count >= max_count) tighten_threshold();
+	while (count >= max_count) {
+		// At threshold 0, tightening can't free any space, so the sample is dropped.
+		if (threshold == 0) return;
+		tighten_threshold();
+	}
 	long block_size = 1 << size_index;
 
 	if (true) {
