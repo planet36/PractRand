@@ -1364,9 +1364,9 @@ void PractRand::Tests::DistC7::test_blocks(TestBlock* data, int numblocks) {
 	last_index = index;
 	blocks_tested += numblocks;
 }
-//The log of a result's p-value.  An extreme result's p-value underflows to 0, where std::log
-//gives -inf and would make DistC7's :indep result NaN.  suspicion_to_pvalue() maps a
-//suspicion below 0 to 2^(suspicion-1), so the log comes from the suspicion there instead.
+// The log of a result's p-value.  An extreme result's p-value underflows to 0, where std::log
+// gives -inf and would make DistC7's :indep result NaN.  suspicion_to_pvalue() maps a
+// suspicion below 0 to 2^(suspicion-1), so the log comes from the suspicion there instead.
 static double log_pvalue(const PractRand::TestResult& result) {
 	double p = result.get_pvalue();
 	if (p > 0) return std::log(p);
@@ -5441,15 +5441,15 @@ void PractRand::Tests::NearSeq3::handle_excess_sizes(long si, long hw, Word* dat
 		si += 1;
 	}
 }
-//-log P(X <= hw) for X ~ Binomial(n, 1/2), computed in the log domain.  std::lgamma would write
-//the global signgam from several test threads at once, so log C(n, hw) is a sum of logs.  It is
-//kept out of line, away from the scoring function's hot path.
+// -log P(X <= hw) for X ~ Binomial(n, 1/2), computed in the log domain.  std::lgamma would
+// write the global signgam from several test threads at once, so log C(n, hw) is a sum of
+// logs.  It is kept out of line, away from the scoring function's hot path.
 [[gnu::cold, gnu::noinline]] static double neg_log_binomial_half_cdf(long n, long hw) {
 	double log_pdf = -static_cast<double>(n) * std::numbers::ln2;
 	for (long i = 1; i <= hw; i++) {
 		log_pdf += std::log(static_cast<double>(n - hw + i) / static_cast<double>(i));
 	}
-	double sum = 1;//sum of pdf[k] / pdf[hw] over k <= hw
+	double sum = 1; // sum of pdf[k] / pdf[hw] over k <= hw
 	double ratio = 1;
 	for (long k = hw; k > 0; k--) {
 		ratio *= static_cast<double>(k) / static_cast<double>(n - k + 1);
@@ -5458,12 +5458,12 @@ void PractRand::Tests::NearSeq3::handle_excess_sizes(long si, long hw, Word* dat
 	}
 	return -(log_pdf + std::log(sum));
 }
-//GCC stopped inlining this into NearSeq3's pair loops once it gained the zero check.
+// GCC stopped inlining this into NearSeq3's pair loops once it gained the zero check.
 [[gnu::always_inline]] inline
 double PractRand::Tests::NearSeq3::_basic_hw_scoring_function(std::vector<double>& pdf, std::vector<double>& cdf, long hw) {
 	if (hw >= std::ssize(pdf)) hw = ((std::ssize(pdf) - 1) << 1) - hw;
-	//get_hamming_weight_chances() stores 0 for a chance below 2^-1000, where std::log would
-	//make the score infinite.
+	// get_hamming_weight_chances() stores 0 for a chance below 2^-1000, where std::log would
+	// make the score infinite.
 	if (cdf[hw] == 0) return neg_log_binomial_half_cdf((std::ssize(cdf) - 1) * 2, hw);
 	//return -std::log(pdf[hw]);
 	return -std::log(cdf[hw]);

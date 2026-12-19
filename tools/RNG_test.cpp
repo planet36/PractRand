@@ -1062,7 +1062,7 @@ int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 	}
 	known_good.seed(seed_low, seed_high);//it's possible the RNG uses the same algorithm as the known good RNG, but if so it's a very good algorithm anyway, and this doesn't matter much
 
-	//a meta-RNG deletes the RNG it wraps, so testing_rng owns rng in every mode
+	// a meta-RNG deletes the RNG it wraps, so testing_rng owns rng in every mode
 	std::unique_ptr<PractRand::RNGs::vRNG> testing_rng;
 	if (mode == 0) {
 		rng->seed(seed_low, seed_high);

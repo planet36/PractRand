@@ -332,7 +332,7 @@ PractRand::Tests::TestCalibrationManager::TestCalibrationManager(PractRand::Test
 		data[raw_data_array117[i].name][raw_data_array117[i].blocks] = new TestCalibrationData(&raw_data_array117[i]);
 	}
 	for (int i = 0; raw_data_array129[i].name; i++) {
-		//an entry here replaces any entry from the 117 table for the same test and length
+		// an entry here replaces any entry from the 117 table for the same test and length
 		TestCalibrationData*& calibration = data[raw_data_array129[i].name][raw_data_array129[i].blocks];
 		delete calibration;
 		calibration = new TestCalibrationData(&raw_data_array129[i]);
@@ -2880,8 +2880,8 @@ void PractRand::Tests::FPF::test_blocks(TestBlock* data, int numblocks) {
 			long stride32 = 1 << (stride_bits_L2 - 5);
 			long max = numblocks * (TestBlock::SIZE / 4) - 1;
 			const unsigned long inv_sig_bits = 32 - sig_bits;
-			//The previous call stopped one word short of its end (max).  Only with a 32-bit stride did
-			//that word start a sample, which this call reads at index -1.
+			// The previous call stopped one word short of its end (max).  Only with a 32-bit
+			// stride did that word start a sample, which this call reads at index -1.
 			for (long i = (blocks_tested && stride32 == 1) ? -1 : 0; i < max; i += stride32) {
 				uint32_t cur = data->as32[i];
 				unsigned long e = std::countr_zero(cur);
