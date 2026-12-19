@@ -27,7 +27,7 @@ namespace Special_RNGs {
 		void read_failed() const {
 			if (file == stdin) std::println(stderr, "error reading standard input");
 			else std::println(stderr, "error reading from file");
-			std::exit(0);
+			std::exit(1);
 		}
 		static constexpr int BUFF_SIZE = 32768 / sizeof(Word);
 		std::FILE* file;

@@ -921,38 +921,38 @@ int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 			threshold = 1;
 		}
 		else if (!std::strcmp(argv[i], "-e")) {
-			if (params_left < 1) {std::println("command line option {} must be followed by a value", argv[i]); std::exit(0);}
+			if (params_left < 1) {std::println("command line option {} must be followed by a value", argv[i]); std::exit(1);}
 			smart_thresholds = true;
 			if (!parse_number(argv[++i], threshold) || threshold < 0.000001 || threshold > 1000) {
 				std::println("invalid smart threshold: -e {} (must be between 0.000001 and 1000)", argv[i]);
-				std::exit(0);
+				std::exit(1);
 			}
 		}
 		else if (!std::strcmp(argv[i], "-p")) {
-			if (params_left < 1) {std::println("command line option {} must be followed by a value", argv[i]); std::exit(0);}
+			if (params_left < 1) {std::println("command line option {} must be followed by a value", argv[i]); std::exit(1);}
 			smart_thresholds = false;
 			if (!parse_number(argv[++i], threshold) || threshold < 0.0000000001 || threshold > 1.0) {
 				std::println("invalid p-value threshold: -p {} (must be between 0.0000000001 and 1)", argv[i]);
-				std::exit(0);
+				std::exit(1);
 			}
 		}
 		//-tf FOLDING
 		//-te EXPANDED
 		else if (!std::strcmp(argv[i], "-tf")) {
-			if (params_left < 1) {std::println("command line option {} must be followed by a value", argv[i]); std::exit(0);}
+			if (params_left < 1) {std::println("command line option {} must be followed by a value", argv[i]); std::exit(1);}
 			if (!parse_number(argv[++i], folding) || folding < 0 || folding > 2) {
 				std::println("invalid folding test set value: -tf {}", argv[i]);
-				std::exit(0);
+				std::exit(1);
 			}
 		}
 		else if (!std::strcmp(argv[i], "-te")) {
-			if (params_left < 1) {std::println("command line option {} must be followed by a value", argv[i]); std::exit(0);}
+			if (params_left < 1) {std::println("command line option {} must be followed by a value", argv[i]); std::exit(1);}
 			int expanded = 0;
 			if (parse_number(argv[++i], expanded)) test_set_index = lookup_te_value(expanded);//0 maps to 0, but other values may not map to themselves
 			else test_set_index = -1;
 			if (test_set_index == -1) {
 				std::println("invalid expanded test set value: -te {}", argv[i]);
-				std::exit(0);
+				std::exit(1);
 			}
 		}
 		//-ttnormal
@@ -964,7 +964,7 @@ int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 			seeding_bits = 0;//0 means autodetect
 			if (argv[i][7] && (!parse_number(argv[i] + 7, seeding_bits) || seeding_bits < 16 || seeding_bits > 128)) {
 				std::println("invalid seed size: {} (the number of bits must be from 16 to 128)", argv[i]);
-				std::exit(0);
+				std::exit(1);
 			}
 		}
 		else if (!std::strcmp(argv[i], "-ttep"))     { mode = 2; }
@@ -996,18 +996,18 @@ int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 		else if (!std::strcmp(argv[i], "-table_scoring")) { table_format = 3; }
 		else if (!std::strcmp(argv[i], "-skip_selftest")) { do_self_test = false; }
 		else if (!std::strcmp(argv[i], "-seed")) {
-			if (params_left < 1) {std::println("command line option {} must be followed by a value", argv[i]); std::exit(0);}
+			if (params_left < 1) {std::println("command line option {} must be followed by a value", argv[i]); std::exit(1);}
 			seed_str = argv[++i];
 		}
 		else {
 			std::println("unrecognized parameter: {}\naborting", argv[i]);
-			std::exit(0);
+			std::exit(1);
 		}
 	}
 #if !defined MULTITHREADING_SUPPORTED
 	if (use_multithreading) {
 		std::printf("multithreading is not supported on this build.  If multithreading should be supported, try defining the MULTITHREADING_SUPPORTED preprocessor symbol during the build process.\n");
-		std::exit(0);
+		std::exit(1);
 	}
 #endif
 	constexpr int TL_MIN = 1;
@@ -1022,21 +1022,21 @@ int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 		int params_left = argc - i - 1;
 		if constexpr (false) { ; }
 		else if (!std::strcmp(argv[i], "-tlmin")) {
-			if (params_left < 1) {std::println("command line option {} must be followed by a value", argv[i]); std::exit(0);}
+			if (params_left < 1) {std::println("command line option {} must be followed by a value", argv[i]); std::exit(1);}
 			double length = interpret_length(argv[++i], !mode);
-			if (!length) {std::println("invalid test length: {}", argv[i]);std::exit(0);}
+			if (!length) {std::println("invalid test length: {}", argv[i]);std::exit(1);}
 			show_min = length;
 		}
 		else if (!std::strcmp(argv[i], "-tlmax")) {
-			if (params_left < 1) {std::println("command line option {} must be followed by a value", argv[i]); std::exit(0);}
+			if (params_left < 1) {std::println("command line option {} must be followed by a value", argv[i]); std::exit(1);}
 			double length = interpret_length(argv[++i], !mode);
-			if (!length) {std::println("invalid test length: {}", argv[i]);std::exit(0);}
+			if (!length) {std::println("invalid test length: {}", argv[i]);std::exit(1);}
 			show_max = length;
 		}
 		else if (!std::strcmp(argv[i], "-tlshow")) {
-			if (params_left < 1) {std::println("command line option {} must be followed by a value", argv[i]); std::exit(0);}
+			if (params_left < 1) {std::println("command line option {} must be followed by a value", argv[i]); std::exit(1);}
 			double length = interpret_length(argv[++i], !mode);
-			if (!length) {std::println("invalid test length: {}", argv[i]);std::exit(0);}
+			if (!length) {std::println("invalid test length: {}", argv[i]);std::exit(1);}
 			if (length < 0) show_times[-length] = TL_SHOW;
 			else show_datas[uint64_t(length) / PractRand::Tests::TestBlock::SIZE] = TL_SHOW;
 		}
@@ -1057,7 +1057,7 @@ int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 	if (seed_str && !parse_seed(seed_str, seed_low, seed_high)) {
 		if (!(rng->get_flags() & PractRand::RNGs::FLAG::SEEDING_UNSUPPORTED)) {
 			std::println("\"{}\" is not a valid 128 bit hexadecimal seed", seed_str);
-			std::exit(0);
+			std::exit(1);
 		}
 		// An RNG that can't be seeded, such as stdin, accepts any string as its seed.  The seed
 		// still goes to known_good, which some tests draw on, so that a rerun repeats every result.
@@ -1100,7 +1100,7 @@ int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 		if (!(rng->get_flags() & PractRand::RNGs::FLAG::SUPPORTS_ENTROPY_ACCUMULATION)) {
 			std::println("Entropy pooling is not supported by this RNG, so mode --ttep is invalid.");
 			std::println("aborting");
-			std::exit(0);
+			std::exit(1);
 		}
 		rng->reset_entropy();
 		uint64_t a = rng->raw64();
@@ -1108,7 +1108,7 @@ int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 		uint64_t b = rng->raw64();
 		if (a != b) {
 			std::println("entropy pooling RNG \"{}\" failed basic check 1.\naborting", rng->get_name());
-			std::exit(0);
+			std::exit(1);
 		}
 		// A pool may buffer its input until flush_buffers(), so each check flushes before reading.
 		uint64_t s64 = known_good.raw64();
@@ -1128,11 +1128,11 @@ int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 		uint64_t e2 = rng->raw64();
 		if (c1 != d) {
 			std::println("entropy pooling RNG \"{}\" failed basic check 2.\naborting", rng->get_name());
-			std::exit(0);
+			std::exit(1);
 		}
 		if (c1 == e1 && c2 == e2) {
 			std::println("entropy pooling RNG \"{}\" probably failed basic check 3.\naborting", rng->get_name());
-			std::exit(0);
+			std::exit(1);
 		}
 		rng->seed(seed_low, seed_high);
 		//I'd like to test varying length entropy strings, but known good EPs are failing eventually when varying length is allowed for some reason
