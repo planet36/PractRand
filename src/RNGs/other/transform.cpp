@@ -4,6 +4,7 @@
 #include "PractRand/tests.h"
 
 #include <cstdint>
+#include <format>
 #include <iterator>
 #include <sstream>
 #include <string>
@@ -132,7 +133,10 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 					MultiplexTransformRNG::refill();
 					buffer->fill(source_rngs[0]);
 				}
-				std::string AddToSeed::get_name() const { return std::string("AddToSeed(") + source_rngs[0]->get_name() + ")"; }
+				std::string AddToSeed::get_name() const {
+					if (seed_modifier_high) return std::format("AddToSeed({},{},{})", source_rngs[0]->get_name(), seed_modifier_low, seed_modifier_high);
+					return std::format("AddToSeed({},{})", source_rngs[0]->get_name(), seed_modifier_low);
+				}
 				int AddToSeed::get_native_output_size() const { return source_rngs[0]->get_native_output_size(); }
 
 
