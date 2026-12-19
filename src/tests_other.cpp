@@ -5458,6 +5458,102 @@ void PractRand::Tests::NearSeq3::handle_excess_sizes(long si, long hw, Word* dat
 	}
 	return -(log_pdf + std::log(sum));
 }
+// log P(X <= x) and log P(X > x) for X ~ Gamma(a, 1), in the log domain so that neither tail
+// underflows.  The series converges quickly below x = a + 1 and the continued fraction above
+// it, and the other tail comes from whichever one was computed.  It uses lgamma_r rather than
+// std::lgamma, for the reason given above.
+static void log_gamma_tails(double a, double x, double& log_lower, double& log_upper) {
+	int sign = 0;
+	const double log_prefix = a * std::log(x) - x - ::lgamma_r(a, &sign);
+	constexpr int MAX_TERMS = 100000;
+	if (x < a + 1) {
+		double term = 1 / a;
+		double sum = term;
+		for (int n = 1; n < MAX_TERMS; n++) {
+			term *= x / (a + n);
+			sum += term;
+			if (term < sum * 1e-17) break;
+		}
+		log_lower = log_prefix + std::log(sum);
+		log_upper = std::log1p(-std::exp(log_lower));
+	}
+	else {
+		// the modified Lentz method
+		constexpr double TINY = 1e-300;
+		double b = x + 1 - a;
+		double c = 1 / TINY;
+		double d = 1 / b;
+		double h = d;
+		for (int i = 1; i < MAX_TERMS; i++) {
+			const double an = -i * (i - a);
+			b += 2;
+			d = an * d + b;
+			if (std::abs(d) < TINY) d = TINY;
+			c = b + an / c;
+			if (std::abs(c) < TINY) c = TINY;
+			d = 1 / d;
+			const double delta = d * c;
+			h *= delta;
+			if (std::abs(delta - 1) < 1e-16) break;
+		}
+		log_upper = log_prefix + std::log(h);
+		log_lower = std::log1p(-std::exp(log_upper));
+	}
+}
+// log P(Z > z) for a standard normal Z and z >= 0, using an asymptotic series where erfc would
+// underflow.
+static double log_normal_upper_tail(double z) {
+	if (z < 30) return std::log(0.5 * std::erfc(z / std::numbers::sqrt2));
+	const double r = 1 / (z * z);
+	return -0.5 * z * z - std::log(z * std::sqrt(2 * std::numbers::pi))
+		+ std::log1p(r * (-1 + r * (3 + r * (-15 + r * 105))));
+}
+// The z >= 0 for which log P(Z > z) equals log_p, found by Newton's method.
+static double normal_from_log_upper_tail(double log_p) {
+	if (log_p >= -std::numbers::ln2) return 0;
+	const double t = -2 * log_p - std::log(-2 * log_p) - std::log(2 * std::numbers::pi);
+	double z = t > 0 ? std::sqrt(t) : 0;
+	for (int i = 0; i < 100; i++) {
+		const double log_q = log_normal_upper_tail(z);
+		// the derivative of log P(Z > z) is -pdf(z) / P(Z > z)
+		const double log_pdf = -0.5 * z * z - 0.5 * std::log(2 * std::numbers::pi);
+		const double slope = -std::exp(log_pdf - log_q);
+		const double step = (log_q - log_p) / slope;
+		z = std::max(z - step, 0.0);
+		if (std::abs(step) < 1e-12 * (1 + z)) break;
+	}
+	return z;
+}
+// A NearSeq3 score sums per-sample terms that are each scaled to unit variance and shaped much
+// like an Exp(1) variable, so the sum's skewness is about 2 / sqrt(samples).  A folded stream's
+// large block sizes routinely have only a few samples, where treating the sum as normal
+// understates its upper tail by orders of magnitude.  So the p-value comes from a gamma
+// distribution with the score's mean, variance, and skewness, and the result reports the normal
+// deviate with that p-value, so that its R and p agree.
+static TestResult ns3_skewed_result(std::string name, double score, double skew,
+	double weight) {
+	const double a = skew > 0 ? 4 / (skew * skew) : 0;
+	const double x = a + score * std::sqrt(a);
+	// The normal approximation stands without skew, or where the skew is too small to
+	// matter.  It also stands below the gamma's lower end, which can sit a little above the
+	// lowest score the terms allow, rather than reporting a score the gamma calls impossible.
+	if (a <= 0 || a >= 1e7 || x <= 0) {
+		const double suspicion = -PractRand::Tests::math_normaldist_to_suspicion(score);
+		return {std::move(name), score, suspicion, TestResult::TYPE_BAD_S, weight};
+	}
+	double log_lower = 0, log_upper = 0;
+	log_gamma_tails(a, x, log_lower, log_upper);
+	// The suspicion is log2(p) + 1 for the smaller tail, negated for the lower one, as
+	// TestResult::pvalue_to_suspicion() computes it.
+	if (log_upper <= log_lower) {
+		const double normal = normal_from_log_upper_tail(log_upper);
+		const double suspicion = log_upper / std::numbers::ln2 + 1;
+		return {std::move(name), normal, suspicion, TestResult::TYPE_BAD_S, weight};
+	}
+	const double normal = -normal_from_log_upper_tail(log_lower);
+	const double suspicion = -(log_lower / std::numbers::ln2 + 1);
+	return {std::move(name), normal, suspicion, TestResult::TYPE_BAD_S, weight};
+}
 // GCC stopped inlining this into NearSeq3's pair loops once it gained the zero check.
 [[gnu::always_inline]] inline
 double PractRand::Tests::NearSeq3::_basic_hw_scoring_function(std::vector<double>& pdf, std::vector<double>& cdf, long hw) {
@@ -5524,6 +5620,7 @@ long PractRand::Tests::NearSeq3::PerSizeData::do_scoring(ScoringData& data, bool
 		// basic callibration of double-width scoring
 		double dw_mean = 0;
 		double dw_mean_sqr = 0;
+		double dw_mean_cube = 0;
 		//double dw_sum_p = 0;
 		long dw_midpoint = midpoint * 2;
 		for (long i = 0; i <= dw_midpoint; i++) {
@@ -5539,11 +5636,16 @@ long PractRand::Tests::NearSeq3::PerSizeData::do_scoring(ScoringData& data, bool
 		for (long i = 0; i <= dw_midpoint; i++) {
 			double p = dw_pdf[i];
 			double score = p ? (_basic_hw_scoring_function(dw_pdf, dw_cdf, i) - dw_mean) : 0;
-			if (i == dw_midpoint) dw_mean_sqr *= 2;
+			if (i == dw_midpoint) {
+				dw_mean_sqr *= 2;
+				dw_mean_cube *= 2;
+			}
 			dw_mean_sqr += score * score * p;
+			dw_mean_cube += score * score * score * p;
 			//dw_sum_p += p;
 		}
 		double dw_scale = 1.0 / std::sqrt(dw_mean_sqr);
+		double dw_skew = dw_mean_cube * dw_scale * dw_scale * dw_scale;
 
 		// basic HW scoring, and counting how many samples get filtered
 		data.score_hw_pre = 0;
@@ -5572,10 +5674,12 @@ long PractRand::Tests::NearSeq3::PerSizeData::do_scoring(ScoringData& data, bool
 			data.score_hw_both += _basic_hw_scoring_function(dw_pdf, dw_cdf, hw) - dw_mean;
 		}
 		data.score_hw_both *= dw_scale;
+		data.skew_hw_both = static_cast<double>(filtered_count) * dw_skew;
 
 		// the more complicated case of core HW scoring
 		double biased_mean = 0;
 		double biased_mean_sqr = 0;
+		double biased_mean_cube = 0;
 		//double biased_sum_p = 0;
 		//double threshold_cdf = cdf[threshold];
 		double threshold_cdf_inv = 1.0 / (cdf[threshold] - filter_rate);
@@ -5589,6 +5693,7 @@ long PractRand::Tests::NearSeq3::PerSizeData::do_scoring(ScoringData& data, bool
 			double p = pdf[i] * threshold_cdf_inv;
 			double score = p ? (_basic_hw_scoring_function(pdf, cdf, i) - biased_mean) : 0;
 			biased_mean_sqr += score * score * p;
+			biased_mean_cube += score * score * score * p;
 			//sum_p += p;
 		}
 		data.score_hw_core = 0;
@@ -5605,6 +5710,9 @@ long PractRand::Tests::NearSeq3::PerSizeData::do_scoring(ScoringData& data, bool
 				data.core_count++;
 			}
 			data.score_hw_core *= biased_scale;
+			const double biased_scale_cube = biased_scale * biased_scale * biased_scale;
+			const double core_skew = biased_mean_cube * biased_scale_cube;
+			data.skew_hw_core = data.core_count * core_skew;
 		}
 
 		// the original hypothesis is that regions of PRNG output will have low hamming distance from other parts of the same stream, lower than they should be
@@ -5650,6 +5758,9 @@ long PractRand::Tests::NearSeq3::PerSizeData::do_scoring(ScoringData& data, bool
 		data.score_pd_post = score_pd_post * scale;
 		data.score_pd_both = score_pd_both * dw_scale;
 		data.total_pairs = total_pairs;
+		// Pairs that share a sample aren't independent, so this skew is
+		// approximate.  Calibration found it slightly conservative at the smallest counts.
+		data.skew_pd_both = static_cast<double>(total_pairs) * dw_skew;
 
 		// todo: I would also like to comparing hamming distances between the XOR results of closest pairs for each each sample.
 		//		Faintly analogous to Birthday spacing tests, though my earlier attempts at doing things analogous to Birthday Spacings yielded poor results
@@ -5878,6 +5989,11 @@ void PractRand::Tests::NearSeq3::get_results(std::vector<TestResult>& results) {
 			double pd_variance = 0;
 			const double step_mult = std::pow(THRESHOLD_TIGHTENING_FRACTION / 1000.0, 1.5);//pretty sure the exponent should be above 0.5, but not sure how far above
 			const double step_mult2 = step_mult * step_mult;
+			const double step_mult3 = step_mult2 * step_mult;
+			// decayed sums of count times skewness, which are the scores' third cumulants
+			double skew_hw_both = 0;
+			double skew_hw_core = 0;
+			double skew_pd_both = 0;
 			for (long oi = 0; oi <= std::ssize(psd.old_thresholds); oi++) {
 				ScoringData data{};
 				if (oi < std::ssize(psd.old_thresholds)) data = psd.old_thresholds[oi];
@@ -5888,6 +6004,12 @@ void PractRand::Tests::NearSeq3::get_results(std::vector<TestResult>& results) {
 				score_hw_pre *= step_mult; score_hw_core *= step_mult; score_hw_post *= step_mult; score_hw_both *= step_mult;
 				pd_variance *= step_mult2;
 				score_pd_pre *= step_mult; score_pd_post *= step_mult; score_pd_both *= step_mult;
+				skew_hw_both *= step_mult3;
+				skew_hw_core *= step_mult3;
+				skew_pd_both *= step_mult3;
+				skew_hw_both += data.skew_hw_both;
+				skew_hw_core += data.skew_hw_core;
+				skew_pd_both += data.skew_pd_both;
 
 				hw_variance += data.count;
 				core_variance += data.core_count;
@@ -5919,11 +6041,20 @@ void PractRand::Tests::NearSeq3::get_results(std::vector<TestResult>& results) {
 			score_hw_core = core_variance > 0 ? score_hw_core / std::sqrt(core_variance) : 0;
 			score_hw_post *= hw_scale;
 			score_hw_both *= hw_scale;
+			const double hw_skew = skew_hw_both / (hw_variance * std::sqrt(hw_variance));
+			const double core_skew = core_variance > 0
+				? skew_hw_core / (core_variance * std::sqrt(core_variance)) : 0;
+			// the core block and the blocks around it are independent, so the cumulants add
+			const double all_skew = (hw_skew + 0.125 * core_skew) / (1.25 * std::sqrt(1.25));
 			//results.push_back(TestResult("NS3[" + sis + ":hw:pre]" + history_string, score_hw_pre, -math_normaldist_to_suspicion(score_hw_pre), TestResult::TYPE_BAD_S, 0.05 / std::sqrt(1.0 + si)));
-			results.emplace_back(std::format("NS3[{}:hw:core]{}", sis, history_string), score_hw_core, -math_normaldist_to_suspicion(score_hw_core), TestResult::TYPE_BAD_S, 0.2 / std::sqrt(1.0 + si));
+			results.push_back(ns3_skewed_result(std::format("NS3[{}:hw:core]{}", sis,
+				history_string), score_hw_core, core_skew, 0.2 / std::sqrt(1.0 + si)));
 			//results.push_back(TestResult("NS3[" + sis + ":hw:post]" + history_string, score_hw_post, -math_normaldist_to_suspicion(score_hw_post), TestResult::TYPE_BAD_S, 0.05 / std::sqrt(1.0 + si)));
-			results.emplace_back(std::format("NS3[{}:hw:both]{}", sis, history_string), score_hw_both, -math_normaldist_to_suspicion(score_hw_both), TestResult::TYPE_BAD_S, 0.5 / std::sqrt(1.0 + si));
-			results.emplace_back(std::format("NS3[{}:hw:all-]{}", sis, history_string), (score_hw_both + 0.5 * score_hw_core) / std::sqrt(1.25), -math_normaldist_to_suspicion((score_hw_both + 0.5 * score_hw_core) / std::sqrt(1.25)), TestResult::TYPE_BAD_S, 0.2 / std::sqrt(1.0 + si));
+			results.push_back(ns3_skewed_result(std::format("NS3[{}:hw:both]{}", sis,
+				history_string), score_hw_both, hw_skew, 0.5 / std::sqrt(1.0 + si)));
+			const double score_hw_all = (score_hw_both + 0.5 * score_hw_core) / std::sqrt(1.25);
+			results.push_back(ns3_skewed_result(std::format("NS3[{}:hw:all-]{}", sis,
+				history_string), score_hw_all, all_skew, 0.2 / std::sqrt(1.0 + si)));
 
 			if (!pd_variance) continue;
 			history_string = "";// "{" + std::to_string(psd.old_thresholds.size()) + /*"," + std::to_string(long(pd_variance)) +*/ "}";
@@ -5932,9 +6063,11 @@ void PractRand::Tests::NearSeq3::get_results(std::vector<TestResult>& results) {
 			score_pd_post *= pd_scale;
 			//score_pd_core *= pd_scale;
 			score_pd_both *= pd_scale;
+			const double pd_skew = skew_pd_both / (pd_variance * std::sqrt(pd_variance));
 			//results.push_back(TestResult("NS3[" + sis + ":pd:pre]" + history_string, score_pd_pre, -math_normaldist_to_suspicion(score_pd_pre), TestResult::TYPE_BAD_S, 0.1 / std::sqrt(1.0 + si)));
 			//results.push_back(TestResult("NS3[" + sis + ":pd:post]" + history_string, score_pd_post, -math_normaldist_to_suspicion(score_pd_post), TestResult::TYPE_BAD_S, 0.1 / std::sqrt(1.0 + si)));
-			results.emplace_back(std::format("NS3[{}:pd:both]{}", sis, history_string), score_pd_both, -math_normaldist_to_suspicion(score_pd_both), TestResult::TYPE_BAD_S, 1.0 / std::sqrt(1.0 + si));
+			results.push_back(ns3_skewed_result(std::format("NS3[{}:pd:both]{}", sis,
+				history_string), score_pd_both, pd_skew, 1.0 / std::sqrt(1.0 + si)));
 		}
 	}
 }

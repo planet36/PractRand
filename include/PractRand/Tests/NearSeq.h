@@ -229,6 +229,11 @@ namespace PractRand::Tests {
 				double score_pd_post{};
 				//double score_pd_core;
 				double score_pd_both{};
+				// count times the per-sample skewness, which is the third cumulant in units of
+				// the per-sample variance
+				double skew_hw_both{};
+				double skew_hw_core{};
+				double skew_pd_both{};
 			};
 			struct PerSizeData {
 				int32_t threshold{};//inclusive
