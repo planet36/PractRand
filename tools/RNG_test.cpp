@@ -737,7 +737,7 @@ int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 			std::println("  bits the RNG produces at a time, or if it's not one of those options.");
 			std::println("  The lowest quality recommended RNG is sfc16.");
 			std::println("  The entropy pooling RNGs available are arbee and sha2_based_pool.");
-			std::println("  Small recommended RNGs include sfc16, sfc32, sfc64, jsf32, jsf64, .");
+			std::println("  Small recommended RNGs include sfc16, sfc32, sfc64, jsf32, and jsf64.");
 			std::println("threshold options:");
 			std::println(" At most one threshold option should be specified.");
 			//std::printf(" The default threshold setting is '-e 0.1', an alternative is '-p 0.001'\n");
