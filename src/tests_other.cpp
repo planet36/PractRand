@@ -5329,7 +5329,7 @@ void PractRand::Tests::NearSeq2::test_blocks(TestBlock* data, int numblocks) {
 			if (is_core_bad(core)) issue_error();
 			int bucket_index = 0, hdist = 0;
 			core_analysis(core, bucket_index, hdist);
-			if (bucket_index < 0 || bucket_index > NUM_BUCKETS) issue_error("NearS2::text_blocks bucket_index out of range, bad analysis");
+			if (bucket_index < 0 || bucket_index >= NUM_BUCKETS) issue_error("NearS2::text_blocks bucket_index out of range, bad analysis");
 
 			Bucket& bucket = buckets[bucket_index];
 			bucket.core_hdist[hdist]++;
@@ -5366,7 +5366,7 @@ void PractRand::Tests::NearSeq2::test_blocks(TestBlock* data, int numblocks) {
 
 			int bucket_index = 0, hdist = 0;
 			core_analysis(core, bucket_index, hdist);
-			if (bucket_index < 0 || bucket_index > NUM_BUCKETS) issue_error("NearS2::test_blocks bucket_index out of range, bad analysis");
+			if (bucket_index < 0 || bucket_index >= NUM_BUCKETS) issue_error("NearS2::test_blocks bucket_index out of range, bad analysis");
 
 			Bucket& bucket = buckets[bucket_index];
 			bucket.core_hdist[hdist]++;
