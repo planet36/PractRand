@@ -1364,6 +1364,14 @@ void PractRand::Tests::DistC7::test_blocks(TestBlock* data, int numblocks) {
 	last_index = index;
 	blocks_tested += numblocks;
 }
+//The log of a result's p-value.  An extreme result's p-value underflows to 0, where std::log
+//gives -inf and would make DistC7's :indep result NaN.  suspicion_to_pvalue() maps a
+//suspicion below 0 to 2^(suspicion-1), so the log comes from the suspicion there instead.
+static double log_pvalue(const PractRand::TestResult& result) {
+	double p = result.get_pvalue();
+	if (p > 0) return std::log(p);
+	return (result.get_suspicion() - 1) * std::numbers::ln2;
+}
 void PractRand::Tests::DistC7::get_results(std::vector<TestResult>& results) {
 	unsigned long initial_results_size = results.size();
 	unsigned long old_results_size = 0;
@@ -1386,7 +1394,7 @@ void PractRand::Tests::DistC7::get_results(std::vector<TestResult>& results) {
 	counts.swap_array(tmp_counts); DistC6::get_results(results); counts.swap_array(tmp_counts);
 	if (results.size() == old_results_size + 1) results.back().name += ":both";
 	if (results.size() != initial_results_size + 3) return;
-	double raw = -2 * (std::log(results[initial_results_size].get_pvalue()) + std::log(results[initial_results_size + 1].get_pvalue()));
+	double raw = -2 * (log_pvalue(results[initial_results_size]) + log_pvalue(results[initial_results_size + 1]));
 	double n = math_chisquared_to_normal(raw, 4);
 	results.emplace_back(get_name() + ":indep", n, 1 - math_chisquared_to_pvalue(raw, 4), TestResult::TYPE_GOOD_P, 0.5);
 }
