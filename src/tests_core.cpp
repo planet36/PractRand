@@ -2880,7 +2880,9 @@ void PractRand::Tests::FPF::test_blocks(TestBlock* data, int numblocks) {
 			long stride32 = 1 << (stride_bits_L2 - 5);
 			long max = numblocks * (TestBlock::SIZE / 4) - 1;
 			const unsigned long inv_sig_bits = 32 - sig_bits;
-			for (long i = blocks_tested ? -1 : 0; i < max; i += stride32) {
+			//The previous call stopped one word short of its end (max).  Only with a 32-bit stride did
+			//that word start a sample, which this call reads at index -1.
+			for (long i = (blocks_tested && stride32 == 1) ? -1 : 0; i < max; i += stride32) {
 				uint32_t cur = data->as32[i];
 				unsigned long e = std::countr_zero(cur);
 				if (e < inv_sig_bits) {
