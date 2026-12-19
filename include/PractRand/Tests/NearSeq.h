@@ -220,6 +220,7 @@ namespace PractRand::Tests {
 				uint32_t total_pairs{};
 				uint16_t count{};
 				uint16_t flushed{};
+				int16_t core_count{};
 				double score_hw_pre{};
 				double score_hw_post{};
 				double score_hw_core{};

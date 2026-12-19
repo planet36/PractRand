@@ -5496,7 +5496,7 @@ long PractRand::Tests::NearSeq3::PerSizeData::do_scoring(ScoringData& data, bool
 			new_threshold -= 1;
 		}
 		long filter_threshold = filter ? new_threshold : -1;
-		long filter_rate = filter ? cdf[filter_threshold] : 0;
+		double filter_rate = filter ? cdf[filter_threshold] : 0;
 
 		// basic callibration of basic scoring
 		double mean = 0;
@@ -5592,14 +5592,17 @@ long PractRand::Tests::NearSeq3::PerSizeData::do_scoring(ScoringData& data, bool
 			//sum_p += p;
 		}
 		data.score_hw_core = 0;
-		// A core range of one Hamming weight has a variance of 0, and an empty buffer has nothing to
-		// score.  Either would make the scale infinite, so the score stays 0.
-		if (biased_mean_sqr > 0 && count > 0) {
-			double biased_scale = 1.0 / std::sqrt(biased_mean_sqr * count);
+		// A core range of one Hamming weight carries no information, and an empty buffer has nothing
+		// to score, so the score stays 0.  The range's width is tested rather than its variance,
+		// because cdf[T] - cdf[T-1] can round a hair away from pdf[T].  The variance of a one-weight
+		// range then comes out near 1e-30 instead of 0, and the scale would blow up.
+		if (threshold - filter_threshold >= 2 && count > 0) {
+			double biased_scale = 1.0 / std::sqrt(biased_mean_sqr);
 			for (long i = 0; i < count; i++) {
 				long hw = hw_core[i];
-				if (hw <= new_threshold) continue;
+				if (hw <= filter_threshold) continue;
 				data.score_hw_core += _basic_hw_scoring_function(pdf, cdf, hw) - biased_mean;
+				data.core_count++;
 			}
 			data.score_hw_core *= biased_scale;
 		}
@@ -5871,6 +5874,7 @@ void PractRand::Tests::NearSeq3::get_results(std::vector<TestResult>& results) {
 			//double score_pd_core = 0;
 			double score_pd_both = 0;
 			double hw_variance = 0;
+			double core_variance = 0;
 			double pd_variance = 0;
 			const double step_mult = std::pow(THRESHOLD_TIGHTENING_FRACTION / 1000.0, 1.5);//pretty sure the exponent should be above 0.5, but not sure how far above
 			const double step_mult2 = step_mult * step_mult;
@@ -5880,11 +5884,13 @@ void PractRand::Tests::NearSeq3::get_results(std::vector<TestResult>& results) {
 				else psd.do_scoring(data, false);
 
 				hw_variance *= step_mult2;
+				core_variance *= step_mult2;
 				score_hw_pre *= step_mult; score_hw_core *= step_mult; score_hw_post *= step_mult; score_hw_both *= step_mult;
 				pd_variance *= step_mult2;
 				score_pd_pre *= step_mult; score_pd_post *= step_mult; score_pd_both *= step_mult;
 
 				hw_variance += data.count;
+				core_variance += data.core_count;
 				score_hw_pre += data.score_hw_pre;
 				score_hw_core += data.score_hw_core;
 				score_hw_post += data.score_hw_post;
@@ -5910,7 +5916,7 @@ void PractRand::Tests::NearSeq3::get_results(std::vector<TestResult>& results) {
 			if (!hw_variance) continue;
 			double hw_scale = 1.0 / std::sqrt(hw_variance);
 			score_hw_pre *= hw_scale;
-			score_hw_core *= hw_scale;
+			score_hw_core = core_variance > 0 ? score_hw_core / std::sqrt(core_variance) : 0;
 			score_hw_post *= hw_scale;
 			score_hw_both *= hw_scale;
 			//results.push_back(TestResult("NS3[" + sis + ":hw:pre]" + history_string, score_hw_pre, -math_normaldist_to_suspicion(score_hw_pre), TestResult::TYPE_BAD_S, 0.05 / std::sqrt(1.0 + si)));
