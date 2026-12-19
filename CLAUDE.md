@@ -53,15 +53,15 @@ A quick regression check for a warning fix is to run `tools/RNG_test <name> -see
 - Every RNG comes in two forms.  `PractRand::RNGs::Raw::<name>` is a plain class with the state and `rawN()`, and `PractRand::RNGs::Polymorphic::<name>` wraps it as a subclass of `vRNG8`/`vRNG16`/`vRNG32`/`vRNG64`.  The macros `PRACTRAND_POLYMORPHIC_RNG_BASICS_H` and `PRACTRAND_LIGHT_WEIGHT_RNG` generate the boilerplate, so a header like `include/PractRand/RNGs/jsf32.h` is the template to copy.  The abstract base `vRNG` is in `rng_basics.h`.
 - RNG state is visited through `walk_state(StateWalkingObject *)`, which drives seeding, serialization, and `print_state()`.
 - RNG names given on the command line resolve through `RNG_Factories::RNG_factory_index` in `tools/RNG_from_name.h`.  That file also defines the `stdin`/`stdin8`/`stdin16`/`stdin32`/`stdin64` pseudo-RNGs that read from standard input, and it parses transform and composite names.
-- Statistical tests subclass `PractRand::Tests::TestBaseclass` (`include/PractRand/tests.h`), with one header per test in `include/PractRand/Tests/`.  All of their implementations are in the single large file `src/tests.cpp`.
+- Statistical tests subclass `PractRand::Tests::TestBaseclass` (`include/PractRand/tests.h`), with one header per test in `include/PractRand/Tests/`.  Their implementations are in two large files, split as 0.96 splits them.  `src/tests_core.cpp` holds `TestBaseclass`, the calibration data, and most of the core battery's tests, and `src/tests_other.cpp` holds the rest, including Gap16, DC7, and NS3.
 - `src/test_batteries.cpp` assembles tests into batteries (core and expanded) and applies "foldings", which run extra copies of the tests on sub-streams of the output.  `RNG_test`'s `-tf` and `-te` options select among these.
 - `src/platform_specifics.cpp` holds the OS-dependent code for entropy and unique IDs.  `initialize_PractRand()` must be called before any threads start.
 
 ## Fixing warnings
 
 - Fix one warning message per commit, across every place it occurs.
-- Comment out unused code instead of deleting it.  Use `//` for a line or two and `#if 0` … `#endif` for a larger block, as `src/tests.cpp` already does.
-- Leave the statistical arithmetic alone.  Warnings like `bugprone-integer-division` and `bugprone-incorrect-roundings` in `src/tests.cpp` and `src/math.cpp` sit in code that computes p-values, so a fix would change what `RNG_test` reports.
+- Comment out unused code instead of deleting it.  Use `//` for a line or two and `#if 0` … `#endif` for a larger block, as `src/tests_core.cpp` and `src/tests_other.cpp` already do.
+- Leave the statistical arithmetic alone.  Warnings like `bugprone-integer-division` and `bugprone-incorrect-roundings` in `src/tests_core.cpp`, `src/tests_other.cpp`, and `src/math.cpp` sit in code that computes p-values, so a fix would change what `RNG_test` reports.
 - Tests read the end of the previous block through negative indexes such as `data->as16[-1]`, and `TestBaseclass::get_blocks_to_repeat()` reserves room for them.  The `clang-diagnostic-array-bounds` warnings on those lines are intentional.
 - The cipher RNG destructors wipe the key state with `explicit_bzero(this, sizeof(*this))`.  Keep it rather than `memset`, which draws `bugprone-undefined-memory-manipulation` and `clang-diagnostic-nontrivial-memcall`, and which GCC removes as a dead store.
 
