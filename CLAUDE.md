@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-This is a fork of PractRand pre0.95 (https://pracrand.sourceforge.net/), a library and command-line suite for statistically testing random number generators.  The fork targets Linux and is updated to C++23.  Most commits fix compiler and clang-tidy warnings, and others fix upstream bugs or speed up `RNG_test`.  A change must not alter what an RNG outputs or what a statistical test reports, unless it fixes a bug in one.
+This is a fork of PractRand (https://pracrand.sourceforge.net/), a library and command-line suite for statistically testing random number generators.  It started from pre0.95 and has since taken in most of 0.96.  The fork targets Linux and is updated to C++23.  Most commits fix compiler and clang-tidy warnings, and others fix upstream bugs or speed up `RNG_test`.  A change must not alter what an RNG outputs or what a statistical test reports, unless it fixes a bug in one.
 
 Only Linux with GCC on little-endian targets is supported, and `include/PractRand/endian.h` enforces little-endian with a `static_assert`.  The Windows, MSVC, Apple, and big-endian code was removed, so do not add branches for them back.
 
