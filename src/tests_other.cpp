@@ -5591,14 +5591,18 @@ long PractRand::Tests::NearSeq3::PerSizeData::do_scoring(ScoringData& data, bool
 			biased_mean_sqr += score * score * p;
 			//sum_p += p;
 		}
-		double biased_scale = 1.0 / std::sqrt(biased_mean_sqr * count);
 		data.score_hw_core = 0;
-		for (long i = 0; i < count; i++) {
-			long hw = hw_core[i];
-			if (hw <= new_threshold) continue;
-			data.score_hw_core += _basic_hw_scoring_function(pdf, cdf, hw) - biased_mean;
+		// A core range of one Hamming weight has a variance of 0, and an empty buffer has nothing to
+		// score.  Either would make the scale infinite, so the score stays 0.
+		if (biased_mean_sqr > 0 && count > 0) {
+			double biased_scale = 1.0 / std::sqrt(biased_mean_sqr * count);
+			for (long i = 0; i < count; i++) {
+				long hw = hw_core[i];
+				if (hw <= new_threshold) continue;
+				data.score_hw_core += _basic_hw_scoring_function(pdf, cdf, hw) - biased_mean;
+			}
+			data.score_hw_core *= biased_scale;
 		}
-		data.score_hw_core *= biased_scale;
 
 		// the original hypothesis is that regions of PRNG output will have low hamming distance from other parts of the same stream, lower than they should be
 		// in particular, based upon observations of chaotic PRNGs, there will be a central region of lowest hamming distance, surrounded on both sides with small regions where hamming distance is still lower than it should be but greater than the central region
