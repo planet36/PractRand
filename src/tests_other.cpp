@@ -5418,6 +5418,9 @@ void PractRand::Tests::NearSeq3::init(PractRand::RNGs::vRNG* known_good) {
 		psd.hw_core.resize(psd.max_count);
 		psd.hw_pre_.resize(psd.max_count);
 		psd.hw_post.resize(psd.max_count);
+		psd.pair_links.assign(psd.max_count, {});
+		psd.pair_g.assign(num_bits + 1, std::nan(""));
+		psd.last_pos = 0;
 		psd.raw_core.resize(psd.max_count << si);
 		psd.raw_pre_.resize(psd.max_count << si);
 		psd.raw_post.resize(psd.max_count << si);
@@ -5566,6 +5569,10 @@ double PractRand::Tests::NearSeq3::_basic_hw_scoring_function(std::vector<double
 	//return -std::log(cdf[hw] - pdf[hw] * 0.5);
 	//return -(std::log(cdf[hw]) + std::log(1 - std::log(cdf[hw])));
 }
+double PractRand::Tests::NearSeq3::step_mult() {
+	// pretty sure the exponent should be above 0.5, but not sure how far above
+	return std::pow(THRESHOLD_TIGHTENING_FRACTION / 1000.0, 1.5);
+}
 long PractRand::Tests::NearSeq3::PerSizeData::do_scoring(ScoringData& data, bool filter) {
 	long block_size = 1 << size_index;
 	long num_bits = BITS_PER_WORD << size_index;
@@ -5675,6 +5682,45 @@ long PractRand::Tests::NearSeq3::PerSizeData::do_scoring(ScoringData& data, bool
 		}
 		data.score_hw_both *= dw_scale;
 		data.skew_hw_both = static_cast<double>(filtered_count) * dw_skew;
+
+		// covariance between adjacent samples' hw:both terms
+		// A term's expected value given one half's weight c sums over the other half's
+		// weight, skipping weights too unlikely to matter.  pdf holds only weights up to the
+		// midpoint, so weights above it are mirrored.
+		auto half_mean = [&](long c) {
+			if (std::isnan(pair_g[c])) {
+				double e = 0;
+				for (long x = 0; x <= num_bits; x++) {
+					const double p = pdf[x <= midpoint ? x : num_bits - x];
+					if (p >= 1e-18) e += p * _basic_hw_scoring_function(dw_pdf, dw_cdf, x + c);
+				}
+				pair_g[c] = (e - dw_mean) * dw_scale;
+			}
+			return pair_g[c];
+		};
+		// The epoch these samples are scored at is the newest old threshold when tightening,
+		// and one past the old thresholds when get_results() scores the held samples.
+		const long epoch = !old_thresholds.empty() && &data == &old_thresholds.back()
+			? std::ssize(old_thresholds) - 1 : std::ssize(old_thresholds);
+		auto decay = [&](long scored) {
+			return std::pow(step_mult(), static_cast<double>(epoch - scored));
+		};
+		double pair_cov = 0;
+		for (long i = 0; i < count; i++) {
+			if (hw_core[i] <= filter_threshold) continue;
+			const PairLink& link = pair_links[i];
+			if (link.prev_core >= 0) {
+				const double cov = half_mean(link.prev_core) * half_mean(hw_core[i]);
+				if (link.prev_epoch >= 0) pair_cov += cov * decay(link.prev_epoch);
+				// A partner scored now too counts once, here rather than from its next link.
+				else if (hw_core[i - 1] > filter_threshold) pair_cov += cov;
+			}
+			if (link.next_core >= 0 && link.next_epoch >= 0) {
+				const double cov = half_mean(link.next_core) * half_mean(hw_core[i]);
+				pair_cov += cov * decay(link.next_epoch);
+			}
+		}
+		data.pair_cov_hw_both = 2 * pair_cov;
 
 		// the more complicated case of core HW scoring
 		double biased_mean = 0;
@@ -5811,12 +5857,14 @@ void PractRand::Tests::NearSeq3::PerSizeData::tighten_threshold() {
 	if (new_threshold < 0) issue_error("NearSeq3::PSD::tighten_threshold() - threshold dropped below 0");
 
 	if (!DUMP_ALL_ON_THRESHOLD_CHANGE) {
+		const auto epoch = static_cast<int32_t>(std::ssize(old_thresholds) - 1);
 		long kept = 0;
 		long src_index = 0;
 		long dest_index = 0;
 		for (long i = 0; i < count; i++) {
 			if (hw_core[i] <= new_threshold) {
 				if (kept != i) {
+					pair_links[kept] = pair_links[i];
 					for (long i2 = 0; i2 < block_size; i2++) raw_core[dest_index + i2] = raw_core[src_index + i2];
 					for (long i2 = 0; i2 < block_size; i2++) raw_pre_[dest_index + i2] = raw_pre_[src_index + i2];
 					for (long i2 = 0; i2 < block_size; i2++) raw_post[dest_index + i2] = raw_post[src_index + i2];
@@ -5832,6 +5880,17 @@ void PractRand::Tests::NearSeq3::PerSizeData::tighten_threshold() {
 				kept++;
 			}
 			else {
+				// A partner not yet scored that survives this tightening learns this sample's
+				// epoch.  It's the last one kept, or the next one, which hasn't moved yet.
+				const PairLink& link = pair_links[i];
+				const bool prev_pending = link.prev_core >= 0 && link.prev_epoch < 0;
+				const bool next_pending = link.next_core >= 0 && link.next_epoch < 0;
+				if (prev_pending && link.prev_core <= new_threshold) {
+					pair_links[kept - 1].next_epoch = epoch;
+				}
+				if (next_pending && link.next_core <= new_threshold) {
+					pair_links[i + 1].prev_epoch = epoch;
+				}
 				src_index += block_size;
 			}
 		}
@@ -5848,12 +5907,21 @@ void PractRand::Tests::NearSeq3::PerSizeData::tighten_threshold() {
 }
 void PractRand::Tests::NearSeq3::PerSizeData::handle_sample(long weight, Word* position) {
 	if (weight > threshold) return; // this *should* only be called if weight already meets the threshold, but for optimization reasons that might not be fully up to date with recent adjustments to the threshold
+	long block_size = 1 << size_index;
+	// No tightening runs between storing one sample and the next call, so the last stored
+	// sample is still the last one held.
+	const int64_t pos = stream_base_index + (position - stream_base);
+	const bool adjacent = count > 0 && pos - last_pos == block_size;
+	const long partner_core = adjacent ? hw_core[count - 1] : -1;
+	long partner_epoch = -1;
 	while (count >= max_count) {
 		// At threshold 0, tightening can't free any space, so the sample is dropped.
 		if (threshold == 0) return;
 		tighten_threshold();
+		if (partner_core >= 0 && partner_epoch < 0 && partner_core > threshold) {
+			partner_epoch = std::ssize(old_thresholds) - 1;
+		}
 	}
-	long block_size = 1 << size_index;
 
 	if (true) {
 		//long memsize = sizeof(Word) * block_size;
@@ -5877,6 +5945,15 @@ void PractRand::Tests::NearSeq3::PerSizeData::handle_sample(long weight, Word* p
 		hw_post[count] = hw;
 	}
 
+	// A partner that survived tightening is still the last one held.
+	pair_links[count] = PairLink{};
+	if (partner_core >= 0) {
+		pair_links[count].prev_core = static_cast<int32_t>(partner_core);
+		pair_links[count].prev_epoch = static_cast<int32_t>(partner_epoch);
+		if (partner_epoch < 0) pair_links[count - 1].next_core = static_cast<int32_t>(weight);
+	}
+	last_pos = pos;
+
 	count += 1;
 }
 void PractRand::Tests::NearSeq3::test_blocks(TestBlock* data, int numblocks) {
@@ -5889,6 +5966,10 @@ void PractRand::Tests::NearSeq3::test_blocks(TestBlock* data, int numblocks) {
 	Word* p = &data[0].as64[blocks_tested ? -HALF_BLOCK : HALF_BLOCK];
 	Word* end = &data[numblocks].as64[-HALF_BLOCK];
 #pragma GCC diagnostic pop
+	for (auto& psd : per_size_data) {
+		psd.stream_base = &data[0].as64[0];
+		psd.stream_base_index = static_cast<int64_t>(blocks_tested) * HALF_BLOCK * 2;
+	}
 	blocks_tested += numblocks;
 
 	if (p >= end) return;
@@ -5987,13 +6068,14 @@ void PractRand::Tests::NearSeq3::get_results(std::vector<TestResult>& results) {
 			double hw_variance = 0;
 			double core_variance = 0;
 			double pd_variance = 0;
-			const double step_mult = std::pow(THRESHOLD_TIGHTENING_FRACTION / 1000.0, 1.5);//pretty sure the exponent should be above 0.5, but not sure how far above
+			const double step_mult = NearSeq3::step_mult();
 			const double step_mult2 = step_mult * step_mult;
 			const double step_mult3 = step_mult2 * step_mult;
 			// decayed sums of count times skewness, which are the scores' third cumulants
 			double skew_hw_both = 0;
 			double skew_hw_core = 0;
 			double skew_pd_both = 0;
+			double pair_cov_hw_both = 0;
 			for (long oi = 0; oi <= std::ssize(psd.old_thresholds); oi++) {
 				ScoringData data{};
 				if (oi < std::ssize(psd.old_thresholds)) data = psd.old_thresholds[oi];
@@ -6005,6 +6087,8 @@ void PractRand::Tests::NearSeq3::get_results(std::vector<TestResult>& results) {
 				pd_variance *= step_mult2;
 				score_pd_pre *= step_mult; score_pd_post *= step_mult; score_pd_both *= step_mult;
 				skew_hw_both *= step_mult3;
+				pair_cov_hw_both *= step_mult2;
+				pair_cov_hw_both += data.pair_cov_hw_both;
 				skew_hw_core *= step_mult3;
 				skew_pd_both *= step_mult3;
 				skew_hw_both += data.skew_hw_both;
@@ -6040,8 +6124,10 @@ void PractRand::Tests::NearSeq3::get_results(std::vector<TestResult>& results) {
 			score_hw_pre *= hw_scale;
 			score_hw_core = core_variance > 0 ? score_hw_core / std::sqrt(core_variance) : 0;
 			score_hw_post *= hw_scale;
-			score_hw_both *= hw_scale;
-			const double hw_skew = skew_hw_both / (hw_variance * std::sqrt(hw_variance));
+			// Adjacent samples' terms are correlated, so their covariance joins the variance.
+			const double both_variance = hw_variance + pair_cov_hw_both;
+			score_hw_both /= std::sqrt(both_variance);
+			const double hw_skew = skew_hw_both / (both_variance * std::sqrt(both_variance));
 			const double core_skew = core_variance > 0
 				? skew_hw_core / (core_variance * std::sqrt(core_variance)) : 0;
 			// the core block and the blocks around it are independent, so the cumulants add

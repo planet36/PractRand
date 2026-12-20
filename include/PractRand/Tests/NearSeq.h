@@ -234,6 +234,9 @@ namespace PractRand::Tests {
 				double skew_hw_both{};
 				double skew_hw_core{};
 				double skew_pd_both{};
+				// twice the summed covariances between the hw:both terms of adjacent samples,
+				// each already decayed from its partner's epoch to this one
+				double pair_cov_hw_both{};
 			};
 			struct PerSizeData {
 				int32_t threshold{};//inclusive
@@ -254,11 +257,38 @@ namespace PractRand::Tests {
 				std::vector<int32_t> hw_pre_;
 				std::vector<int32_t> hw_post;
 
+				/*
+				When two stored samples are adjacent in the stream, each one's core is a
+				half of the other one's double-width block.  Both cores were selected for
+				low weight, so their hw:both terms are correlated, and that covariance
+				joins hw:both's variance.
+
+				A sample's link records the core weight of each adjacent partner (-1 for
+				none) and the epoch at which that partner was scored (-1 while it's still
+				held).  A partner that is still held sits in the next or previous slot.
+				*/
+				struct PairLink {
+					int32_t prev_core = -1;
+					int32_t prev_epoch = -1;
+					int32_t next_core = -1;
+					int32_t next_epoch = -1;
+				};
+				std::vector<PairLink> pair_links;
+				/// expected hw:both term given one half's weight, by weight, filled on demand
+				std::vector<double> pair_g;
+				/// stream position, in words, of the current test_blocks() call's first block
+				const Word* stream_base{};
+				int64_t stream_base_index{};
+				/// stream position of the last stored sample
+				int64_t last_pos{};
+
 				//double running_score_core;
 				void tighten_threshold();
 				void handle_sample(long weight, Word* position);
 				long do_scoring(ScoringData& data, bool filter);
 			};
+			/// how much each tightening of the threshold discounts the scores before it
+			static double step_mult();
 			static double _basic_hw_scoring_function(std::vector<double>& pdf, std::vector<double>& cdf, long hw);
 			PerSizeData per_size_data[NUM_SIZES];
 			void handle_excess_sizes(long si, long hw, Word* data);
