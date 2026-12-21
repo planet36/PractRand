@@ -4451,6 +4451,32 @@ void PractRand::Tests::Transforms::lowbits::init( RNGs::vRNG* known_good ) {
 		issue_error();
 	}
 }
+// Packs the low BITS bits of each input word into 32 bit output words, first input word lowest.
+// BITS is a template parameter because GCC doesn't vectorize the loop when it's a variable.
+template <int BITS, typename GetWord>
+static void pack_lowbits(uint32_t* dest, int num_output_words, GetWord get_word) {
+	constexpr auto mask = static_cast<uint32_t>((uint64_t{1} << BITS) - 1);
+	constexpr int inputs_per_output = 32 / BITS;
+	for (int w = 0; w < num_output_words; w++) {
+		uint32_t word = 0;
+		for (int i = 0; i < inputs_per_output; i++) {
+			word |= (get_word(w * inputs_per_output + i) & mask) << (i * BITS);
+		}
+		dest[w] = word;
+	}
+}
+template <typename GetWord>
+static void pack_lowbits(int lowbitsL, uint32_t* dest, int num_output_words, GetWord get_word) {
+	switch (lowbitsL) {
+		case 0: pack_lowbits< 1>(dest, num_output_words, get_word); break;
+		case 1: pack_lowbits< 2>(dest, num_output_words, get_word); break;
+		case 2: pack_lowbits< 4>(dest, num_output_words, get_word); break;
+		case 3: pack_lowbits< 8>(dest, num_output_words, get_word); break;
+		case 4: pack_lowbits<16>(dest, num_output_words, get_word); break;
+		case 5: pack_lowbits<32>(dest, num_output_words, get_word); break;
+		default: issue_error(); break;
+	}
+}
 void PractRand::Tests::Transforms::lowbits::test_blocks(TestBlock* data, int numblocks) {
 	constexpr int MAX_BLOCKS_AT_ONCE = 16384;
 	while (numblocks > MAX_BLOCKS_AT_ONCE) {
@@ -4467,10 +4493,10 @@ void PractRand::Tests::Transforms::lowbits::test_blocks(TestBlock* data, int num
 		max = numblocks * TestBlock::SIZE;
 		lowbits_ = 2 << lowbitsL;
 	}
+	const int words_to_use = (max * lowbits_) / 32;
 	uint32_t* dest_ptr = nullptr;
 	if constexpr (true) {//allocate space in vector:
 		int spare_words = (TestBlock::SIZE/4 - leftovers) & (TestBlock::SIZE/4-1);
-		int words_to_use = (max * lowbits_) / 32;
 		int needed_words = words_to_use - spare_words;
 		if (needed_words < 0) needed_words = 0;
 		int needed_blocks = (needed_words + TestBlock::SIZE/4 - 1) / (TestBlock::SIZE/4);
@@ -4506,55 +4532,19 @@ void PractRand::Tests::Transforms::lowbits::test_blocks(TestBlock* data, int num
 		}
 		break;
 		case 0: {//8 bit words
-			uint32_t mask = (1 << lowbits_) - 1;
-			int i = 0;
-			while (i < max) {
-				uint32_t word = data->as8[i++] & mask;
-				for (int j = lowbits_; j < 32; j+=lowbits_) {
-					word |= (data->as8[i++] & mask) << j;
-				}
-				*dest_ptr = word;
-				dest_ptr++;
-			}
+			pack_lowbits(lowbitsL, dest_ptr, words_to_use, [data](int i) { return static_cast<uint32_t>(data->as8[i]); });
 		}
 		break;
 		case 1: {//16 bit words
-			uint32_t mask = (1 << lowbits_) - 1;
-			int i = 0;
-			while (i < max) {
-				uint32_t word = data->as16[i++] & mask;
-				for (int j = lowbits_; j < 32; j+=lowbits_) {
-					word |= (data->as16[i++] & mask) << j;
-				}
-				*dest_ptr = word;
-				dest_ptr++;
-			}
+			pack_lowbits(lowbitsL, dest_ptr, words_to_use, [data](int i) { return static_cast<uint32_t>(data->as16[i]); });
 		}
 		break;
 		case 2: {//32 bit words
-			uint32_t mask = (1 << lowbits_) - 1;
-			int i = 0;
-			while (i < max) {
-				uint32_t word = data->as32[i++] & mask;
-				for (int j = lowbits_; j < 32; j+=lowbits_) {
-					word |= (data->as32[i++] & mask) << j;
-				}
-				*dest_ptr = word;
-				dest_ptr++;
-			}
+			pack_lowbits(lowbitsL, dest_ptr, words_to_use, [data](int i) { return data->as32[i]; });
 		}
 		break;
 		case 3: {//64 bit words
-			auto mask = uint32_t((uint64_t(1) << lowbits_) - 1);
-			int i = 0;
-			while (i < max) {
-				uint32_t word = uint32_t(data->as64[i++]) & mask;
-				for (int j = lowbits_; j < 32; j+=lowbits_) {
-					word |= (uint32_t(data->as64[i++]) & mask) << j;
-				}
-				*dest_ptr = word;
-				dest_ptr++;
-			}
+			pack_lowbits(lowbitsL, dest_ptr, words_to_use, [data](int i) { return static_cast<uint32_t>(data->as64[i]); });
 		}
 		break;
 		default:{
