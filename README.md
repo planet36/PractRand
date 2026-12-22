@@ -8,8 +8,9 @@ The test batteries, the RNGs, and the `RNG_test` options are 0.96's, so results 
 
 The fork differs from 0.96 in these ways.
 
-- It fixes bugs that 0.96 still has.  NS3 and DC7 no longer stop an expanded-battery run with "garbage p-value", and LBGP no longer crashes under `-te 20 -multithreaded`.  NS3's `hw:core` score is normalized correctly, and its `hw:all-` result prints a p-value that matches its R.  Folded FPF/64 results no longer depend on the reporting checkpoints.
+- It fixes bugs that 0.96 still has.  NS3 and DC7 no longer stop an expanded-battery run with "garbage p-value", and LBGP no longer crashes under `-te 20 -multithreaded`.  NS3's `hw:core` score is normalized correctly, and its `hw:all-` result prints a p-value that matches its R.  NS3's p-values account for the skew of its scores, so good generators no longer draw too many small ones on short or folded streams.  Folded FPF/64 results no longer depend on the reporting checkpoints.
 - `-seed` with piped input also seeds the RNG that some tests use internally, so a piped run can be repeated exactly.
+- `RNG_test` exits with status 1 when it aborts, including when piped input ends before `-tlmax`, where 0.96 often exits with status 0.
 - sfc64 keeps the rotate of 24 from the published sfc version 4, where 0.96 changed it to 25.
 
 ## Requirements
