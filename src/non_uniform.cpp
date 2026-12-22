@@ -1044,7 +1044,7 @@ namespace PractRand::Internals {
 		double generate_gaussian_high_quality(uint64_t a, uint64_t b, uint64_t c) {//same thing, but adding a
 			//using namespace PractRand::Tests;
 
-			if (true) {
+			if constexpr (true) {
 				auto si = int32_t(a >> 32);
 				auto indices = uint32_t(a);
 				long index = (indices >> (GAUSSIAN_CDF_TABLE_SIZE_L2 * 0)) & (GAUSSIAN_CDF_TABLE_SIZE - 1);
@@ -1059,7 +1059,7 @@ namespace PractRand::Internals {
 				rv *= 0.174077655955697838;// 1 * 1 + 128 * 0.25 = 33 ; 1/sqrt(33) = 0.174077655955697838
 				return rv;
 			}
-			if (true) {
+			if constexpr (true) {
 				double rv = generate_gaussian_popcount_lookup_quadratic(a, b);
 				rv += generate_gaussian_lookup3_linear(c);
 				return rv * 0.7071067811865475244;

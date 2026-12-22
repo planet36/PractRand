@@ -668,13 +668,13 @@ void PractRand::Tests::GapUniversal2::get_results(std::vector<TestResult>& resul
 			}
 		}
 	}
-	if (true) {
+	if constexpr (true) {
 		uint64_t g = running_gap + first_extra_gap;
 		extra_lg += std::log2(g * expected_inverse);
 		//extra_hits++;
 	}
 
-	if (true) {
+	if constexpr (true) {
 		std::ostringstream o;
 		o << get_name() << "";
 		double combined_lg = gap_product_extracted_L2 + std::log2(gap_product) + extra_lg;
@@ -728,7 +728,7 @@ void PractRand::Tests::GapUniversal3::init([[maybe_unused]] PractRand::RNGs::vRN
 	for (auto& f : first) f = 0;
 	for (auto& s : state) s = 0;
 	count_pow2 = 0;
-	if (true) {//mandatory, atm - theoretically these are all constants that could be hardwired in, but they're not atm, have to be calculated here
+	if constexpr (true) {//mandatory, atm - theoretically these are all constants that could be hardwired in, but they're not atm, have to be calculated here
 		//plus, almost all of this depends upon the value of LOW_BITS
 		overall_mean = 0;
 		overall_variance = 0;
@@ -901,7 +901,7 @@ void PractRand::Tests::GapUniversal3::get_results(std::vector<TestResult>& resul
 			}
 		}
 	}
-	if (true) {
+	if constexpr (true) {
 		uint64_t g = running_gap + first_extra_gap;
 		handle_gap(g);
 	}
@@ -970,7 +970,7 @@ void PractRand::Tests::GapUniversal3::get_results(std::vector<TestResult>& resul
 		o << get_name() << ":" << target_lowbits << ":low";
 		results.emplace_back(o.str(), lowest_lbr, std::pow(lowest_lbp, 1.0 / (1 << target_lowbits)), TestResult::TYPE_BAD_P, 1.0);
 	}
-	if (true) {
+	if constexpr (true) {
 		std::ostringstream o;
 		double single_normalized_lg = single_lg / std::sqrt(single_variance);
 		results.emplace_back(this->get_name() + ":0:sin", single_normalized_lg, math_normaldist_to_pvalue(single_normalized_lg), TestResult::TYPE_BAD_P, 1.0);
@@ -1079,7 +1079,7 @@ void PractRand::Tests::LimitedBigGapPrototype::get_results(std::vector<TestResul
 	for (auto count : counts) total_count += count;
 
 	double expected_count = double(position) / (1ULL << ZERO_BITS);
-	if (true) {// 0. basic sanity check - did we get about the right amount of samples?
+	if constexpr (true) {// 0. basic sanity check - did we get about the right amount of samples?
 		double ratio = expected_count / (1ULL << INDEX_BITS);
 		expected_count -= (1ULL << INDEX_BITS) * (1 - std::exp(-ratio));
 		double difference = expected_count - total_count;
@@ -1096,7 +1096,7 @@ void PractRand::Tests::LimitedBigGapPrototype::get_results(std::vector<TestResul
 	for (long i = 0; i < NUM_DISTANCE_BUCKETS * MATCH_LEVELS; i++) match_level_counts[i & (MATCH_LEVELS - 1)] += counts[i];
 	double match_level_prob_ratio = 1ULL << (1 << CHECK_COUNT_SHIFT);
 	double match_level_prob_ratio_inv = 1.0 / match_level_prob_ratio;
-	if (true) {// 1. overall distribution of match levels
+	if constexpr (true) {// 1. overall distribution of match levels
 		double prob_table[MATCH_LEVELS];
 		double remaining = 1.0;
 		for (auto& prob : prob_table) {
@@ -1113,7 +1113,7 @@ void PractRand::Tests::LimitedBigGapPrototype::get_results(std::vector<TestResul
 		results.emplace_back("LBGP:cross", norm, norm, TestResult::TYPE_RAW_NORMAL, 1.0);
 	}
 
-	if (true) {// 2. gap distribution at individual match levels (including hits from higher levels?)
+	if constexpr (true) {// 2. gap distribution at individual match levels (including hits from higher levels?)
 		double prob_table[NUM_DISTANCE_BUCKETS];
 		double base_gap_prob = ((1ULL << GAP_BITS) - 1) / double(1ULL << GAP_BITS);//the probability that a random gap distance is greater than 1
 		int max_cat = NUM_DISTANCE_BUCKETS;
@@ -4746,7 +4746,7 @@ PractRand::Tests::NearSeq2::NearSeq2() {
 	for (int i = 0; i <= MAX_HDIST_PER_BLOCK; i++) base_probs[i] = base_chances[i] * std::pow(0.5, BITS_PER_BLOCK - 1);
 	for (int i = 0; i <= MAX_HDIST_PER_BLOCK; i++) normalized_base_probs[i] = base_chances[i] / static_cast<long double>(total_base_chances);
 
-	if (true) {
+	if constexpr (true) {
 		std::vector<double> base;
 		base.resize(MAX_HDIST_PER_BLOCK + 1);
 		for (int i = 0; i <= MAX_HDIST_PER_BLOCK; i++) base[i] = base_probs[i];
@@ -4757,7 +4757,7 @@ PractRand::Tests::NearSeq2::NearSeq2() {
 		if (current.size() != MAX_TOTAL_HDIST + 1) issue_error();
 		for (int i = 0; i <= MAX_TOTAL_HDIST; i++) full_probs[i] = current[i];
 	}
-	if (true) {
+	if constexpr (true) {
 		for (int i = 0; i <= MAX_TOTAL_HDIST; i++) hdist_scores[i] = -std::log(full_probs[i] / prob_of_valid_core);
 		double avg = 0;
 		for (int i = 0; i <= MAX_TOTAL_HDIST; i++) avg += hdist_scores[i] * full_probs[i] / prob_of_valid_core;
@@ -5924,7 +5924,7 @@ void PractRand::Tests::NearSeq3::PerSizeData::handle_sample(long weight, Word* p
 		}
 	}
 
-	if (true) {
+	if constexpr (true) {
 		//long memsize = sizeof(Word) * block_size;
 		long base_pos = count << size_index;
 		std::copy(position, position + block_size, &raw_core[base_pos]);
@@ -5932,7 +5932,7 @@ void PractRand::Tests::NearSeq3::PerSizeData::handle_sample(long weight, Word* p
 		std::copy(position + block_size, position + block_size + block_size, &raw_post[base_pos]);
 	}
 
-	if (true) {
+	if constexpr (true) {
 		long base_pos = count << size_index;
 		long hw = 0;
 		for (long i2 = 0; i2 < block_size; i2++) hw += std::popcount(raw_core[base_pos + i2]);
@@ -6057,7 +6057,7 @@ void PractRand::Tests::NearSeq3::get_results(std::vector<TestResult>& results) {
 			}
 		}
 		else {*/
-		if (true) {//all modes  should now use this, right?
+		if constexpr (true) {//all modes  should now use this, right?
 			[[maybe_unused]] double score_hw_pre = 0;
 			double score_hw_core = 0;
 			double score_hw_both = 0;
@@ -7111,7 +7111,7 @@ uint32_t PractRand::Tests::SimpleClassifyWord::word_to_reordered_code(uint16_t w
 	uint8_t intermediate0 = lookup_half[byte0];
 	uint8_t intermediate1 = lookup_half[byte1];
 	uint8_t merged = intermediate0 + (intermediate1 << 4);
-	if (true) {
+	if constexpr (true) {
 		uint8_t code = second_lookup[merged];
 		uint32_t reordered = reorder_code[code];
 		return reordered;
