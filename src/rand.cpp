@@ -19,7 +19,7 @@
 #include <vector>
 
 namespace PractRand {
-	const char* version_str = "0.95" "-planet36";
+	const char* version_str = "0.96" "-planet36";
 	SEED_AUTO_TYPE SEED_AUTO;
 	SEED_NONE_TYPE SEED_NONE;
 	void print_err(const char* msg) { std::println(stderr, "{}", msg ? msg : "PractRand: internal error"); }
