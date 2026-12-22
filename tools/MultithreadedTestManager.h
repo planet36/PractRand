@@ -14,18 +14,19 @@
 // it, so a test that stalls holds up the others only if the ring runs out.
 class MultithreadedTestManager : public TestManager {
 	struct Chunk {
-		std::vector<PractRand::Tests::TestBlock> blocks;//allocated when the chunk is first filled
+		std::vector<PractRand::Tests::TestBlock> blocks; // allocated when the chunk is first filled
 		int prefix_blocks{};
 		int main_blocks{};
-		int tests_pending{};//how many tests haven't finished this chunk
+		int tests_pending{}; // how many tests haven't finished this chunk
 	};
 	static constexpr int NUM_CHUNKS = 8;
 	std::array<Chunk, NUM_CHUNKS> chunks;
-	int64_t chunks_published{};//written only by the calling thread
-	std::mutex mutex;//guards chunks_published and every tests_pending
+	int64_t chunks_published{}; // written only by the calling thread
+	std::mutex mutex; // guards chunks_published and every tests_pending
 	std::condition_variable_any chunk_published;
 	std::condition_variable chunk_finished;
-	std::vector<std::jthread> threads;//declared last, so they join before anything they use is destroyed
+	// Declared last, so the threads join before anything they use is destroyed.
+	std::vector<std::jthread> threads;
 
 	static void run_test(PractRand::Tests::TestBaseclass* test, PractRand::Tests::TestBlock* base_block, uint64_t numblocks) {
 		constexpr int MAX_BLOCKS_PER_CALL = 1ULL << 18;
@@ -40,7 +41,7 @@ class MultithreadedTestManager : public TestManager {
 		for (int64_t i = 0; ; i++) {
 			{
 				std::unique_lock lock(mutex);
-				//after a stop request, this is false only once every published chunk is tested
+				// After a stop request, this is false only once every published chunk is tested.
 				if (!chunk_published.wait(lock, stop, [this, i] { return chunks_published > i; })) return;
 			}
 			Chunk& chunk = chunks[i % NUM_CHUNKS];
@@ -60,7 +61,8 @@ class MultithreadedTestManager : public TestManager {
 			new_prefix_blocks = prefix_blocks + main_blocks;
 		chunk.blocks.resize(max_buffer_amount + blocks_to_repeat);
 		if (new_prefix_blocks) {
-			//tests may still be reading the previous chunk, but nothing writes to it until the ring comes back around
+			// Tests may still be reading the previous chunk, but nothing writes to it until the
+			// ring comes back around.
 			const Chunk& previous = chunks[(chunks_published + NUM_CHUNKS - 1) % NUM_CHUNKS];
 			std::memcpy(
 				chunk.blocks.data(),
@@ -92,7 +94,8 @@ public:
 			threads.emplace_back([this, test](const std::stop_token& stop) { run_thread(stop, test); });
 		}
 	}
-	void test(uint64_t num_blocks) override {//returns once every block is passed to the threads, which may be before they are tested
+	// Returns once every block is passed to the threads, which may be before they are tested.
+	void test(uint64_t num_blocks) override {
 		while (num_blocks) {
 			Chunk& chunk = chunks[chunks_published % NUM_CHUNKS];
 			wait_for_chunk(chunk);
@@ -112,7 +115,8 @@ public:
 	void reset(PractRand::RNGs::vRNG* rng_) override {//resets contents for starting a new test run ; if rng is NULL then it will reuse the current RNG
 		finish_testing();
 		TestManager::reset(rng_);
-		chunks[chunks_published % NUM_CHUNKS].blocks.swap(buffer);//the next chunk takes over the buffer that TestManager::reset() allocated
+		// The next chunk takes over the buffer that TestManager::reset() allocated.
+		chunks[chunks_published % NUM_CHUNKS].blocks.swap(buffer);
 		if (!rng) PractRand::issue_error();
 	}
 };
