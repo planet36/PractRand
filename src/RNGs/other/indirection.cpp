@@ -1594,7 +1594,7 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 				}
 				genindC::genindC(int size_L2) {
 					if (size_L2 > 16) issue_error("genindC - size too large");
-					if (size_L2 < 1) issue_error("genindC - size too small");
+					if (size_L2 < 1) { issue_error("genindC - size too small"); size_L2 = 1; }
 					table_size_L2 = size_L2;
 					table = new uint16_t[1 << table_size_L2];
 					left = -1;
@@ -1665,7 +1665,7 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 					delete[] table2;
 				}
 				genindE::genindE(int size_L2) : table_size_L2(size_L2) {
-					if (size_L2 < 1) issue_error("genindE - size too small");
+					if (size_L2 < 1) { issue_error("genindE - size too small"); table_size_L2 = 1; }
 					if (size_L2 > 16) issue_error("genindE - size too large");
 					table1 = new uint16_t[1ULL << table_size_L2];
 					table2 = new uint16_t[1ULL << table_size_L2];
@@ -1704,7 +1704,7 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 					delete[] table2;
 				}
 				genindF::genindF(int size_L2) : table_size_L2(size_L2) {
-					if (size_L2 < 1) issue_error("genindF - size too small");
+					if (size_L2 < 1) { issue_error("genindF - size too small"); table_size_L2 = 1; }
 					if (size_L2 > 16) issue_error("genindF - size too large");
 					table1 = new uint16_t[1ULL << table_size_L2];
 					table2 = new uint16_t[1ULL << table_size_L2];
