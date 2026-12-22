@@ -688,7 +688,6 @@ void print_reference_rng_list() {
 
 int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 	PractRand::initialize_PractRand();
-	PractRand::hook_error_handler(PractRand::print_err);
 	const char* name = program_invocation_short_name;
 	std::println("{} using PractRand version {}", name, PractRand::version_str);
 	if (argc <= 1) {

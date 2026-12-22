@@ -28,6 +28,7 @@ namespace PractRand {
 		if (error_callback) { error_callback(msg); }
 		else {
 			if (msg) std::println(stderr, "{}", msg);
+			std::println(stderr, "an error occurred, aborting");
 			std::exit(1);
 		}
 	}

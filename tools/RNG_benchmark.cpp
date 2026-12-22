@@ -211,7 +211,6 @@ void benchmark_entropy_pool_input() {
 
 int main([[maybe_unused]] int argc, [[maybe_unused]] char** argv) { // NOLINT(bugprone-exception-escape)
 	PractRand::initialize_PractRand();
-	PractRand::hook_error_handler(PractRand::print_err);
 //	PractRand::self_test_PractRand();
 
 	std::println("Random number generation speeds:");

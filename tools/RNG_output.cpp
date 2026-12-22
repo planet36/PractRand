@@ -95,7 +95,6 @@ int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 	if (!std::strcmp(argv[1], "-help") || !std::strcmp(argv[1], "--help") || !std::strcmp(argv[1], "-h")) print_usage();
 	if (argc < 3 || argc > 4) print_usage();
 	PractRand::initialize_PractRand();
-	PractRand::hook_error_handler(PractRand::print_err);
 
 	if (!std::strcmp(argv[1], "num_rngs_in_set")) {
 		int n = -1;
