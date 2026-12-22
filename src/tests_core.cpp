@@ -50,6 +50,7 @@ double PractRand::TestResult::suspicion_to_pvalue(double suspicion) {
 	return (suspicion < 0) ? std::pow(2.0, suspicion-1) : (1 - std::pow(0.5, suspicion+1));
 }
 double PractRand::TestResult::get_pvalue() const {
+	// NOLINTNEXTLINE(bugprone-branch-clone)
 	if (type == TYPE_RAW) return 0.5;
 	else if (type == TYPE_RAW_NORMAL) return suspicion_to_pvalue(get_suspicion());
 	else if (type == TYPE_BAD_P || type == TYPE_GOOD_P) return processed;
@@ -60,6 +61,7 @@ double PractRand::TestResult::get_pvalue() const {
 	return 0;//just to avoid the warning
 }
 double PractRand::TestResult::get_suspicion() const {
+	// NOLINTNEXTLINE(bugprone-branch-clone)
 	if (type == TYPE_RAW) { return 0; }
 	else if (type == TYPE_RAW_NORMAL) {
 		double m = std::abs(raw);
@@ -1968,6 +1970,7 @@ void PractRand::Tests::BCFN::get_results(std::vector<TestResult>& results) {
 		else if (adjusted_samples >= 64 * 1024) effective_bits = 7;
 		else if (adjusted_samples >= 32 * 1024) effective_bits = 6;
 		else if (adjusted_samples >= 8 * 1024) effective_bits = 5;
+		// NOLINTNEXTLINE(bugprone-branch-clone)
 		else if (adjusted_samples >= 1536) effective_bits = 4;
 		else if (level || samples < 768) continue; else effective_bits = 4;
 		if (effective_bits > tbits) effective_bits = tbits;
@@ -4097,6 +4100,7 @@ void PractRand::Tests::BirthdaySystematic2::flush_buffer() {
 	}
 
 	// first, make sure the buffer is sorted:
+	// NOLINTNEXTLINE(bugprone-branch-clone)
 	if (!num_sorted) {
 		//std::sort(&buffer[0], &buffer[num_buffered]);
 		BirthdayHelpers::histogram_in_place_sort64(buffer, buffer_size);

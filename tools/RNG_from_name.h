@@ -589,6 +589,7 @@ namespace RNG_Factories {
 				return nullptr;
 			}
 			int w = rng->get_native_output_size();
+			// NOLINTNEXTLINE(bugprone-branch-clone)
 			if (source_rngs.empty()) word_size = w;
 			else if (word_size == -1 || w == -1) word_size = -1;
 			else if (w > word_size) word_size = w;

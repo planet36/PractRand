@@ -248,6 +248,7 @@ double print_result(const PractRand::TestResult& result, bool print_header = fal
 		if (result.type == PractRand::TestResult::TYPE_PASSFAIL) {
 			std::print("  {}   ", result.get_pvalue() ? "\"pass\"" : "\"fail\"");
 		}
+		// NOLINTNEXTLINE(bugprone-branch-clone)
 		else if (result.type == PractRand::TestResult::TYPE_RAW || result.type == PractRand::TestResult::TYPE_UNKNOWN) {
 			std::print("           ");
 		}
@@ -324,6 +325,7 @@ double print_result(const PractRand::TestResult& result, bool print_header = fal
 			std::print("S=0    ");
 		}
 		//	"S=0.0  "
+		// NOLINTNEXTLINE(bugprone-branch-clone)
 		else if (score < 0.95) {
 			std::print("S={:.1f}  ", score);
 		}
@@ -971,6 +973,7 @@ int main(int argc, char** argv) { // NOLINT(bugprone-exception-escape)
 		//-tlmin LENGTH
 		//-tlmax LENGTH
 		//-tlshow LENGTH
+		// NOLINTNEXTLINE(bugprone-branch-clone)
 		else if (!std::strcmp(argv[i], "-tlmin")) { i++; }
 		else if (!std::strcmp(argv[i], "-tlmax")) { i++; }
 		else if (!std::strcmp(argv[i], "-tlshow")) { i++; }

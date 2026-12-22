@@ -1782,6 +1782,7 @@ void PractRand::Tests::BCFN_FF::get_results(std::vector<TestResult>& results) {
 		else if (adjusted_samples >= 64 * 1024) effective_bits = 7;
 		else if (adjusted_samples >= 32 * 1024) effective_bits = 6;
 		else if (adjusted_samples >= 8 * 1024) effective_bits = 5;
+		// NOLINTNEXTLINE(bugprone-branch-clone)
 		else if (adjusted_samples >= 1536) effective_bits = 4;
 		else if (level || samples < 768) continue; else effective_bits = 4;
 		if (effective_bits > tbits) effective_bits = tbits;
