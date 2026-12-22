@@ -73,6 +73,9 @@ namespace PractRand {
 			}
 #endif
 			//virtual void raw_N(uint8_t *, size_t length) = 0;
+			// Fills dest with consecutive outputs of the native size, or 8 bits if that's unknown.
+			// num_bytes must be a multiple of that size.  An override must give the same bytes.
+			virtual void raw_bytes(void* dest, int64_t num_bytes);
 
 		//uniform distributions
 			uint32_t rand_i32(uint32_t max); // [0,max)

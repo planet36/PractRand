@@ -1483,29 +1483,7 @@ static void truncate_table_bits(uint64_t* counts, double* probs, int old_bits, i
 }
 
 void PractRand::Tests::TestBlock::fill(PractRand::RNGs::vRNG* rng, unsigned long numblocks) {
-	int b = rng->get_native_output_size();
-	unsigned long n = numblocks * SIZE;
-	switch (b) {
-		default:
-		case 8:
-			n >>= 0;
-			for (unsigned long i = 0; i < n; i++) as8[i] = rng->raw8();
-			break;
-		case 16:
-			n >>= 1;
-			for (unsigned long i = 0; i < n; i++) {
-				as16[i] = rng->raw16();
-			}
-			break;
-		case 32:
-			n >>= 2;
-			for (unsigned long i = 0; i < n; i++) as32[i] = rng->raw32();
-			break;
-		case 64:
-			n >>= 3;
-			for (unsigned long i = 0; i < n; i++) as64[i] = rng->raw64();
-			break;
-	}
+	rng->raw_bytes(this, static_cast<int64_t>(numblocks * SIZE));
 }
 PractRand::Tests::ListOfTests::ListOfTests(TestBaseclass** tests_) {
 	for (int i = 0; tests_[i]; i++) tests.push_back(tests_[i]);

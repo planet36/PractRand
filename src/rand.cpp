@@ -461,6 +461,23 @@ namespace PractRand {
 		void vRNG::seek_forward (uint64_t, uint64_t) {}
 		void vRNG::seek_backward(uint64_t, uint64_t) {}
 		void vRNG::flush_buffers() {}
+		template <typename Word, typename GetWord>
+		static void fill_with_words(void* dest, int64_t num_bytes, GetWord get_word) {
+			auto* out = static_cast<uint8_t*>(dest);
+			for (int64_t i = 0; i < num_bytes; i += sizeof(Word)) {
+				const Word word = get_word();
+				std::memcpy(out + i, &word, sizeof(Word));
+			}
+		}
+		void vRNG::raw_bytes(void* dest, int64_t num_bytes) {
+			switch (get_native_output_size()) {
+				default:
+				case  8: fill_with_words<uint8_t >(dest, num_bytes, [this] { return raw8 (); }); break;
+				case 16: fill_with_words<uint16_t>(dest, num_bytes, [this] { return raw16(); }); break;
+				case 32: fill_with_words<uint32_t>(dest, num_bytes, [this] { return raw32(); }); break;
+				case 64: fill_with_words<uint64_t>(dest, num_bytes, [this] { return raw64(); }); break;
+			}
+		}
 
 
 		int vRNG8::get_native_output_size() const {return 8;}
