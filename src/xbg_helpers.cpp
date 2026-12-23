@@ -462,7 +462,7 @@ namespace PractRand::Internals::XBG_helpers {
 				for (long x = 0; x < rv.w; x++) {
 					bool r = false;
 					for (long k = 0; k < this->w; k++) {
-						r ^= bit_read(x, k) && other.bit_read(k, y);
+						r ^= bit_read(k, y) && other.bit_read(x, k);
 					}
 					rv.bit_write(x, y, r);
 				}
