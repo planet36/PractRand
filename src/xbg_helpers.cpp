@@ -574,9 +574,10 @@ namespace PractRand::Internals::XBG_helpers {
 			if (w != h) issue_error("BitMatrix::verify_period_factorization128 - only supported on square matrices");
 			BitMatrix identity(w, h);
 			identity.clear_to_identity();
-			for (long i = -1; i < std::ssize(factors); i++) {
+			const long num_factors = std::ssize(factors) / 2;
+			for (long i = -1; i < num_factors; i++) {
 				BitMatrix tmp = *this;
-				for (long j = 0; j < std::ssize(factors); j++) {
+				for (long j = 0; j < num_factors; j++) {
 					if (i != j) tmp = tmp.exponentiation128(factors[j * 2 + 0], factors[j * 2 + 1]);
 				}
 				bool is_identity = tmp == identity;
