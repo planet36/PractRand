@@ -3379,7 +3379,7 @@ void PractRand::Tests::BRank::get_results(std::vector<TestResult>& results) {
 			else p2 = 1 - 0.5 * std::exp(normalized_score);
 			buf << "(" << total_count << ")";
 			//results.push_back(TestResult(buf.str(), normalized_score, 1 - p1, TestResult::TYPE_BAD_P, 0.01));
-			results.emplace_back(buf.str(), normalized_score, 1 - p2, TestResult::TYPE_BAD_P, 0.01);
+			results.emplace_back(buf.str(), normalized_score, p2, TestResult::TYPE_BAD_P, 0.01);
 		}
 	}
 	if constexpr (false) {// sum of ranks
