@@ -1,12 +1,109 @@
 #include "PractRand/rng_basics.h"
 #include "PractRand/xbg_helpers.h"
 
+#include <algorithm>
 #include <bit>
 #include <cstdint>
 #include <vector>
 
 
 namespace PractRand::Internals::XBG_helpers {
+		// Arithmetic on polynomials over GF(2), modulo a polynomial whose leading term is
+		// implied.  Bit i of word w is the coefficient of x^(w * 64 + i).
+		static void xor64x(long length, const uint64_t* k, uint64_t* value) {
+			for (long i = 0; i < length; i++) value[i] ^= k[i];
+		}
+		static void x2mod64x(long length, const uint64_t* mod, uint64_t* value) {// value *= x
+			const bool overflow = value[length - 1] >> 63;
+			for (long i = length - 1; i > 0; i--) value[i] = (value[i] << 1) | (value[i - 1] >> 63);
+			value[0] <<= 1;
+			if (overflow) xor64x(length, mod, value);
+		}
+		// result may be the same array as a or b
+		static void mulmod64x(long length, const uint64_t* mod, const uint64_t* a, const uint64_t* b, uint64_t* result) {
+			std::vector<uint64_t> product(length);
+			for (long w = length - 1; w >= 0; w--) {
+				for (int bit = 63; bit >= 0; bit--) {
+					x2mod64x(length, mod, product.data());
+					if ((a[w] >> bit) & 1) xor64x(length, b, product.data());
+				}
+			}
+			std::ranges::copy(product, result);
+		}
+		// result may be the same array as base
+		static void expmod64x(long length, const uint64_t* mod, const uint64_t* base, uint64_t* result, uint64_t exponent_low, uint64_t exponent_high) {
+			std::vector<uint64_t> power(length);
+			power[0] = 1;
+			for (const uint64_t word : {exponent_high, exponent_low}) {
+				for (int bit = 63; bit >= 0; bit--) {
+					mulmod64x(length, mod, power.data(), power.data(), power.data());
+					if ((word >> bit) & 1) mulmod64x(length, mod, base, power.data(), power.data());
+				}
+			}
+			std::ranges::copy(power, result);
+		}
+
+		bool generate_xbg_characteristic_polynomial64x(long xbg_length, void (*advance_state)(uint64_t*), uint64_t* cp) {
+			// Row y holds the state after y steps on the left and a 1 in column y on the
+			// right.  The last row's right side is empty.  Once elimination clears its left
+			// side, the right side says which earlier states add up to it, and that is the
+			// characteristic polynomial.
+			const long bits = xbg_length * 64;
+			BitMatrix matrix(bits * 2, bits + 1);
+			matrix.clear_to_zeroes();
+			std::vector<uint64_t> state(xbg_length);
+			state[0] = 1;
+			for (long y = 0; y <= bits; y++) {
+				for (long xw = 0; xw < xbg_length; xw++) matrix.raw64_write(xw, y, state[xw]);
+				advance_state(state.data());
+			}
+			for (long x = 0; x < bits; x++) matrix.bit_set(bits + x, x);
+
+			for (long x = 0; x < bits; x++) {// x is also the number of ranks found so far
+				long y = x;
+				while (y < bits && !matrix.bit_read(x, y)) y++;
+				if (y == bits) return false;
+				if (y != x) matrix.xor_rows(x, y);
+				for (y = x + 1; y <= bits; y++) {
+					if (matrix.bit_read(x, y)) matrix.xor_rows(y, x);
+				}
+			}
+
+			for (long w = 0; w < xbg_length; w++) cp[w] = matrix.raw64_read(xbg_length + w, bits);
+			return true;
+		}
+		void generate_xbg_distance_code64x(long xbg_length, const uint64_t* cp, uint64_t* destination, bool backwards, uint64_t distance_low, uint64_t distance_high) {
+			std::vector<uint64_t> step(xbg_length);// the distance code for a single step
+			if (!backwards) {
+				step[0] = 2;// x
+			}
+			else {
+				// This is 1/x.  The polynomial's constant term is 1 for any generator that
+				// can run backwards, so dividing its other terms by x gives the inverse.
+				for (long i = 0; i < xbg_length; i++) {
+					const uint64_t next = i + 1 < xbg_length ? cp[i + 1] : 1;
+					step[i] = (cp[i] >> 1) | (next << 63);
+				}
+			}
+			expmod64x(xbg_length, cp, step.data(), destination, distance_low, distance_high);
+		}
+		void add_xbg_distance_code64x(long xbg_length, const uint64_t* cp, uint64_t* destination, const uint64_t* dc1, const uint64_t* dc2) {
+			mulmod64x(xbg_length, cp, dc1, dc2, destination);
+		}
+		void multiply_xbg_distance_code64x(long xbg_length, const uint64_t* cp, uint64_t* destination, const uint64_t* dc, uint64_t multiplier_low, uint64_t multiplier_high) {
+			expmod64x(xbg_length, cp, dc, destination, multiplier_low, multiplier_high);
+		}
+		void fastforward_xbg64x(long xbg_length, uint64_t* state, void (*advance_state)(uint64_t*), const uint64_t* distance_code) {
+			std::vector<uint64_t> sum(xbg_length);
+			for (long w = 0; w < xbg_length; w++) {
+				for (int bit = 0; bit < 64; bit++) {
+					if ((distance_code[w] >> bit) & 1) xor64x(xbg_length, state, sum.data());
+					advance_state(state);
+				}
+			}
+			std::ranges::copy(sum, state);
+		}
+
 		/*XorshiftMatrix::XorshiftMatrix( int size_, bool identity ) {
 			size = size_;
 			bits.resize(size * size, false);

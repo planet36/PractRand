@@ -1,7 +1,9 @@
 #include "PractRand/RNGs/other/simple.h"
 #include "PractRand/rng_basics.h"
 #include "PractRand/rng_helpers.h"
+#include "PractRand/xbg_helpers.h"
 
+#include <array>
 #include <bit>
 #include <cstdint>
 #include <sstream>
@@ -220,18 +222,33 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 					walker->handle(state0);
 					walker->handle(state1);
 				}
+				void xoroshiro128plus::advance_state(uint64_t* state) {
+					uint64_t tmp = state[0] ^ state[1];
+					state[0] = std::rotl(state[0], 55) ^ tmp ^ (tmp << 14);
+					state[1] = std::rotl(tmp, 36);
+				}
 				uint64_t xoroshiro128plus::raw64() {
-					uint64_t result = state0 + state1;
-					uint64_t tmp = state0 ^ state1;
-					state0 = std::rotl(state0, 55) ^ tmp ^ (tmp << 14);
-					state1 = std::rotl(tmp, 36);
+					uint64_t result = state[0] + state[1];
+					advance_state(state);
 					return result;
 				}
 				std::string xoroshiro128plus::get_name() const { return "xoroshiro128plus"; }
 				void xoroshiro128plus::walk_state(StateWalkingObject* walker) {
-					walker->handle(state0);
-					walker->handle(state1);
+					walker->handle(state[0]);
+					walker->handle(state[1]);
 				}
+				void xoroshiro128plus::seek(bool backwards, uint64_t how_far_low64, uint64_t how_far_high64) {
+					static const auto charpoly = [] {
+						std::array<uint64_t, 2> cp{};
+						if (!Internals::XBG_helpers::generate_xbg_characteristic_polynomial64x(2, advance_state, cp.data())) issue_error("xoroshiro128plus::seek - no characteristic polynomial");
+						return cp;
+					}();
+					uint64_t distance_code[2];
+					Internals::XBG_helpers::generate_xbg_distance_code64x(2, charpoly.data(), distance_code, backwards, how_far_low64, how_far_high64);
+					Internals::XBG_helpers::fastforward_xbg64x(2, state, advance_state, distance_code);
+				}
+				void xoroshiro128plus::seek_forward (uint64_t how_far_low64, uint64_t how_far_high64) {seek(false, how_far_low64, how_far_high64);}
+				void xoroshiro128plus::seek_backward(uint64_t how_far_low64, uint64_t how_far_high64) {seek(true, how_far_low64, how_far_high64);}
 				uint64_t xoroshiro128plus_2p64::raw64() {
 					uint64_t result = state0 + state1;
 					static constexpr uint64_t JUMP[] = { 0xbeac0467eba5facb, 0xd86b048b86aa9922 };

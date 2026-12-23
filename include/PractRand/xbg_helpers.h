@@ -5,6 +5,24 @@
 #include <vector>
 
 namespace PractRand::Internals::XBG_helpers {
+		// Fast-forwarding for xor-based generators (LFSRs and the like), whose state is an
+		// array of xbg_length words.  advance_state() moves such an array to the next state in
+		// sequence.  The states follow the linear recurrence given by the generator's
+		// characteristic polynomial, so skipping n steps comes down to computing x to the nth
+		// power modulo that polynomial.  The result is a "distance code", which works for any
+		// starting state.
+
+		// Bit i of cp is the coefficient of x^i, and x^(xbg_length * 64) is implied.  This
+		// returns false, and cp is not usable, if the states that follow the state 1 don't
+		// span the whole state space.
+		[[nodiscard]] bool generate_xbg_characteristic_polynomial64x(long xbg_length, void (*advance_state)(uint64_t*), uint64_t* cp);
+
+		void generate_xbg_distance_code64x(long xbg_length, const uint64_t* cp, uint64_t* destination, bool backwards, uint64_t distance_low, uint64_t distance_high = 0);
+		// The destination may be the same array as an input in the next two.
+		void add_xbg_distance_code64x(long xbg_length, const uint64_t* cp, uint64_t* destination, const uint64_t* dc1, const uint64_t* dc2);
+		void multiply_xbg_distance_code64x(long xbg_length, const uint64_t* cp, uint64_t* destination, const uint64_t* dc, uint64_t multiplier_low, uint64_t multiplier_high = 0);
+		void fastforward_xbg64x(long xbg_length, uint64_t* state, void (*advance_state)(uint64_t*), const uint64_t* distance_code);
+
 		class BitMatrix {
 			/*
 				matrix math performed on binary math (aka modulo 2)

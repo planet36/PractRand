@@ -155,11 +155,17 @@ namespace PractRand::RNGs::Polymorphic::NotRecommended {
 				};
 				class xoroshiro128plus : public vRNG64 {
 					// from David Blackman and Sebastiano Vigna (vigna@acm.org), see http://vigna.di.unimi.it/xorshift/
-					uint64_t state0{}, state1{};
+					uint64_t state[2]{};
+					static void advance_state(uint64_t* state);
+					void seek(bool backwards, uint64_t how_far_low64, uint64_t how_far_high64);
 				public:
 					uint64_t raw64() override;
 					[[nodiscard]] std::string get_name() const override;
 					void walk_state(StateWalkingObject*) override;
+					void seek_forward (uint64_t how_far_low64, uint64_t how_far_high64) override;
+					void seek_backward(uint64_t how_far_low64, uint64_t how_far_high64) override;
+					using vRNG::seek_forward;
+					using vRNG::seek_backward;
 				};
 				class xoroshiro128plus_2p64 : public vRNG64 {
 					// as xoroshiro128plus, but it skips 2**64-1 outputs between each pair of outputs (testing its recommended parallel sequences)
