@@ -477,7 +477,7 @@ namespace PractRand::Internals::XBG_helpers {
 			BitMatrix tmp = *this;
 			while (true) {
 				if (pow & 1) rv = rv * tmp;
-				pow <<= 1;
+				pow >>= 1;
 				if (!pow) break;
 				tmp = tmp * tmp;
 			}
@@ -491,9 +491,9 @@ namespace PractRand::Internals::XBG_helpers {
 			BitMatrix tmp = *this;
 			while (true) {
 				if (pow_low & 1) rv = rv * tmp;
-				pow_low <<= 1;
+				pow_low >>= 1;
 				pow_low |= pow_high << 63;
-				pow_high <<= 1;
+				pow_high >>= 1;
 				if (!pow_low && !pow_high) break;
 				tmp = tmp * tmp;
 			}
