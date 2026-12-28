@@ -67,7 +67,7 @@ A quick regression check for a warning fix is to run `tools/RNG_test <name> -see
 
 ## Code style
 
-Before writing any prose, including code comments and chat replies, read @COMMENT-STYLE.md and follow its rules.
+Before writing any prose, including code comments, commit messages, and chat replies, read @COMMENT-STYLE.md and follow its rules.
 
 - Keep the upstream style: tabs for indentation and `#pragma once` header guards.  Many clang-tidy checks are disabled in `.clang-tidy` precisely because they conflict with this code's idioms (C arrays, magic numbers, pointer arithmetic, unions, and similar).  Disabling a check there is an accepted fix when it would force a rewrite of upstream code.
 - Put local `#include "..."` lines before system `#include <...>` lines, with a blank line between the two groups.
